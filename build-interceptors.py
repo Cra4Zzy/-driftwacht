@@ -16,7 +16,7 @@ fleet={
 'vanguard':(4.3,1.58,2.35,4.38,3.25,[(-3.4,4.68,.11,.09),(-1.65,3,2.69,.36),(-.6,2.92,2.28,.51),(.46,3.58,1.5,.57),(2.18,3.92,.98,.37),(5.87,3.76,.14,.08)]),
 'spectre':(4.9,1.46,2.94,3.4,3.82,[(-3.75,5.41,.4,.22),(-2.47,3.25,2.75,.41),(-1.15,2.73,2.32,.37),(.3,1.87,1.4,.32),(1.32,1.6,.37,.09)]),
 'leviathan':(6.2,2.02,3.525,5.6,1.72,[(-1.25,7.93,.19,.09),(-.55,4.4,3.91,.38),(.65,3.56,3.17,.46),(2.18,2.6,2.18,.34),(4.5,1.52,.46,.17)]),
-'ragnar':(4.37,1.69,2.17,5.27,2.53,[(-3,1.94,.39,.2),(-2.11,2.68,1.65,.45),(-.4,3.26,2.23,.59),(1.38,4.25,1.59,.54),(3.25,5.09,1.23,.52),(5.32,5.22,1.16,.47),(8.2,4.59,.94,.33),(10.36,3.24,.63,.24),(11.25,2.1,.12,.095)])}
+'ragnar':(3.55,1.42,2.17,5.27,2.4,[(-1.3,1.48,.41,.26),(-.28,2.32,1.28,.45),(1.2,3.98,1.1,.48),(2.86,5.12,.96,.53),(4.5,5.53,.91,.46),(6.85,5.36,.82,.39),(9.05,4.59,.78,.34),(10.56,3.39,.69,.27),(11.96,1.72,.099,.085)])}
 def loft(rows,material,s=1,bevel=.045):
  verts=[];faces=[]
  for i,(y,x,w,z,h) in enumerate(rows):
@@ -48,8 +48,18 @@ def foil(s,profile,z):
    y,x,w,h=sample(i,t)
    return y,x+u*w,w*width,z+h+height,depth
   # Separate plates preserve narrow black panel gaps even at oblique angles.
-  for u,w,h,d,m in [(0,.948,-.035,.112,steel),(-.075,.73,.079,.063,ice if i%3!=1 else paint),(.81,.057,.086,.019,rim)]:
+  for u,w,h,d,m in [(0,.948,-.035,.112,steel),(-.075,.73,.079,.063,(paint if name=="ragnar" and curved else ice if i%3!=1 else paint)),(.81,.057,.086,.019,rim)]:
    loft([skin(t,u,w,h,d) for t in times],m,s,.017)
+  if max(a[2],c[2])>.63 and c[0]-a[0]>.89 and i%2==0:
+   def detail(t,u,width,level,h):
+    return skin(t,u,width,level,h)
+   # Inset access hatch, reinforcement edge and paired ceramic identifiers.
+   for u,width,m,h in [(.02,.425,dark,.155),(.02,.364,steel,.17),(.33,.036,rim,.192)]:
+    loft([detail(t,u,width,h,.014) for t in (.19,.48,.79)],m,s,0)
+   for t in (.25,.32,.39,.46):
+    loft([detail(t+j,-.04,.215,.189,.013) for j in (0,.034)],dark,s,.005)
+   for t in (.68,.75):
+    loft([detail(t+j,.032,.24,.193,.011) for j in (0,.025)],rim,s,.004)
   if i>=1:
    loft([skin(t,-.61,.079,.161,.019) for t in ((.11,.36,.65,.91) if curved else (.11,.91))],lamp,s,.008)
   if i==1 or (i==3 and name=="ragnar"):
@@ -63,6 +73,34 @@ def engine(x,r,length):
 def fin(s,x,y,h):
  loft([(y-1.6,x,.065,h,.075),(y-.38,x,.14,h*.61,h*.46),(y+1.36,x,.105,.65,.22)],paint,s)
  loft([(y-1.38,x,.041,h+.06,.02),(y-.4,x,.047,h*1.07,.02)],rim,s,.01)
+
+def service_bay(side):
+ # Turbine cowlings, heat shields and exposed feed pipes on the aft deck.
+ s=side
+ x=max(w*.82,nozzle*.82)
+ deck=1.38 if x<w else 1.09
+ start=-back+.24
+ loft([(start,x,.41,deck-.28,.29),(start+.68,x,.52,deck-.23,.48),(-1.48,x,.45,deck-.13,.46),(-.58,w*.88,.28,1.08,.24)],paint,s,.065)
+ pipe(s*x,start+.82,deck+.08,.319,1.65,dark)
+ for j in range(7):
+  pipe(s*x,start+.12+j*.209,deck+.08,.332,.105,[rim,steel,steel,lamp,steel,ice,steel][j])
+ for j in (-1,1):
+  pipe(s*(x+j*.352),start+.94,deck+.065,.056,1.68,rim)
+ loft([(start+1.53,x,.38,deck+.06,.31),(-1.17,x,.42,deck+.14,.28),(-.48,w*.91,.19,1.21,.12)],ice,s,.043)
+ for j in range(4):
+  box(s*x,-1.53-.15*j,deck+.412-.01*j,.48,.088,.052,dark,.009)
+ # Centreline spine and slim canopy rails.
+ loft([(-back+.44,.47,.09,1.32,.08),(-1.38,.63,.115,1.55,.09),(-.32,.57,.07,1.52,.045)],steel,s,.018)
+ loft([(-.22,w*.52,.056,1.62,.06),(.17,w*.58,.07,1.76,.054),(canopy*.61,w*.405,.046,1.49,.044),(canopy,.21,.019,1.49-canopy*.16,.028)],rim,s,.012)
+ if name in ['nadel','ragnar','vanguard','spectre']:
+  # Projecting heat vanes, with inset contrasting spars.
+  X=2.02 if name=='nadel' else nozzle+.21
+  loft([(-back+.14,X,.18,1.36,.22),(-back+1.25,X*.85,.57,1.01,.54),(-.58,w*.88,.32,.94,.33)],paint,s,.055)
+  loft([(-back-1.08,X+.92,.045,2.38,.06),(-back+.16,X+.43,.14,1.79,.67),(-back+1.98,X,.24,.89,.34)],steel,s,.044)
+  loft([(-back-.95,X+.89,.039,2.42,.022),(-back+.14,X+.43,.071,2.457,.028),(-back+1.75,X,.043,1.36,.024)],rim,s,.011)
+ if name=='nadel':
+  loft([(2.69,.55,.18,.82,.22),(4.1,.405,.21,.755,.197),(6.1,.26,.085,.455,.12),(7.16,.32,.034,.22,.036)],ice,s,.03)
+  loft([(2.82,.36,.069,.957,.043),(4.05,.29,.05,.95,.023),(5.76,.205,.034,.637,.018)],lamp,s,.008)
 
 for name,(tip,w,nozzle,back,canopy,profile) in fleet.items():
  if '--' in sys.argv and name not in sys.argv[sys.argv.index('--')+1:]:continue
@@ -106,7 +144,15 @@ for name,(tip,w,nozzle,back,canopy,profile) in fleet.items():
   if name=='vanguard':
    loft([(-2.18,4,.46,.46,.29),(-1,4.27,.69,.52,.62),(.72,4.22,.61,.52,.52),(1.47,4.08,.45,.44,.41)],steel,side,.12)
   if name=='ragnar':
-   foil(side,[(-5.4,4.39,.14,.09),(-3.89,2.86,1.7,.26),(-1.2,2,.61,.16)],.15)
+   # Swept stabilisers at the stern and recessed outboard weapon decks.
+   foil(side,[(-4.42,3.46,.42,.13),(-3.54,2.79,1.61,.21),(-2.01,2.31,1.43,.28),(-.13,1.64,.52,.21)],.25)
+   plate([(side*x,y) for x,y in [(5.47,2.51),(7.94,3.35),(7.36,5.57),(5.85,6.52)]],.05,.43,steel,.12)
+   plate([(side*x,y) for x,y in [(5.65,2.76),(7.82,3.45),(7.23,5.44),(5.93,6.22)]],.29,.17,ice,.07)
+   loft([(2.95,6.55,.14,.31,.05),(3.85,6.58,.53,.42,.22),(5.32,6.49,.46,.39,.2),(6.23,6,.12,.29,.12)],paint,side)
+   for j in range(3):box(side*7.29,3.82+j*.22,.39,.33,.083,.045,dark,.009)
+   loft([(7.2,4.42,.09,.06,.12),(8.49,4.15,.82,.12,.24),(10.31,3.48,.61,.08,.23),(11.95,1.74,.06,.04,.05)],steel,side)
+   loft([(1.32,3.93,.36,.46,.12),(1.86,4.47,1.19,.47,.29),(2.31,4.88,.77,.45,.26)],ice,side)
+   for j in range(3):box(side*3.59,-3.44+j*.21,.65,.41,.096,.096,paint,.012)
  if name=='leviathan':engine(0,1.09,5.96)
  # Pressure shell, raised dorsal spine, paired longitudinal running lights.
  loft([(-back+.25,0,w*.71,.17,.53),(-1,0,w*1.24,.22,.92),(1,0,w,.29,.8),(tip,0,.32,.06,.22)],dark)
@@ -120,15 +166,18 @@ for name,(tip,w,nozzle,back,canopy,profile) in fleet.items():
  for d,material in [(.057,steel),(0,glass)]:
   loft([(-.63,0,.56+d,1.31,.154),(.12,0,w*.62+d,1.48,.45-d),(canopy*.61,0,w*.43+d,1.22,.46-d),(canopy,0,.23+d,1.47-canopy*.16,.091)],material,1,.065)
  if name=='ragnar':
+  for y,r,length,metal in [(3.93,.32,1.33,steel),(4.34,.34,.21,paint),(4.58,.245,.35,rim),(5.15,.128,.91,dark),(5.63,.081,.32,lamp)]:
+   pipe(0,y,.27,r,length,metal)
   loft([(.42,0,.21,1.93,.036),(1.41,0,.17,1.754,.054),(2.35,0,.08,1.21,.02)],lamp)
  if name in ['kestrel','spectre']:
   loft([(.68,0,w*.593,1.39,.46),(.76,0,w*.583,1.37,.47)],steel,1,.015)
  if name=='nadel':
   for side in (-1,1):loft([(3,.42,.48,.54,.42),(6,.32,.28,.25,.24),(7.68,.35,.035,.11,.06)],steel,side)
+ for side in (-1,1):service_bay(side)
  op.object.select_all(action='SELECT');op.object.convert(target='MESH');op.object.join()
  op.object.transform_apply(location=True,rotation=True,scale=True)
  hull=b.context.object;hull.name=name
  for layer in list(hull.data.uv_layers):hull.data.uv_layers.remove(layer)
  plating=src[src.index(' import numpy as np'):src.index(' op.export_scene.gltf(')]
- exec(textwrap.dedent(plating).replace('N=384','N=192').replace('rgb[stripe]=(.67,.47,.18)','').replace('0,.026','0,.04'))
+ exec(textwrap.dedent(plating).replace('N=384','N=192').replace('rgb[stripe]=(.67,.47,.18)','rgb[stripe]*=.52').replace('/3.2','/1.82').replace('level[seam]=.33','level[seam]=.12').replace('0,.026','0,.04'))
  op.export_scene.gltf(filepath=os.path.abspath('assets/'+name+'.glb'),export_format='GLB',export_yup=True)

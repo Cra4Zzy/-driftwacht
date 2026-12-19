@@ -1,11 +1,11 @@
 import {items} from './equipment.js';
 const B=globalThis.BABYLON;
 const positions={
- kestrel:[1.46,1.37,.32],lastkahn:[4.11,1.79,-.48],nadel:[1.22,1.41,.4],
+ kestrel:[1.46,1.37,.32],lastkahn:[4.11,1.79,-.48],nadel:[2.24,.99,-.75],
  vanguard:[4.13,1.45,-.04],spectre:[1.53,1.24,-.14],leviathan:[2.78,.99,.43],
- manta:[1.52,1.12,.72],ragnar:[3.47,1.12,.22]
+ manta:[1.52,1.12,.72],ragnar:[6.54,.91,4.35]
 };
-export const modelFile=id=>id+'.glb?v=0911';
+export const modelFile=id=>id+'.glb?v=0912';
 // Both scenes use the same local sockets. Each muzzle is a real transform.
 export function guns(parent,hull,lasers){
  const scene=parent.getScene(),[x,y,z]=positions[hull];
@@ -14,31 +14,46 @@ export function guns(parent,hull,lasers){
   let m=scene.getMaterialByName(key);
   if(!m){
    m=new B.StandardMaterial(key,scene);
-   m.diffuseColor=B.Color3.FromHexString(color);
-   m.specularColor=new B.Color3(.6,.72,.91);
-   if(lit)m.emissiveColor=m.diffuseColor.scale(1.7);
+   m.diffuseColor=B.Color3.FromHexString(color).toLinearSpace();
+   m.specularColor=new B.Color3(.13,.16,.2);
+   if(lit)m.emissiveColor=m.diffuseColor.scale(1.15);
   }
   return m;
  }
- const armor=material('armor','#576477'),dark=material('carbon','#151e2f'),rim=material('silver','#cad5de');
+ const armor=material('armor','#556274'),dark=material('carbon','#283141'),rim=material('silver','#8c9aab');
  return lasers.map((id,i)=>{
   const gun=items.laser[id];
   if(!gun)return null;
   const lamp=material(id,gun.tint,true);
   const root=new B.TransformNode('hardpoint-'+i,scene);
-  root.scaling.setAll(hull==='kestrel'?.82:.94);
+  root.scaling.setAll(hull==='kestrel'||hull==='nadel' ? .72 : .85);
   root.parent=parent;root.position.set(i?x:-x,y,z);
-  const pair=[2,3,6,10].includes(id),length=1.55+Math.min(.95,gun.level*.025)+gun.period*.42;
+  const pair=[2,3,6,10].includes(id),length=2.03+Math.min(.95,gun.level*.025)+gun.period*.42;
   function fit(mesh,m,x,y,z){
    mesh.parent=root;mesh.position.set(x,y,z);mesh.material=m;mesh.isPickable=false;
   }
-  fit(B.MeshBuilder.CreateCylinder('turret collar',{diameter:1.04,height:.52,tessellation:16},scene),armor,0,-.45,0);
-  fit(B.MeshBuilder.CreateBox('breech',{width:pair?1.26:.91,height:.83,depth:1.75},scene),dark,0,0,0);
-  fit(B.MeshBuilder.CreateBox('shroud',{width:pair?1.1:.82,height:.24,depth:1.48},scene),armor,0,.4,0);
-  for(let j=0;j<3;j++)fit(B.MeshBuilder.CreateBox('charge',{width:.51,height:.04,depth:.103},scene),lamp,0,.53,j*.28-.3);
+  const width=pair?1.18:.86;
+  fit(B.MeshBuilder.CreateCylinder('turret collar',{diameter:width,height:.42,tessellation:16},scene),dark,0,-.36,0);
+  // Tapered, octagonal receiver with a stepped breech and recessed cooling slots.
+  function sleeve(name,back,front,diameter,exit,mat){
+   const section=B.MeshBuilder.CreateCylinder(name,{diameterBottom:diameter,diameterTop:exit,height:front-back,tessellation:10},scene);
+   fit(section,mat,0,0,(back+front)/2);
+   section.rotation.x=Math.PI/2;
+   section.scaling.z=.77;
+  }
+  sleeve('rear cap',-1.22,-.86,width*.53,width,armor);
+  sleeve('feed',-.86,.68,width,width,dark);
+  sleeve('mantlet',.68,1.14,width,width*.74,armor);
+  for(let j=0;j<5;j++)sleeve('cooling fin',-.81+j*.24,-.66+j*.24,width*1.04,width*1.04,j===0?rim:armor);
+  sleeve('capacitor',.44,.55,width*1.02,width*1.02,lamp);
+  for(const sign of [-1,1]){
+   const rail=B.MeshBuilder.CreateCylinder('recoil rail',{diameter:.135,height:1.55,tessellation:8},scene);
+   fit(rail,rim,sign*.41*width,.12,-.06);
+   rail.rotation.x=Math.PI/2;
+  }
   root.tips=[];
-  for(const dx of pair?[-.315,.315]:[0]){
-   for(const [offset,h,d,m] of [[.5+length/2,length,.4,armor],[.92,.3,.58,rim],[length+.19,.46,.54,dark],[length+.46,.11,.5,lamp]]){
+  for(const dx of pair?[-.228,.228]:[0]){
+   for(const [offset,h,d,m] of [[.5+length/2,length,.245,dark],[1.32,.68,.366,rim],[length+.19,.46,.338,armor],[length+.46,.11,.24,lamp]]){
     const barrel=B.MeshBuilder.CreateCylinder('laser-'+id,{height:h,diameter:d,tessellation:16},scene);
     fit(barrel,m,dx,.07,offset);barrel.rotation.x=Math.PI/2;
    }
@@ -76,17 +91,17 @@ export function showroom(host,id,lasers,Engine=B.Engine){
   display?.dispose();ready=false;key=next;spin=true;drag=null;
   const scene=display=new B.Scene(engine);
   scene.clearColor=new B.Color4(0,0,0,0);
-  const cam=new B.ArcRotateCamera('inspection',id==='leviathan'?-1.03:.91,.87,30,B.Vector3.Zero(),scene);
+  const cam=new B.ArcRotateCamera('inspection',id==='leviathan'?-1.03:.91,.78,30,B.Vector3.Zero(),scene);
   cam.mode=B.Camera.ORTHOGRAPHIC_CAMERA;
   new B.HemisphericLight('fill',new B.Vector3(0,1,0),scene).intensity=.83;
   const keyLight=new B.DirectionalLight('key',new B.Vector3(-.6,-1,.35),scene);
-  keyLight.intensity=2.35;
+  keyLight.intensity=1.85;
   const strip=new B.DirectionalLight('strip',new B.Vector3(.26,-1,-.38),scene);
   strip.diffuse=new B.Color3(.16,.18,.21);
   strip.specular=new B.Color3(.76,.87,1);
   strip.intensity=1.6;
   const edge=new B.DirectionalLight('rim',new B.Vector3(1,-.28,-1),scene);
-  edge.diffuse=new B.Color3(.38,.66,1);edge.intensity=2.4;
+  edge.diffuse=new B.Color3(.38,.66,1);edge.intensity=1.45;
   B.SceneLoader.ImportMeshAsync('','./assets/',modelFile(id),scene,undefined,'.glb').then(({meshes})=>{
    if(display!==scene)return;
    const root=meshes[0];
