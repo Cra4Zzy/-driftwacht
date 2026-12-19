@@ -2,7 +2,7 @@ import {rank,minerals} from './progression.js';
 import {fleet} from './factions.js';
 import {values} from './salvage.js';
 import {stock,valid} from './hangar.js';
-import {items,formations,roles,velocity,repairBots,dps,engineFor} from './equipment.js';
+import {items,formations,drones,wingStats,calculate,velocity,repairBots,dps,engineFor} from './equipment.js';
 import {picture,icon,moduleArt,shipArt,robot,rock} from './art.js';
 import {offers,product,purchase,offerId} from './market.js';
 
@@ -38,7 +38,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function btn(label,fn,cls='',off=false,pressed=false,attr=''){
   return `<button type="button" class="${cls}" data-run="${actions.push(fn)-1}" ${off?'disabled':''} aria-pressed="${pressed}" ${attr}>${label}</button>`;
  }
- function go(k,mineral){if(k==="trade"&&minerals[mineral])ore=mineral;tab=k==='berth'?'fitting':k;if(tab==='chart')sector=current();if(tab==='trade')qty=1;if(tab==='fleet')hull=ships.indexOf(active());render()}
+ function go(k,mineral){if(k==="trade"&&minerals[mineral])ore=mineral;tab=k==='berth'?'fitting':k;if(tab==='drones'&&p.role>=0)role=p.role;if(tab==='chart')sector=current();if(tab==='trade')qty=1;if(tab==='fleet')hull=ships.indexOf(active());render()}
  function done(msg){save();render(msg)}
  const store=()=>{
   if(sum(bank)+sum(cargo)>180)return render('Zu wenig Platz im Lager');
@@ -66,7 +66,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    }).join('')+'</div><div class="fleet-caption">'+shipArt(a.id)+'<span>Im Flug<strong>'+a.name.split(' //')[0]+'</strong></span>'+btn('Ausrüstung',()=>go('fitting'),'ice')+'</div></section>',
    rack(h.name.split(' //')[0],
     '<div class="preview">'+shipArt(h.id)+'<small>'+h.role+'</small></div>'+
-    row('Freigabe',owned?'Im Hangar':'Stufe '+h.level)+compare('Hülle',a.hp,h.hp)+compare('Laderaum',a.cargo,h.cargo)+compare('Tempo',velocity(a,p.drives,fleet),velocity(h,p.drives,fleet))+
+    row('Freigabe',owned?'Im Hangar':'Stufe '+h.level)+compare('Hülle',a.hp+p.stats.hp,h.hp+p.stats.hp)+compare('Laderaum',a.cargo,h.cargo)+compare('Tempo',velocity(a,p.drives,fleet),velocity(h,p.drives,fleet))+
     compare('Laser / Sek.',dps(p.loadout.lasers,a.power),dps(p.loadout.lasers,h.power))+row('Preis',owned?'Im Besitz':cr(h.price))+
     btn(h===a?'Aktiv':owned?'Auswählen':locked?'Ab Stufe '+h.level:enough?'Kaufen & wählen':cr(h.price-p.credits)+' fehlen',()=>{
      if(!owned&&(rank(p.xp).level<h.level||p.credits<h.price))return;
@@ -80,7 +80,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function install(type,n,j){
   const next=structuredClone(p.loadout);
   next[type+'s'][j]=n;
-  if(next.lasers[0]<0)next.lasers.reverse();
+  if(next[type+'s'][0]<0)next[type+'s'].reverse();
   if(!valid(next))return render('Kein weiteres Exemplar verfügbar');
   fit(next);if(type==='laser')slot=next.lasers[1]===-1?1:j;else shieldSlot=j;done('Ausrüstung übernommen');
  }
@@ -91,13 +91,13 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
   const target=type==='shield'?shieldSlot:slot;
   const equipped=l[type+'s'][target]===n;
   const slotButton=(t,i,j)=>{
-   const label=items[t][i]?.name||'Freier Laserplatz';
+   const label=items[t][i]?.name||(t==='laser'?'Freier Laserplatz':'Freier Schildplatz');
    return btn((i<0?'<i>+</i>':moduleArt(t,i))+'<span><small>'+ (t==='laser'?'Laser 0':'Schild 0')+(j+1)+'</small>'+label+'</span>',()=>{
     if(t==='laser')slot=j;else shieldSlot=j;
     mark(t,i<0?0:i);
    },'mount',false,t===type&&j===target,`data-slot="${t}:${j}" title="${label}"`);
   };
-  const group=t=>l[t+'s'].map((i,j)=>t==='shield'&&i<0?'':slotButton(t,i,j)).join('');
+  const group=t=>l[t+'s'].map((i,j)=>slotButton(t,i,j)).join('');
   const tiles=t=>items[t].map((item,i)=>{
    if(!stock[t][i])return '';
    const free=stock[t][i]-l[t+'s'].filter(v=>v===i).length;
@@ -122,68 +122,85 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
   const fitted=rack('Ausrüstung',group('laser')+group('shield')+
    btn(moduleArt('drive',p.drives)+'<span><small>Antriebe · '+p.drives+' / 10</small>'+engineFor(p.drives).name+' · '+velocity(s,p.drives,fleet)+' u/s</span>',()=>{item=offerId('drive',Math.min(10,p.drives+1));go('outlet')},'mount')+
    btn(moduleArt('repair',p.repairTier)+'<span><small>Reparatur · '+bot.seconds+' s</small>'+bot.name+'</span>',()=>{item=offerId('repair',p.repairTier);go('outlet')},'mount')+
-   btn((l.drones?robot(Math.max(0,p.role)):'<i>+</i>')+'<span><small>Drohne 01</small>'+(l.drones?roles[p.role]?.[0]||'Verband':'Zur Werkstatt')+'</span>',()=>go('drones'),'mount'),'slots');
+   btn((l.drones?robot(Math.max(0,p.role)):'<i>+</i>')+'<span><small>Drohne 01</small>'+(l.drones?drones[p.role]?.name||'Verband':'Zur Werkstatt')+'</span>',()=>go('drones'),'mount'),'slots');
   const inventory=rack('Inventar · frei','<h4>Laser</h4><div class="parts">'+tiles('laser')+'</div><h4>Schilde</h4><div class="parts">'+tiles('shield')+
    '</div><h4>Munition</h4><div class="stock">'+[['ammo','Zellen',p.ammo,offerId('ammo')],['rockets','Raketen',p.rockets,offerId('rockets')]].map(([t,name,v,index])=>
     btn(moduleArt(t)+name+'<b>'+fmt(v)+'</b>',()=>{item=index;go('outlet')})).join('')+'</div>','inventory');
-  const action=equipped&&type==='laser'&&l.lasers[1]>=0?btn('Entfernen',()=>install(type,-1,target),'ice'):btn(equipped?'Eingebaut':'Ausrüsten',()=>install(type,n,target),'ice',equipped);
-  return grid(ship,fitted,inventory,`<div class="detail">${moduleArt(type,n)}<strong>${a.name}</strong>${a.damage?a.damage+' DMG · '+a.range+' u':fmt(a.capacity)+' Schild'}<span>Platz ${target+1}</span>${action}</div>`);
+  const action=equipped&&l[type+'s'][1]>=0?btn('Entfernen',()=>{pick=[type,0];install(type,-1,target)},'ice'):btn(equipped?'Eingebaut':'Ausrüsten',()=>install(type,n,target),'ice',equipped);
+  return grid(ship,fitted,inventory,`<div class="detail">${moduleArt(type,n)}<strong>${a.name}</strong>${a.damage?a.damage+' DMG · '+a.range+' u':fmt(a.capacity)+' SP · '+a.block+' % · '+a.charge+' s'}<span>Platz ${target+1}</span>${action}</div>`);
  }
 
+ function profile(id,count){
+  const d=drones[id],w=wingStats(id,count,p.loadout.formation);
+  return row(d.job,'Stufe '+d.level)+(d.perk?row('Effekt',d.perk):'')+
+   (w.droneDamage?row('Salve · '+count+'×',w.droneDamage+' DMG / '+String(w.period).replace('.',',')+' s')+row('Reichweite',w.range+' u'):'')+
+   (w.hp?row('Hülle','+'+w.hp+' HP'):'')+(w.sp?row('Schild','+'+w.sp+' SP'):'');
+ }
  function workshop(){
-  const built=p.bots.includes(role),l=p.loadout;
+  const built=p.bots.includes(role),l=p.loadout,d=drones[role],locked=rank(p.xp).level<d.level;
   const need=[[3,6],[2,3]],ready=need.every(([i,n])=>cargo[i]>=n);
   const enabled=p.role===role&&l.drones>0;
+  const shop=()=>{item=offerId('drone',role);go('outlet')};
+  const action=built||role<3?btn(enabled?'Einlagern':built?'Aktivieren':locked?'Ab Stufe '+d.level:'Fertigen',()=>{
+    if(!built){if(locked||!ready||role>=3)return;need.forEach(([i,n])=>cargo[i]-=n);p.bots.push(role)}
+    p.role=enabled?-1:role;
+    fit({...l,drones:enabled?0:p.wing});done(enabled?'Drohne eingelagert':d.name+' aktiv');
+   },'ice',!built&&(locked||!ready)):'';
   return grid(
-   '<div class="showcase well">'+robot(role)+'<div class="caption"><small>'+roles[role][0]+'</small>'+roles[role][2]+'</div></div>',
-   '<div class="robots">'+roles.map(([name,job,bonus],i)=>btn('<span>'+name+'<b>'+(p.role===i&&l.drones?'Aktiv':p.bots.includes(i)?'Lager':'Bauplan')+'</b></span>'+robot(i)+'<div><strong>'+job+'</strong><small>'+bonus+'</small></div>',()=>{role=i;render()},'robot-row',false,i===role)).join('')+'</div>',
-   rack(built?'Drohnensteuerung':'Bauplan · '+roles[role][0],
-    (built?row('Status',enabled?'Aktiv':'Im Lager'):need.map(([i,n])=>row(rock(i)+minerals[i],cargo[i]+' / '+n)).join(''))+
-    btn(enabled?'Einlagern':built?'Aktivieren':'Fertigen',()=>{
-     if(!built){if(!ready)return;need.forEach(([i,n])=>cargo[i]-=n);p.bots.push(role)}
-     p.role=enabled?-1:role;
-     fit({...l,drones:enabled?0:p.wing});done(enabled?'Drohne eingelagert':'Drohne aktiv');
-    },'ice',!built&&!ready)+btn('Im Shop ansehen',()=>{item=offerId('drone',role);go('outlet')},'ice')+btn('Zum Handel',()=>go('trade'),'ice')+
-    row('Verband',l.drones+' / '+p.wing)+row('Schaden',fmt(p.stats.droneDamage))),
-   '<div class="detail well"><strong>Formation</strong>'+formations.map((name,i)=>btn(name,()=>{fit({...l,formation:i});done('Formation geändert')},'ice',false,l.formation===i)).join('')+'</div>'
+   '<div class="showcase well">'+robot(role)+'<div class="caption"><small>'+d.job+'</small>'+d.name+'</div></div>',
+   '<div class="robots">'+drones.map(({name,level,job},i)=>btn('<span>'+name+'</span>'+robot(i)+'<small>'+(p.role===i&&l.drones?'Aktiv':p.bots.includes(i)?'Lager':'Lv. '+level)+'</small>',()=>{role=i;render()},'tile',false,i===role,'title="'+job+'"')).join('')+'</div>',
+   rack(d.name,profile(role,p.wing)+row('Verband',p.wing+' × '+d.name)+
+     (built?row('Status',enabled?'Aktiv':'Im Lager'):role<3?need.map(([i,n])=>row(rock(i)+minerals[i],cargo[i]+' / '+n)).join(''):row('Preis',cr(d.price)))+
+     action+(!built?btn('Im Shop ansehen',shop,'ice'):'')+btn('Verband erweitern',()=>{item=offerId('wing');go('outlet')},'ice')+
+     (role<3&&!built?btn('Zum Handel',()=>go('trade'),'ice'):'')),
+   '<div class="detail well"><strong>Formation</strong>'+formations.map((name,i)=>btn(name,()=>{fit({...l,formation:i});done('Formation geändert')},'ice',false,l.formation===i)).join('')+
+   '<span>'+['Ohne Bonus','+25 % Drohnenschaden','+5 Pkt. Absorption · max. 96 %'][l.formation]+'</span></div>'
   );
  }
  function weapons(){
   const {type,name,n,item:a,cost,conditions,count,category}=product(item,p,cargo);
-  const tabs=[['Laser',0],['Schilde',offerId('shield')],['Munition',offerId('ammo')],['Drohnen',offerId('drone')],['Roboter',offerId('repair')],['Antriebe',offerId('drive',Math.min(10,p.drives+1))]];
+  const tabs=[['Laser',0],['Schilde',offerId('shield')],['Munition',offerId('ammo')],['Drohnen',offerId('drone')],['Verband',offerId('wing')],['Roboter',offerId('repair')],['Antriebe',offerId('drive',Math.min(10,p.drives+1))]];
   const art=(t,j)=>t==='wing'?robot(Math.max(0,p.role)):moduleArt(t,j);
   const secs=x=>String(x).replace('.',',')+' s';
   const swap=(old,val,unit)=>old===val?val+unit:old+' → '+val+unit;
   const h=active(),power=h.power;
   const gunSlot=p.loadout.lasers[1]<0?1:slot;
   const next=p.loadout.lasers.slice();next[gunSlot]=n;
+  const shieldStats=()=>{
+   const ids=p.loadout.shields.slice(),slot=ids[1]===-1?1:shieldSlot;
+   ids[slot]=n;
+   const projected=calculate({...p.loadout,shields:ids},p.role);
+   return row('Kapazität','+'+fmt(a.capacity)+' SP')+row('Absorption',a.block+' %')+
+    row('Vollladung',secs(a.charge))+row('Gesamt · Platz '+(slot+1),swap(p.maxShield,Math.round(projected.shield*fleet.shield),' SP'));
+  };
   const info={
    laser:()=>row('Schaden · Takt',a.damage+' · '+secs(a.period))+row('Reichweite',a.range+' u')+
     row('Laser / Sek. · Platz '+(gunSlot+1),swap(dps(p.loadout.lasers,power),dps(next,power),''))+
     row('Treffer',a.bonus==='shield'?'+35 % gegen Schild':a.bonus==='hull'?'+35 % ohne Schild':a.range>=59?'Distanzfeuer':a.period<.5?'Schnellfeuer':'Standard'),
-   shield:()=>row('Schild',fmt(a.capacity)),
+   shield:shieldStats,
    repair:()=>row('Volle Reparatur',swap(repairBots[p.repairTier].seconds,repairBots[n].seconds,' s'))+
     row('Nach Treffer',secs(repairBots[n].delay))+row('Einsatz','Im Stand · Taste 3'),
    drive:()=>row('Antrieb',n+' / 10')+row('Tempo · '+h.name.split(' ')[0],swap(velocity(h,p.drives,fleet),velocity(h,n,fleet),' u/s'))+
     row('Beschleunigung',engineFor(n).accel+' u/s²')+row('Schub [Shift]',engineFor(n).boost?Math.round(velocity(h,n,fleet)*1.55)+' u/s · '+secs(engineFor(n).boost):'Ab Antrieb 4'),
-   drone:()=>row('Typ',roles[n][1])+row('Bonus',roles[n][2])+row('Beim Kauf','Sofort aktiv'),
-   wing:()=>row('Verband',n+' Drohnen')+row('Grundschaden',n*6)
+   drone:()=>profile(n,p.wing)+row('Beim Kauf','Sofort aktiv'),
+   wing:()=>row('Verband',n+' Drohnen')+(p.role>=0?profile(p.role,n):row('Pro Typ','Ein Modell aktiv'))
   };
   return grid(
    '<div class="subnav">'+tabs.map(([k,j])=>btn(k,()=>{item=j;render()},'ice',false,product(j,p,cargo).category===category)).join('')+'</div>',
    '<div class="weapons cat-'+category+'">'+offers.map(([t,index],i)=>{
     const o=product(i,p,cargo);
     if(o.category!==category)return '';
-    const equipped=t==='drive'?p.drives===index:t==='repair'?p.repairTier===index:t==='laser'?p.loadout.lasers.includes(index):false;
+    const equipped=t==='drive'?p.drives===index:t==='repair'?p.repairTier===index:t==='laser'?p.loadout.lasers.includes(index):t==='shield'?p.loadout.shields.includes(index):t==='wing'?p.wing===index:t==='drone'&&p.role===index;
     const badge=equipped?'Aktiv':o.conditions.includes('Im Besitz')?'Inklusive':o.level>1?'Lv. '+o.level:'';
-    const metric=t==='drive'?velocity(h,index,fleet)+' u/s':t==='repair'?secs(repairBots[index].seconds):t==='laser'?dps([index],power)+'/s':'';
+    const metric=t==='drive'?velocity(h,index,fleet)+' u/s':t==='repair'?secs(repairBots[index].seconds):t==='laser'?dps([index],power)+'/s':t==='shield'?items.shield[index].capacity+' SP':t==='drone'?drones[index].job:'';
     return btn('<span>'+o.name+'</span>'+art(t,index)+'<small>'+cr(o.cost)+'</small><em>'+badge+'</em><i>'+metric+'</i>',()=>{item=i;render()},'tile'+(equipped?' installed':''),false,i===item,'title="'+o.name+' · Stufe '+o.level+'"');
    }).join('')+'</div>',
    rack(name,'<div class="preview">'+art(type,n)+'</div>'+(info[type]?.()??row('Menge',n))+row('Preis',cr(cost))+(a?.units?row(minerals[a.ore],a.units):'')+
     (['repair','drive'].includes(type)?'':row('Bestand',fmt(count)))+'<p>'+conditions.join(' · ')+'</p>'+
     '<div class="purchase">'+btn('Kaufen',()=>done(purchase(item,p,cargo,fit)),'ice',!!conditions.length)+
-    (type==='laser'&&count>p.loadout.lasers.filter(x=>x===n).length?
-     [0,1].map(j=>btn('Platz '+(j+1),()=>{slot=j;install('laser',n,j)},'ice',p.loadout.lasers[j]===n)).join(''):'')+'</div>')
+    (type==='drone'&&count&&p.role!==n?btn('Aktivieren',()=>{p.role=n;fit({...p.loadout,drones:p.wing});done(name+' aktiv')},'ice'):'')+
+    (a&&count>p.loadout[type+'s'].filter(x=>x===n).length?
+     [0,1].map(j=>btn('Platz '+(j+1),()=>{pick=[type,n];install(type,n,j)},'ice',p.loadout[type+'s'][j]===n)).join(''):'')+'</div>')
   );
  }
  function trade(){
@@ -241,7 +258,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function render(msg=''){
   gauges(p);actions=[];
   $('sectionName').textContent=areas[tab];
-  $('eqMessage').textContent=msg||({overview:'Aktives Schiff · '+repairBots[p.repairTier].name+' an Bord',fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Schiff + Lager · Verkaufspreis pro Stück · Veredelung nutzt die Fracht im Schiff',chart:'Sektor auswählen und Kurs setzen',outlet:'Laser und Schilde im Hangar einbauen. Drohnen, Antriebe und Roboter werden automatisch aktiviert.',drones:'Bau benötigt Material im Schiff'}[tab]);
+  $('eqMessage').textContent=msg||({overview:'Aktives Schiff · '+repairBots[p.repairTier].name+' an Bord',fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Schiff + Lager · Verkaufspreis pro Stück · Veredelung nutzt die Fracht im Schiff',chart:'Sektor auswählen und Kurs setzen',outlet:product(item,p,cargo).category==='shield'?'Zwei Generatoren teilen sich Absorption und Ladezeit im Mittel. Die Ladung beginnt 5 s nach dem letzten Treffer.':'Laser und Schilde im Hangar einbauen. Drohnen, Antriebe und Roboter werden automatisch aktiviert.',drones:'Ein Modell pro Verband · Die ersten drei Modelle kannst du auch aus Erz fertigen.'}[tab]);
   for(const b of quick.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   const area=tab==='outlet'?product(item,p,cargo).category:tab;
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===area));

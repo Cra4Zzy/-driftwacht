@@ -620,3 +620,83 @@ body:has(#equipment:not([hidden])) :is(#oreAim,#tractor){display:none}
 #afterburner{order:1;align-self:center;border:1px solid #82909b;border-radius:1px;min-width:16em;font:bold 10px Tahoma;letter-spacing:.04em;padding:.35em;background:var(--alloy);color:#e4faff;text-shadow:1px 1px #000}
 #afterburner:disabled{filter:none;opacity:.85}
 #afterburner.burning{color:#ffda8d;box-shadow:inset 0 0 8px #f88426}
+
+/* Sternwerft 0.9.6 — cast lettering, labelled instruments and backlit glass. */
+@font-face{font-family:Werft;src:url(assets/werft.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Barlow;src:url(assets/barlow.woff) format("woff");font-weight:700;font-display:swap}
+:root{--face:Werft,Barlow,Arial,sans-serif;--labels:Barlow,Arial,sans-serif}
+#bridge strong{font-size:0;align-self:stretch;width:94%;background:url(assets/insignia.svg) center/contain no-repeat;filter:drop-shadow(0 3px 1px #000)}
+#bridge .well,#bridge #stores{font:700 clamp(12px,1vw,15px)/1 var(--labels);letter-spacing:.04em;text-transform:uppercase;background:repeating-linear-gradient(#0001 0 1px,transparent 1px 3px),linear-gradient(112deg,#66708055,transparent 36%),linear-gradient(#151d26,#354657 17%,#1d262e 60%,#25313d)}
+#bridge #stores{font-size:clamp(11px,.94vw,14px)}
+#bridge #pilotName,#bridge #wallet{color:#ffdc94}
+#bridge .well:first-child i{bottom:4%}
+#bridge .well:last-child span{padding-bottom:5px}
+#equipment{font-family:Arial,sans-serif;--surface:repeating-linear-gradient(130deg,#ffffff06 0 1px,transparent 1px 4px),linear-gradient(120deg,#303336,#17191c 62%,#24272c)}
+#equipment .console{width:min(87em,97vw);height:min(52em,calc(99vh - var(--top)));grid-template-columns:16em minmax(0,1fr);grid-template-rows:5.35em 3.45em minmax(0,1fr) 2em;gap:5px}
+#dockNav{background:#13151a url(assets/port-panel.jpg) center/100% 100% no-repeat;justify-content:center;gap:1.04%;padding:0}
+#dockNav:before{display:block;position:absolute;inset:1.4% auto auto 10%;height:4.7%;width:80%;background:url(assets/insignia.svg) center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 2px 1px #000)}
+#equipment #dockNav .tab{
+ height:6.14%;width:62%;margin-left:9%;font:700 1.12em/1 var(--labels);letter-spacing:.047em;text-transform:uppercase;
+ color:#f2f4f6;padding:0 4%;gap:8%;border-radius:4px;
+ background:linear-gradient(95deg,#0005,transparent 12%,#ffffff15 36%,transparent 73%,#0007),linear-gradient(#92979b,#55595c 8%,#37393e 46%,#212327 53%,#282a2d 80%,#101214 95%,#353738);
+ border-color:#08090b;box-shadow:0 1px 1px #767b80,inset 0 1px 1px #ccd0d1,0 -2px 4px #000
+}
+#equipment #dockNav .tab:before{flex:none;width:8px;height:9px;background:radial-gradient(#ffebae 12%,#fbad3d 39%,transparent 65%) 0 0/4px 4.5px;filter:drop-shadow(0 0 3px #ff8c17);box-shadow:none}
+#equipment #dockNav .tab[aria-pressed=true]{background:linear-gradient(#fdfbf1,#a8bcc8 14%,#6e808a 49%,#47525e 53%,#29353e);color:white;text-shadow:0 1px 3px #000;border-color:#ffc472;box-shadow:0 0 9px #f6b85b80,inset 0 1px 2px white}
+#equipment #dockNav .tab[aria-pressed=true]:before{background:#fffad2;box-shadow:0 0 8px 3px #ffb124}
+#equipment #dockTools button,#equipment #equipClose{
+ font:700 1.1em/1 var(--labels);letter-spacing:.07em;color:#091016;
+ background:linear-gradient(120deg,#ffffffaa,transparent 17% 48%,#ffffff4d 57%,transparent 70%),linear-gradient(#fff,#e5f3fc 6%,#96abbc 15%,#ddf0ff 61%,#e0f6ff 67%,#9fbfd2 90%,#597389);
+ border:1px solid #d5e0e5;text-transform:uppercase
+}
+#dockTools svg{height:2.33em;width:2.6em;stroke-width:2px;filter:drop-shadow(1px 1px 0 #fff)}
+#equipment #dockTools svg path{stroke-width:2.6px}
+#equipment #dockTools button[aria-pressed=true],#equipment #equipClose:enabled{background:linear-gradient(118deg,transparent 23%,#fff5 33%,transparent 48%),linear-gradient(#fff9ce,#c58b3d 13%,#efc27f 36%,#ffe8b9 69%,#ac7431 96%,#634728);border-color:#f3ddae}
+#equipment #equipClose{min-height:1.85em;padding:.35em 1.2em;letter-spacing:.04em}
+#dockTop{background:var(--alloy);grid-template-columns:10em auto 1fr auto}
+#dockName,#equipment .dockBadge,#equipment #sectionName{font:700 1.16em/1 var(--labels);letter-spacing:.085em;text-transform:uppercase}
+#equipment .dockBadge{padding-left:1em}
+#equipment #sectionName{font-family:var(--face);font-size:.92em;letter-spacing:.025em}
+#equipment .ice,#equipment .subnav .ice,#equipment .mount,#equipment .rack h4,#equipment .fleet-heading,.statusline{font:700 1.08em/1.1 var(--labels);letter-spacing:.03em}
+#equipment .subnav{padding:.23em;gap:.32em;background:#0c0e12}
+#equipment .subnav .ice{min-height:2em;padding:.24em;min-width:0;background:var(--slate);border-color:#555a60;color:#e3e5e8}
+#equipment .subnav .ice[aria-pressed=true]{background:linear-gradient(#765729,#442a0e 9%,#191412 87%,#60431b);color:#ffd27b;border-color:#bd9049}
+#equipment .rack h3,#equipment .berthView h2,#alliance .chooser h1{font-family:var(--face);font-style:normal;text-transform:uppercase;letter-spacing:.025em}
+#equipment .rack h3{margin:-.56em -.56em .48em;font-size:1.14em;height:2.3em;background:linear-gradient(#696f75,#383e45 10%,#20242a 49%,#111519 51%,#2d3237 96%,#565c62);color:#f4f5f6}
+#equipment .rack h3:before{width:.3em;height:.84em;background:#fff0b0;box-shadow:0 0 6px #ff9a22;border:0}
+#equipment .outlet .rack .preview,#equipment .drones .showcase,#equipment .fleet .preview,#equipment .craft .preview{background:#131e2c url(assets/projection.svg) center/100% 100% no-repeat;box-shadow:inset 0 0 1em #020407,inset 0 0 0 2px #121822,0 1px 0 #aaa;border:1px solid #8a969e}
+#equipment .outlet .preview{margin-bottom:.58em}
+#equipment .preview img,#equipment .showcase img{width:93%;height:93%;filter:drop-shadow(.45em .88em .46em #030508b5)}
+#equipment .outlet .rack .line,#equipment .drones .rack .line{font:700 1.1em/1 var(--labels);letter-spacing:.025em;min-height:1.72em;background:#131518e6;border-color:#404347;padding:.26em .5em}
+#equipment .line b{font-weight:700}
+#equipment .outlet .rack p:not(:empty){background:linear-gradient(115deg,#ffd69d,#cf995e);font:700 1.1em/1.15 var(--labels);letter-spacing:.012em;color:#261c12;text-shadow:0 1px #fff5;border:2px ridge #a09177;box-shadow:inset 0 0 .45em #62431a9e;padding:.54em .6em;margin:.45em 0}
+#equipment .weapons:is(.cat-drone,.cat-shield,.cat-laser,.cat-repair),#equipment .robots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:.38em;padding:.32em;background:#0a0c0e}
+#equipment .weapons.cat-wing{grid-template-rows:repeat(2,minmax(0,1fr))}
+#equipment .weapons .tile,#equipment .robots .tile{background:radial-gradient(ellipse at 48% 60%,#67707c80,#1f222759 67%,#090a0d99),var(--surface);box-shadow:inset 0 0 0 1px #090a0b;border-color:#676c71}
+#equipment .weapons .tile[aria-pressed=true],#equipment .robots .tile[aria-pressed=true]{background:radial-gradient(ellipse,#97815c,#554536 43%,#161413 84%);border-color:#ffc048}
+#equipment .weapons .tile>span,#equipment .robots .tile>span,#equipment .chooserList .tile>span{font:700 1.09em/1 var(--labels);letter-spacing:.055em;text-transform:uppercase;padding:.2em 0;background:linear-gradient(#44494e,#1b1e23 80%);text-shadow:0 1px 2px #000}
+#equipment .weapons .tile>small,#equipment .robots .tile>small{font:700 1em/1 var(--labels);letter-spacing:.035em;padding:.21em 0}
+#equipment .weapons .tile>i,#equipment .weapons .tile>em{font:700 .94em/1 var(--labels);background:#080b0fba;letter-spacing:.02em;pointer-events:none}
+#equipment .weapons .tile>i{bottom:1.55em}#equipment .weapons .tile>em{top:1.66em}
+#equipment .robots .tile>img{transform:scale(.98)}
+#equipment .drones{grid-template-columns:32fr 39fr 29fr}
+#equipment .drones .caption{width:100%;font:700 1.1em/1.25 var(--face);padding:.66em;color:#fff4d8}
+#equipment .caption small{font:700 1em var(--labels);letter-spacing:.1em;color:#c4dfef}
+#equipment .drones .detail{font:700 1.04em/1.1 var(--labels)}
+#equipment .drones .detail .ice{min-width:0;padding:.3em 1.1em;min-height:2em}
+#equipment .slots .mount{font-size:1em;min-height:3.54em;margin-bottom:.3em}
+#equipment .slots .mount img,#equipment .slots .mount i{height:3.08em}
+#equipment .mount small{font-size:.87em;margin-bottom:.19em}
+#equipment .statusline{font-size:.96em}
+.hud-title,.hud-title span,#sectorname,#sectorXY,#targetstats,#combatlog,#receipt,#serviceTime{font-family:var(--labels);letter-spacing:.035em}
+@media(max-width:1000px){
+ #equipment .console{grid-template-columns:13em minmax(0,1fr)}
+ #equipment #dockNav .tab{font-size:.97em}
+ #equipment #dockTools button{font-size:1em}
+ #equipment .rack h3{font-size:.99em}
+ #equipment .weapons .tile>span,#equipment .robots .tile>span{font-size:1em}
+}
+@media(max-height:700px){
+ #equipment .console{grid-template-rows:4.8em 3em minmax(0,1fr) 2em}
+ #equipment .subnav .ice{min-height:1.7em}
+}

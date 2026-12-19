@@ -1,11 +1,11 @@
 import {rank,minerals} from './progression.js';
-import {items,repairBots,roles,drives} from './equipment.js';
+import {items,repairBots,drones,drives} from './equipment.js';
 import {stock} from './hangar.js';
 
 export const offers=[
  ...items.laser.map((a,i)=>['laser',i,a.price,a.level]).sort((a,b)=>a[3]-b[3]),
- ['shield',1,1800],['shield',2,16800],['ammo',500,180],['rockets',20,360,3],
- ['drone',0,2600,3],['drone',1,3300,4],['drone',2,6400,7],
+ ...items.shield.map((a,i)=>['shield',i,a.price,a.level]).sort((a,b)=>a[3]-b[3]),['ammo',500,180],['rockets',20,360,3],
+ ...drones.map(({price,level},i)=>['drone',i,price,level]),
  ...repairBots.map(({level,price},i)=>['repair',i,price,level]),
  ...drives.map(({level,price,stage})=>['drive',stage,price,level]),
  ['wing',2,7800,8],['wing',4,34000,18],['wing',6,146000,30],['wing',8,580000,42]
@@ -14,9 +14,9 @@ export const offerId=(type,n)=>offers.findIndex(([t,i])=>t===type&&(n==null||n==
 export function product(index,player,cargo){
  const [type,n,cost,gate]=offers[index];
  const item=items[type]?.[n],level=gate??item?.level??1;
- const name=item?.name??({ammo:'Laserzellen',rockets:'Raketen',drone:roles[n]?.[0],repair:repairBots[n]?.name,
+ const name=item?.name??({ammo:'Laserzellen',rockets:'Raketen',drone:drones[n]?.name,repair:repairBots[n]?.name,
    drive:drives[n-2]?.name,wing:'Verband × '+n})[type];
- const category=['ammo','rockets'].includes(type)?'supply':type==='wing'?'drone':type;
+ const category=['ammo','rockets'].includes(type)?'supply':type;
  const conditions=[];
  const count=item?stock[type][n]:type==='drone'?+player.bots.includes(n):type==='repair'?+(player.repairTier>=n):
   type==='drive'?player.drives:player[type];

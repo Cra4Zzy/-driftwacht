@@ -5,7 +5,7 @@ assets={str(p.relative_to('assets').as_posix()):data(p.read_bytes(),mimetypes.gu
 html=P('index.html').read_text()
 css=P('style.css').read_text()
 for k,v in assets.items():css=css.replace('assets/'+k,v)
-html=html.replace('<link rel="stylesheet" href="style.css?v=095">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="style.css?v=096">','<style>'+css+'</style>')
 for name in ['babylon','loaders']:
  js=P('vendor/'+name+'.js').read_text()
  html=html.replace('<script src="vendor/'+name+'.js"></script>','<script>'+js.replace('</script','<\\/script')+'\n</script>')
@@ -13,7 +13,7 @@ imports={}
 for p in P('.').glob('*.js'):
  s=p.read_text()
  s=re.sub(r"""new URL\(['"]\./assets/(.*?)['"],import.meta.url\)""",r"window.pack['\1']",s)
- s=s.replace("await fetch('./assets/catalog.json?v=095').then(r=>r.json())",P('assets/catalog.json').read_text())
+ s=s.replace("await fetch('./assets/catalog.json?v=096').then(r=>r.json())",P('assets/catalog.json').read_text())
  s=s.replace("'./assets/',id+'.glb?v=092',scene,undefined,'.glb'","'',window.pack[id+'.glb'],scene,undefined,'.glb'")
  s=s.replace('assets/backgrounds/${i===0?"orion":i===1?"crimson":"viridian"}.webp','${window.pack["backgrounds/"+["orion","crimson","viridian"][i]+".webp"]}')
  s=s.replace("'assets/'+t+i+'.png'","window.pack[t+i+'.png']")
@@ -24,4 +24,4 @@ for p in P('.').glob('*.js'):
  s=s.replace("from './","from 'game-")
  imports['game-'+p.name]=data(s.encode(),'text/javascript')
 html=html[:html.index('<script type="importmap"')]+ '<script>window.pack='+json.dumps(assets)+'</script><script type="importmap">'+json.dumps(dict(imports=imports))+'</script><script type="module">import "game-main.js";</script></body></html>'
-P('Space-Engine-095.html').write_text(html+'\n<!-- Babylon.js\n'+P('vendor/LICENSE.txt').read_text()+'-->')
+P('Space-Engine-096.html').write_text(html+'\n<!-- Babylon.js\n'+P('vendor/LICENSE.txt').read_text()+'-->')

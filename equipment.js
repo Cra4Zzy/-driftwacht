@@ -12,7 +12,13 @@ export const items={laser:[
  {name:'Sturmkranz',damage:113,period:.44,range:42,tint:'#77baff',price:234000,level:37,bonus:'shield'},
  {name:'Lanzenpaar',damage:317,period:1.08,range:76,tint:'#ff3636',price:572000,level:43,bonus:'hull',ore:2,units:9},
  {name:'Sonnenkern',damage:188,period:.48,range:54,tint:'#ffcf52',price:1150000,level:50,ore:6,units:12}],
- shield:[{name:'Aegis S1',capacity:100},{name:'Aegis S2',capacity:235,level:4},{name:'Titan S3',capacity:490,level:15}]};
+ shield:[
+  ['Aegis S1',100,1,680,80,18],['Aegis S2',235,4,1800,80,18],['Titan S3',490,15,16800,85,21],
+  ['Relais',290,8,5600,78,12],['Bollwerk',395,11,10100,87,23],
+  ['Flux',545,20,33800,81,11],['Festung',775,26,80500,89,22],
+  ['Gezeiten',840,32,158000,84,10],['Zitadelle',1110,40,399000,92,19],
+  ['Aurora',1280,48,965000,90,12]
+ ].map(([name,capacity,level,price,block,charge])=>({name,capacity,level,price,block,charge}))};
 export const formations=['Ring','Pfeil','Eskorte'];
 export const repairBots=[
  ['Niet',1,60,5,0],['Lot',4,36,5,1850],['Kobalt',8,30,4.5,5200],['Klammer',11,25,4,9600],
@@ -32,12 +38,42 @@ export function pulseDamage(gun,shield,power,random=Math.random){
  const bonus=gun.bonus===(shield>0?'shield':'hull')?1.35:1;
  return shot(Math.round(gun.damage*power*bonus),random);
 }
-export const roles=[['Meißel','Bergbau','2 statt 1 Einheit je Fund'],['Sieb','Sammlung','Doppelte Sammelreichweite'],['Spektral','Aufklärung','+50 % EP für Bergung']];
+// One active chassis per wing. Support perks do not multiply by wing size.
+export const drones=[
+ ['Meißel','Bergbau',3,2600,{perk:'Jeder 5. Fund +1 Erz'}],
+ ['Sieb','Bergung',4,3300,{perk:'Sammelradius 10 u'}],
+ ['Spektral','Scanner',7,6400,{perk:'+3 % Bergungs-EP'}],
+ ['Schildkröte','Panzerung',9,8600,{hp:36}],
+ ['Wespe','Abfangjäger',12,13200,{shot:5,period:1.2,range:42}],
+ ['Nimbus','Projektor',16,22800,{sp:65}],
+ ['Falkenauge','Distanzjäger',20,42000,{shot:15,period:1.6,range:72}],
+ ['Gürteltier','Panzerung',25,75500,{hp:125,sp:54}],
+ ['Hornisse','Sturmjäger',30,136000,{shot:11,period:.7,range:38}],
+ ['Klinge','Begleitjäger',36,268000,{shot:18,period:1,range:56,hp:64}],
+ ['Halo','Projektor',42,510000,{sp:255,hp:80}],
+ ['Chimäre','Schwerer Jäger',49,1040000,{shot:34,period:1.15,range:62,sp:110}]
+].map(([name,job,level,price,stats])=>({name,job,level,price,...stats}));
+export function wingStats(role,count,formation){
+ const d=count&&drones[role]||{};
+ const scale=1+Math.max(0,count-1)*.15;
+ return {hp:Math.round((d.hp||0)*scale),sp:Math.round((d.sp||0)*scale),
+  droneDamage:Math.round((d.shot||0)*count*(formation===1?1.25:1)),period:d.period,range:d.range};
+}
+export function salvageReward(p,space){
+ if(p.role===0)p.harvest=((p.harvest||0)+1)%5;
+ const amount=Math.min(space,p.role===0&&!p.harvest?2:1);
+ const cents=(p.epCarry||0)+(p.role===2?72*amount:0);
+ p.epCarry=cents%100;
+ return {amount,xp:amount*24+Math.floor(cents/100)};
+}
 export const velocity=(h,drives,fleet)=>Math.round(h.tempo*engineFor(drives).speed*fleet.speed/24);
-export function calculate(loadout){
- return {damage:loadout.lasers.reduce((s,i)=>s+(items.laser[i]?.damage||0),0),
-  shield:loadout.shields.reduce((s,i)=>s+(items.shield[i]?.capacity||0),0),
-  droneDamage:loadout.drones*6*(loadout.formation===1?1.25:1),absorb:loadout.drones&&loadout.formation===2?.9:.8};
+export function calculate(loadout,role=-1){
+ const wing=wingStats(role,loadout.drones,loadout.formation);
+ const shields=loadout.shields.map(i=>items.shield[i]).filter(Boolean);
+ const avg=k=>shields.reduce((s,i)=>s+i[k],0)/shields.length;
+ return {...wing,damage:loadout.lasers.reduce((s,i)=>s+(items.laser[i]?.damage||0),0),
+  shield:shields.reduce((s,i)=>s+i.capacity,wing.sp),charge:avg('charge'),
+  absorb:Math.min(.96,(avg('block')+(loadout.drones&&loadout.formation===2?5:0))/100)};
 }
 export function shot(damage,random=Math.random){
  const spread=Math.round(damage/3);

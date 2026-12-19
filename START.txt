@@ -1,4 +1,4 @@
-DRIFTWACHT 0.9.5 · D-09
+DRIFTWACHT 0.9.6 · D-09
 
 Windows mit Python 3
 START.bat doppelklicken. Der Browser öffnet sich automatisch.

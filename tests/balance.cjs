@@ -44,3 +44,22 @@ for(const engine of drives.slice(1)){
 }
 purchase(offerId('repair',11),p,[]);assert.equal(p.repairTier,11);
 console.log('PASS 12 laser types, bonus damage, 12 repair bots, 9 drive stages');
+const {wingStats,drones,calculate,salvageReward}=require('../equipment.js');
+assert.equal(drones.length,12);assert.equal(items.shield.length,10);
+for(let id=0;id<12;id++){
+ const pilot={...p,xp:thresholds[drones[id].level-1]-1};
+ assert(product(offerId('drone',id),pilot,[]).conditions.includes('Ab Stufe '+drones[id].level));
+}
+const miner={role:0},scanner={role:2};
+let sum=0;
+for(let i=1;i<=100;i++){
+ assert.equal(salvageReward(miner,10).amount,i%5===0?2:1);
+ sum+=salvageReward(scanner,1).xp;
+}
+assert.equal(sum,2472);assert.equal(scanner.epCarry,0);
+for(let i=0;i<4;i++)assert.equal(wingStats(i,8,1).droneDamage,0);
+assert.equal(wingStats(4,2,0).droneDamage,10);
+const mixed=calculate({shields:[1,3],lasers:[0,-1],drones:2,formation:0},5);
+assert.equal(mixed.charge,15);assert.equal(mixed.shield,600);assert.equal(mixed.absorb,.79);
+assert.equal(calculate({shields:[8,8],lasers:[],drones:8,formation:2},10).absorb,.96);
+console.log('PASS 12 chassis, mining yields, XP carry, rank gates and 10 shield models');

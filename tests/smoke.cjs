@@ -148,6 +148,20 @@ async function run(){
  press(/Nadel/);press(/Kaufen & wählen/);assert.equal(p.ship,'nadel');
  await Promise.all(models);
  p.credits=5000000;p.xp=thresholds[49];
+ const hp0=p.maxHP,sp0=p.maxShield;p.hp=hp0/2;p.shield=sp0/2;
+ show('outlet');press(/>Drohnen</);press(/>Schildkröte</);press(/Kaufen/);
+ assert.equal(p.maxHP,hp0+36);assert.equal(p.hp,p.maxHP/2);
+ press(/>Nimbus</);press(/Kaufen/);assert.equal(p.maxHP,hp0);assert(p.maxShield>sp0);assert.equal(p.shield,p.maxShield/2);
+ press(/>Wespe</);press(/Kaufen/);assert.equal(p.maxShield,sp0);
+ press(/>Verband</);press(/>Verband × 2</);press(/Kaufen/);assert.equal(p.stats.droneDamage,10);
+ press(/>Schilde</);press(/>Relais</);press(/Kaufen/);press(/>Platz 2</);
+ assert.deepEqual(p.loadout.shields,[0,3]);assert.equal(p.stats.charge,15);
+ assert.equal(p.shield,p.maxShield/2);
+ show('drones');press(/>Einlagern</);assert.equal(p.stats.droneDamage,0);press(/>Aktivieren</);
+ assert.equal(p.role,4);assert.equal(JSON.parse(memory.get('space-engine-v06')).role,4);
+ assert.equal(app.scene.meshes.filter(m=>m.name==='flight4').length,2);
+ console.log('PASS drone purchase, formation size, deployment, fractional HP and shield swap');
+
  for(const id of ['spectre','leviathan','manta','ragnar','nadel']){
   show('fleet');press(new RegExp('assets/'+id+'[.]png'));press(/Kaufen & wählen|Auswählen/);
   await Promise.all(models);assert.equal(p.ship,id);assert.equal($('error').textContent,'');assert.equal(app.imported.name,'__root__');
@@ -176,6 +190,12 @@ async function run(){
  app.fireLasers(.04);assert.equal(p.ammo,ammo-1);
  elite.root.position.set(29,0,0);app.fireLasers(.04);assert.equal(p.ammo,ammo-2);
  app.fireLasers(.34);assert.equal(p.ammo,ammo-3);
+ app.enter(0);for(let i=0;i<32;i++)app.worldTick(.04);app.laserCD.fill(1);const npc=app.npcs[0];npc.root.position.copyFrom(app.ship.position);npc.root.position.x+=40;
+ app.choose(npc);app.toggleLaser();
+ const total=npc.hp+npc.shield;
+ app.worldTick(.04);
+ assert.equal(npc.hp+npc.shield,total-10);
+ console.log('PASS combat drone salvo');
  console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');
  console.log('PASS 7 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
 }

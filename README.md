@@ -1,4 +1,4 @@
-# Driftwacht 0.9.5 · Sternwerft
+# Driftwacht 0.9.6 · Sternwerft
 
 Lokales 2.5D-Spiel mit Babylon.js und orthografischer Kamera. Das Spiel startet direkt aus dem Hauptverzeichnis dieses Branches.
 
@@ -48,7 +48,9 @@ Ein Vorbeiflug sammelt nichts ein. Ein Klick genügt zum Anflug und zur Bergung 
 - **Vantar** startet in Crimson Expanse und erzielt 10 % mehr beim Verkauf, abgerundet auf ganze Credits pro Stück. **Aegis** startet in Orion Frontier mit 15 % mehr Schild. **Nexus** startet in Viridian Rift mit 10 % mehr Tempo. Die bisherigen drei Fraktionsplätze werden in dieser Reihenfolge übernommen.
 - **Ausrüstung** zeigt die verbauten Module und den freien Bestand. Platz wählen und ein freies Modul anklicken oder direkt auf den Platz ziehen. Mit Taste 3 beginnt die Reparatur im Stand je nach Roboter 1,5 bis 5 Sekunden nach dem letzten Treffer. Das Schild regeneriert sich automatisch. Änderungen werden sofort gespeichert. Ältere Ausrüstungen mit zwei Schildmodulen und größeren Drohnenverbänden bleiben erhalten.
 - **Handel** kauft in den Laderaum und verkauft zuerst vom Schiff, dann aus dem Stationslager. Das Lager fasst 180 Stück. Baupläne, Raffinerie und Waffenhandel greifen auf das Schiff zu. Die ersten vier Materialplätze heißen jetzt Platin, Gold, Iridium und Schrott. Mengen werden beim Umstieg übernommen.
-- **Drohnen** lassen sich kaufen oder aus 6 Schrott und 3 Iridium fertigen. Meißel erhöht die Fundmenge, Sieb verdoppelt den Sammelradius und Spektral erhöht die Erfahrung durch Bergung.
+- **Drohnen** gibt es in zwölf Ausführungen. Die ersten drei kann man ab ihrer jeweiligen Stufe aus 6 Schrott und 3 Iridium fertigen. Meißel bringt bei jedem fünften Fund ein zusätzliches Erz, falls Platz ist. Sieb verdoppelt den Sammelradius. Spektral gibt 3 % mehr Bergungs-EP, Bruchteile werden gespeichert.
+- **Verband** erweitert das aktive Modell auf bis zu acht Einheiten. Ab Stufe 12 gibt es mit der Wespe den ersten Jäger. Bewaffnete Modelle feuern mit dem Laserbefehl auf dasselbe Ziel innerhalb ihrer eigenen Reichweite, solange Laserzellen vorhanden sind. Support-Effekte gelten einmal pro Verband. Hüllen- und Schildboni steigen pro zusätzlicher Einheit um 15 % ihres Grundwerts. Die Pfeilformation gibt 25 % mehr Drohnenschaden, Eskorte fünf Prozentpunkte mehr Absorption bis maximal 96 %.
+- **Schilde** lassen sich im Shop direkt auf zwei Plätze einbauen. Kapazitäten addieren sich. Bei zwei Generatoren gilt der Durchschnitt der Absorptionswerte und der Ladezeiten. Fünf Sekunden nach dem letzten Treffer beginnt die Regeneration. Beim Wechsel von Schiff, Schild oder Drohne bleibt der prozentuale Zustand erhalten.
 - **Waffen** umfasst zwölf Lasermodelle. Beide Plätze feuern unabhängig und verbrauchen je eine Zelle pro Schuss. Die Schadensrate im Shop gilt ohne situative Boni. Spalter und Sturmkranz treffen geschützte Ziele mit 35 % Zusatzschaden, das Lanzenpaar trifft ungeschützte Ziele mit 35 % Zusatzschaden. Korona benötigt Stufe 12 und 6 Schrott, Polarlicht Stufe 20 und 10 Glazion, Umbra Stufe 32 und 5 Sternlegierungen.
 - **Karte** zeigt die drei spielbaren Sektoren. Ein Kurs führt zum passenden Sprungportal oder im eigenen Sektor zur Station. Ein neuer Flugklick bricht den Kurs ab.
 
@@ -78,3 +80,7 @@ node tests/balance.cjs
 ```
 
 Sie verwenden Babylons NullEngine und den glTF-Importer mit einem vereinfachten DOM. Layout, Beleuchtung und WebGL-Ausgabe müssen im Browser beurteilt werden.
+
+## Werkstattgrafiken
+
+Nach dem Grundkatalog erzeugt `blender -b -P build-escorts.py` die Studio- und Flugansichten der Drohnen und die Schildgeneratoren. `blender -b -P build-panel.py` rendert die Seitenkonsole. `python build-type.py` baut mit FontTools die Werft-Versalien und den Schriftzug. Barlow Condensed Bold ist lokal eingebunden, Lizenz in `assets/Barlow-OFL.txt`.

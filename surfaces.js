@@ -7,6 +7,7 @@ const shapes={
  debris:[3,1124,508,72,94],rock:[2,1544,148,94,88],fire:[3,1142,404,194,122]
 };
 for(let i=0;i<7;i++)shapes['ore'+i]=['ore'+i,0,0,520,346];
+for(let i=0;i<12;i++)shapes['flight'+i]=['flight'+i,0,0,192,128];
 export function surface(scene,key,size,root,replace=null){
  const B=globalThis.BABYLON;
  if(!cache.has(scene))cache.set(scene,new Map());

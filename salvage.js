@@ -1,3 +1,4 @@
+import {salvageReward} from './equipment.js';
 import {minerals as names} from './progression.js';
 import {surface} from './surfaces.js';
 export const values=[65,90,420,120,165,215,840];
@@ -152,8 +153,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
    d.root.rotation.y=t*3.4;
    return;
   }
-  const d=active,i=d.i,amount=Math.min(player.role===0?2:1,cap-total());
-  const xp=amount*(player.role===2?36:24);
+  const d=active,i=d.i,{amount,xp}=salvageReward(player,cap-total());
   cargo[i]+=amount;player.xp+=xp;
   if(d.vein)reserve.set(d.vein.key,d.vein.ready=time+90);
   cancel();remove(d);persist();
