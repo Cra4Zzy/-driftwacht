@@ -1,3 +1,4 @@
+import {required} from './galaxy.js';
 import {rank} from './progression.js';
 export const boosts={
  laser:{title:'Laser',ore:2,bonus:20},
@@ -18,7 +19,7 @@ export function activate(p,cargo,k){
 export function factor(p,k){
  return p.boosts?.[k]>0?1+boosts[k].bonus/100:1;
 }
-export function gateLevel(home,to){return [1,3,7][(to-home+3)%3]}
+export function gateLevel(home,to){return required(home,to)}
 export function accessible(player,home,to){
  return rank(player.xp).level>=gateLevel(home,to);
 }

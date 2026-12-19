@@ -779,3 +779,20 @@ body #hudnav{top:var(--top);gap:.38vw;left:1vw;background:none;box-shadow:none;b
 #equipment .slotTabs [aria-pressed=true]{border-color:#ffcc77;color:#ffdb93}
 #equipment .sockets img{height:2em;width:3em;object-fit:contain}
 #equipment :is(.infusion,.sockets)>.ice{width:100%;min-height:2.4em;font-size:.95em}
+.orbitSky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.86;pointer-events:none}
+#equipment .gated{filter:grayscale(1);opacity:.59}
+#equipment .gated:hover,#equipment .gated[aria-pressed=true]{opacity:.89}
+.starLanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em;overflow:auto;min-height:0;padding:.6em}
+.starLanes section{display:grid;grid-template-rows:2em repeat(7,minmax(3.35em,1fr));gap:.52em}
+.starLanes h4,.atlasDetail h4{margin:.35em 0;color:#e8c994;text-transform:uppercase;text-align:center}
+#equipment .starNode{display:flex;position:relative;align-items:center;justify-content:space-between;overflow:hidden;padding:.45em;background:#03090f;border:1px solid #536470;color:#fff;text-shadow:0 1px 3px black;isolation:isolate}
+.starNode div{position:absolute;inset:0;z-index:-1;opacity:.62}
+.starNode img,.atlasDetail img{width:100%;height:100%;object-fit:cover}
+.atlasDetail img{height:6em}
+.starNode small{color:#ffdc95}
+#equipment .starNode.here{border-color:#65ffe1}
+#equipment .starNode[aria-pressed=true]{border-color:#ffd180;box-shadow:inset 0 0 12px #f6bf5866}
+@media(max-width:800px){.starLanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#listen{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin:6px 0}
+#listen button{padding:6px;text-align:left}
+#soundStatus{display:block;color:#ffdc95;margin-bottom:6px}

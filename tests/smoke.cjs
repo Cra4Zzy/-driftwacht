@@ -39,6 +39,7 @@ const body=new Elem();
 body.innerHTML=fs.readFileSync('index.html','utf8');
 $('equipment').hidden=true;
 const classes={ship:new Elem(),radar:new Elem(),actions:new Elem()};
+const played=new Set();
 const memory=new Map();
 if(process.argv.includes('--legacy')){
  memory.set('space-engine-v06',JSON.stringify({ship:'vanguard',repairTier:3,dockGrant:true,credits:4205,xp:784,cargo:[2,3,4],loadout:{lasers:[0,1],shields:[0,0],drones:4,formation:1}}));
@@ -47,12 +48,12 @@ if(process.argv.includes('--legacy')){
 Object.assign(global,{window:global,document:{body,documentElement:new Elem(),createElement:()=>new Elem(),getElementById:$,querySelector:k=>k.startsWith('.')?classes[k.slice(1)]:$(k.slice(1)),addEventListener(){}},
  innerHeight:900,innerWidth:1440,addEventListener(){},setInterval(){},
  localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v))},
- Audio:class{play(){return Promise.resolve()}}, Image:class{set src(key){assert(fs.existsSync(key.split('?')[0]),key);queueMicrotask(()=>this.onload?.())}},
+ Audio:class{constructor(src){this.src=src}play(){assert(fs.existsSync(this.src));played.add(this.src.pathname.split("/").pop());return Promise.resolve()}}, Image:class{set src(key){assert(fs.existsSync(key.split('?')[0]),key);queueMicrotask(()=>this.onload?.())}},
  fetch:async path=>({json:()=>JSON.parse(fs.readFileSync(path.split('?')[0]))})});
 const base=require('node:url').pathToFileURL(process.cwd()+'/').href;
 const source=fs.readFileSync('main.js','utf8').replaceAll("from './","from '"+base)
  .replace('new B.Engine(canvas,true,{alpha:true,stencil:true},true)','globalThis.testEngine')
- +'\nexport {glow,imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles,worldClick,screen,boost,boostLeft,speed,destination,fireLasers,laserCD,stopMining,hitPlayer,repair,repairTick,loadout,stock};';
+ +'\nexport {selected,glow,imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles,worldClick,screen,boost,boostLeft,speed,destination,fireLasers,laserCD,stopMining,hitPlayer,repair,repairTick,loadout,stock};';
 async function run(){
  const app=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const {player:p,refinery:r,show}=app;
@@ -76,13 +77,22 @@ async function run(){
  frame();
  const point=(x,z)=>new B.Vector3(x,0,z);
  const {oreField,blocks,dockPoint,onRadar}=require('../space.js');
- const {sectors}=require('../assets/catalog.json');
- const sites=oreField(0,sectors[0],[0,3,4]);
+ const {galaxy:sectors,course,required}=require('../galaxy.js');
+ assert.equal(sectors.length,25);
+ const sites=oreField(0,sectors[0],sectors[0].ores);
  const [x,z]=sites.find(([x,z,i])=>i===0&&Math.hypot(x,z)<200);
  const at=point(x,z),near=point(x+1,z);
  for(const [i,s] of sectors.entries()){
-  assert.equal(oreField(i,s,[0,3,4]).length,[54,373,722][i]);
-  assert(oreField(i,s,[0,3,4]).every(([x,z])=>blocks({x,z},dockPoint,s)>1));
+  const field=oreField(i,s,s.ores);
+  assert(field.length>=54&&field.every(t=>t[2]!==3&&s.ores.includes(t[2])));
+  if(i<3)assert(field.every(t=>t[2]===0));
+  for(const n of s.links)assert(sectors[n].links.includes(i));
+  for(let home=0;home<3;home++){
+   const level=required(home,i);
+   assert(course(home,i,home,level));
+   if(level>1)assert.equal(course(home,i,home,level-1),null);
+  }
+  assert(field.every(([x,z])=>blocks({x,z},dockPoint,s)>1));
   const n={respawn:0,root:{position:point(80,0)}};
   assert(onRadar(n,point(0,0),s));n.root.position.z=2;
   assert(!onRadar(n,point(0,0),s));
@@ -100,9 +110,9 @@ async function run(){
  console.log('PASS station clearance and 80-unit radar boundary');
  const fly=frames=>{for(let i=0;i<frames;i++)frame()};
  // The unselected item is next to the first one and also within tractor range.
- r.drop(near,3);app.ship.position.copyFrom(at);r.tick(2);
+ r.drop(near,3);assert.equal(r.pick(near,.1),null);r.drop(near,1);app.ship.position.copyFrom(at);r.tick(2);
  assert.equal(r.total(),0);assert.equal(p.xp,0);
- assert.equal(r.pick(near).i,3);
+ assert.equal(r.pick(near).i,1);
  app.ship.position.copyFrom(point(x-20,z-17));app.destination(x-20,z-17);for(let i=0;i<32;i++)frame();
  const [clientX,clientY]=app.screen(at);
  $('game').events.pointerdown({button:0,clientX,clientY});
@@ -119,7 +129,7 @@ async function run(){
  assert.equal(JSON.parse(memory.get('space-engine-v06')).cargo[0],1);
  r.cargo[0]=p.cargoLimit;app.worldClick(near);assert.equal(r.active,null);assert(r.pick(near));
  r.cargo[0]--;app.worldClick(near);fly(52);
- assert.equal(r.total(),p.cargoLimit);assert.equal(r.cargo[3],1);assert.equal(r.pick(near,.1),null);
+ assert.equal(r.total(),p.cargoLimit);assert.equal(r.cargo[1],1);assert.equal(r.pick(near,.1),null);
  r.tick(91);assert(r.pick(at,.1));assert.equal(r.pick(near,.1),null);
  r.cargo.fill(0);app.worldClick(at);app.toggleEquipment();
  assert.equal(r.active,null);app.toggleEquipment();
@@ -173,7 +183,9 @@ async function run(){
   for(const [,url] of host.innerHTML.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(url.split('?')[0]),url);
  }
  show('outlet');press(/Munition/);press(/Kaufen/);assert.equal(p.ammo,1000);press(/>Raketen</);press(/Kaufen/);
- show('trade',2);r.cargo[2]=3;r.cargo[3]=6;show('trade');press(/Fracht einlagern/);assert.equal(r.total(),0);press(/Auslagern/);assert.equal(r.cargo[2],1);press(/Kaufen/);assert.equal(r.cargo[2],2);
+ show('trade',2);r.cargo[2]=3;r.cargo[3]=6;show('trade');press(/Fracht einlagern/);assert.equal(r.total(),0);press(/Auslagern/);assert.equal(r.cargo[2],1);assert.match(host.innerHTML,/Kauf ab Stufe 14/);
+ show('trade',3);assert.match(host.innerHTML,/Nur durch Abschüsse/);assert(!host.innerHTML.includes('Kaufen ·'));
+ show('trade',2);
  r.cargo[2]=3;r.cargo[3]=6;show('drones');press(/Meißel/);press(/Fertigen/);assert.equal(p.loadout.drones,1);assert.equal(r.total(),0);
  p.credits=12000;show('fleet');press(/Schwerer Frachter|Lastkahn/);press(/Kaufen & wählen/);assert.equal(p.cargoLimit,80);
  press(/Nadel/);press(/Kaufen & wählen/);assert.equal(p.ship,'nadel');
@@ -210,6 +222,16 @@ async function run(){
  app.enter(0);app.ship.position.copyFrom(app.npcs[0].home);app.ship.position.x-=25;app.destination(app.ship.position.x,app.ship.position.z);frame();app.choose(app.npcs[0]);app.toggleLaser();app.fireRocket();frame();
  assert.equal(p.rockets,19);assert.equal(p.ammo,998);
  for(let n=0;n<220;n++)app.worldTick(.04);
+ const victim=app.npcs[0];
+ assert(victim.respawn>0);assert(r.cargo[3]>0);
+ app.worldTick(victim.respawn+.011);
+ assert.equal(victim.respawn,0);
+ assert(app.worldClick(victim.root.position));assert.equal(app.selected,victim);
+ const life=victim.hp+victim.shield;
+ app.toggleLaser();app.fireLasers(.04);
+ assert(victim.hp+victim.shield<life);
+ for(const key of ['lock','ore','rocket','kill','jump'])assert(played.has(key+'.mp3'),key);
+ console.log('PASS first shot after respawn, audio triggers and automatic scrap');
  assert.ok(p.xp>0);assert.equal(JSON.parse(memory.get('space-engine-v06')).ship,'nadel');
  app.enter(0);app.toggleEquipment('outlet');
  press(/Antriebe/);press(/Kaufen/);assert.equal(p.drives,4);
@@ -224,7 +246,7 @@ async function run(){
  const normal=app.speed;app.boost();fly(12);
  assert(app.boostLeft>0&&app.speed>normal*1.45);
  fly(40);assert.equal(app.boostLeft,0);app.boost();assert.equal(app.boostLeft,0);
- app.enter(0);const elite=app.npcs.find(n=>n.hp>500);elite.root.position.set(65,0,0);
+ app.enter(6);const elite=app.npcs.find(n=>n.hp>500);elite.root.position.set(65,0,0);
  app.choose(elite);app.toggleLaser();const ammo=p.ammo;
  app.fireLasers(.04);assert.equal(p.ammo,ammo-1);
  elite.root.position.set(29,0,0);app.fireLasers(.04);assert.equal(p.ammo,ammo-2);
@@ -268,9 +290,15 @@ async function run(){
  const seen=new Set();
  for(const [i,s] of sectors.entries()){
   app.enter(i);assert.equal(app.npcs.length,s.npcCount);
-  assert.equal(app.npcs.filter(n=>n.type.boss).length,i===2?1:0);
+  assert.equal(app.npcs.filter(n=>n.type.boss).length,s.level>=24?1:0);
   for(const n of app.npcs)seen.add(n.type.name.split(" · ")[0]);
  }
+ app.enter(0);app.route(24);
+ for(let step=0;step<12&&app.current!==24;step++){
+  assert(app.pending);app.ship.position.copyFrom(app.pending.root.position);
+  for(let n=0;n<40;n++)app.worldTick(.04);
+ }
+ assert.equal(app.current,24);
  assert.equal(seen.size,9);console.log("PASS nine NPC types, sector populations and Archon");
  console.log('PASS 54 starter deposits and passive home patrol');
  console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');

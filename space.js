@@ -1,3 +1,4 @@
+import {portalPosition} from './galaxy.js';
 // Distances are in radar cells. The ten columns and ten rows have different world scales.
 export const dockPoint={x:-34,z:13};
 export function blocks(a,b,sector){
@@ -15,12 +16,12 @@ export function oreField(index,sector,types){
  const hw=sector.width/2,hh=sector.height/2;
  const sites=[];
  // One site per cell of a jittered survey grid. Keep the two portal approaches clear.
- const [cols,rows,total]=[[9,6,54],[24,16,373],[35,21,722]][index];
+ const cols=9+Math.floor((sector.width-2100)/280),rows=Math.round(cols*.65),total=cols*rows;
  for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
   const x=(col+.23+.54*random())*sector.width/cols-hw;
   const z=(row+.23+.54*random())*sector.height/rows-hh;
   const pos={x,z};
-  if(blocks(pos,dockPoint,sector)<1.07||[1,-1].some(s=>Math.hypot(x-s*(hw-100),z-s*(hh-100))<40))continue;
+  if(blocks(pos,dockPoint,sector)<1.07||(sector.links||[0,1]).some((_,j)=>{const [u,v]=portalPosition(sector,j);return Math.hypot(x-u,z-v)<45}))continue;
   sites.push([x,z,types[Math.floor(random()*types.length)]]);
  }
  // Replace rejected cells near the edge of the quiet zone.

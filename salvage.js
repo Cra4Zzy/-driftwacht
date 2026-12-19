@@ -1,3 +1,4 @@
+import {cue} from './audio.js';
 import {oreField} from './space.js';
 import {salvageReward} from './equipment.js';
 import {minerals as names} from './progression.js';
@@ -39,9 +40,9 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
  // Only instantiate nearby objects. Distant fields keep their positions and
  // respawn timers while the camera crosses a sector.
  let sector=initialSector,active=null,elapsed=0,time=0;
- const veins=[],fields=[[0,3,4],[1,3,5],[0,4,5]];
+ const veins=[];
  const range=()=>player.role===1?10:5;
- const loot=()=>fields[sector][Math.floor(Math.random()*3)];
+ function loot(){if(total()>=player.cargoLimit){notify('Schrott verloren · Frachtraum voll');return false}cargo[3]++;return true}
  const reserve=new Map();
  function restore(d){
   d.root.scaling.setAll(1);d.root.position.copyFrom(d.origin);d.root.rotation.y=0;
@@ -64,6 +65,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   if(d.vein)d.vein.live=false;
  }
  function drop(pos,i,vein=null){
+  if(i===3)return;
   if(!vein&&drops.filter(d=>!d.vein).length>=12)remove(drops.find(d=>!d.vein&&d!==active));
   const root=new B.TransformNode('ore',scene);
   root.position.set(pos.x,0,pos.z);
@@ -95,7 +97,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
  function reset(nextSector=sector){
   cancel();sector=nextSector;veins.length=0;
   for(const d of drops)d.root.dispose();drops.length=0;
-  const field=fields[sector];
+  const field=sectors[sector].ores;
   function add(x,z,i){
    const key=sector+'/'+veins.length;
    veins.push({key,pos:new V(x,0,z),i,ready:reserve.get(key)||0,live:false})
@@ -143,7 +145,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
    return;
   }
   const d=active,i=d.i,{amount,xp}=salvageReward(player,cap-total());
-  cargo[i]+=amount;player.xp+=xp;
+  cargo[i]+=amount;player.xp+=xp;cue('ore');
   if(d.vein)reserve.set(d.vein.key,d.vein.ready=time+90);
   cancel();remove(d);persist();
   notify('+'+amount+' '+names[i]+'  ·  +'+xp+' EP  ·  '+total()+'/'+cap);
