@@ -68,7 +68,8 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   const mineral=deposits[i].createInstance('mineral deposit');
   mineral.parent=root;mineral.setEnabled(true);mineral.isPickable=false;
   const phase=pos.x*.37+pos.z*.16;
-  const face=surface(scene,'ore'+i,(vein?6.35:5.7)+.55*Math.cos(phase),root,mineral);
+  const sprite=!vein&&[0,1,2,4].includes(i)?'gem':'ore';
+  const face=surface(scene,sprite+i,(vein?6.35:5.7)+.55*Math.cos(phase),root,mineral);
   face.rotation.y=.35*Math.sin(phase);
   const glint=B.MeshBuilder.CreatePlane('ore reflection',{size:3.1},scene);
   glint.material=shine;glint.parent=root;glint.rotation.x=Math.PI/2;

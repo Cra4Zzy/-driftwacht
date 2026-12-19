@@ -278,7 +278,7 @@ function burst(pos){
  for(let i=0;i<24;i++){const mesh=B.MeshBuilder.CreateSphere('debris',{diameter:.35+rand()*.5,segments:5},scene);mesh.position=pos.clone();mesh.material=rocketMat;mesh.isPickable=false;effects.push({mesh,life:.35+rand()*.45,velocity:V((rand()-.5)*24,rand()*8,(rand()-.5)*24)});}}
 function hitNPC(n,amount){if(n.respawn>0)return;n.pursue=clock+4;const absorbed=Math.min(n.shield,Math.round(amount*.8));n.shield-=absorbed;n.hp=Math.max(0,n.hp-(amount-absorbed));floatDamage(n.root.position,amount);if(n.hp===0){burst(n.root.position);refinery.drop(n.root.position,refinery.loot());n.root.setEnabled(false);n.respawn=12;player.credits+=n.type.credits;player.xp+=n.type.xp;
  log(n.type.name+' · +'+n.type.credits+' CR · +'+n.type.xp+' EP');persist();if(selected===n){selected=null;firing=false;}}}
-function hitPlayer(amount){if(player.dead)return;endRepair();const absorbed=Math.min(player.shield,Math.round(amount*equipmentStats.absorb));player.shield-=absorbed;player.hp=Math.max(0,player.hp-amount+absorbed);player.lastHit=combatClock;floatDamage(ship.position,amount,true);if(!player.hp){player.dead=true;stopMining();releaseFlight();firing=false;pending=null;jumpTime=0;target=ship.position.clone();burst(ship.position);ship.setEnabled(false);$('death').hidden=false;}}
+function hitPlayer(amount){if(player.dead)return;endRepair();const absorbed=Math.min(player.shield,Math.round(amount*equipmentStats.absorb));if(absorbed)shieldFlash();player.shield-=absorbed;player.hp=Math.max(0,player.hp-amount+absorbed);player.lastHit=combatClock;floatDamage(ship.position,amount,true);if(!player.hp){player.dead=true;stopMining();releaseFlight();firing=false;pending=null;jumpTime=0;target=ship.position.clone();burst(ship.position);ship.setEnabled(false);$('death').hidden=false;}}
 function validTarget(range=52){return selected&&selected.respawn<=0&&B.Vector3.Distance(ship.position,selected.root.position)<=range&&!player.dead;}
 function fireRocket(){if(!validTarget()||rocketCD>0||player.rockets<=0)return;endRepair();player.rockets--;rocketCD=2.5;const mesh=new B.TransformNode('missile',scene);
  mesh.position=ship.position.add(V(0,1,0));
@@ -303,7 +303,7 @@ function repair(){
  stopMining();releaseFlight();pending=null;target=ship.position.clone();marker.isVisible=false;speed=0;
  player.repairing=true;
  const bot=repairBots[player.repairTier];
- $('serviceArt').src=url('repair'+player.repairTier+'.png');
+ $('serviceArt').src=url('studio/repair'+Math.floor(player.repairTier/2)+'.webp');
  $('serviceBot').hidden=false;log(bot.name+' · Reparatur gestartet');
 }
 function repairTick(dt){
@@ -327,7 +327,7 @@ const pulses=items.laser.map(({tint},i)=>{
  return mat('emitter '+i,c,0,.2,c.scale(1.65));
 });
 function fireLasers(dt){
- let audible=false;
+ const heard=new Set();
  for(let slot=0;slot<2;slot++){
   const id=loadout.lasers[slot],gun=items.laser[id];
   const remaining=laserCD[slot]-dt;
@@ -339,7 +339,8 @@ function fireLasers(dt){
   const muzzle=player.ship==='vanguard'?[side*2.5,.68,4.09]:activeHull?.nozzle?[side*1.52,.1,2.2]:[side*2.5,.7,1.8];
   const a=B.Vector3.TransformCoordinates(V(...muzzle),ship.computeWorldMatrix(true));
   const b=selected.root.position.add(V(0,.6,0));
-  if(!audible){laserSound();audible=true}
+  if(!heard.has(id)){laserSound(id);heard.add(id)}
+  if(gun.level>=32)scatter(a,pulses[id]);
   if([2,6,10].includes(id)){
    const offset=V(.32*Math.cos(heading),0,-.32*Math.sin(heading));
    beam(a.add(offset),b.add(offset),pulses[id],gun);
@@ -352,6 +353,7 @@ const baseTick=worldTick;worldTick=dt=>{combatClock+=dt;rocketCD=Math.max(0,rock
 if(!player.dead){for(const n of npcs){if(n.respawn>0)continue;n.attackCD=Math.max(0,n.attackCD-dt);if(n.state==='TRACKING'&&B.Vector3.Distance(n.root.position,ship.position)<30&&n.attackCD===0){n.attackCD=1.6+rand()*.7;beam(n.root.position.add(V(0,.6,0)),ship.position.add(V(0,.7,0)),enemyMat);hitPlayer(n.type.attack);}}if(combatClock-player.lastHit>5)player.shield=Math.min(player.maxShield,player.shield+dt*player.maxShield/equipmentStats.charge);}
 for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.life-=dt;const d=p.n.root.position.subtract(p.mesh.position),len=d.length();if(p.life<=0||p.n.respawn>0||player.dead||!npcs.includes(p.n)){p.mesh.dispose();projectiles.splice(i,1);continue;}if(len<2){burst(p.mesh.position);hitNPC(p.n,Math.max(32,Math.round(equipmentStats.damage*.8)));p.mesh.dispose();projectiles.splice(i,1);}else {
  p.mesh.lookAt(p.n.root.position);
+ if((p.smoke=(p.smoke||0)-dt)<=0){p.smoke=.045;smokeAt(p.mesh.position)}
  p.mesh.position.addInPlace(d.scale(Math.min(len,dt*70)/len));
  p.since=(p.since||0)+dt;
  if(p.since>.035){
@@ -374,6 +376,8 @@ for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;
  if(e.velocity)e.mesh.scaling.setAll(Math.min(1,Math.max(0,e.life*3)));
  if(e.velocity)e.mesh.position.addInPlace(e.velocity.scale(dt));if(e.life<=0){e.mesh.dispose();effects.splice(i,1);}}
 for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.life-=dt;if(f.life<=0){f.el.remove();floaters.splice(i,1);continue;}const p=B.Vector3.Project(f.pos,B.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight()));f.el.style.left=(p.x/engine.getRenderWidth()*canvas.clientWidth)+'px';f.el.style.top=(p.y/engine.getRenderHeight()*canvas.clientHeight-(1.1-f.life)*40)+'px';f.el.style.opacity=Math.min(1,f.life*2);}
+remainingField=Math.max(0,remainingField-dt);
+
 repairTick(dt);gauges(player);$('hptext').textContent=Math.ceil(player.hp)+' / '+player.maxHP;$('shieldtext').textContent=Math.ceil(player.shield)+' / '+player.maxShield;$('hpbar').style.width=100*player.hp/player.maxHP+'%';$('shieldbar').style.width=100*player.shield/player.maxShield+'%';
 $('sectorXY').textContent=['A-01','V-01','N-01'][current]+'   '+Math.round(ship.position.x)+' / '+Math.round(ship.position.z);
 $('targetstats').textContent=selected?`ZIEL: ${selected.type.name} | HP ${selected.hp} | SCHILD ${selected.shield} | ${(loadout.lasers.some(i=>items.laser[i]&&validTarget(items.laser[i].range))||(equipmentStats.droneDamage&&validTarget(equipmentStats.range)))?'IN REICHWEITE':'AUSSER REICHWEITE'}`:'KEIN ZIEL';$('targetstats').closest('.hud-window').classList.toggle('idle',!selected);$('laser').classList.toggle('active',firing);$('rocket').disabled=!validTarget()||rocketCD>0||!player.rockets;$('rocket').textContent=rocketCD>0?'RAKETE '+rocketCD.toFixed(1)+'s':'RAKETE [2]';$('repair').classList.toggle('active',player.repairing);
@@ -382,7 +386,52 @@ $('targetstats').textContent=selected?`ZIEL: ${selected.type.name} | HP ${select
 let loadout={lasers:[0,-1],shields:[0,-1],drones:0,formation:0};
 let equipmentStats=calculate(loadout), droneCD=0;
 const drones=[];
+
+const driveColors=['#45beff','#4d7aff','#31facc','#ff9b37','#af65ff','#ff5555','#fb70bb','#fff299','#d7ffff'].map(hex=>{
+ const c=B.Color3.FromHexString(hex);
+ return mat('ion '+hex,c,0,.2,c.scale(1.7));
+});
+const vapor=mat('rocket vapor',C(.51,.58,.64),0,1,C(.16,.18,.2));
+vapor.alpha=.38;
+function smokeAt(pos){
+ const mesh=B.MeshBuilder.CreateSphere('vapor',{diameter:1.15,segments:4},scene);
+ mesh.position.copyFrom(pos);mesh.material=vapor;mesh.isPickable=false;
+ effects.push({mesh,life:.42,flare:.42});
+}
+let remainingField=0;
+function shieldFlash(){
+ field.emissiveColor=driveColors[Math.min(8,Math.max(...loadout.shields,0))].emissiveColor;
+ remainingField=.36;
+}
+function scatter(pos,material){
+ for(let i=0;i<6;i++){
+  const mesh=B.MeshBuilder.CreateSphere('elite spark',{diameter:.27,segments:3},scene);
+  mesh.position.copyFrom(pos);mesh.material=material;mesh.isPickable=false;
+  effects.push({mesh,life:.34,velocity:V(9*Math.cos(i*1.047),2,9*Math.sin(i*1.047))});
+ }
+}
+const mounts=[];
+function mountGuns(){
+ for(const mesh of mounts)mesh.dispose();
+ mounts.length=0;
+ loadout.lasers.forEach((id,index)=>{
+  if(id<2)return;
+  const side=index?1:-1;
+  const root=new B.TransformNode('hardpoint',scene);
+  root.parent=ship;mounts.push(root);
+  root.position=V(side*(player.ship==='vanguard'?2.5:catalog.ships.find(h=>h.id===player.ship)?.nozzle?1.52:2.5),.72,1);
+  const base=B.MeshBuilder.CreateBox('gun carriage',{width:1.18,height:.85,depth:1.84},scene);
+  base.parent=root;base.material=steel;base.isPickable=false;
+  for(const x of [2,3,6,10].includes(id)?[-.31,.31]:[0]){
+   for(const [z,length,radius,m] of [[1,1.8,.42,dark],[1.55,.26,.49,trim],[1.92,.17,.36,pulses[id]]]){
+    const barrel=B.MeshBuilder.CreateCylinder('gun barrel',{diameter:radius,height:length,tessellation:10},scene);
+    barrel.parent=root;barrel.rotation.x=Math.PI/2;barrel.position=V(x,0,z);barrel.material=m;barrel.isPickable=false;
+   }
+  }
+ });
+}
 function rebuildDrones(){
+ mountGuns();
  for(const d of drones)d.dispose();
  drones.length=0;
  for(let i=0;i<loadout.drones;i++){
@@ -431,7 +480,7 @@ function setHull(base){
 function fit(next){
  const fraction=player.shield/player.maxShield;
  player.loadout=loadout=next;
- $('laserArt').src=url('laser'+loadout.lasers[0]+'.png');
+ $('laserArt').src=url('studio/laser'+loadout.lasers[0]+'.webp');
  player.stats=equipmentStats=calculate(loadout);
  if(player.ship)setHull(catalog.ships.find(h=>h.id===player.ship).hp);
  player.maxShield=equipmentStats.shield;
@@ -440,7 +489,7 @@ function fit(next){
 }
 function select(h){
  ship.scaling.setAll(h.id==='kestrel'?.68:1);
- player.ship=h.id;
+ player.ship=h.id;mountGuns();
  $('dockKeyArt').src=url(h.id+'.png');
  setHull(h.hp);
  player.cargoLimit=h.cargo;player.tempo=h.tempo;player.power=h.power;
@@ -578,13 +627,13 @@ function thrustTick(dt,dist){
  const label=boostLeft>0?'Schub · '+boostLeft.toFixed(1)+' s':recharge>0?'Laden · '+Math.ceil(recharge)+' s':'Schub [Shift]';
  const txt=Math.round(speed)+' u/s　'+label;
  if(boostKey.textContent!==txt)boostKey.textContent=txt;
- for(const trail of trails)trail.material=boostLeft>0?torch:blue;
+ for(const trail of trails)trail.material=boostLeft>0?torch:driveColors[player.drives-2];
  return boostLeft>0?Math.round(max*1.55):max;
 }
 let lastRank=rank(player.xp).level;
 engine.runRenderLoop(()=>{
  if(paused()||!$('equipment').hidden){updateThrust(0,.05,true);return;}
- field.alpha=player.lastHit>0&&player.shield>0?Math.max(0,.38-(combatClock-player.lastHit)):0;
+ field.alpha=player.dead?0:remainingField*1.6;
  bubble.isVisible=field.alpha>0;
 const dt=Math.min(engine.getDeltaTime()/1000,.05);if(flightPointer!==null){if(flightAllowed())steer();else releaseFlight();}
 const delta=target.subtract(ship.position),dist=delta.length(),limit=thrustTick(dt,dist);if(dist>.12){flightHeading=Math.atan2(delta.x,delta.z);const desiredSpeed=Math.min(limit,Math.sqrt(2*55*dist));speed+=B.Scalar.Clamp(desiredSpeed-speed,-55*dt,engineFor(player.drives).accel*dt);ship.position.addInPlace(delta.scale(Math.min(dist,speed*dt)/dist));}else{speed=0;marker.isVisible=false}const aim=(!player.dead&&selected&&selected.respawn<=0&&npcs.includes(selected)&&(firing||projectiles.some(p=>p.n===selected)))?selected.root.position.subtract(ship.position):null;const desired=aim&&aim.lengthSquared()>.0001?Math.atan2(aim.x,aim.z):flightHeading;const turn=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading));heading+=turn*(1-Math.exp(-(aim?22:12)*dt));ship.rotation.y=heading;for(const p of trails){p.scaling.y=.66+speed/fleet.speed*1.95+Math.sin(performance.now()*.025)*.07;p.position.z=-exhaustDepth-1.5*p.scaling.y}light.intensity=1+speed/8;follow=B.Vector3.Lerp(follow,ship.position,1-Math.exp(-9*dt));camera.position=follow.add(V(0,100,-47));camera.setTarget(follow);backdrop.style.transform=`translate(${-follow.x/halfW*window.innerWidth*.025}px,${follow.z/halfH*window.innerHeight*.025}px) scale(1.06)`;drift(follow.x,follow.z);worldTick(dt);if(!player.dead){refinery.tick(dt);

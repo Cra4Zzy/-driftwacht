@@ -700,3 +700,17 @@ body:has(#equipment:not([hidden])) :is(#oreAim,#tractor){display:none}
  #equipment .console{grid-template-rows:4.8em 3em minmax(0,1fr) 2em}
  #equipment .subnav .ice{min-height:1.7em}
 }
+
+/* Studio artwork uses a dark photographic backdrop. Feather it into the bay. */
+#equipment :is(.preview,.mineral,.showcase,.tile) img[src*="studio/"] {
+ object-fit:contain;
+ mask-image:radial-gradient(ellipse 66% 64%,black 58%,transparent 100%);
+ filter:none;
+}
+#equipment .showcase img[src*="studio/detail"] {
+ height:100%;width:100%;object-fit:cover;mask-image:none;
+}
+#equipment .robots .tile img[src*="studio/"] {
+ object-fit:contain;mask-image:none;background:#232932;
+}
+#serviceArt {mask-image:radial-gradient(ellipse,black 50%,transparent 73%);width:64px;left:-32px;top:-22px}

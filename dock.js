@@ -147,7 +147,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     fit({...l,drones:enabled?0:p.wing});done(enabled?'Drohne eingelagert':d.name+' aktiv');
    },'ice',!built&&(locked||!ready)):'';
   return grid(
-   '<div class="showcase well">'+robot(role)+'<div class="caption"><small>'+d.job+'</small>'+d.name+'</div></div>',
+   '<div class="showcase well">'+(role===0?picture('studio/detail.webp'):robot(role))+'<div class="caption"><small>'+d.job+'</small>'+d.name+'</div></div>',
    '<div class="robots">'+drones.map(({name,level,job},i)=>btn('<span>'+name+'</span>'+robot(i)+'<small>'+(p.role===i&&l.drones?'Aktiv':p.bots.includes(i)?'Lager':'Lv. '+level)+'</small>',()=>{role=i;render()},'tile',false,i===role,'title="'+job+'"')).join('')+'</div>',
    rack(d.name,profile(role,p.wing)+row('Verband',p.wing+' × '+d.name)+
      (built?row('Status',enabled?'Aktiv':'Im Lager'):role<3?need.map(([i,n])=>row(rock(i)+minerals[i],cargo[i]+' / '+n)).join(''):row('Preis',cr(d.price)))+
@@ -222,7 +222,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     '<div class="amount">'+btn('−',()=>{qty--;render()},'ice',qty<=1)+'<strong>'+qty+'</strong>'+btn('+',()=>{qty++;render()},'ice',qty>=260)+btn('Alle',()=>{qty=available||1;render()},'ice')+'</div>'+
     btn('Kaufen · '+cr(qty*price),()=>{p.credits-=qty*price;cargo[ore]+=qty;done('Ware im Laderaum')},'ice',p.credits<qty*price||space<qty)+
     btn('Verkaufen · '+cr(qty*sale),()=>{const v=Math.min(qty,cargo[ore]);cargo[ore]-=v;bank[ore]-=qty-v;p.credits+=qty*sale;qty=1;done('Ware verkauft')},'ice',available<qty)),
-   rack('Veredelung',recipe(rock(2)+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,60)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,140)+recipe(rock(3)+'4 Schrott + 2 Glazion → 1.100 CR',[[3,4],[4,2]],null,320),'recipes')
+   rack('Veredelung',recipe(picture('studio/gem2.webp')+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,60)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,140)+recipe(rock(3)+'4 Schrott + 2 Glazion → 1.100 CR',[[3,4],[4,2]],null,320),'recipes')
 
   );
  }

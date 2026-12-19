@@ -8,6 +8,7 @@ const shapes={
 };
 for(let i=0;i<7;i++)shapes['ore'+i]=['ore'+i,0,0,520,346];
 for(let i=0;i<12;i++)shapes['flight'+i]=['flight'+i,0,0,192,128];
+for(const i of [0,1,2,4])shapes['gem'+i]=['studio/gem'+i,0,0,488,540];
 export function surface(scene,key,size,root,replace=null){
  const B=globalThis.BABYLON;
  if(!cache.has(scene))cache.set(scene,new Map());
@@ -28,6 +29,17 @@ export function surface(scene,key,size,root,replace=null){
      const texture=new B.DynamicTexture(key,{width:w,height:h},scene,true);
      const ctx=texture.getContext();
      ctx.drawImage(image,x,y,w,h,0,0,w,h);
+     if(key.startsWith('gem')){
+      // Fade the dark studio background while retaining the faceted centre.
+      const pixels=ctx.getImageData(0,0,w,h),a=pixels.data;
+      for(let j=0;j<a.length;j+=4){
+       const u=(j/4%w)/w-.5,v=Math.floor(j/(w*4))/h-.48;
+       const edge=Math.max(Math.abs(u),Math.abs(v));
+       const light=Math.max(a[j],a[j+1],a[j+2]);
+       a[j+3]=255*Math.max(0,Math.min(1,(.47-edge)*18,Math.max((light-54)/45,(.24-Math.hypot(u,v))*20)));
+      }
+      ctx.putImageData(pixels,0,0);
+     }
      if(!sprite){
       const pixels=ctx.getImageData(0,0,w,h),a=pixels.data;
       for(let j=0;j<a.length;j+=4){
@@ -45,7 +57,7 @@ export function surface(scene,key,size,root,replace=null){
      resolve(true);
     }catch{resolve(false)}
    };
-   image.src=sprite?url(source+'.png'):sheet(source);
+   image.src=sprite?url(source+(key.startsWith('gem')?'.webp':'.png')):sheet(source);
   });
   map.set(key,{material,ready});
  }

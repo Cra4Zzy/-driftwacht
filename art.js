@@ -11,10 +11,12 @@ export const picture=key=>'<img alt="" draggable="false" src="'+url(key)+'">';
 export const crest=i=>art(1,[89,349,611][i],293,[34,46,35][i],32,'crest');
 // One orthographic studio render per model across all inventory views.
 export const shipArt=id=>picture(id+'.png');
-export const rock=i=>picture('ore'+i+'.png');
-export const robot=i=>picture('bot'+i+'.png');
+export const rock=i=>picture([0,1,2,4].includes(i)?'studio/ore'+i+'.webp':'ore'+i+'.png');
+export const robot=i=>picture('studio/bot'+i+'.webp');
 export function moduleArt(t,n=0){
  if(t==='drone')return robot(n);
+ if(t==='laser')return picture('studio/laser'+n+'.webp');
+ if(t==='repair')return picture('studio/repair'+Math.floor(n/2)+'.webp');
  if(t==='drive')return picture(n>2?'drive'+n+'.png':'drive.png');
  return picture(t+(['laser','shield','repair'].includes(t)?n:'')+'.png');
 }
