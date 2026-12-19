@@ -57,7 +57,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    }).join('')+'</div><div class="fleet-caption">'+shipArt(a.id)+'<span>Im Flug<strong>'+a.name.split(' //')[0]+'</strong></span>'+btn('Ausrüstung',()=>go('fitting'),'ice')+'</div></section>',
    rack(h.name.split(' //')[0],
     '<div class="preview">'+shipArt(h.id)+'<small>'+h.role+'</small></div>'+
-    row('Klasse',h.role)+compare('Hülle',a.hp,h.hp)+compare('Laderaum',a.cargo,h.cargo)+compare('Tempo',a.tempo*fleet.speed,h.tempo*fleet.speed)+
+    row('Status',h===a?'Im Einsatz':owned?'Im Hangar':'Zum Kauf')+compare('Hülle',a.hp,h.hp)+compare('Laderaum',a.cargo,h.cargo)+compare('Tempo',a.tempo*fleet.speed,h.tempo*fleet.speed)+
     row('Laserplätze',2)+row('Preis',owned?'Im Besitz':cr(h.price))+
     btn(h===a?'Aktiv':owned?'Auswählen':enough?'Kaufen & wählen':cr(h.price-p.credits)+' fehlen',()=>{
      if(r.total()>h.cargo)return render('Zuerst Fracht einlagern');

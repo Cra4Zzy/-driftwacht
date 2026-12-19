@@ -262,8 +262,8 @@ body:has(#equipment:not([hidden])) :is(#contactLabels,#floaters,#receipt,#game){
 #equipment .chooserList .tile.owned>small{color:#addef3}
 #equipment .chooserList .tile.flying>small{color:#adf88c}
 #equipment .chooserList .tile.owned:before{content:'★';position:absolute;z-index:1;right:.4em;top:2.1em;color:#ffdc5e;font-size:1.07em;text-shadow:0 0 3px #000}
-#equipment .chooserList .tile img{transform:scale(1.19)}
-#equipment .chooserList .tile:hover img{transform:scale(1.25)}
+#equipment .chooserList .tile img{transform:scale(.97)}
+#equipment .chooserList .tile:hover img{transform:scale(1)}
 #equipment .fleet .rack>.ice:disabled{opacity:1;color:#f0f3f5;background:linear-gradient(#11161a,#020303);font-size:1.15em}
 #equipment .trade{grid-template-columns:29fr 30fr 41fr;grid-template-rows:minmax(0,44fr) minmax(0,56fr)}
 .market-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.38em}
@@ -271,8 +271,8 @@ body:has(#equipment:not([hidden])) :is(#contactLabels,#floaters,#receipt,#game){
 #equipment .market-grid .tile span{padding-block:.55em;font-size:clamp(8px,.78vw,11px);text-transform:none;background:#010204}
 #equipment .market-grid .tile b{background:#020303;padding:.31em;font-size:1em}
 #equipment .market-grid .tile small{background:var(--slate);padding-block:.56em}
-#equipment .market-grid .tile img{transform:scale(1.2)}
-#equipment .market-grid .tile:hover img{transform:scale(1.29)}
+#equipment .market-grid .tile img{transform:scale(.98)}
+#equipment .market-grid .tile:hover img{transform:scale(1.02)}
 #equipment .trade .amount{margin:.62em 0}
 #equipment .trade .rack>.ice{width:100%;margin:.58em 0 0}
 #equipment .trade .meter{margin:.23em 0 .56em}

@@ -82,18 +82,32 @@ for id in (sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ships+part
    box(0,s*1.8,1.22,1.8,.22,.07,brass)
   box(0,0,1.12,1.76,2.91,.22,ceramic)
  elif id.startswith('bot'):
-  box(0,0,0,2.49,2.56,1.64,steel,.4)
-  box(0,-.08,.54,2.23,2.57,1.02,ceramic,.32)
-  box(0,-.08,1.05,.48,2.12,.08,brass)
-  for j in range(5):pipe(0,1.24+j*.09,.03,.87-j*.134,.13,[dark,silver,steel,black,lamp][j])
+  paint=mat('Armour',[(.98,.25,.014),(.055,.54,.27),(.17,.18,.79)][n],.31)
+  box(0,-.17,0,2.1,2.43,1.26,dark,.31)
+  for j in range(7):pipe(0,.84+j*.12,.02,[.89,.91,.85,.77,.62,.49,.33][j],.15,[steel,dark,silver,steel,black,paint,lamp][j])
+  for j in range(5):disk(0,-.25,.68+j*.08,.76-.116*j,.14,[steel,paint,dark,silver,lamp][j],12)
   for s in [-1,1]:
-   box(s*1.57,0,0,1.33,.68,.7,dark,.16)
-   pipe(s*2.06,0,0,.59,1.83,steel)
-   pipe(s*2.06,.92,0,.42,.19,brass)
+   box(s*1.55,-.26,0,1.66,.86,.61,steel,.14)
+   for j in range(3):box(s*(1.16+j*.22),-.23,.38,.115,.86,.12,silver)
+   pts=[(.13,-1.68),(.84,-1.8),(1.17,-1),(.98,.96),(.69,1.16),(.57,-.72)]
+   plate([(x*s,y) for x,y in pts],.7,.32,ceramic)
+   for j in range(4):box(s*.82,-.81+j*.27,.9,.29,.12,.08,dark)
+   pipe(s*2.03,-.21,0,.54,2.31,steel)
+   for j in range(7):pipe(s*2.03,-1.43+j*.28,0,.62,.19,[lamp,dark,silver,paint,steel,dark,silver][j])
    if n==0:
-    for i in range(6):pipe(s*2.06,1.11+i*.2,0,.42-.055*i,.14,silver)
+    for i in range(8):pipe(s*2.03,.82+i*.19,0,.51-.061*i,.175,silver if i%2 else steel)
+    box(s*2.03,-.44,.63,.74,1.7,.4,paint,.105)
+    for j in range(3):box(s*2.03,-.92+j*.28,.84,.59,.12,.07,black)
    if n==1:
-    for side in [-1,1]:box(s*2.06,1.45,.29*side,.22,1,.15,silver)
-   if n==2:pipe(s*2.06,1.06,0,.33,.14,lamp)
+    for side in [-1,1]:
+     pts=[(1.81,.68),(2.57,.37),(2.37,1.78),(1.27,2.82),(1.91,1.48)]
+     plate([(s*x,y) for x,y in pts],side*.32,.23,silver)
+     plate([(s*x,y) for x,y in [(2.12,.69),(2.51,.49),(2.32,1.68),(1.56,2.48)]],side*.47,.11,paint)
+    pipe(s*2.03,.96,0,.21,.26,lamp)
+   if n==2:
+    for j in range(4):pipe(s*2.03,.71+j*.116,0,.59-.11*j,.126,[paint,dark,silver,lamp][j])
+    for j in range(3):
+     pts=[(2.03,.43-j*.46),(3.16-j*.21,-.35-j*.46),(3.55-j*.21,-1.44-j*.46),(2.24,-.45-j*.46)]
+     plate([(s*x,y) for x,y in pts],.58,.21,paint if j!=1 else silver)
  else:raise ValueError('Use build-minerals.py for ores')
  render(id)

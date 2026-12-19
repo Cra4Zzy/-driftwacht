@@ -2,7 +2,7 @@
 from pathlib import Path
 import random,sys
 from mathutils import noise
-exec(Path('build-catalog.py').read_text().split('for id in (sys.argv')[0].replace('samples=16','samples=28').replace('1.10','1.055').replace('sc.render.filepath=',"sc.render.image_settings.color_depth='8';sc.render.filepath="))
+exec(Path('build-catalog.py').read_text().split('for id in (sys.argv')[0].replace('samples=16','samples=28').replace('1.035','1.055').replace('High Contrast','Medium High Contrast').replace('(.055,.067,.095)','(.095,.116,.16)'))
 colors=[(.045,.55,1),(1,.54,.008),(.52,.018,1),(.98,.058,.018),(.012,.98,.44),(.96,.035,.28),(1,.25,.016)]
 for n,col in enumerate(colors):
  op.wm.read_factory_settings(use_empty=True)
