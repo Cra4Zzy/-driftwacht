@@ -4,26 +4,26 @@ Run with blender -b -P build-catalog.py from this directory.
 from pathlib import Path
 import random,sys
 exec(Path('build-orbital.py').read_text().split('for k,id in enumerate')[0])
-ships=['kestrel','lastkahn','nadel','vanguard','spectre','leviathan']
-parts=['laser'+str(i) for i in range(6)]+['shield'+str(i) for i in range(3)]+['drive','ammo','rockets']+['bot'+str(i) for i in range(3)]+['ore'+str(i) for i in range(7)]
+ships=['kestrel','lastkahn','nadel','vanguard','spectre','leviathan','manta','ragnar']
+parts=['laser'+str(i) for i in range(6)]+['shield'+str(i) for i in range(3)]+['drive','ammo','rockets']+['bot'+str(i) for i in range(3)]
 def disk(x,y,z,r,h,a,facets=24):
  op.mesh.primitive_cylinder_add(vertices=facets,radius=r,depth=h,location=(x,y,z));finish(a,.025)
 def render(id):
  sc=b.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=16;sc.cycles.use_denoising=False;sc.render.film_transparent=True
- sc.world=b.data.worlds.new('Studio');sc.world.color=(.095,.116,.16)
- sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
+ sc.world=b.data.worlds.new('Studio');sc.world.color=(.055,.067,.095)
+ sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - High Contrast'
  sc.render.resolution_x=720 if id in ships else 520;sc.render.resolution_y=sc.render.resolution_x*2//3
- op.object.camera_add();cam=b.context.object;look((10,7,8 if id in ships else 6))
+ op.object.camera_add();cam=b.context.object;look((8,9,10) if id in ships else (10,7,6))
  sc.camera=cam;cam.data.type='ORTHO'
  b.context.view_layer.update()
  verts=[cam.matrix_world.inverted() @ (o.matrix_world @ v.co) for o in sc.objects if o.type=='MESH' for v in o.data.vertices]
  low,high=[Vector([op(v[i] for v in verts) for i in range(3)]) for op in (min,max)]
  centre=(high+low)*.5;size=high-low
  cam.location+=cam.rotation_euler.to_matrix() @ Vector((centre.x,centre.y,0))
- cam.data.ortho_scale=max(size.x,size.y*1.50)*1.10
+ cam.data.ortho_scale=max(size.x,size.y*1.50)*1.035
  for pos,col,energy,dim in [((5,-4,9),(1,.89,.73),1250,4),((-8,-2,5),(.48,.74,1),1580,4),((1,9,3),(.57,.72,1),440,5),((6,2,-4),(.38,.57,.81),260,5)]:
   op.object.light_add(type='AREA');look(pos);l=b.context.object.data;l.energy=energy;l.size=dim;l.shape='RECTANGLE';l.size_y=1.5;l.color=col
- sc.render.filepath=os.path.abspath('assets/'+id+'.png');op.render.render(write_still=True)
+ sc.render.image_settings.color_depth='8';sc.render.filepath=os.path.abspath('assets/'+id+'.png');op.render.render(write_still=True)
 for id in (sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ships+parts):
  op.wm.read_factory_settings(use_empty=True)
  if id in ships:
@@ -95,14 +95,5 @@ for id in (sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ships+part
    if n==1:
     for side in [-1,1]:box(s*2.06,1.45,.29*side,.22,1,.15,silver)
    if n==2:pipe(s*2.06,1.06,0,.33,.14,lamp)
- else:
-  random.seed(n)
-  gem=mat('Vein',[(.24,.47,.74),(.94,.48,.055),(.43,.11,.73),(.41,.21,.115),(.055,.75,.6),(.07,.04,.13),(.67,.37,.11)][n],.56,.14)
-  for j in range(24):
-   x,y,z=random.uniform(-1.28,1.28),random.uniform(-1.8,1.8),random.uniform(-.75,.65)
-   if n in [3,6]:
-    box(x,y,z,.54,1.8,.46,steel if j%2 else gem,.08)
-   else:
-    op.mesh.primitive_ico_sphere_add(subdivisions=1,location=(x,y,z));o=finish(gem if j%3 else dark);o.scale=(.54,.6,random.uniform(1,1.76))
-   b.context.object.rotation_euler=(random.uniform(-.7,.7),random.random(),j)
+ else:raise ValueError('Use build-minerals.py for ores')
  render(id)

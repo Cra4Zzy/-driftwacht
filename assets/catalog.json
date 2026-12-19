@@ -97,6 +97,32 @@
       "tempo": 1,
       "price": 0,
       "role": "Bestandsflotte"
+    },
+    {
+      "id": "manta",
+      "name": "Manta VX-04",
+      "width": 1,
+      "length": 1,
+      "nozzle": 1.55,
+      "stern": 4.37,
+      "hp": 14500,
+      "cargo": 52,
+      "tempo": 1.19,
+      "price": 8450,
+      "role": "Abfangjäger"
+    },
+    {
+      "id": "ragnar",
+      "name": "Ragnar RX-05",
+      "width": 1.4,
+      "length": 1.3,
+      "nozzle": 2.17,
+      "stern": 5.27,
+      "hp": 22800,
+      "cargo": 62,
+      "tempo": 0.92,
+      "price": 12900,
+      "role": "Belagerungskreuzer"
     }
   ],
   "sectors": [

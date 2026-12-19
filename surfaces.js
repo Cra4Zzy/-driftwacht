@@ -15,7 +15,7 @@ export function surface(scene,key,size,root,replace=null){
  if(!map.has(key)){
   const material=new B.PBRMaterial(key,scene);
   material.unlit=true;material.backFaceCulling=false;
-  material.albedoColor=new B.Color3(.86,.86,.86);
+  material.albedoColor=key.startsWith('ore')?new B.Color3(1,1,1):new B.Color3(.86,.86,.86);
   material.useAlphaFromAlbedoTexture=true;
   material.transparencyMode=B.Material.MATERIAL_ALPHABLEND;
   material.metallic=0;material.roughness=1;

@@ -1,3 +1,4 @@
+import {url} from './art.js';
 import {buildRaiders} from './raiders.js';
 import {salvage} from './salvage.js';
 let refinery;
@@ -20,7 +21,7 @@ const B=globalThis.BABYLON;
 if(!B){document.querySelector('#error').textContent='Babylon.js konnte nicht geladen werden. Internetverbindung prüfen.';throw Error('Babylon unavailable')}
 const canvas=document.querySelector('#game'), engine=new B.Engine(canvas,true,{alpha:true,stencil:true},true), scene=new B.Scene(engine);scene.clearColor=new B.Color4(.008,.015,.035,1);
 const V=(x=0,y=0,z=0)=>new B.Vector3(x,y,z), C=(r,g,b)=>new B.Color3(r,g,b);
-const camera=new B.FreeCamera('flight',V(0,100,-47),scene);camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=3000;let zoom=47;function resize(){engine.resize();const a=engine.getRenderWidth()/engine.getRenderHeight();camera.orthoTop=zoom;camera.orthoBottom=-zoom;camera.orthoLeft=-zoom*a;camera.orthoRight=zoom*a}resize();window.addEventListener('resize',resize);
+const camera=new B.FreeCamera('flight',V(0,100,-47),scene);camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=3000;let zoom=55;function resize(){engine.resize();const a=engine.getRenderWidth()/engine.getRenderHeight();camera.orthoTop=zoom;camera.orthoBottom=-zoom;camera.orthoLeft=-zoom*a;camera.orthoRight=zoom*a}resize();window.addEventListener('resize',resize);
 new B.HemisphericLight('ambient',V(0,1,0),scene).intensity=.55;const sun=new B.DirectionalLight('sun',V(-.6,-1,.4),scene);sun.intensity=1.48;sun.diffuse=C(.78,.88,1);const rim=new B.DirectionalLight('rim',V(1,-.2,-1),scene);rim.diffuse=C(1,.66,.42);rim.intensity=.93;
 function mat(n,color,metal=.6,rough=.35,em=null){const m=new B.PBRMaterial(n,scene);m.albedoColor=color;m.metallic=metal;m.roughness=rough;if(em)m.emissiveColor=em;return m}
 const steel=mat('titanium',C(.36,.44,.53)), dark=mat('carbon',C(.055,.075,.1)), trim=mat('ceramic',C(.72,.76,.78),.35), blue=mat('ion',C(.08,.4,.7),.1,.2,C(.1,.8,1)), gold=mat('markings',C(.75,.35,.08));
@@ -52,8 +53,8 @@ window.addEventListener('pointerup',e=>{if(e.pointerId!==flightPointer)return;cu
 canvas.addEventListener('pointercancel',releaseFlight);canvas.addEventListener('lostpointercapture',releaseFlight);window.addEventListener('blur',releaseFlight);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseFlight();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')releaseFlight();});
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=B.Scalar.Clamp(zoom+e.deltaY*.035,24,119);resize()},{passive:false});
-const map=document.querySelector('#map'),mc=map.getContext('2d');map.addEventListener('pointerdown',e=>{if(e.button!==0||!flightAllowed())return;releaseFlight();const r=map.getBoundingClientRect();const p=V(((e.clientX-r.left)/r.width*2-1)*halfW,0,(1-(e.clientY-r.top)/r.height*2)*halfH);if(!worldClick(p))destination(p.x,p.z)});function reset(){zoom=47;resize()}function toggle(){debug=!debug;document.querySelector('#stats').style.display=debug?'block':'none'}document.querySelector('#reset').onclick=reset;document.querySelector('#debug').onclick=toggle;window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')reset();if(e.key==='F2'){e.preventDefault();toggle()}});
-function catalogShipLength(){return ({vanguard:1,spectre:.85,leviathan:1.4})[document.querySelector("#shipselect").value]||1;}
+const map=document.querySelector('#map'),mc=map.getContext('2d');map.addEventListener('pointerdown',e=>{if(e.button!==0||!flightAllowed())return;releaseFlight();const r=map.getBoundingClientRect();const p=V(((e.clientX-r.left)/r.width*2-1)*halfW,0,(1-(e.clientY-r.top)/r.height*2)*halfH);if(!worldClick(p))destination(p.x,p.z)});function reset(){zoom=55;resize()}function toggle(){debug=!debug;document.querySelector('#stats').style.display=debug?'block':'none'}document.querySelector('#reset').onclick=reset;document.querySelector('#debug').onclick=toggle;window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')reset();if(e.key==='F2'){e.preventDefault();toggle()}});
+function catalogShipLength(){return ({vanguard:1,spectre:.85,leviathan:1.4,ragnar:1.3})[document.querySelector("#shipselect").value]||1;}
 const backdrop=document.querySelector("#spaceBackdrop");
 // Draw small stars once, then move the two depth planes with the camera.
 function starSheet(size,count){
@@ -85,7 +86,7 @@ function radar(){mc.clearRect(0,0,mapW,mapH);mc.strokeStyle='#173c48';for(let i=
 let worldTick=()=>{},worldRadar=()=>{},worldClick=()=>false;
 
 // External original GLB assets and sector catalog.
-const catalog=await fetch('./assets/catalog.json').then(r=>r.json());
+const catalog=await fetch('./assets/catalog.json?v=092').then(r=>r.json());
 let imported=null, request=0, activeHull, exhaustDepth=4.38;
 const flipButton=document.createElement('button');
 flipButton.id='orientation';
@@ -116,7 +117,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='F8'&&!e.repeat&&!paused()){e.preventDefault();flipButton.click()}
 },true);
 
-async function loadShip(id){const token=++request;try{const entry=catalog.ships.find(s=>s.id===id);const result=await B.SceneLoader.ImportMeshAsync('', './assets/',id+'.glb',scene);const root=result.meshes[0];if(token!==request){root.dispose(false,true);return;}if(imported)imported.dispose(false,true);imported=root;root.parent=ship;root.rotationQuaternion=null;activeHull=entry;orientHull();fallback.forEach(m=>m.setEnabled(false));document.querySelector('#shipname').textContent=entry.name;document.querySelector('#error').textContent='';}catch(e){document.querySelector('#error').textContent='GLB konnte nicht geladen werden: '+e.message;}}
+async function loadShip(id){const token=++request;try{const entry=catalog.ships.find(s=>s.id===id);const result=await B.SceneLoader.ImportMeshAsync('', './assets/',id+'.glb?v=092',scene,undefined,'.glb');const root=result.meshes[0];if(token!==request){root.dispose(false,true);return;}if(imported)imported.dispose(false,true);imported=root;root.parent=ship;root.rotationQuaternion=null;activeHull=entry;orientHull();fallback.forEach(m=>m.setEnabled(false));document.querySelector('#shipname').textContent=entry.name;document.querySelector('#error').textContent='';}catch(e){document.querySelector('#error').textContent='GLB konnte nicht geladen werden: '+e.message;}}
 
 const landmarks=[];const rockMat=mat('asteroid',C(.24,.22,.21),.05,.95);for(let i=0;i<90;i++){const rock=B.MeshBuilder.CreatePolyhedron('asteroid'+i,{type:2,size:1+rand()*4},scene);rock.position=V((rand()-.5)*450,-3-rand()*8,(rand()-.5)*450);rock.rotation=V(rand()*6,rand()*6,rand()*6);rock.material=rockMat;rock.isPickable=false;landmarks.push(rock);
  const frame=new B.TransformNode('asteroid image',scene);frame.position=rock.position;
@@ -327,6 +328,7 @@ if(loadout.drones&&!player.bots.length){
 function fit(next){
  const fraction=player.shield/player.maxShield;
  player.loadout=loadout=next;
+ $('laserArt').src=url('laser'+loadout.lasers[0]+'.png');
  player.stats=equipmentStats=calculate(loadout);
  player.maxShield=equipmentStats.shield;
  player.shield=Math.min(player.maxShield,player.maxShield*fraction);
@@ -335,6 +337,7 @@ function fit(next){
 function select(h){
  const fraction=player.hp/player.maxHP;
  player.ship=h.id;
+ $('dockKeyArt').src=url(h.id+'.png');
  player.hp=fraction*h.hp;player.maxHP=h.hp;
  player.cargoLimit=h.cargo;player.tempo=h.tempo;
  $('shipselect').value=h.id;
@@ -417,7 +420,10 @@ function refreshFleet(){
 window.addEventListener('keydown',e=>{
  if(!$('equipment').hidden){
   e.stopImmediatePropagation();
-  if(!e.repeat&&(e.key==='Escape'||e.key.toLowerCase()==='e'&&e.target.tagName!=='SELECT'))toggleEquipment();
+  if(e.repeat||e.target.tagName==='SELECT')return;
+  const key=e.key.toLowerCase();
+  if(key==='escape'||key==='e')toggleEquipment();
+  else if(['h','f','w','m'].includes(key))show(({h:'fleet',f:'trade',w:'outlet',m:'chart'})[key]);
  }
 },true);
 refreshFleet();

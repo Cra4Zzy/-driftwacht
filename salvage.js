@@ -43,8 +43,9 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0){
   const root=new B.TransformNode('ore',scene);root.position.copyFrom(pos);
   const mineral=deposits[i].createInstance('mineral deposit');
   mineral.parent=root;mineral.setEnabled(true);mineral.isPickable=false;
-  const skin=vein?'ore'+i:'debris';
-  const face=surface(scene,skin,vein?7.25:4,root,mineral);
+  const skin='ore'+i;
+  const face=surface(scene,skin,vein?6.6:4.7,root,mineral);
+  face.rotation.y=(pos.x*.37+pos.z*.16)%6.28;
   drops.push({root,i,vein,face,mineral})
  }
  function reset(nextSector=sector){

@@ -9,7 +9,7 @@ engine.runRenderLoop=fn=>global.frame=fn;engine.getDeltaTime=()=>40;
 const getModel=B.SceneLoader.ImportMeshAsync.bind(B.SceneLoader);
 const models=[];
 B.SceneLoader.ImportMeshAsync=(names,path,file,scene)=>{
- const data='data:model/gltf-binary;base64,'+fs.readFileSync(path+file).toString('base64');
+ const data='data:model/gltf-binary;base64,'+fs.readFileSync(path+file.split('?')[0]).toString('base64');
  const task=getModel(names,'',data,scene,undefined,'.glb');
  models.push(task);return task;
 };
@@ -47,7 +47,7 @@ Object.assign(global,{window:global,document:{body,documentElement:new Elem(),cr
  innerHeight:900,innerWidth:1440,addEventListener(){},setInterval(){},
  localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v))},
  Audio:class{play(){return Promise.resolve()}}, Image:class{set src(key){assert(fs.existsSync(key.split('?')[0]),key);queueMicrotask(()=>this.onload?.())}},
- fetch:async path=>({json:()=>JSON.parse(fs.readFileSync(path))})});
+ fetch:async path=>({json:()=>JSON.parse(fs.readFileSync(path.split('?')[0]))})});
 const base=require('node:url').pathToFileURL(process.cwd()+'/').href;
 const source=fs.readFileSync('main.js','utf8').replaceAll("from './","from '"+base)
  .replace('new B.Engine(canvas,true,{alpha:true,stencil:true},true)','globalThis.testEngine')
@@ -98,6 +98,14 @@ async function run(){
  p.credits=12000;show('fleet');press(/Schwerer Frachter|Lastkahn/);press(/Kaufen & wählen/);assert.equal(p.cargoLimit,80);
  press(/Nadel/);press(/Kaufen & wählen/);assert.equal(p.ship,'nadel');
  await Promise.all(models);
+ p.credits=50000;
+ for(const id of ['spectre','leviathan','manta','ragnar','nadel']){
+  show('fleet');press(new RegExp('assets/'+id+'[.]png'));press(/Kaufen & wählen|Auswählen/);
+  await Promise.all(models);assert.equal(p.ship,id);assert.equal($('error').textContent,'');assert.equal(app.imported.name,'__root__');
+  assert($('dockKeyArt').src.includes(id+'.png'));
+ }
+ show('trade');assert.equal((host.innerHTML.match(/class="tile"/g)||[]).length,7);
+ r.cargo[0]=2;r.cargo[1]=2;show('trade');press(/2 Platin/);assert.equal(r.cargo[2],1);
  show('chart');press(/V-01/);press(/Kurs zum Portal/);assert.equal(app.pending.to,1);
  app.ship.position.copyFrom(app.pending.root.position);for(let n=0;n<42;n++)frame();
  assert.equal(app.current,1);

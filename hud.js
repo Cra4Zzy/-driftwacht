@@ -1,4 +1,4 @@
-import {icon as dockIcon} from './art.js';
+import {icon as dockIcon,url} from './art.js';
 export function initHud(){
 const $=id=>document.getElementById(id);
 const icons={ship:'M12 2 21 20 12 16 3 20Z M12 2V16',radar:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M12 12 19 5 M12 7v10 M7 12h10',target:'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6 M12 8v8 M8 12h8',hangar:'M2 9 12 2 22 9v13H2Z M6 22V12h12v10 M6 16h12',laser:'M3 19 16 6l3 3L6 22Z M14 4l6-2 2 2-2 6',rocket:'M8 16 6 22l6-3 M8 16 3 15l3-6 4-1 M8 16l8-2 5-11-11 5Z M15 9l2-2',repair:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',jump:'M5 3h14v18H5Z M9 7l6 5-6 5',reset:'M4 10a8 8 0 1 1 2 8 M4 3v7h7',debug:'M4 4h16v16H4Z M7 8l4 4-4 4 M13 16h4',log:'M4 3h16v18H4Z M7 7h10 M7 11h10 M7 15h7',layout:'M3 3h18v18H3Z M3 9h18 M10 9v12'};
@@ -11,7 +11,8 @@ const actions=document.querySelector('.actions');
 for(const [id,title] of [['cargoKey','Fracht'],['dockKey','Hangar'],['mapKey','Karte']]){
  const el=document.createElement('button');el.id=id;el.textContent=title;actions.append(el);
 }
-for(const [id,k,key] of [['laser','laser','1'],['rocket','rocket','2'],['repair','repair','3'],['cargoKey','trade','F'],['dockKey','berth','E'],['mapKey','chart','M'],['jump','jump','J']]){const b=$(id),slot=document.createElement('div');slot.className='hud-slot';slot.innerHTML=(icons[k]?icon(k):dockIcon(k))+`<kbd>${key}</kbd>`;b.before(slot);slot.append(b);actions.append(slot);slot.title=b.textContent+' ['+key+']';}
+for(const [id,k,key] of [['laser','laser','1'],['rocket','rocket','2'],['repair','repair','3'],['cargoKey','trade','F'],['dockKey','berth','E'],['mapKey','chart','M'],['jump','jump','J']]){const b=$(id),slot=document.createElement('div');slot.className='hud-slot';const art={laser:'laser0',rocket:'rockets',cargoKey:'ore2',dockKey:'kestrel'}[id];
+ slot.innerHTML=(art?'<img id="'+id+'Art" alt="" src="'+url(art+'.png')+'">':icons[k]?icon(k):dockIcon(k))+`<kbd>${key}</kbd>`;b.before(slot);slot.append(b);actions.append(slot);slot.title=b.textContent.replace(/ *\[.\]$/,'')+' ['+key+']';}
 function clamp(){for(const w of Object.values(windows)){if(w.hidden||!w.style.left)continue;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,parseFloat(w.style.left)))+'px';w.style.top=Math.max(32,Math.min(innerHeight-24,parseFloat(w.style.top)))+'px'}}window.addEventListener('resize',clamp);clamp();
 
 }

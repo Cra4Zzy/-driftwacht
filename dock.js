@@ -39,7 +39,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function btn(label,fn,cls='',off=false,pressed=false,attr=''){
   return `<button type="button" class="${cls}" data-run="${actions.push(fn)-1}" ${off?'disabled':''} aria-pressed="${pressed}" ${attr}>${label}</button>`;
  }
- function go(k){tab=k==='berth'?'fitting':k;if(tab==='chart')sector=current();if(tab==='trade')qty=1;render()}
+ function go(k){tab=k==='berth'?'fitting':k;if(tab==='chart')sector=current();if(tab==='trade')qty=1;if(tab==='fleet')hull=ships.indexOf(active());render()}
  function done(msg){save();render(msg)}
  const store=()=>{
   if(sum(bank)+sum(cargo)>180)return render('Zu wenig Platz im Lager');
@@ -48,13 +48,17 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  const deposit=()=>btn(icon('trade')+' Fracht einlagern',store,'ice',!sum(cargo)||sum(bank)+sum(cargo)>180);
  function shipyard(){
   const h=ships[hull],a=active(),owned=p.owned.includes(h.id),enough=p.credits>=h.price;
-  const compare=(key,x,y)=>row(key,fmt(x)+'　→　'+fmt(y));
+  const compare=(key,x,y)=>row(key,(h===a?'':fmt(x)+'　→　')+'<em class="'+(y>x?'gain':y<x?'loss':'')+'">'+fmt(y)+'</em>');
   return grid(
-   '<section class="chooserList">'+ships.map((s,i)=>btn('<span>'+s.name.split(' ')[0]+'</span>'+shipArt(s.id)+'<small>'+(s===a?'✓ Aktiv':p.owned.includes(s.id)?'Im Besitz':cr(s.price))+'</small>',()=>{hull=i;render()},'tile',false,hull===i)).join('')+'</section>',
+   '<section class="fleet-grid"><div class="fleet-heading"><strong>Schiffshalle</strong><span>'+p.owned.length+' / '+ships.length+' im Besitz</span></div><div class="chooserList">'+ships.map((s,i)=>{
+    const mine=p.owned.includes(s.id);
+    const status=s===a?'Aktiv':mine?'Im Besitz':cr(s.price);
+    return btn('<span>'+s.name.split(' ')[0]+'</span>'+shipArt(s.id)+'<small>'+(mine?'✓ ':'')+status+'</small>',()=>{hull=i;render()},'tile'+(mine?' owned':'')+(s===a?' flying':''),false,hull===i);
+   }).join('')+'</div><div class="fleet-caption">'+shipArt(a.id)+'<span>Im Flug<strong>'+a.name.split(' //')[0]+'</strong></span>'+btn('Ausrüstung',()=>go('fitting'),'ice')+'</div></section>',
    rack(h.name.split(' //')[0],
     '<div class="preview">'+shipArt(h.id)+'<small>'+h.role+'</small></div>'+
-    row(a.name.split(' ')[0],h.name.split(' ')[0])+compare('Hülle',a.hp,h.hp)+compare('Laderaum',a.cargo,h.cargo)+compare('Tempo',a.tempo*fleet.speed,h.tempo*fleet.speed)+
-    row('Laserplätze','2　→　2')+row('Preis',owned?'Im Besitz':cr(h.price))+
+    row('Klasse',h.role)+compare('Hülle',a.hp,h.hp)+compare('Laderaum',a.cargo,h.cargo)+compare('Tempo',a.tempo*fleet.speed,h.tempo*fleet.speed)+
+    row('Laserplätze',2)+row('Preis',owned?'Im Besitz':cr(h.price))+
     btn(h===a?'Aktiv':owned?'Auswählen':enough?'Kaufen & wählen':cr(h.price-p.credits)+' fehlen',()=>{
      if(r.total()>h.cargo)return render('Zuerst Fracht einlagern');
      if(!owned){p.credits-=h.price;p.owned.push(h.id)}
@@ -120,8 +124,8 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
   const need=[[3,6],[2,3]],ready=need.every(([i,n])=>cargo[i]>=n);
   const enabled=p.role===role&&l.drones>0;
   return grid(
-   rack('Drohnenrolle',roles.map(([name,job],i)=>btn(robot(i)+'<span>'+name+'<small>'+job+'</small></span>',()=>{role=i;render()},'tile',false,i===role)).join('')),
-   `<div class="showcase well">${robot(role)}<div class="caption"><small>${roles[role][0]}</small>${roles[role][2]}</div></div>`,
+   '<div class="showcase well">'+robot(role)+'<div class="caption"><small>'+roles[role][0]+'</small>'+roles[role][2]+'</div></div>',
+   '<div class="robots">'+roles.map(([name,job,bonus],i)=>btn('<span>'+name+'<b>'+(p.role===i&&l.drones?'Aktiv':p.bots.includes(i)?'Lager':'Bauplan')+'</b></span>'+robot(i)+'<div><strong>'+job+'</strong><small>'+bonus+'</small></div>',()=>{role=i;render()},'robot-row',false,i===role)).join('')+'</div>',
    rack(built?'Drohnensteuerung':'Bauplan · '+roles[role][0],
     (built?row('Status',enabled?'Aktiv':'Im Lager'):need.map(([i,n])=>row(rock(i)+minerals[i],cargo[i]+' / '+n)).join(''))+
     btn(enabled?'Einlagern':built?'Aktivieren':'Fertigen',()=>{
@@ -159,14 +163,18 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    p.xp+=xp;done('Auftrag erfüllt · +'+xp+' EP');
   },'ice',need.some(([i,v])=>cargo[i]<v));
   return grid(
-   rack('Material · Schiff + Lager','<div class="materials">'+minerals.map((name,i)=>btn('<span>'+name+'</span>'+rock(i)+'<small>'+cargo[i]+' + '+bank[i]+'</small>',()=>{ore=i;qty=1;render()},'tile',false,i===ore)).join('')+'</div>'),
-   rack(minerals[ore],'<div class="mineral">'+rock(ore)+'</div>'+row('Schiff',r.total()+' / '+p.cargoLimit)+row('Lager',sum(bank)+' / 180')+deposit()+
+   '<section class="market-grid">'+minerals.map((name,i)=>{
+    const unit=Math.floor(values[i]*fleet.sale);
+    return btn('<span>'+name+'</span>'+rock(i)+'<b>'+cargo[i]+' + '+bank[i]+'</b><small>'+cr(unit)+'</small>',()=>{ore=i;qty=1;render()},'tile',false,i===ore,'title="'+name+' · Verkaufspreis pro Stück"');
+   }).join('')+'</section>',
+   rack('Laderaum',row('Schiff',r.total()+' / '+p.cargoLimit)+meter(r.total(),p.cargoLimit)+row('Lager',sum(bank)+' / 180')+meter(sum(bank),180)+deposit()+
     btn('Auslagern × '+qty,()=>{bank[ore]-=qty;cargo[ore]+=qty;done('Fracht in den Laderaum geladen')},'ice',qty>bank[ore]||space<qty)),
-   rack('Handel · '+minerals[ore],row('Verkauf',cr(sale))+row('Kauf',cr(price))+
+   rack('Handel · '+minerals[ore],row('Verfügbar',available+' Stück')+
     '<div class="amount">'+btn('−',()=>{qty--;render()},'ice',qty<=1)+'<strong>'+qty+'</strong>'+btn('+',()=>{qty++;render()},'ice',qty>=260)+btn('Alle',()=>{qty=available||1;render()},'ice')+'</div>'+
     btn('Kaufen · '+cr(qty*price),()=>{p.credits-=qty*price;cargo[ore]+=qty;done('Ware im Laderaum')},'ice',p.credits<qty*price||space<qty)+
-    btn('Verkaufen · '+cr(qty*sale),()=>{const v=Math.min(qty,cargo[ore]);cargo[ore]-=v;bank[ore]-=qty-v;p.credits+=qty*sale;qty=1;done('Ware verkauft')},'ice',available<qty)+row('Guthaben',cr(p.credits))),
-   '<div class="detail well"><strong>Raffinerie</strong>'+recipe('2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,60)+recipe('Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,140)+recipe('4 Schrott + 2 Glazion → 1.100 CR',[[3,4],[4,2]],null,320)+'</div>'
+    btn('Verkaufen · '+cr(qty*sale),()=>{const v=Math.min(qty,cargo[ore]);cargo[ore]-=v;bank[ore]-=qty-v;p.credits+=qty*sale;qty=1;done('Ware verkauft')},'ice',available<qty)),
+   rack('Veredelung',recipe(rock(2)+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,60)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,140)+recipe(rock(3)+'4 Schrott + 2 Glazion → 1.100 CR',[[3,4],[4,2]],null,320),'recipes')
+
   );
  }
  function chart(){
@@ -194,7 +202,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function render(msg=''){
   gauges(p);actions=[];
   $('sectionName').textContent=areas[tab];
-  $('eqMessage').textContent=msg||({fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Erste Zahl im Schiff · zweite Zahl im Lager',chart:'Sektor auswählen und Kurs setzen',outlet:'Käufe gehen ins Inventar',drones:'Bau benötigt Material im Schiff'}[tab]);
+  $('eqMessage').textContent=msg||({fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Schiff + Lager · Verkaufspreis pro Stück · Veredelung nutzt die Fracht im Schiff',chart:'Sektor auswählen und Kurs setzen',outlet:'Käufe gehen ins Inventar',drones:'Bau benötigt Material im Schiff'}[tab]);
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   host.className=tab;host.innerHTML=views[tab]();
  }

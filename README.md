@@ -1,6 +1,10 @@
-# Driftwacht 0.9.1 · Hangar D-09
+# Driftwacht 0.9.2 · Hangar D-09
 
 Lokales 2.5D-Spiel mit Babylon.js und orthografischer Kamera. Das Spiel startet direkt aus dem Hauptverzeichnis dieses Branches.
+
+## Flotte und Handel
+
+**H** zeigt acht Schiffe in zwei Reihen. Ein Stern kennzeichnet den eigenen Bestand. Manta kostet 8.450 CR und Ragnar 12.900 CR. Mit **F** stehen alle sieben Rohstoffe nebeneinander. Jede Kachel zeigt Menge im Schiff, Menge im Lager und den Verkaufspreis pro Stück. Im Hangar führen **H**, **W**, **F** und **M** direkt zur gewünschten Ansicht.
 
 ## Start
 
@@ -41,7 +45,9 @@ Die Schiffe im Flug sind GLB-Modelle. Alle Ansichten des Hangars verwenden pro O
 Mit Blender 4.3 lassen sich die Vorschaubilder und die Ringstation aus dem Projektverzeichnis neu erstellen. Die Skripte für die Modelle zuerst ausführen, falls die GLB-Dateien fehlen.
 
 ```sh
+blender -b -P build-fleet.py
 blender -b -P build-catalog.py
+blender -b -P build-minerals.py
 blender -b -P build-station.py
 ```
 
