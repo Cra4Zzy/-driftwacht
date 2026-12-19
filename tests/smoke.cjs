@@ -41,7 +41,7 @@ $('equipment').hidden=true;
 const classes={ship:new Elem(),radar:new Elem(),actions:new Elem()};
 const memory=new Map();
 if(process.argv.includes('--legacy')){
- memory.set('space-engine-v06',JSON.stringify({ship:'vanguard',dockGrant:true,credits:4205,xp:784,cargo:[2,3,4],loadout:{lasers:[0,1],shields:[0,0],drones:4,formation:1}}));
+ memory.set('space-engine-v06',JSON.stringify({ship:'vanguard',repairTier:3,dockGrant:true,credits:4205,xp:784,cargo:[2,3,4],loadout:{lasers:[0,1],shields:[0,0],drones:4,formation:1}}));
  memory.set('se-fleet','2');
 }
 Object.assign(global,{window:global,document:{body,documentElement:new Elem(),createElement:()=>new Elem(),getElementById:$,querySelector:k=>k.startsWith('.')?classes[k.slice(1)]:$(k.slice(1)),addEventListener(){}},
@@ -52,7 +52,7 @@ Object.assign(global,{window:global,document:{body,documentElement:new Elem(),cr
 const base=require('node:url').pathToFileURL(process.cwd()+'/').href;
 const source=fs.readFileSync('main.js','utf8').replaceAll("from './","from '"+base)
  .replace('new B.Engine(canvas,true,{alpha:true,stencil:true},true)','globalThis.testEngine')
- +'\nexport {glow,imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles,worldClick,screen,stopMining,hitPlayer,repair,repairTick,loadout,stock};';
+ +'\nexport {glow,imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles,worldClick,screen,boost,boostLeft,speed,destination,fireLasers,laserCD,stopMining,hitPlayer,repair,repairTick,loadout,stock};';
 async function run(){
  const app=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const {player:p,refinery:r,show}=app;
@@ -62,7 +62,7 @@ async function run(){
  cockpit.computeWorldMatrix(true);
  assert.ok(cockpit.getBoundingInfo().boundingBox.centerWorld.z>0,'cockpit points forward');
  if(process.argv.includes('--legacy')){
-  assert.equal(p.ship,'vanguard');assert.equal(p.credits,4205);assert.equal(p.loadout.drones,4);assert.equal(p.stats.shield,200);assert.equal(r.total(),9);
+  assert.equal(p.repairTier,7);assert.equal(p.ship,'vanguard');assert.equal(p.credits,4205);assert.equal(p.loadout.drones,4);assert.equal(p.stats.shield,200);assert.equal(r.total(),9);
   assert.equal(app.current,2);frame();console.log('PASS legacy load');return;
  }
  assert.ok(app.scene.meshes.find(m=>m.name==='dock'&&m.material?.name==='dock'&&m.isVisible));assert.equal(p.ship,'kestrel');assert.equal(p.stats.damage,15);assert.equal(p.credits,100);
@@ -106,7 +106,7 @@ async function run(){
  app.toggleEquipment();
  const host=$('workspace');
  assert.equal(host.className,'overview');
- assert.deepEqual(p.owned,['kestrel']);assert.deepEqual(app.stock.laser,[1,0,0,0,0,0]);assert.equal(p.drives,2);
+ assert.deepEqual(p.owned,['kestrel']);assert.deepEqual(app.stock.laser,[1,...Array(11).fill(0)]);assert.equal(p.drives,2);
  assert.deepEqual(p.loadout.lasers,[0,-1]);assert.equal(app.ship.scaling.x,.68);
  app.toggleEquipment();p.lastHit=0;p.hp=210;app.repair();app.repairTick(15);assert.equal(p.hp,315);
  app.hitPlayer(15);assert(!p.repairing);app.repair();assert(!p.repairing);
@@ -159,9 +159,24 @@ async function run(){
  app.ship.position.copyFrom(app.pending.root.position);for(let n=0;n<42;n++)frame();
  assert.equal(app.current,1);
  app.enter(0);frame();app.choose(app.npcs[0]);app.toggleLaser();app.fireRocket();frame();
- assert.equal(p.rockets,19);assert.equal(p.ammo,999);
+ assert.equal(p.rockets,19);assert.equal(p.ammo,998);
  for(let n=0;n<220;n++)app.worldTick(.04);
  assert.ok(p.xp>0);assert.equal(JSON.parse(memory.get('space-engine-v06')).ship,'nadel');
+ app.enter(0);app.toggleEquipment('outlet');
+ press(/Antriebe/);press(/Kaufen/);assert.equal(p.drives,4);
+ press(/>Laser</);press(/>Funke</);press(/Kaufen/);press(/>Platz 1</);
+ press(/>Morgenrot</);r.cargo[5]=8;show('outlet');press(/Kaufen/);press(/>Platz 2</);
+ assert.deepEqual(p.loadout.lasers,[6,8]);
+ app.toggleEquipment();app.destination(0,-150);fly(19);
+ const normal=app.speed;app.boost();fly(12);
+ assert(app.boostLeft>0&&app.speed>normal*1.45);
+ fly(40);assert.equal(app.boostLeft,0);app.boost();assert.equal(app.boostLeft,0);
+ app.enter(0);const elite=app.npcs[2];elite.root.position.set(65,0,0);
+ app.choose(elite);app.toggleLaser();const ammo=p.ammo;
+ app.fireLasers(.04);assert.equal(p.ammo,ammo-1);
+ elite.root.position.set(29,0,0);app.fireLasers(.04);assert.equal(p.ammo,ammo-2);
+ app.fireLasers(.34);assert.equal(p.ammo,ammo-3);
+ console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');
  console.log('PASS 7 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
 }
 run().then(()=>process.exit(0)).catch(e=>{console.error(e.stack.replace(/data:text\/javascript;base64,[a-zA-Z0-9+/=]+/g,'main.js').slice(0,1200));process.exit(1)});

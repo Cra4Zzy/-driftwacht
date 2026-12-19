@@ -1,4 +1,4 @@
-# Driftwacht 0.9.4 · Sternwerft
+# Driftwacht 0.9.5 · Sternwerft
 
 Lokales 2.5D-Spiel mit Babylon.js und orthografischer Kamera. Das Spiel startet direkt aus dem Hauptverzeichnis dieses Branches.
 
@@ -16,7 +16,7 @@ Mit `?pilot=rookie` am Spiel-Link startet Pilot Echo mit getrenntem Spielstand u
 
 ## Fortschritt
 
-Die Kestrel fliegt mit zwei Antrieben 14 u/s vor Fraktionsbonus. Ihr Pulslaser trifft für 10 bis 20 Schaden. Die Randgebiete enthalten Elitegegner mit höheren Belohnungen. Eine Hüllenreparatur von 0 bis 100 % dauert je nach Roboter 60, 36, 20 oder 10 Sekunden. Bewegung und Kampf unterbrechen die Arbeit.
+Die Kestrel fliegt mit zwei Antrieben 14 u/s vor Fraktionsbonus. Ihr Pulslaser trifft für 10 bis 20 Schaden. Die Randgebiete enthalten Elitegegner mit höheren Belohnungen. Eine Hüllenreparatur von 0 bis 100 % dauert je nach Roboter 5 bis 60 Sekunden. Bewegung und Kampf unterbrechen die Arbeit.
 
 Die EP-Kurve wird ab Stufe 28 steiler. Für 40 auf 41 sind 432.000 EP nötig. Bei 18.000 EP pro Stunde dauert das 24 Spielstunden. Die Modellrechnung pro Stunde umfasst 60 Abschüsse zu durchschnittlich 180 EP, 150 Bergungen zu 36 EP mit Spektral und 30 Iridium-Rezepte zu 60 EP. Das tatsächliche Tempo hängt von der Spielweise ab. Auf Stufe 50 endet der Stufenaufstieg.
 
@@ -27,6 +27,7 @@ Die EP-Kurve wird ab Stufe 28 steiler. Für 40 auf 41 sind 432.000 EP nötig. Be
 | Klick / gedrückt halten | Ziel setzen / laufend steuern |
 | Erz oder Beute anklicken | Ein Stück anfliegen und 1,45 Sekunden bergen |
 | Erz in der unteren Leiste anklicken | Handel für diese Sorte öffnen |
+| Shift ab Antrieb 4 | Nachbrenner im Flug für 1,5 bis 5 Sekunden, danach 12 Sekunden Ladezeit |
 | D | Drohnen und Formationen |
 | Mausrad / R | Zoom ändern / zurücksetzen |
 | Klick auf Gegner / Doppelklick | Anvisieren / automatisches Feuer |
@@ -45,11 +46,14 @@ Ein Vorbeiflug sammelt nichts ein. Ein Klick genügt zum Anflug und zur Bergung 
 ## Dock und Spielstand
 
 - **Vantar** startet in Crimson Expanse und erzielt 10 % mehr beim Verkauf, abgerundet auf ganze Credits pro Stück. **Aegis** startet in Orion Frontier mit 15 % mehr Schild. **Nexus** startet in Viridian Rift mit 10 % mehr Tempo. Die bisherigen drei Fraktionsplätze werden in dieser Reihenfolge übernommen.
-- **Ausrüstung** zeigt die verbauten Module und den freien Bestand. Platz wählen und ein freies Modul anklicken oder direkt auf den Platz ziehen. Mit Taste 3 beginnt die Reparatur im Stand ab fünf Sekunden nach dem letzten Treffer. Das Schild regeneriert sich automatisch. Änderungen werden sofort gespeichert. Ältere Ausrüstungen mit zwei Schildmodulen und größeren Drohnenverbänden bleiben erhalten.
+- **Ausrüstung** zeigt die verbauten Module und den freien Bestand. Platz wählen und ein freies Modul anklicken oder direkt auf den Platz ziehen. Mit Taste 3 beginnt die Reparatur im Stand je nach Roboter 1,5 bis 5 Sekunden nach dem letzten Treffer. Das Schild regeneriert sich automatisch. Änderungen werden sofort gespeichert. Ältere Ausrüstungen mit zwei Schildmodulen und größeren Drohnenverbänden bleiben erhalten.
 - **Handel** kauft in den Laderaum und verkauft zuerst vom Schiff, dann aus dem Stationslager. Das Lager fasst 180 Stück. Baupläne, Raffinerie und Waffenhandel greifen auf das Schiff zu. Die ersten vier Materialplätze heißen jetzt Platin, Gold, Iridium und Schrott. Mengen werden beim Umstieg übernommen.
 - **Drohnen** lassen sich kaufen oder aus 6 Schrott und 3 Iridium fertigen. Meißel erhöht die Fundmenge, Sieb verdoppelt den Sammelradius und Spektral erhöht die Erfahrung durch Bergung.
-- **Waffen** enthält sechs Laserstufen. Korona benötigt Stufe 12 und 6 Schrott, Polarlicht Stufe 20 und 10 Glazion, Umbra Stufe 32 und 5 Sternlegierungen.
+- **Waffen** umfasst zwölf Lasermodelle. Beide Plätze feuern unabhängig und verbrauchen je eine Zelle pro Schuss. Die Schadensrate im Shop gilt ohne situative Boni. Spalter und Sturmkranz treffen geschützte Ziele mit 35 % Zusatzschaden, das Lanzenpaar trifft ungeschützte Ziele mit 35 % Zusatzschaden. Korona benötigt Stufe 12 und 6 Schrott, Polarlicht Stufe 20 und 10 Glazion, Umbra Stufe 32 und 5 Sternlegierungen.
 - **Karte** zeigt die drei spielbaren Sektoren. Ein Kurs führt zum passenden Sprungportal oder im eigenen Sektor zur Station. Ein neuer Flugklick bricht den Kurs ab.
+
+- **Antriebe** werden nacheinander gekauft. Stufen 2 bis 10 haben jeweils eigene Düsen, erhöhen Endgeschwindigkeit und Beschleunigung und gelten für die gesamte Flotte. Der Shop zeigt das Tempo mit dem aktuellen Schiff und Fraktionsbonus.
+- **Roboter** sind dauerhafte Upgrades. Beim Laden älterer Spielstände werden Argon und Helix auf die gleiche Reparaturleistung der neuen Reihe übertragen.
 
 ## Entwicklung
 
@@ -60,6 +64,7 @@ Mit Blender 4.3 lassen sich die Vorschaubilder und die Ringstation aus dem Proje
 ```sh
 blender -b -P build-fleet.py
 blender -b -P build-catalog.py
+blender -b -P build-workshop.py
 blender -b -P build-minerals.py
 blender -b -P build-station.py
 ```

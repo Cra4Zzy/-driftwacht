@@ -2,9 +2,9 @@ import {rank,minerals} from './progression.js';
 import {fleet} from './factions.js';
 import {values} from './salvage.js';
 import {stock,valid} from './hangar.js';
-import {items,formations,roles,velocity,repairBots} from './equipment.js';
+import {items,formations,roles,velocity,repairBots,dps,engineFor} from './equipment.js';
 import {picture,icon,moduleArt,shipArt,robot,rock} from './art.js';
-import {offers,product,purchase} from './market.js';
+import {offers,product,purchase,offerId} from './market.js';
 
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.ceil(n).toLocaleString('de-DE');
@@ -51,7 +51,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
   return '<div class="berthView"><h2>'+h.name.split(' //')[0]+'<small>'+h.role+'</small></h2>'+
    '<div class="bayLight"></div>'+shipArt(h.id)+
    '<div class="manifest">'+row('Laser',l.lasers.filter(x=>x>=0).length+' / 2')+row('Zellen',fmt(p.ammo))+row('Raketen',fmt(p.rockets))+row('Drohnen',l.drones)+'</div>'+
-   '<div class="spec">'+row('Hülle',fmt(p.hp)+' / '+fmt(p.maxHP))+row('Schild',fmt(p.shield)+' / '+fmt(p.maxShield))+row('Tempo',velocity(h,p.drives,fleet)+' u/s')+row('Antriebe',p.drives+' / 6')+row('Fracht',r.total()+' / '+h.cargo)+'</div>'+
+   '<div class="spec">'+row('Hülle',fmt(p.hp)+' / '+fmt(p.maxHP))+row('Schild',fmt(p.shield)+' / '+fmt(p.maxShield))+row('Tempo',velocity(h,p.drives,fleet)+' u/s')+row('Antriebe',p.drives+' / 10')+row('Fracht',r.total()+' / '+h.cargo)+'</div>'+
    '<div class="bayControls">'+btn('Ausrüsten',()=>go('fitting'),'ice')+btn('Schiffe',()=>go('fleet'),'ice')+'</div></div>'+
    '<div class="nextHull">'+(next?(level>=next.level?'Kaufbereit ab Stufe ':'Nächste Freigabe · Stufe ')+next.level+'　'+next.name.split(' ')[0]+'　'+cr(next.price):'Flotte vollständig')+'</div>';
  }
@@ -67,7 +67,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    rack(h.name.split(' //')[0],
     '<div class="preview">'+shipArt(h.id)+'<small>'+h.role+'</small></div>'+
     row('Freigabe',owned?'Im Hangar':'Stufe '+h.level)+compare('Hülle',a.hp,h.hp)+compare('Laderaum',a.cargo,h.cargo)+compare('Tempo',velocity(a,p.drives,fleet),velocity(h,p.drives,fleet))+
-    compare('Schaden / Salve',a.power*p.stats.damage,h.power*p.stats.damage)+row('Preis',owned?'Im Besitz':cr(h.price))+
+    compare('Laser / Sek.',dps(p.loadout.lasers,a.power),dps(p.loadout.lasers,h.power))+row('Preis',owned?'Im Besitz':cr(h.price))+
     btn(h===a?'Aktiv':owned?'Auswählen':locked?'Ab Stufe '+h.level:enough?'Kaufen & wählen':cr(h.price-p.credits)+' fehlen',()=>{
      if(!owned&&(rank(p.xp).level<h.level||p.credits<h.price))return;
      if(r.total()>h.cargo)return render('Zuerst Fracht einlagern');
@@ -113,21 +113,21 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    },'part'+(!free?' assigned':''),false,type===t&&n===i,`draggable="${!!free}" data-part="${t}:${i}" title="${item.name} · ${free} frei"`);
   }).join('');
   const repair=btn('Reparieren · '+Math.ceil((1-p.hp/p.maxHP)*bot.seconds)+' s',service,'ice',p.hp>=p.maxHP);
-  const charge=btn('Roboter',()=>{item=13+p.repairTier;go('outlet')},'ice');
+  const charge=btn('Roboter',()=>{item=offerId('repair',p.repairTier);go('outlet')},'ice');
   const ship=rack(s.name.split(' ')[0],'<div class="preview">'+shipArt(s.id)+'<small>'+s.role+'</small></div>'+
    row('Hülle',fmt(p.hp)+' / '+fmt(p.maxHP))+meter(p.hp,p.maxHP)+
    row('Schild',fmt(p.shield)+' / '+fmt(p.maxShield))+meter(p.shield,p.maxShield)+
-   row('Schaden / Salve',fmt(Math.round(p.stats.damage*s.power)))+row('Tempo',fmt(velocity(s,p.drives,fleet))+' u/s')+
+   row('Laser / Sek.',fmt(dps(p.loadout.lasers,s.power)))+row('Tempo',fmt(velocity(s,p.drives,fleet))+' u/s')+
    row('Frachtraum',r.total()+' / '+p.cargoLimit)+'<div class="service">'+repair+charge+'</div>','craft');
   const fitted=rack('Ausrüstung',group('laser')+group('shield')+
-   btn(moduleArt('drive')+'<span><small>Antriebe · '+p.drives+' / 6</small>Ionenantrieb</span>',()=>{item=17+Math.min(3,p.drives-2);go('outlet')},'mount')+
-   btn(moduleArt('repair',p.repairTier)+'<span><small>Reparatur · '+bot.seconds+' s</small>'+bot.name+'</span>',()=>{item=13+p.repairTier;go('outlet')},'mount')+
+   btn(moduleArt('drive',p.drives)+'<span><small>Antriebe · '+p.drives+' / 10</small>'+engineFor(p.drives).name+' · '+velocity(s,p.drives,fleet)+' u/s</span>',()=>{item=offerId('drive',Math.min(10,p.drives+1));go('outlet')},'mount')+
+   btn(moduleArt('repair',p.repairTier)+'<span><small>Reparatur · '+bot.seconds+' s</small>'+bot.name+'</span>',()=>{item=offerId('repair',p.repairTier);go('outlet')},'mount')+
    btn((l.drones?robot(Math.max(0,p.role)):'<i>+</i>')+'<span><small>Drohne 01</small>'+(l.drones?roles[p.role]?.[0]||'Verband':'Zur Werkstatt')+'</span>',()=>go('drones'),'mount'),'slots');
   const inventory=rack('Inventar · frei','<h4>Laser</h4><div class="parts">'+tiles('laser')+'</div><h4>Schilde</h4><div class="parts">'+tiles('shield')+
-   '</div><h4>Munition</h4><div class="stock">'+[['ammo','Zellen',p.ammo,8],['rockets','Raketen',p.rockets,9]].map(([t,name,v,index])=>
+   '</div><h4>Munition</h4><div class="stock">'+[['ammo','Zellen',p.ammo,offerId('ammo')],['rockets','Raketen',p.rockets,offerId('rockets')]].map(([t,name,v,index])=>
     btn(moduleArt(t)+name+'<b>'+fmt(v)+'</b>',()=>{item=index;go('outlet')})).join('')+'</div>','inventory');
   const action=equipped&&type==='laser'&&l.lasers[1]>=0?btn('Entfernen',()=>install(type,-1,target),'ice'):btn(equipped?'Eingebaut':'Ausrüsten',()=>install(type,n,target),'ice',equipped);
-  return grid(ship,fitted,inventory,`<div class="detail">${moduleArt(type,n)}<strong>${a.name}</strong>${a.damage?a.damage+' Schaden':fmt(a.capacity)+' Schild'}<span>Platz ${target+1}</span>${action}</div>`);
+  return grid(ship,fitted,inventory,`<div class="detail">${moduleArt(type,n)}<strong>${a.name}</strong>${a.damage?a.damage+' DMG · '+a.range+' u':fmt(a.capacity)+' Schild'}<span>Platz ${target+1}</span>${action}</div>`);
  }
 
  function workshop(){
@@ -143,33 +143,47 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
      if(!built){if(!ready)return;need.forEach(([i,n])=>cargo[i]-=n);p.bots.push(role)}
      p.role=enabled?-1:role;
      fit({...l,drones:enabled?0:p.wing});done(enabled?'Drohne eingelagert':'Drohne aktiv');
-    },'ice',!built&&!ready)+btn('Im Shop ansehen',()=>{item=10+role;go('outlet')},'ice')+btn('Zum Handel',()=>go('trade'),'ice')+
+    },'ice',!built&&!ready)+btn('Im Shop ansehen',()=>{item=offerId('drone',role);go('outlet')},'ice')+btn('Zum Handel',()=>go('trade'),'ice')+
     row('Verband',l.drones+' / '+p.wing)+row('Schaden',fmt(p.stats.droneDamage))),
    '<div class="detail well"><strong>Formation</strong>'+formations.map((name,i)=>btn(name,()=>{fit({...l,formation:i});done('Formation geändert')},'ice',false,l.formation===i)).join('')+'</div>'
   );
  }
  function weapons(){
   const {type,name,n,item:a,cost,conditions,count,category}=product(item,p,cargo);
-  const tabs=[['Laser',0],['Schilde',6],['Munition',8],['Drohnen',10],['Roboter',13],['Antriebe',17]];
+  const tabs=[['Laser',0],['Schilde',offerId('shield')],['Munition',offerId('ammo')],['Drohnen',offerId('drone')],['Roboter',offerId('repair')],['Antriebe',offerId('drive',Math.min(10,p.drives+1))]];
   const art=(t,j)=>t==='wing'?robot(Math.max(0,p.role)):moduleArt(t,j);
+  const secs=x=>String(x).replace('.',',')+' s';
+  const swap=(old,val,unit)=>old===val?val+unit:old+' → '+val+unit;
+  const h=active(),power=h.power;
+  const gunSlot=p.loadout.lasers[1]<0?1:slot;
+  const next=p.loadout.lasers.slice();next[gunSlot]=n;
   const info={
-   laser:()=>row('Schaden pro Laser',a.damage)+row('Reichweite','52 u')+row('Takt','0,65 s'),
+   laser:()=>row('Schaden · Takt',a.damage+' · '+secs(a.period))+row('Reichweite',a.range+' u')+
+    row('Laser / Sek. · Platz '+(gunSlot+1),swap(dps(p.loadout.lasers,power),dps(next,power),''))+
+    row('Treffer',a.bonus==='shield'?'+35 % gegen Schild':a.bonus==='hull'?'+35 % ohne Schild':a.range>=59?'Distanzfeuer':a.period<.5?'Schnellfeuer':'Standard'),
    shield:()=>row('Schild',fmt(a.capacity)),
-   repair:()=>row('Volle Reparatur',repairBots[n].seconds+' s')+row('Start im Stand','Taste 3')+row('Nach Treffer','5 s warten'),
-   drive:()=>row('Antriebe',n+' / 6')+row('Tempo danach',velocity(active(),n,fleet)+' u/s'),
+   repair:()=>row('Volle Reparatur',swap(repairBots[p.repairTier].seconds,repairBots[n].seconds,' s'))+
+    row('Nach Treffer',secs(repairBots[n].delay))+row('Einsatz','Im Stand · Taste 3'),
+   drive:()=>row('Antrieb',n+' / 10')+row('Tempo · '+h.name.split(' ')[0],swap(velocity(h,p.drives,fleet),velocity(h,n,fleet),' u/s'))+
+    row('Beschleunigung',engineFor(n).accel+' u/s²')+row('Schub [Shift]',engineFor(n).boost?Math.round(velocity(h,n,fleet)*1.55)+' u/s · '+secs(engineFor(n).boost):'Ab Antrieb 4'),
    drone:()=>row('Typ',roles[n][1])+row('Bonus',roles[n][2])+row('Beim Kauf','Sofort aktiv'),
    wing:()=>row('Verband',n+' Drohnen')+row('Grundschaden',n*6)
   };
   return grid(
    '<div class="subnav">'+tabs.map(([k,j])=>btn(k,()=>{item=j;render()},'ice',false,product(j,p,cargo).category===category)).join('')+'</div>',
-   '<div class="weapons">'+offers.map(([t,index],i)=>{
+   '<div class="weapons cat-'+category+'">'+offers.map(([t,index],i)=>{
     const o=product(i,p,cargo);
     if(o.category!==category)return '';
-    return btn('<span>'+o.name+'</span>'+art(t,index)+'<small>'+(o.conditions.includes('Im Besitz')?'Im Besitz':cr(o.cost)+(o.level>1?' · Lv. '+o.level:''))+'</small>',()=>{item=i;render()},'tile',false,i===item);
+    const equipped=t==='drive'?p.drives===index:t==='repair'?p.repairTier===index:t==='laser'?p.loadout.lasers.includes(index):false;
+    const badge=equipped?'Aktiv':o.conditions.includes('Im Besitz')?'Inklusive':o.level>1?'Lv. '+o.level:'';
+    const metric=t==='drive'?velocity(h,index,fleet)+' u/s':t==='repair'?secs(repairBots[index].seconds):t==='laser'?dps([index],power)+'/s':'';
+    return btn('<span>'+o.name+'</span>'+art(t,index)+'<small>'+cr(o.cost)+'</small><em>'+badge+'</em><i>'+metric+'</i>',()=>{item=i;render()},'tile'+(equipped?' installed':''),false,i===item,'title="'+o.name+' · Stufe '+o.level+'"');
    }).join('')+'</div>',
    rack(name,'<div class="preview">'+art(type,n)+'</div>'+(info[type]?.()??row('Menge',n))+row('Preis',cr(cost))+(a?.units?row(minerals[a.ore],a.units):'')+
-    row('Bestand',fmt(count))+'<p>'+conditions.join(' · ')+'</p>'+
-    btn('Kaufen',()=>done(purchase(item,p,cargo,fit)),'ice',!!conditions.length))
+    (['repair','drive'].includes(type)?'':row('Bestand',fmt(count)))+'<p>'+conditions.join(' · ')+'</p>'+
+    '<div class="purchase">'+btn('Kaufen',()=>done(purchase(item,p,cargo,fit)),'ice',!!conditions.length)+
+    (type==='laser'&&count>p.loadout.lasers.filter(x=>x===n).length?
+     [0,1].map(j=>btn('Platz '+(j+1),()=>{slot=j;install('laser',n,j)},'ice',p.loadout.lasers[j]===n)).join(''):'')+'</div>')
   );
  }
  function trade(){
@@ -210,11 +224,11 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  const quick=$('dockTools');
  const links=[['Übersicht','overview'],['Hangar','fitting'],['Handel','trade'],['Drohnen','drones'],['Shop','outlet'],['Karte','chart']];
  quick.innerHTML=links.map(([name,k])=>'<button data-tab="'+k+'">'+icon(k==='overview'?'berth':k)+name+'</button>').join('');
- const sections=[['Schiffe','fleet'],['Ausrüstung','fitting'],['Drohnen','drones'],['Laser','laser',0],['Munition','supply',8],['Schilde','shield',6],['Antriebe','drive',17],['Roboter','repair',13],['Veredelung','trade']];
+ const sections=[['Schiffe','fleet'],['Ausrüstung','fitting'],['Drohnen','drones'],['Laser','laser',0],['Munition','supply',offerId('ammo')],['Schilde','shield',offerId('shield')],['Antriebe','drive',offerId('drive',3)],['Roboter','repair',offerId('repair')],['Veredelung','trade']];
  nav.innerHTML=sections.map(([name,k,j])=>'<button class="tab" data-tab="'+k+'" '+(j!=null?'data-offer="'+j+'"':'')+'>'+name+'</button>').join('');
  quick.onclick=nav.onclick=e=>{
   const b=e.target.closest('[data-tab]');if(!b)return;
-  if(b.dataset.offer!=null){item=+b.dataset.offer;go('outlet')}else go(b.dataset.tab);
+  if(b.dataset.offer!=null){item=b.dataset.tab==='drive'?offerId('drive',Math.min(10,p.drives+1)):+b.dataset.offer;go('outlet')}else go(b.dataset.tab);
  };
  host.onclick=e=>{const b=e.target.closest('[data-run]');if(b&&!b.disabled)actions[+b.dataset.run]?.()};
  host.ondragstart=e=>{const b=e.target.closest('[data-part]');if(b)e.dataTransfer.setData('text/plain',b.dataset.part)};

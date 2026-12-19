@@ -593,3 +593,30 @@ body:has(#equipment:not([hidden])) :is(#oreAim,#tractor){display:none}
  #bridge #pilotXP{display:block;font-size:8px}
  [data-window=ship]{top:calc(var(--top) + 80px)}
 }
+
+/* Live equipment racks */
+#equipment .weapons:is(.cat-laser,.cat-repair,.cat-drive,.cat-drone){
+ grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(6.7em,1fr));gap:.36em;padding:.35em
+}
+#equipment .weapons:is(.cat-drive,.cat-drone){grid-template-rows:repeat(3,minmax(7em,1fr))}
+#equipment .weapons .tile{
+ position:relative;background:radial-gradient(ellipse at 48% 64%,#8c9ca3a6,#3747548c 43%,#06090d9c 87%),var(--grid);
+ border-color:#52616c;box-shadow:inset 0 0 0 1px #020508
+}
+#equipment .weapons .tile>span{font-size:.92em;background:linear-gradient(#3c454c,#14181e 60%,#1e262e);padding:.26em .1em}
+#equipment .weapons .tile>small{font-size:.87em;color:#ffdb89;background:#080b0f}
+#equipment .weapons .tile>img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 3px 2px #030712b3);transform:scale(.98)}
+#equipment .weapons .tile:hover>img{transform:scale(1.09)}
+#equipment .weapons .tile em,#equipment .weapons .tile i{position:absolute;background:#06090cc9;font:bold .8em Tahoma;text-shadow:1px 1px #000;padding:.12em .3em;text-transform:none;color:#bce3ff}
+#equipment .weapons .tile em{top:2.05em;left:1px}
+#equipment .weapons .tile i{right:1px;bottom:2.1em;color:#fff4d2}
+#equipment .weapons .installed em{color:#caff90;background:#0b370a}
+#equipment .weapons .tile:is(.installed,[aria-pressed=true]){border-color:#b3ca85}
+#equipment .weapons .tile[aria-pressed=true]{border-color:#ffdb65;outline:1px solid #ffc03c;outline-offset:-2px;background:radial-gradient(ellipse,#97815c,#554536 43%,#161413 84%)}
+#equipment .purchase{display:flex;gap:.45em}
+#equipment .purchase button{flex:1}
+#equipment .purchase .ice:first-child:enabled{background:linear-gradient(#98c269,#518632 45%,#325a1a 53%,#406b18);border-color:#8fbd60}
+#equipment .outlet .rack p:empty{margin:.25em}
+#afterburner{order:1;align-self:center;border:1px solid #82909b;border-radius:1px;min-width:16em;font:bold 10px Tahoma;letter-spacing:.04em;padding:.35em;background:var(--alloy);color:#e4faff;text-shadow:1px 1px #000}
+#afterburner:disabled{filter:none;opacity:.85}
+#afterburner.burning{color:#ffda8d;box-shadow:inset 0 0 8px #f88426}

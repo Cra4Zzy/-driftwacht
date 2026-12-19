@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
-const {shot,velocity,repairBots}=require('../equipment.js');
+const {shot,velocity,repairBots,items,pulseDamage,drives}=require('../equipment.js');
 const {thresholds,rank,levelCost,encounter}=require('../progression.js');
-const {product,purchase}=require('../market.js');
+const {product,purchase,offerId}=require('../market.js');
 const {ships}=require('../assets/catalog.json');
 assert.equal(thresholds.length,50);
 for(let l=1;l<50;l++){
@@ -15,10 +15,10 @@ assert.equal(shot(15,()=>0),10);assert.equal(shot(15,()=>.999999),20);
 assert.equal(velocity(ships[0],2,{speed:24}),14);
 const p={xp:0,credits:500000,repairTier:0,drives:2,bots:[]};
 assert(product(1,p,[]).conditions.length);
-purchase(14,p,[]);assert.equal(p.repairTier,0);assert.equal(p.credits,500000);
-p.xp=thresholds[30];purchase(16,p,[]);assert.equal(p.repairTier,3);
-const funds=p.credits;purchase(14,p,[]);assert.equal(p.credits,funds);
-for(let i=1;i<4;i++)assert(repairBots[i].seconds<repairBots[i-1].seconds);
+purchase(offerId('repair',1),p,[]);assert.equal(p.repairTier,0);assert.equal(p.credits,500000);
+p.xp=thresholds[30];purchase(offerId('repair',7),p,[]);assert.equal(p.repairTier,7);
+const funds=p.credits;purchase(offerId('repair',1),p,[]);assert.equal(p.credits,funds);
+for(let i=1;i<12;i++)assert(repairBots[i].seconds<repairBots[i-1].seconds);
 for(const s of ships.slice(1))assert(s.level>1&&s.price>0);
 const {key}=require("../hangar.js");assert.equal(key,"space-engine-v06");
 let seed=123,seconds=0;
@@ -30,3 +30,17 @@ for(let n=0;n<10000;n++){
 }
 assert(seconds/10000>3&&seconds/10000<4);
 console.log('PASS 50 ranks, 40→41 budget, purchase guards, starter TTK '+(seconds/10000).toFixed(2)+'s (10,000 fights, first shot at t=0)');
+assert.equal(offerId('repair',11)>0,true);
+assert.equal(items.laser.length,12);
+assert.equal(drives.length,9);
+assert.equal(pulseDamage(items.laser[7],20,1,()=>.5),130);
+assert.equal(pulseDamage(items.laser[7],0,1,()=>.5),96);
+p.credits=5000000;p.xp=thresholds[49];
+purchase(offerId('drive',10),p,[]);assert.equal(p.drives,2);
+for(const engine of drives.slice(1)){
+ purchase(offerId('drive',engine.stage),p,[]);
+ assert.equal(p.drives,engine.stage);
+ assert(velocity(ships[0],p.drives,{speed:24})>velocity(ships[0],p.drives-1,{speed:24}));
+}
+purchase(offerId('repair',11),p,[]);assert.equal(p.repairTier,11);
+console.log('PASS 12 laser types, bonus damage, 12 repair bots, 9 drive stages');

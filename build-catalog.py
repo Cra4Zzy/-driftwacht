@@ -5,7 +5,7 @@ from pathlib import Path
 import random,sys
 exec(Path('build-orbital.py').read_text().split('for k,id in enumerate')[0])
 ships=['kestrel','lastkahn','nadel','vanguard','spectre','leviathan','manta','ragnar']
-parts=['laser'+str(i) for i in range(6)]+['shield'+str(i) for i in range(3)]+['drive','ammo','rockets']+['bot'+str(i) for i in range(3)]+['repair'+str(i) for i in range(4)]
+parts=['laser0']+['shield'+str(i) for i in range(3)]+['drive','ammo','rockets']+['bot'+str(i) for i in range(3)]+['repair0']
 def disk(x,y,z,r,h,a,facets=24):
  op.mesh.primitive_cylinder_add(vertices=facets,radius=r,depth=h,location=(x,y,z));finish(a,.025)
 def render(id):

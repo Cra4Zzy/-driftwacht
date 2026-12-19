@@ -1,6 +1,6 @@
 // The supplied concept sheets double as texture atlases. Coordinates use
 // half resolution to keep the crop table readable. UI text is always live.
-export const url=key=>window.pack?.[key]||'assets/'+key+'?v=094';
+export const url=key=>window.pack?.[key]||'assets/'+key+'?v=095';
 export const sheet=i=>url('art/'+String(i).padStart(2,'0')+'.png');
 for(let i=1;i<=10;i++) document.documentElement.style.setProperty('--sheet'+i,'url("'+sheet(i)+'")');
 export function art(i,x,y,w,h,cls=''){
@@ -15,6 +15,7 @@ export const rock=i=>picture('ore'+i+'.png');
 export const robot=i=>picture('bot'+i+'.png');
 export function moduleArt(t,n=0){
  if(t==='drone')return robot(n);
+ if(t==='drive')return picture(n>2?'drive'+n+'.png':'drive.png');
  return picture(t+(['laser','shield','repair'].includes(t)?n:'')+'.png');
 }
 const paths={
