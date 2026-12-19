@@ -3,9 +3,9 @@ const B=globalThis.BABYLON;
 const positions={
  kestrel:[1.46,1.37,.32],lastkahn:[4.11,1.79,-.48],nadel:[2.24,.99,-.75],
  vanguard:[4.13,1.45,-.04],spectre:[1.53,1.24,-.14],leviathan:[2.78,.99,.43],
- manta:[1.52,1.12,.72],ragnar:[6.54,.91,4.35]
+ manta:[2.38,.94,.38],ragnar:[6.54,.91,4.35]
 };
-export const modelFile=id=>id+'.glb?v=0912';
+export const modelFile=id=>id+'.glb?v=0913';
 // Both scenes use the same local sockets. Each muzzle is a real transform.
 export function guns(parent,hull,lasers){
  const scene=parent.getScene(),[x,y,z]=positions[hull];
@@ -51,12 +51,30 @@ export function guns(parent,hull,lasers){
    fit(rail,rim,sign*.41*width,.12,-.06);
    rail.rotation.x=Math.PI/2;
   }
+  const alloy=material('bronze','#b78b5c');
+  const cap=gun.level>=25?alloy:rim;
+  for(const sign of [-1,1]){
+   const guard=B.MeshBuilder.CreateBox('breech shield',{width:.17,height:.38,depth:pair?1.64:1.04},scene);
+   fit(guard,armor,sign*width*.47,.04,.16);
+   const slit=B.MeshBuilder.CreateBox('power bus',{width:.075,height:.04,depth:pair?1.15:.66},scene);
+   fit(slit,lamp,sign*width*.47,.24,.16);
+  }
+  if(!pair&&gun.level>=12){
+   const coils=gun.level>=32?5:3;
+   for(let j=0;j<coils;j++){
+    const ring=B.MeshBuilder.CreateTorus('accelerator',{diameter:.55+.14*Math.sin(Math.PI*j/coils),thickness:.105,tessellation:16},scene);
+    fit(ring,j%2?lamp:cap,0,.07,1.33+j*(length-1.6)/coils);
+    ring.rotation.x=Math.PI/2;
+   }
+  }
   root.tips=[];
   for(const dx of pair?[-.228,.228]:[0]){
    for(const [offset,h,d,m] of [[.5+length/2,length,.245,dark],[1.32,.68,.366,rim],[length+.19,.46,.338,armor],[length+.46,.11,.24,lamp]]){
     const barrel=B.MeshBuilder.CreateCylinder('laser-'+id,{height:h,diameter:d,tessellation:16},scene);
     fit(barrel,m,dx,.07,offset);barrel.rotation.x=Math.PI/2;
    }
+   const brake=B.MeshBuilder.CreateCylinder('muzzle crown',{diameterTop:.34,diameterBottom:.46,height:.24,tessellation:12},scene);
+   fit(brake,cap,dx,.07,length+.26);brake.rotation.x=Math.PI/2;
    const tip=new B.TransformNode('muzzle',scene);
    tip.parent=root;tip.position.set(dx,.07,length+.52);root.tips.push(tip);
   }

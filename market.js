@@ -20,7 +20,7 @@ export function product(index,player,cargo){
  const conditions=[];
  const count=item?stock[type][n]:type==='drone'?+player.bots.includes(n):type==='repair'?+(player.repairTier>=n):
   type==='drive'?player.drives:player[type];
- if(item&&count>=2)conditions.push('Lager voll');
+ if(item&&count>=2+(player.wing||0))conditions.push('Lager voll');
  if((['drone','repair'].includes(type)&&count)||(['drive','wing'].includes(type)&&count>=n))conditions.push('Im Besitz');
  if(type==='drive'&&count<n-1)conditions.push('Zuerst Antrieb '+(n-1));
  if(type==='wing'&&!player.bots.length)conditions.push('Drohne erforderlich');

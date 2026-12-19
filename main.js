@@ -1,3 +1,4 @@
+import {boosts,timers,factor,accessible,gateLevel} from './upgrades.js';
 import {blocks,dockPoint,onRadar} from './space.js';
 import {guns,modelFile,renderShowroom} from './fleet3d.js';
 import {url,hullFile} from './art.js';
@@ -198,16 +199,19 @@ worldClick=(p,fromMap=false)=>{
  return true;
 }
 lastMob=null;
-if(B.Vector3.Distance(p,bases[current].position)<13){toggleEquipment();return true;}const g=gates.find(g=>B.Vector3.Distance(g.root.position,p)<11);if(g){pending=g;destination(g.root.position.x,g.root.position.z);return true}pending=null;return false};
+if(B.Vector3.Distance(p,bases[current].position)<13){toggleEquipment();return true;}const g=gates.find(g=>B.Vector3.Distance(g.root.position,p)<11);if(g){if(!accessible(player,fleet.home,g.to)){log("Ab Stufe "+gateLevel(fleet.home,g.to));return true}pending=g;destination(g.root.position.x,g.root.position.z);return true}pending=null;return false};
 function nearestGate(){return gates.find(g=>B.Vector3.Distance(g.root.position,ship.position)<13)}
-function startJump(){const g=nearestGate();if(g){endRepair();stopMining();releaseFlight();pending=g;jumpTime=1.5;target=ship.position.clone();}else status.textContent='PORTAL AUSSER REICHWEITE';}
+function startJump(){const g=nearestGate();if(g){
+ if(!accessible(player,fleet.home,g.to)){pending=null;log('Sektor gesperrt · ab Stufe '+gateLevel(fleet.home,g.to));return;}endRepair();stopMining();releaseFlight();pending=g;jumpTime=1.5;target=ship.position.clone();}else status.textContent='PORTAL AUSSER REICHWEITE';}
 jump.onclick=startJump;window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='j')startJump();if(e.key==='Escape'){endRepair();stopMining();selected=null;pending=null;jumpTime=0;}});
 worldTick=dt=>{clock+=dt;bases[current].rotor.rotation.y=clock*.14;for(const n of npcs){if(n.respawn>0){n.respawn-=dt;if(n.respawn<=0){n.pursue=0;n.state='PATROL';n.hp=n.type.hp;n.shield=Math.round(n.type.hp*.45);n.root.position.copyFrom(n.home);n.root.setEnabled(true)}continue}const distance=B.Vector3.Distance(n.root.position,ship.position);const leash=B.Vector3.Distance(n.root.position,n.home);const retreat=n.state==='RETURN'&&leash>3;
 const hostile=n.type.band>0;
 if(hostile&&distance<34)n.pursue=clock+4;
 const chase=hostile&&distance<34||(clock<n.pursue&&distance<76);
 n.state=retreat||leash>80||B.Vector3.Distance(ship.position,bases[current].position)<16&&leash>24?'RETURN':
- B.Vector3.Distance(ship.position,bases[current].position)>=16&&chase?'TRACKING':n.state==='TRACKING'?'RETURN':'PATROL';const goal=n.state==='TRACKING'?ship.position:n.state==='RETURN'?n.home:n.home.add(V(Math.sin(clock*.16+n.phase)*(n.phase===0?6:22),0,Math.cos(clock*.16+n.phase)*(n.phase===0?6:22)));const d=goal.subtract(n.root.position),len=d.length();if(len>(n.state==='TRACKING'?12:1)){n.root.position.addInPlace(d.scale(Math.min(len,n.type.speed*dt)/len));const a=Math.atan2(d.x,d.z),diff=Math.atan2(Math.sin(a-n.root.rotation.y),Math.cos(a-n.root.rotation.y));n.root.rotation.y+=diff*Math.min(1,dt*5)}}for(const g of gates){g.core.scaling.setAll(1+.05*Math.sin(clock*3));}if(pending&&jumpTime===0&&nearestGate()===pending)startJump();if(jumpTime>0){jumpTime-=dt;status.textContent='JUMP DRIVE '+Math.max(0,jumpTime).toFixed(1)+'s';if(jumpTime<=0&&pending){const to=pending.to;enter(to,current);}}else status.textContent=nearestGate()?'Portal bereit [J]':pending?'Kurs · '+catalog.sectors[pending.to].name:docks[current];jump.disabled=!nearestGate()||jumpTime>0;selection.isVisible=!!selected;if(selected){selection.position.copyFrom(selected.root.position);selection.position.y=.2;selection.scaling.setAll(selected.type.scale+.18);contacts.textContent=selected.type.name+' | '+selected.state+' | HP '+selected.hp+' / '+selected.type.hp+' | '+B.Vector3.Distance(selected.root.position,ship.position).toFixed(0)+' u';}else contacts.textContent=npcs.filter(n=>onRadar(n,ship.position,catalog.sectors[current])).length+' NPC-KONTAKTE · Kein Ziel';};
+ B.Vector3.Distance(ship.position,bases[current].position)>=16&&chase?'TRACKING':n.state==='TRACKING'?'RETURN':'PATROL';const goal=n.state==='TRACKING'?ship.position:n.state==='RETURN'?n.home:n.home.add(V(Math.sin(clock*.16+n.phase)*(n.phase===0?6:22),0,Math.cos(clock*.16+n.phase)*(n.phase===0?6:22)));const d=goal.subtract(n.root.position),len=d.length();if(len>(n.state==='TRACKING'?12:1)){n.root.position.addInPlace(d.scale(Math.min(len,n.type.speed*dt)/len));const a=Math.atan2(d.x,d.z),diff=Math.atan2(Math.sin(a-n.root.rotation.y),Math.cos(a-n.root.rotation.y));n.root.rotation.y+=diff*Math.min(1,dt*5)}}for(const g of gates){g.core.scaling.setAll(1+.05*Math.sin(clock*3));}if(pending&&jumpTime===0&&nearestGate()===pending)startJump();if(jumpTime>0){jumpTime-=dt;status.textContent='JUMP DRIVE '+Math.max(0,jumpTime).toFixed(1)+'s';if(jumpTime<=0&&pending){const to=pending.to;enter(to,current);}}else status.textContent=nearestGate()?'Portal bereit [J]':pending?'Kurs · '+catalog.sectors[pending.to].name:docks[current];const near=nearestGate(),locked=near&&!accessible(player,fleet.home,near.to);
+ if(locked)status.textContent='Gesperrt · Stufe '+gateLevel(fleet.home,near.to);
+ jump.disabled=!near||!!locked||jumpTime>0;selection.isVisible=!!selected;if(selected){selection.position.copyFrom(selected.root.position);selection.position.y=.2;selection.scaling.setAll(selected.type.scale+.18);contacts.textContent=selected.type.name+' | '+selected.state+' | HP '+selected.hp+' / '+selected.type.hp+' | '+B.Vector3.Distance(selected.root.position,ship.position).toFixed(0)+' u';}else contacts.textContent=npcs.filter(n=>onRadar(n,ship.position,catalog.sectors[current])).length+' NPC-KONTAKTE · Kein Ziel';};
 worldRadar=()=>{const x=radarX,y=radarY;
 mc.strokeStyle=colors[current];mc.strokeRect(x(bases[current].position)-4,y(bases[current].position)-4,8,8);for(const n of npcs){if(!onRadar(n,ship.position,catalog.sectors[current]))continue;mc.fillStyle=n===selected?'#fff':'#ef735e';mc.fillRect(x(n.root.position)-2,y(n.root.position)-2,4,4)}for(const g of gates){mc.strokeStyle='#55e8ff';mc.lineWidth=2;mc.beginPath();mc.arc(x(g.root.position),y(g.root.position),5,0,Math.PI*2);mc.stroke();mc.lineWidth=1;}};
 document.querySelector('#sectorselect').disabled=true;enter(fleet.home);
@@ -295,7 +299,7 @@ function hitNPC(n,amount){if(n.respawn>0)return;n.pursue=clock+4;const absorbed=
  const credits=Math.round(n.type.credits*payout),xp=Math.round(n.type.xp*payout);
  player.credits+=credits;player.xp+=xp;
  log(n.type.name+' · +'+credits+' CR · +'+xp+' EP');persist();if(selected===n){selected=null;firing=false;}}}
-function hitPlayer(amount){if(player.dead)return;endRepair();const absorbed=Math.min(player.shield,Math.round(amount*equipmentStats.absorb));if(absorbed)shieldFlash();player.shield-=absorbed;player.hp=Math.max(0,player.hp-amount+absorbed);player.lastHit=combatClock;floatDamage(ship.position,amount,true);if(!player.hp){player.dead=true;stopMining();releaseFlight();firing=false;pending=null;jumpTime=0;target=ship.position.clone();burst(ship.position);ship.setEnabled(false);$('death').hidden=false;}}
+function hitPlayer(amount){if(player.dead)return;endRepair();const absorbed=Math.min(player.shield,Math.round(amount*equipmentStats.absorb));if(absorbed)shieldFlash();player.shield=Math.max(0,player.shield-absorbed/factor(player,"shield"));player.hp=Math.max(0,player.hp-amount+absorbed);player.lastHit=combatClock;floatDamage(ship.position,amount,true);if(!player.hp){player.dead=true;stopMining();releaseFlight();firing=false;pending=null;jumpTime=0;target=ship.position.clone();burst(ship.position);ship.setEnabled(false);$('death').hidden=false;}}
 function validTarget(range=52){return selected&&selected.respawn<=0&&B.Vector3.Distance(ship.position,selected.root.position)<=range&&!player.dead;}
 function fireRocket(){if(!validTarget()||rocketCD>0||player.rockets<=0)return;endRepair();player.rockets--;rocketCD=2.5;const mesh=new B.TransformNode('missile',scene);
  mesh.position=ship.position.add(V(0,1,0));
@@ -303,7 +307,7 @@ function fireRocket(){if(!validTarget()||rocketCD>0||player.rockets<=0)return;en
   const piece=B.MeshBuilder.CreateCylinder('warhead',{height:h,diameterBottom:base,diameterTop:tip,tessellation:9},scene);
   piece.rotation.x=Math.PI/2;piece.position.z=z;piece.material=m;piece.isPickable=false;piece.parent=mesh;
  }
- mesh.lookAt(selected.root.position);projectiles.push({mesh,n:selected,life:4});log('Rakete gestartet');}
+ mesh.lookAt(selected.root.position);projectiles.push({mesh,n:selected,life:4,damage:Math.round(Math.max(32,equipmentStats.damage*.8)*factor(player,"rocket"))});log('Rakete gestartet');}
 function toggleLaser(){if(player.dead)return;if(!selected){log('Zuerst Gegner auswählen');return;}firing=!firing;if(firing)endRepair();}
 function endRepair(message='Reparatur unterbrochen'){
  if(!player.repairing)return;
@@ -360,12 +364,12 @@ function fireLasers(dt){
    if(gun.level>=32)scatter(a,pulses[id]);
    beam(a,b,pulses[id],gun);
   }
-  hitNPC(selected,pulseDamage(gun,selected.shield,player.power,rand));
+  hitNPC(selected,pulseDamage(gun,selected.shield,player.power*factor(player,"laser"),rand));
  }
 }
 const baseTick=worldTick;worldTick=dt=>{combatClock+=dt;rocketCD=Math.max(0,rocketCD-dt);if(!player.dead)baseTick(dt);if(lastSector!==current){lastSector=current;firing=false;for(const p of projectiles)p.mesh.dispose();projectiles.length=0;}if(!selected)firing=false;fireLasers(dt);if(!player.ammo)firing=false;
 if(!player.dead){for(const n of npcs){if(n.respawn>0)continue;n.attackCD=Math.max(0,n.attackCD-dt);if(n.state==='TRACKING'&&B.Vector3.Distance(n.root.position,ship.position)<30&&n.attackCD===0){n.attackCD=1.6+rand()*.7;beam(n.root.position.add(V(0,.6,0)),ship.position.add(V(0,.7,0)),enemyMat);hitPlayer(n.type.attack);}}if(combatClock-player.lastHit>5)player.shield=Math.min(player.maxShield,player.shield+dt*player.maxShield/equipmentStats.charge);}
-for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.life-=dt;const d=p.n.root.position.subtract(p.mesh.position),len=d.length();if(p.life<=0||p.n.respawn>0||player.dead||!npcs.includes(p.n)){p.mesh.dispose();projectiles.splice(i,1);continue;}if(len<2){burst(p.mesh.position);hitNPC(p.n,Math.max(32,Math.round(equipmentStats.damage*.8)));p.mesh.dispose();projectiles.splice(i,1);}else {
+for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.life-=dt;const d=p.n.root.position.subtract(p.mesh.position),len=d.length();if(p.life<=0||p.n.respawn>0||player.dead||!npcs.includes(p.n)){p.mesh.dispose();projectiles.splice(i,1);continue;}if(len<2){burst(p.mesh.position);hitNPC(p.n,p.damage);p.mesh.dispose();projectiles.splice(i,1);}else {
  p.mesh.lookAt(p.n.root.position);
  if((p.smoke=(p.smoke||0)-dt)<=0){p.smoke=.045;smokeAt(p.mesh.position)}
  p.mesh.position.addInPlace(d.scale(Math.min(len,dt*70)/len));
@@ -437,11 +441,19 @@ function rebuildDrones(){
   const root=new B.TransformNode('escort-'+i,scene);
   root.parent=ship;
   surface(scene,'flight'+player.role,4.4,root);
+  root.cooldown=0;
+  const mod=loadout.slots?.[i];
+  if(mod){
+   const emitter=B.MeshBuilder.CreateSphere('wing socket',{diameter:.67,segments:8},scene);
+   emitter.parent=root;emitter.position.set(0,.35,1.08);emitter.isPickable=false;
+   emitter.material=mod.type==='laser'?pulses[mod.id]:blue;
+  }
   drones.push(root);
  }
 }
 // Preserve the 0.8 inventory and original hulls, with a Kestrel for new pilots.
 const stored=read();
+player.boosts=timers(stored.boosts);
 if(rookie)$('pilotName').textContent='Pilot Echo';
 // 0.9.3 included extra stock even on profiles that had no stock field.
 if(stored.loadout&&!stored.stock){
@@ -453,7 +465,7 @@ if(Number.isInteger(tier)&&repairBots[tier])player.repairTier=tier;
 
 for(const t of ['laser','shield'])for(let j=0;j<stock[t].length;j++){
  const owned=stored.stock?.[t]?.[j];
- if(Number.isInteger(owned)&&owned>=stock[t][j]&&owned<=2)stock[t][j]=owned;
+ if(Number.isInteger(owned)&&owned>=stock[t][j]&&owned<=10)stock[t][j]=owned;
 }
 for(const k of ['credits','xp','ammo','rockets']){
  if(Number.isSafeInteger(stored[k])&&stored[k]>=0)player[k]=stored[k];
@@ -466,6 +478,7 @@ player.harvest=[0,1,2,3,4].includes(stored.harvest)?stored.harvest:0;
 player.bots=designs.map((_,i)=>i).filter(i=>stored.bots?.includes(i));
 player.role=player.bots.includes(stored.role)?stored.role:-1;
 if(valid(stored.loadout))loadout=stored.loadout;
+loadout.slots??=[];
 player.wing=Math.max(1,loadout.drones,[1,2,4,6,8].includes(stored.wing)?stored.wing:1);
 if(loadout.drones&&!player.bots.length){
  player.bots=[1];player.role=1;
@@ -498,7 +511,7 @@ function select(h){
 }
 function persist(){
  const {bank,owned,bots,wing,role,ship,credits,xp,ammo,rockets}=player;
- const ok=save({epCarry:player.epCarry,harvest:player.harvest,cargo:refinery.cargo,bank,stock,owned,bots,wing,role,loadout,ship,credits,xp,ammo,rockets,workshop:1,drives:player.drives,repairTier:player.repairTier,hull:player.dead?1:player.hp/player.maxHP,shieldRatio:player.dead?1:player.shield/player.maxShield,dockGrant:true});
+ const ok=save({boosts:player.boosts,epCarry:player.epCarry,harvest:player.harvest,cargo:refinery.cargo,bank,stock,owned,bots,wing,role,loadout,ship,credits,xp,ammo,rockets,workshop:1,drives:player.drives,repairTier:player.repairTier,hull:player.dead?1:player.hp/player.maxHP,shieldRatio:player.dead?1:player.shield/player.maxShield,dockGrant:true});
  $('saveStatus').textContent=ok?'● Lokal gespeichert':'Speicherung nicht verfügbar';
 }
 fit(loadout);
@@ -511,6 +524,7 @@ log('Erz anklicken, um es einzusammeln.');
 persist();
 setInterval(persist,3000);window.addEventListener('pagehide',persist);
 function route(i){
+ if(!accessible(player,fleet.home,i))return;
  const gate=gates.find(g=>g.to===i);
  const pos=gate?gate.root.position:bases[current].position;
  pending=gate||null;destination(pos.x,pos.z);
@@ -550,6 +564,17 @@ worldTick=dt=>{
   goal.y+=.32*Math.sin(combatClock*2+i);
   d.position=B.Vector3.Lerp(d.position,goal,1-Math.exp(-7*dt));
   d.computeWorldMatrix(true);
+  d.cooldown=Math.max(0,d.cooldown-dt);
+  const mod=loadout.slots[i];
+  const gun=mod?.type==='laser'&&items.laser[mod.id];
+  if(gun&&firing&&player.ammo>0&&!d.cooldown&&validTarget(gun.range)){
+   const source=d.getAbsolutePosition().clone();
+   if(B.Vector3.Distance(source,selected.root.position)<=gun.range){
+    d.cooldown=gun.period;player.ammo--;
+    beam(source,selected.root.position.add(V(0,.6,0)),pulses[mod.id],gun);
+    hitNPC(selected,pulseDamage(gun,selected.shield,factor(player,'laser'),rand));
+   }
+  }
   const aim=firing&&selected?selected.root.position.subtract(d.getAbsolutePosition()):null;
   const angle=aim?Math.atan2(aim.x,aim.z)-heading:flightHeading-heading;
   const delta=angle-d.rotation.y;
@@ -642,7 +667,7 @@ function thrustTick(dt,dist){
  boostKey.hidden=!drive.boost;
  boostKey.disabled=recharge>0||speed<1;
  boostKey.classList.toggle('burning',boostLeft>0);
- const max=velocity(player,player.drives,fleet);
+ const max=velocity(player,player.drives,fleet)*factor(player,"drive");
  const label=boostLeft>0?'Schub · '+boostLeft.toFixed(1)+' s':recharge>0?'Laden · '+Math.ceil(recharge)+' s':'Schub [Shift]';
  const txt=Math.round(speed)+' u/s　'+label;
  if(boostKey.textContent!==txt)boostKey.textContent=txt;
@@ -654,7 +679,17 @@ engine.runRenderLoop(()=>{
  if(paused()||!$('equipment').hidden){if(!$('equipment').hidden)renderShowroom(Math.min(.05,engine.getDeltaTime()/1000));updateThrust(0,.05,true);return;}
  field.alpha=player.dead?0:remainingField*1.6;
  bubble.isVisible=field.alpha>0;
-const dt=Math.min(engine.getDeltaTime()/1000,.05);if(flightPointer!==null){if(flightAllowed())steer();else releaseFlight();}
+const dt=Math.min(engine.getDeltaTime()/1000,.05);
+ if(!player.dead){
+  const readout=$('boostReadout'),active=[];
+  for(const [k,b] of Object.entries(boosts)){
+   const time=player.boosts[k]=Math.max(0,player.boosts[k]-dt);
+   if(time)active.push(b.title+' +'+b.bonus+'% · '+Math.ceil(time)+'s');
+  }
+  const label=active.join('　');
+  if(readout.textContent!==label)readout.textContent=label;
+  readout.hidden=!label;
+ }if(flightPointer!==null){if(flightAllowed())steer();else releaseFlight();}
 const delta=target.subtract(ship.position),dist=delta.length(),limit=thrustTick(dt,dist);if(dist>.12){flightHeading=Math.atan2(delta.x,delta.z);const desiredSpeed=Math.min(limit,Math.sqrt(2*55*dist));speed+=B.Scalar.Clamp(desiredSpeed-speed,-55*dt,engineFor(player.drives).accel*dt);ship.position.addInPlace(delta.scale(Math.min(dist,speed*dt)/dist));}else{speed=0;marker.isVisible=false}const aim=(!player.dead&&selected&&selected.respawn<=0&&npcs.includes(selected)&&(firing||projectiles.some(p=>p.n===selected)))?selected.root.position.subtract(ship.position):null;const desired=aim&&aim.lengthSquared()>.0001?Math.atan2(aim.x,aim.z):flightHeading;const turn=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading));heading+=turn*(1-Math.exp(-(aim?22:12)*dt));ship.rotation.y=heading;for(const p of trails){p.scaling.y=.66+speed/fleet.speed*1.95+Math.sin(performance.now()*.025)*.07;p.position.z=-exhaustDepth-1.5*p.scaling.y}light.intensity=1+speed/8;follow=B.Vector3.Lerp(follow,ship.position,1-Math.exp(-9*dt));camera.position=follow.add(V(0,100,-47));camera.setTarget(follow);backdrop.style.transform=`translate(${-follow.x/halfW*window.innerWidth*.025}px,${follow.z/halfH*window.innerHeight*.025}px) scale(1.06)`;drift(follow.x,follow.z);worldTick(dt);if(!player.dead){refinery.tick(dt);
  const level=rank(player.xp).level;
  if(level>lastRank){

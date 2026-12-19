@@ -722,3 +722,60 @@ body:has(#equipment:not([hidden])) :is(#oreAim,#tractor){display:none}
 .preview>.turntable{height:92%}
 .preview>small,.berthView>.bayControls,.berthView>.spec,.berthView>.manifest,.berthView>h2{z-index:2}
 .turntable:focus{outline:none}
+
+/* Flight telemetry */
+:root{--top:clamp(58px,4.2vw,80px)}
+body #bridge{
+ display:grid;grid-template-columns:17fr 20fr 10fr 34fr 6fr 6fr 8fr;
+ gap:0;align-items:center;padding:0;box-shadow:none;background:#030609f7;
+ border:0;border-bottom:1px solid #49515a; border-radius:0;text-shadow:none;
+ color:#f0f3f5;text-transform:uppercase;letter-spacing:.03em;
+ font:500 clamp(10px,.88vw,18px)/1.12 Arial,sans-serif;font-variant-numeric:tabular-nums
+}
+#bridge>div{display:grid;align-content:center;min-width:0;height:74%;padding:0 1.24vw;border-left:1px solid #34393e;gap:.32em;white-space:nowrap}
+#bridge .wordmark{display:flex;align-items:center;justify-content:center;gap:.28em;border:none;font:italic 950 1.44vw/1 Arial,sans-serif;letter-spacing:-.035em;transform:skewX(-6deg)}
+#bridge .wordmark svg{width:1.04em;flex:none}
+#bridge .identity{grid-template-columns:1fr auto;padding-inline:1.8vw}
+#bridge #pilotXP,#bridge .identity .track{grid-column:1/-1}
+#bridge #pilotXP{font-size:.84em;color:#adb6c1}
+#bridge #pilotName,#bridge #wallet{color:inherit}
+#bridge #wallet:before{display:none}
+#bridge small{font-size:.78em;color:#b5bcc6;letter-spacing:.04em}
+#bridge .money,#bridge .resource{text-align:center;padding:0;font-size:.95em}
+#bridge .resource output,#bridge #wallet{font-size:clamp(12px,1.15vw,24px)}
+#bridge .vitals{grid-template-columns:auto 1fr auto 3.1em;align-items:center;gap:.7em 1.15vw;font-size:.92em}
+#bridge .vitals output{text-align:right}
+#bridge .track{position:relative;background:#242a30;height:clamp(3px,.19vw,5px);overflow:visible}
+#bridge .track:after{content:'';position:absolute;inset:-2px 0;background:repeating-linear-gradient(90deg,#ffffff38 0 1px,transparent 1px 10%)}
+#bridge .identity .track:after{display:none}
+#bridge .track #xpbar{background:#ff4028}
+#bridge .track #hullFill{background:#31ecc1}
+#bridge .track #shieldFill{background:#29dafa}
+body #hudnav{top:var(--top);gap:.38vw;left:1vw;background:none;box-shadow:none;border:0;padding:0}
+#hudnav button:not(#fleetTag),#hudnav #fleetTag{background:#02060a9c;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:#a6b0bd;height:34px}
+#hudnav button:hover,#hudnav button[aria-pressed=true]{color:white!important;border-bottom-color:#ff422d!important}
+#boostReadout{position:fixed;top:calc(var(--top) + 6px);left:50%;transform:translateX(-50%);z-index:11;background:#03080de6;color:#75e8ff;font:12px Arial;padding:5px 10px;pointer-events:none}
+@media(max-width:1050px){
+ body #bridge{grid-template-columns:18fr 12fr 38fr 9fr 9fr 12fr}
+ #bridge .wordmark{display:none}
+ #bridge .identity{padding-inline:1vw}
+ #boostReadout{top:calc(var(--top) + 42px)}
+}
+@media(max-width:720px){
+ :root{--top:76px}
+ body #bridge{grid-template-columns:repeat(4,1fr);grid-template-rows:43px 32px}
+ #bridge .identity{grid-column:span 2}
+ #bridge .vitals{grid-column:span 2;gap:4px}
+ #bridge .money,#bridge .resource{gap:1px}
+ #bridge .resource output,#bridge #wallet{font-size:11px}
+}
+#bridge .track{width:100%;margin:0;border:0;box-shadow:none}
+#bridge #wallet{grid-row:auto}
+#equipment :is(.drones,.trade) .rack{overflow-y:auto;min-height:0;scrollbar-width:thin}
+.sockets,.infusion{display:grid;gap:.32em;padding-top:.45em}
+.sockets h4,.infusion h4{margin:.36em 0;color:#ffdc94;text-transform:uppercase}
+.sockets .slotTabs{display:flex;flex-wrap:wrap;gap:.24em}
+#equipment .slotTabs .ice{min-width:2em;padding:.35em}
+#equipment .slotTabs [aria-pressed=true]{border-color:#ffcc77;color:#ffdb93}
+#equipment .sockets img{height:2em;width:3em;object-fit:contain}
+#equipment :is(.infusion,.sockets)>.ice{width:100%;min-height:2.4em;font-size:.95em}

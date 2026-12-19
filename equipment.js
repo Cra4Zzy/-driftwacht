@@ -69,7 +69,8 @@ export function salvageReward(p,space){
 export const velocity=(h,drives,fleet)=>Math.round(h.tempo*engineFor(drives).speed*fleet.speed/24);
 export function calculate(loadout,role=-1){
  const wing=wingStats(role,loadout.drones,loadout.formation);
- const shields=loadout.shields.map(i=>items.shield[i]).filter(Boolean);
+ const extra=(loadout.slots||[]).slice(0,loadout.drones).filter(m=>m?.type==='shield').map(m=>m.id);
+ const shields=loadout.shields.concat(extra).map(i=>items.shield[i]).filter(Boolean);
  const avg=k=>shields.reduce((s,i)=>s+i[k],0)/shields.length;
  return {...wing,damage:loadout.lasers.reduce((s,i)=>s+(items.laser[i]?.damage||0),0),
   shield:shields.reduce((s,i)=>s+i.capacity,wing.sp),charge:avg('charge'),

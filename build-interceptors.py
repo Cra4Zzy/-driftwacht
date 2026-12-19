@@ -16,6 +16,7 @@ fleet={
 'vanguard':(4.3,1.58,2.35,4.38,3.25,[(-3.4,4.68,.11,.09),(-1.65,3,2.69,.36),(-.6,2.92,2.28,.51),(.46,3.58,1.5,.57),(2.18,3.92,.98,.37),(5.87,3.76,.14,.08)]),
 'spectre':(4.9,1.46,2.94,3.4,3.82,[(-3.75,5.41,.4,.22),(-2.47,3.25,2.75,.41),(-1.15,2.73,2.32,.37),(.3,1.87,1.4,.32),(1.32,1.6,.37,.09)]),
 'leviathan':(6.2,2.02,3.525,5.6,1.72,[(-1.25,7.93,.19,.09),(-.55,4.4,3.91,.38),(.65,3.56,3.17,.46),(2.18,2.6,2.18,.34),(4.5,1.52,.46,.17)]),
+'manta':(4.44,1.66,1.55,4.37,2.95,[(-4.68,6.53,.08,.07),(-2.51,5.25,1.23,.29),(-1.6,3.54,2.61,.39),(-.12,3,2.34,.56),(1.6,2.21,1.59,.41),(3.1,1.44,.36,.19),(3.72,1.22,.04,.05)]),
 'ragnar':(3.55,1.42,2.17,5.27,2.4,[(-1.3,1.48,.41,.26),(-.28,2.32,1.28,.45),(1.2,3.98,1.1,.48),(2.86,5.12,.96,.53),(4.5,5.53,.91,.46),(6.85,5.36,.82,.39),(9.05,4.59,.78,.34),(10.56,3.39,.69,.27),(11.96,1.72,.099,.085)])}
 def loft(rows,material,s=1,bevel=.045):
  verts=[];faces=[]
@@ -32,7 +33,7 @@ def loft(rows,material,s=1,bevel=.045):
  o=b.data.objects.new('Hull',mesh);b.context.collection.objects.link(o);b.context.view_layer.objects.active=o;finish(material,bevel)
 
 def foil(s,profile,z):
- curved=name in ['ragnar','nadel'] and len(profile)>=5
+ curved=name in ['ragnar','nadel','manta'] and len(profile)>=5
  def sample(i,t):
   a,c=profile[i:i+2]
   if not curved:return [p+t*(q-p) for p,q in zip(a,c)]
@@ -143,6 +144,21 @@ for name,(tip,w,nozzle,back,canopy,profile) in fleet.items():
    foil(side,[(-back-1.8,nozzle+.54,.11,.08),(-back+.49,nozzle+.46,.67,.42),(-1.13,nozzle+.12,.52,.33),(.68,nozzle,.11,.1)],.74)
   if name=='vanguard':
    loft([(-2.18,4,.46,.46,.29),(-1,4.27,.69,.52,.62),(.72,4.22,.61,.52,.52),(1.47,4.08,.45,.44,.41)],steel,side,.12)
+  if name!='ragnar':
+   # Wing-mounted coolant pods with slatted radiator covers.
+   x,y,z,r={
+    'manta':(4.35,-1.34,.43,.48),'kestrel':(2.69,-.38,.38,.32),
+    'spectre':(5.24,-.26,.42,.36),'nadel':(4.09,2.57,.48,.42),
+    'lastkahn':(2.7,-1.7,.76,.44),'leviathan':(5.14,.12,.43,.48),
+    'vanguard':(3.83,2.82,.38,.39)}[name]
+   loft([(y-1.25,x,.15,z,.14),(y-.69,x,r,z,.31),(y+.54,x,r*.93,z,.31),(y+1.35,x,.09,z-.15,.08)],steel,side)
+   box(side*x,y,z+.31,r*1.25,1.15,.095,paint,.03)
+   for j in range(5):box(side*x,y-.43+j*.21,z+.37,r,.097,.06,lamp if j==0 else rim,.016)
+   for dx in [-1,1]:pipe(side*(x+dx*r*.83),y,z+.13,.066,1.6,rim)
+  if name in ['manta','leviathan','kestrel']:
+   fin(side,nozzle,-back+1.26,1.58 if name=='kestrel' else 2.43)
+  if name=='manta':
+   loft([(-4.6,6.52,.04,.15,.06),(-2.49,5.83,.29,.26,.22),(-1.3,5.33,.32,.4,.19),(.95,3.79,.11,.43,.09)],ice,side)
   if name=='ragnar':
    # Swept stabilisers at the stern and recessed outboard weapon decks.
    foil(side,[(-4.42,3.46,.42,.13),(-3.54,2.79,1.61,.21),(-2.01,2.31,1.43,.28),(-.13,1.64,.52,.21)],.25)

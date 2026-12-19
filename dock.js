@@ -1,8 +1,9 @@
+import {boosts,activate,gateLevel,accessible} from './upgrades.js';
 import {showroom} from './fleet3d.js';
 import {rank,minerals} from './progression.js';
 import {fleet} from './factions.js';
 import {values,buyPrices} from './salvage.js';
-import {stock,valid} from './hangar.js';
+import {stock,valid,available} from './hangar.js';
 import {items,formations,drones,wingStats,calculate,velocity,repairBots,dps,engineFor} from './equipment.js';
 import {picture,icon,moduleArt,shipArt,robot,rock} from './art.js';
 import {offers,product,purchase,offerId} from './market.js';
@@ -22,8 +23,10 @@ export function gauges(p){
  if(lastSummary===state)return;
  lastSummary=state;
  const {level,next,progress}=rank(p.xp);
+ $('hpRatio').textContent=Math.round(100*p.hp/p.maxHP)+'%';
+ $('spRatio').textContent=Math.round(100*p.shield/p.maxShield)+'%';
  $('pilotRank').textContent='Stufe '+String(level).padStart(2,'0');
- $('pilotXP').textContent=fmt(p.xp)+' EP'+(next?' / '+fmt(next):' · Max');
+ $('pilotXP').textContent=fmt(p.xp)+(next?' / '+fmt(next)+' EP':' EP · Max');
  $('xpbar').style.width=(100*progress)+'%';
  $('wallet').textContent=cr(p.credits);
  $('bridgeHp').textContent=fmt(p.hp)+' / '+fmt(p.maxHP);
@@ -101,13 +104,13 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
   const group=t=>l[t+'s'].map((i,j)=>slotButton(t,i,j)).join('');
   const tiles=t=>items[t].map((item,i)=>{
    if(!stock[t][i])return '';
-   const free=stock[t][i]-l[t+'s'].filter(v=>v===i).length;
+   const free=available(l,t,i);
    const caption=item.damage?item.damage+' DMG':fmt(item.capacity)+' SP';
    return btn(moduleArt(t,i)+'<b>'+free+'</b><small>'+caption+'</small>',()=>{
     const j=t==='laser'?slot:shieldSlot;
     if(free&&l[t+'s'][j]!==i){pick=[t,i];install(t,i,j)}
     else if(!free){
-     const used=l[t+'s'].indexOf(i);
+     const used=l[t+'s'].indexOf(i);if(used<0)return render('Modul ist einer Drohne zugewiesen');
      if(t==='laser')slot=used;else shieldSlot=used;
      mark(t,i);
     }else mark(t,i);
@@ -137,6 +140,25 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    (w.droneDamage?row('Salve · '+count+'×',w.droneDamage+' DMG / '+String(w.period).replace('.',',')+' s')+row('Reichweite',w.range+' u'):'')+
    (w.hp?row('Hülle','+'+w.hp+' HP'):'')+(w.sp?row('Schild','+'+w.sp+' SP'):'');
  }
+ let selectedSlot=0;
+ function sockets(){
+  const l=p.loadout;
+  const change=m=>{
+   const slots=Array.from({length:p.wing},(_,i)=>l.slots[i]??null);
+   slots[selectedSlot]=m;
+   const next={...l,slots};
+   if(!valid(next))return render('Modul bereits belegt');
+   fit(next);done(m?'Drohnenmodul montiert':'Modul zurück im Inventar');
+  };
+  const mounted=l.slots[selectedSlot];
+  const options=['laser','shield'].flatMap(t=>items[t].map((item,i)=>available(l,t,i)>0?
+   btn(moduleArt(t,i)+item.name,()=>change({type:t,id:i}),'ice'):'')).join('');
+  return '<div class="sockets"><h4>Drohnenplätze · Verband</h4><div class="slotTabs">'+
+   Array.from({length:p.wing},(_,i)=>btn(String(i+1)+(l.slots[i]?' ●':''),()=>{selectedSlot=i;render()},'ice',false,i===selectedSlot)).join('')+
+   '</div>'+row('Platz '+(selectedSlot+1),mounted?items[mounted.type][mounted.id].name:'Frei')+
+   (mounted?btn('Modul lösen',()=>change(null),'ice'):'')+
+   (options||'<p>Freie Laser und Schilde aus dem Hangar erscheinen hier.</p>')+'</div>';
+ }
  function workshop(){
   const built=p.bots.includes(role),l=p.loadout,d=drones[role],locked=rank(p.xp).level<d.level;
   const need=[[3,6],[2,3]],ready=need.every(([i,n])=>cargo[i]>=n);
@@ -153,7 +175,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    rack(d.name,profile(role,p.wing)+row('Verband',p.wing+' × '+d.name)+
      (built?row('Status',enabled?'Aktiv':'Im Lager'):role<3?need.map(([i,n])=>row(rock(i)+minerals[i],cargo[i]+' / '+n)).join(''):row('Preis',cr(d.price)))+
      action+(!built?btn('Im Shop ansehen',shop,'ice'):'')+btn('Verband erweitern',()=>{item=offerId('wing');go('outlet')},'ice')+
-     (role<3&&!built?btn('Zum Handel',()=>go('trade'),'ice'):'')),
+     (role<3&&!built?btn('Zum Handel',()=>go('trade'),'ice'):'')+(enabled?sockets():'')),
    '<div class="detail well"><strong>Formation</strong>'+formations.map((name,i)=>btn(name,()=>{fit({...l,formation:i});done('Formation geändert')},'ice',false,l.formation===i)).join('')+
    '<span>'+['Ohne Bonus','+25 % Drohnenschaden','+5 Pkt. Absorption · max. 96 %'][l.formation]+'</span></div>'
   );
@@ -200,7 +222,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     (['repair','drive'].includes(type)?'':row('Bestand',fmt(count)))+'<p>'+conditions.join(' · ')+'</p>'+
     '<div class="purchase">'+btn('Kaufen',()=>done(purchase(item,p,cargo,fit)),'ice',!!conditions.length)+
     (type==='drone'&&count&&p.role!==n?btn('Aktivieren',()=>{p.role=n;fit({...p.loadout,drones:p.wing});done(name+' aktiv')},'ice'):'')+
-    (a&&count>p.loadout[type+'s'].filter(x=>x===n).length?
+    (a&&available(p.loadout,type,n)>0?
      [0,1].map(j=>btn('Platz '+(j+1),()=>{pick=[type,n];install(type,n,j)},'ice',p.loadout[type+'s'][j]===n)).join(''):'')+'</div>')
   );
  }
@@ -223,18 +245,22 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     '<div class="amount">'+btn('−',()=>{qty--;render()},'ice',qty<=1)+'<strong>'+qty+'</strong>'+btn('+',()=>{qty++;render()},'ice',qty>=260)+btn('Alle',()=>{qty=available||1;render()},'ice')+'</div>'+
     btn('Kaufen · '+cr(qty*price),()=>{p.credits-=qty*price;cargo[ore]+=qty;done('Ware im Laderaum')},'ice',p.credits<qty*price||space<qty)+
     btn('Verkaufen · '+cr(qty*sale),()=>{const v=Math.min(qty,cargo[ore]);cargo[ore]-=v;bank[ore]-=qty-v;p.credits+=qty*sale;qty=1;done('Ware verkauft')},'ice',available<qty)),
-   rack('Veredelung',recipe(picture('studio/gem2.webp')+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,16)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,32)+recipe(rock(3)+'4 Schrott + 2 Glazion → 155 CR',[[3,4],[4,2]],null,36),'recipes')
+   rack('Veredelung',recipe(picture('studio/gem2.webp')+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,16)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,32)+recipe(rock(3)+'4 Schrott + 2 Glazion → 155 CR',[[3,4],[4,2]],null,36)+
+    '<div class="infusion"><h4>Erzverstärkung · 120 s Flugzeit</h4>'+Object.entries(boosts).map(([k,b])=>
+     btn(b.title+' +'+b.bonus+' % · '+(p.boosts[k]?Math.ceil(p.boosts[k])+' s':'1 '+minerals[b.ore]),()=>{
+      if(activate(p,cargo,k))done(b.title+' verstärkt');
+     },'ice',!!p.boosts[k]||cargo[b.ore]<1)).join('')+'</div>','recipes')
 
   );
  }
  function chart(){
   const previews=i=>picture('backgrounds/'+['orion','crimson','viridian'][i]+'.webp');
-  const s=catalog.sectors[sector];
+  const s=catalog.sectors[sector],locked=!accessible(p,fleet.home,sector);
   return grid(
    '<div class="starmap well"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 50H50V23H75V77H50V50" stroke="#90d5ea" fill="none" stroke-width=".34"/></svg>'+
-   catalog.sectors.map(({name},i)=>btn('<b>'+['A-01','V-01','N-01'][i]+' · '+name+'</b>'+previews(i)+(i===current()?'<small>Standort</small>':''),()=>{sector=i;render()},'node n'+i,false,i===sector)).join('')+'</div>',
+   catalog.sectors.map(({name},i)=>btn('<b>'+['A-01','V-01','N-01'][i]+' · '+name+'</b>'+previews(i)+(i===current()?'<small>Standort</small>':accessible(p,fleet.home,i)?'':'<small>Stufe '+gateLevel(fleet.home,i)+'</small>'),()=>{sector=i;render()},'node n'+i,false,i===sector)).join('')+'</div>',
    rack(s.name,previews(sector)+row('Sektor',s.width+' × '+s.height)+row('Kontakte',s.npcCount)+'<p>'+['Platin · Schrott · Glazion','Gold · Schrott · Dunkelglas','Platin · Glazion · Dunkelglas'][sector]+'</p>'+
-    btn(sector===current()?'Zum Dock fliegen':'Kurs zum Portal',()=>{close();route(sector)},'ice'))
+    btn(locked?'Ab Stufe '+gateLevel(fleet.home,sector):sector===current()?'Zum Dock fliegen':'Kurs zum Portal',()=>{close();route(sector)},'ice',locked))
   );
  }
  const views={overview,fleet:shipyard,fitting,trade,drones:workshop,outlet:weapons,chart};

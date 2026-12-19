@@ -152,6 +152,9 @@ async function run(){
  for(const k of ['fleet','fitting','drones','outlet','trade','chart']){
   show(k);assert.ok(host.innerHTML.length>100);assert(!/undefined|NaN/.test(host.innerHTML),k);
  }
+ show("chart");press(/V-01/);assert.match(host.innerHTML,/Ab Stufe 3/);
+ r.cargo[2]=1;show("trade");press(/Laser .20/);assert.equal(p.boosts.laser,120);assert.equal(r.cargo[2],0);
+ assert.equal(require("../upgrades.js").factor(p,"laser"),1.2);p.boosts.laser=0;
  p.credits=50000;show('fleet');press(/Lastkahn/);assert.match(host.innerHTML,/disabled[^>]*>Ab Stufe 4/);
  const {thresholds}=require('../progression.js');p.xp=thresholds[6];
  show('outlet');press(/Roboter/);press(/Lot R2/);press(/Kaufen/);assert.equal(p.repairTier,1);
@@ -159,6 +162,7 @@ async function run(){
  press(/Drohnen/);press(/Sieb/);press(/Kaufen/);assert.equal(p.role,1);assert.equal(p.loadout.drones,1);
  assert.equal(JSON.parse(memory.get('space-engine-v06')).repairTier,1);
  press(/>Laser</);press(/Kaufen/);press(/Strahllaser/);press(/Kaufen/);
+ show("drones");press(/Pulslaser MK I/);assert.equal(p.loadout.slots[0].id,0);press(/Modul lösen/);assert.equal(p.loadout.slots[0],null);
  show('fitting');press(/data-part="laser:1"/);assert.equal(p.stats.damage,39);
  press(/Entfernen/);assert.equal(p.stats.damage,15);
  press(/data-part="laser:0"/);assert.equal(p.stats.damage,30);
