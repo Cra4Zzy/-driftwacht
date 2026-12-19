@@ -1,0 +1,10 @@
+DRIFTWACHT 0.9 · D-09
+
+Windows mit Python 3
+START.bat doppelklicken. Der Browser öffnet sich automatisch.
+Im Terminal alternativ python launch.py oder python3 launch.py ausführen.
+Für alte Spielstände dasselbe Browserprofil und localhost auf Port 8080 verwenden.
+
+E öffnet das Dock. Unter Schiffe kannst du kostenlos zur Kestrel wechseln.
+F öffnet die Fracht und M die Sternenkarte. E oder Esc führt zurück zum Flug.
+Details zu Ausrüstung und Steuerung stehen in README.md.

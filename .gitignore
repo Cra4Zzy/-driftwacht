@@ -1,0 +1,18 @@
+# Local archives and single-file builds
+*.zip
+/Space-Engine-*.html
+/dist/
+/build/
+
+# Blender backups and Python caches
+*.blend[0-9]*
+__pycache__/
+*.py[cod]
+.venv/
+
+# System files and local settings
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
