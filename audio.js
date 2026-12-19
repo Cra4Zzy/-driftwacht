@@ -1,0 +1,23 @@
+const music=new Audio(new URL('./assets/audio/ambient.mp3',import.meta.url));music.loop=true;music.preload='none';
+const voices=Array.from({length:6},()=>{const a=new Audio(new URL('./assets/audio/laser.mp3',import.meta.url));a.preload='auto';return a});let cursor=0;
+const thrust=new Audio(new URL("./assets/audio/thrust.ogg",import.meta.url));thrust.loop=true;thrust.preload="auto";thrust.volume=0;let thrustLevel=0,unlocked=false,thrustPending=false;
+let prefs={music:.22,sfx:.55,engine:.40,muted:false};try{Object.assign(prefs,JSON.parse(localStorage.getItem('space-audio')||'{}'))}catch{}
+function sync(){music.volume=prefs.muted?0:prefs.music;for(const a of voices)a.volume=prefs.muted?0:prefs.sfx;try{localStorage.setItem('space-audio',JSON.stringify(prefs))}catch{}}
+export function laserSound(){if(prefs.muted||!prefs.sfx)return;const a=voices[cursor++%voices.length];a.currentTime=0;a.play().catch(()=>{});}
+const panel=document.createElement('div');panel.id='audioControls';panel.innerHTML='<button id="audioToggle" title="Audio-Einstellungen">♫ AUDIO</button><div id="audioOptions" hidden><label>Musik <input id="musicVolume" type="range" min="0" max="100"></label><label>Laser <input id="sfxVolume" type="range" min="0" max="100"></label><label>Triebwerk <input id="engineVolume" type="range" min="0" max="100"></label><button id="audioMute">TON AUS</button></div>';document.body.append(panel);
+const q=id=>document.getElementById(id);q('engineVolume').value=prefs.engine*100;q('engineVolume').oninput=e=>{prefs.engine=+e.target.value/100;refresh()};q('musicVolume').value=prefs.music*100;q('sfxVolume').value=prefs.sfx*100;function refresh(){sync();q('audioMute').textContent=prefs.muted?'TON AN':'TON AUS';}q('audioToggle').onclick=()=>q('audioOptions').hidden=!q('audioOptions').hidden;q('musicVolume').oninput=e=>{prefs.music=+e.target.value/100;refresh()};q('sfxVolume').oninput=e=>{prefs.sfx=+e.target.value/100;refresh()};q('audioMute').onclick=()=>{prefs.muted=!prefs.muted;refresh()};refresh();
+function ensureThrust(){
+ if(!unlocked||!thrust.paused||thrustPending)return;
+ thrustPending=true;thrust.play().catch(()=>{}).finally(()=>{thrustPending=false});
+}
+function start(){unlocked=true;ensureThrust();if(music.paused)music.play().catch(()=>{});}
+document.addEventListener('pointerdown',start);document.addEventListener('keydown',start);
+export function updateThrust(speed,dt,dead=false){
+ const ratio=dead||document.hidden?0:Math.max(0,Math.min(1,speed/24));
+ const target=prefs.muted?0:prefs.engine*Math.pow(ratio,.65);
+ thrustLevel+=(target-thrustLevel)*(1-Math.exp(-dt*(target>thrustLevel?4:6)));
+ if(target===0&&thrustLevel<.002)thrustLevel=0;
+ thrust.volume=Math.max(0,Math.min(1,thrustLevel));
+ ensureThrust();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){thrustLevel=0;thrust.volume=0;}else ensureThrust();});

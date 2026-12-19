@@ -1,0 +1,184 @@
+*{box-sizing:border-box}body{margin:0;background:#030711;color:#c5d5e5;font:13px system-ui;overflow:hidden}#game{width:100vw;height:100vh;display:block;touch-action:none;outline:none}header,aside,footer{position:absolute;background:linear-gradient(135deg,#101d2ce8,#07101ce8);border:1px solid #34495c;box-shadow:0 10px 40px #0005}header{top:18px;left:20px;right:20px;height:58px;display:flex;align-items:center;padding:0 18px;gap:14px}small{display:block;color:#8099ad;font:10px monospace;letter-spacing:1.6px}header b{letter-spacing:3px}.mark{font-size:30px;color:#75d8ef}.online{margin-left:auto;color:#75d5ad;font:11px monospace}.ship{top:94px;left:20px;width:230px;padding:18px}.radar{top:94px;right:20px;padding:12px}h2{font-size:24px;letter-spacing:2px;margin:12px 0 0}p{color:#8399ad;margin:4px 0 24px}.metric{display:flex;justify-content:space-between;font:11px monospace;margin:10px 0 6px}.bar{height:5px;background:#72c6a0}.blue{background:#63bde9}hr{border:0;border-top:1px solid #34495c;margin:18px 0}#stats{white-space:pre-line;font:12px/1.8 monospace;color:#9eb6ca}footer{bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:24px;padding:14px 20px;white-space:nowrap}footer b{display:block;margin-top:6px;font-size:11px}button{background:#172a3a;color:#c5e3f0;border:1px solid #48657b;padding:10px;cursor:pointer;font:11px monospace}button:hover{background:#29495d}#map{display:block;margin-top:12px;background:#07101c;cursor:crosshair}#error{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffb6a4;pointer-events:none}@media(max-width:700px){.ship{width:155px;padding:10px}.radar{transform:scale(.7);transform-origin:top right}footer{gap:8px;padding:8px}footer>div{display:none}.online{display:none}}
+
+select{width:100%;background:#101d2c;color:#c5e1f4;border:1px solid #40566c;padding:7px;margin:6px 0;font:inherit;}
+#worldstatus{font:11px monospace;color:#75d8ef;margin:10px 0}#jump{width:100%}#jump:disabled{opacity:.4;cursor:default}#contacts{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#07101ce8;border:1px solid #34495c;padding:12px 20px;font:12px monospace;color:#f3a18e;pointer-events:none}
+.track{background:#263545;height:5px}.track .bar{transition:width .15s}#combat{position:absolute;bottom:95px;left:50%;transform:translateX(-50%);width:min(600px,95vw);background:#091522ef;border:1px solid #48657b;padding:12px;text-align:center;font:12px monospace}#contacts{bottom:235px;max-width:95vw}#economy{color:#e6c47b}#targetstats{margin:8px;color:#f4a58c}.actions{display:flex;justify-content:center;gap:8px}.actions button{flex:1}.actions button.active{border-color:#5ce8ff;background:#14516a}button:disabled{opacity:.45;cursor:default}#combatlog{min-height:14px;margin-top:8px;color:#a6c5d9}#floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}#floaters span{position:absolute;font:bold 20px monospace;text-shadow:0 2px 4px #000;transform:translate(-50%,-50%)}.incoming{color:#ff6555}.outgoing{color:#ffe28a}#death{position:absolute;inset:35% 25%;background:#101622f5;border:1px solid #b75a55;text-align:center;padding:25px}#death[hidden]{display:none}
+#equipToggle{position:fixed;right:22px;bottom:110px;z-index:5}#equipment{position:fixed;right:22px;top:100px;width:min(340px,90vw);max-height:75vh;overflow:auto;background:#0a1422f5;border:1px solid #41647c;padding:18px;z-index:20;color:#d4e6f4;box-shadow:0 12px 40px #0009}#equipment[hidden]{display:none}.eqhead{display:flex;justify-content:space-between;align-items:center}#equipment label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;font-size:12px}#equipment select{max-width:185px}#eqStats{font-size:12px;line-height:1.8;border-top:1px solid #41647c;padding:12px 0}#eqMessage{color:#7fe3ff;font-size:12px}
+#equipment{inset:8vh auto auto 50%;transform:translateX(-50%);width:min(850px,94vw);max-height:84vh;box-sizing:border-box;padding:28px;background:#0b1524fa;border:1px solid #55768d;box-shadow:0 0 0 100vmax #02060bc9,0 20px 70px #000;z-index:50}.hangargrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:24px 0}.hangargrid section{min-width:0}.inventoryItem,.fleetItem{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;background:#142438;border:1px solid #39556b}.inventoryItem[draggable=true]{cursor:grab}#equipment small{color:#7baac5;letter-spacing:1px}#equipApply{width:100%;padding:14px}#fleet{margin-bottom:24px}@media(max-width:600px){.hangargrid{grid-template-columns:1fr;gap:12px}#equipment{padding:15px}}
+
+#spaceBackdrop{position:fixed;inset:0;background:#030711 url("assets/backgrounds/orion.webp") center/cover no-repeat;pointer-events:none;transform:scale(1.09);filter:brightness(.72);will-change:transform}#spaceBackdrop[hidden]{display:none}#game{position:relative;background:transparent}
+
+#game{touch-action:none;user-select:none}
+/* Tactical instrument skin */
+:root{--ink:#071017;--edge:#425965;--cyan:#83e5ed;--amber:#e4b46c;--muted:#8ba3ad}body{font:12px 'Segoe UI',Arial,sans-serif;color:#d4e0e4}header,aside,footer,#combat,#contacts,#equipment{background:linear-gradient(180deg,#26343c 0,#111d25 5px,#101b23ed 25px,#080f15f5 100%);border:1px solid var(--edge);box-shadow:inset 0 0 0 3px #070d12,0 5px 20px #0009;border-radius:0}header{top:0;left:0;right:0;height:45px;padding:0 16px;border-top:0;border-bottom:2px solid #536a73;gap:12px}header b{font-size:15px;letter-spacing:4px}header small{font-size:9px;letter-spacing:2px}.mark{font-size:29px;text-shadow:0 0 14px #4bd7e9}.online{color:#8ebcae;letter-spacing:1px}small,.paneltag{font:10px Consolas,monospace;letter-spacing:1.5px;color:var(--muted)}.ship,.radar{top:57px;padding:12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));border-top:2px solid #78909a}.ship{left:10px;width:232px}.radar{right:10px;width:286px}.ship>small:first-child,.radar>small:first-child,.paneltag{padding:6px 8px;background:linear-gradient(90deg,#2c424d,#15242c);border-left:3px solid var(--cyan);color:#c4e6eb}h2{font-size:21px;letter-spacing:2px;color:#e3edf0;margin:10px 0 4px}p{margin:4px 0 12px;color:#8da3ad}.metric{font:10px Consolas,monospace;letter-spacing:1px;color:#9eb8c2}.metric span{color:#e2eef2}.track{height:13px;border:1px solid #43545c;padding:2px;background:#050b10}.track .bar{height:7px;background:repeating-linear-gradient(90deg,#a4d5a1 0 9px,#5e936d 9px 10px,#0b1718 10px 12px);box-shadow:0 0 7px #73c88b55}.track .blue{background:repeating-linear-gradient(90deg,#72d5f3 0 9px,#3287ae 9px 10px,#0b1718 10px 12px);box-shadow:0 0 7px #55bfff55}hr{margin:12px 0;border-color:#34454e}#stats{font:11px/1.6 Consolas,monospace;color:#9eb8c2}button,select{border:1px solid #526771;border-top-color:#81949c;border-bottom-color:#26363f;background:linear-gradient(#2c3c45,#15242e 48%,#0d1921 50%,#1b2b35);color:#d6e5e9;font:11px Consolas,monospace;letter-spacing:.5px;border-radius:0}button:hover,select:hover{border-color:var(--cyan);background:linear-gradient(#34545e,#172e38);color:#fff}button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}button:disabled{opacity:.42}#map{width:100%;height:auto;border:1px solid #46616b;box-shadow:inset 0 0 20px #000;background:#050e15;margin-top:8px}#worldstatus{color:var(--cyan);letter-spacing:.5px}#jump{color:var(--cyan)}#combat{bottom:51px;width:min(560px,calc(100vw - 24px));padding:8px 10px 10px;text-align:left;border-top:2px solid #78909a}.paneltag{display:flex;justify-content:space-between}.paneltag span{color:#91d6ad}#economy{font:11px Consolas,monospace;color:var(--amber);padding:9px 4px;border-bottom:1px solid #30434c}#targetstats{font:11px Consolas,monospace;color:#f1ae91;margin:7px 4px}.actions{gap:5px}.actions button{height:58px;position:relative;padding-top:27px;font-weight:bold}.actions button:before{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:22px;color:var(--cyan);line-height:22px}.actions #laser:before{content:'⫽'}.actions #rocket:before{content:'➤';color:var(--amber)}.actions #repair:before{content:'✚';color:#9ed6a4}.actions button.active{background:linear-gradient(#28636c,#14333e);border-color:#9df9ff;box-shadow:inset 0 0 15px #59eaff33}#combatlog{font:10px Consolas,monospace;margin:7px 4px 0;color:#a1b9c3}#contacts{bottom:242px;padding:7px 12px;font:11px Consolas,monospace;color:#e7ad89;border-left:3px solid #d6a168}footer{bottom:0;left:0;right:0;transform:none;height:40px;padding:4px 12px;gap:15px;justify-content:center}footer b{margin-top:2px;font:10px Consolas,monospace}footer small{font-size:8px}footer button{padding:6px 10px}#equipToggle{right:10px;bottom:51px;padding:14px 18px;border-left:3px solid var(--cyan)}#equipment{padding:20px;border-top:3px solid #8da7b1;background:linear-gradient(150deg,#1b2b35,#080f17 60%);clip-path:none}.eqhead{padding:8px 12px;background:#253b46;border-left:3px solid var(--cyan);letter-spacing:2px}.hangargrid{gap:18px;margin:15px 0}.hangargrid section{border:1px solid #344d59;padding:12px;background:#080f17a0}.inventoryItem,.fleetItem{padding:11px 12px;border-left:3px solid #527d8a;margin:5px 0}.inventoryItem[draggable=true]{border-left-color:#c5a36b}.fleetItem:hover,.inventoryItem:hover{border-left-color:var(--cyan)}#equipApply{border-left:3px solid var(--cyan);color:var(--cyan)}#flightReadout{position:absolute;left:10px;bottom:51px;width:150px;padding:10px 12px;background:#0b171eea;border:1px solid #425965;border-left:3px solid var(--cyan);pointer-events:none;font:10px Consolas,monospace;color:#8ba3ad;letter-spacing:1px}#flightReadout b{display:block;font:32px Consolas,monospace;color:var(--cyan);letter-spacing:3px}.speedtrack{height:5px;background:#263a44;margin-top:8px}.speedtrack i{display:block;height:100%;width:0;background:var(--cyan)}#death{z-index:60;border:2px solid #b75a55}#floaters{z-index:8}@media(max-width:850px){.ship{width:180px}.radar{width:220px}#flightReadout{display:none}#equipToggle{bottom:245px}#contacts{bottom:245px;left:10px;transform:none;max-width:60vw}}@media(max-width:600px){.ship{width:145px;padding:7px}.radar{width:190px;transform:scale(.75)}#stats{display:none}header b{font-size:12px}#combat{bottom:44px}#contacts{bottom:240px}#equipToggle{bottom:240px;padding:8px}footer{height:36px}}
+/* 06.7 compact modular cockpit */
+#hudnav{position:fixed;top:3px;left:4px;display:flex;gap:3px;z-index:40}#hudnav button{width:29px;height:28px;padding:4px;background:linear-gradient(#344953,#14232c);border:1px solid #526b79;color:#b1d0df}#hudnav svg{width:100%;height:100%}header{left:auto;right:4px;top:3px;width:auto;height:28px;padding:0 8px;gap:6px;border:1px solid #405864;box-shadow:none}header .mark,header small{display:none}header b{font:10px Consolas,monospace;letter-spacing:1px}header .online{font-size:9px}footer,#equipToggle,#flightReadout,#contacts,.paneltag{display:none!important}.hud-window{position:fixed;z-index:12;width:200px;background:#0b1720df;border:1px solid #536e7c;box-shadow:0 2px 8px #0009;color:#b9d1de;font:11px Consolas,monospace}.hud-window[hidden]{display:none}.hud-title{height:22px;display:flex;align-items:center;gap:5px;padding:2px 3px;background:linear-gradient(#334954,#192b36);border-bottom:1px solid #4d6674;cursor:grab;touch-action:none;user-select:none}.hud-title svg{width:14px;height:14px}.hud-title span{flex:1;font-size:9px;letter-spacing:.3px}.hud-title button{width:17px;height:16px;padding:0;font:12px monospace;line-height:12px}.hud-window.collapsed .hud-body{display:none}.hud-window[data-window=ship]{top:39px;left:5px;width:210px}.hud-window[data-window=radar]{bottom:5px;right:5px;width:220px}.hud-window[data-window=target]{top:39px;left:224px;width:210px}.hud-window[data-window=log]{bottom:5px;left:5px;width:220px}.hud-window .ship,.hud-window .radar{position:static;width:auto;transform:none;clip-path:none;border:0;box-shadow:none;background:none;padding:6px}.hud-window .ship>small:first-child,.hud-window .radar>small:first-child,.ship>p,.ship hr{display:none}.ship h2{font-size:11px;margin:0;letter-spacing:.5px}.ship select,.radar select{padding:2px;margin:3px 0;font-size:10px}.ship .metric,.radar .metric{margin:4px 0 2px;font-size:9px;letter-spacing:0}.ship .track{height:9px;padding:1px}.ship .track .bar{height:5px}#stats{font-size:9px;line-height:1.3}#map{width:100%;height:auto;margin:0}#worldstatus{margin:4px 0;font-size:9px}#mapDimensions{font-size:9px;letter-spacing:0}#targetstats,#combatlog{margin:0;padding:6px;font-size:10px;line-height:1.4;min-height:22px;overflow-wrap:anywhere}#combat{bottom:5px;width:max-content;max-width:calc(100vw - 460px);padding:3px;border:1px solid #526b79;background:#101c25e8;box-shadow:none;clip-path:none}#economy{font:9px Consolas,monospace;white-space:normal;margin:2px 0 4px;letter-spacing:0}.actions{display:grid;grid-template-columns:repeat(4,48px);gap:3px;justify-content:center}.hud-slot{position:relative;height:45px;border:1px solid #48616e;background:linear-gradient(#344953,#14232c);color:#b4d8e6;overflow:hidden}.hud-slot svg{position:absolute;width:24px;height:24px;left:11px;top:3px;pointer-events:none}.hud-slot kbd{position:absolute;left:3px;top:2px;font:9px monospace;pointer-events:none}.hud-slot button,.hud-slot #jump{position:absolute;inset:0;width:100%;padding:27px 0 0;font:7px Consolas,monospace;background:transparent;border:0;letter-spacing:0;white-space:nowrap}.hud-slot:has(button.active){border-color:#72e8ff;background:#1a5669}.hud-slot:has(button:disabled){opacity:.5}.hud-slot button:hover{background:#75c8e222}#equipment{z-index:100}#death{z-index:110}@media(max-width:760px){header{display:none}.hud-window[data-window=ship]{width:155px}.hud-window[data-window=target]{left:165px;width:155px}.hud-window[data-window=radar]{width:150px;bottom:80px}.hud-window[data-window=log]{display:none}#combat{max-width:95vw;bottom:4px}.hud-title span{font-size:8px}}
+#contactLabels{position:fixed;inset:0;pointer-events:none;z-index:7;overflow:hidden}.world-label{position:absolute;top:0;left:0;text-align:center;color:#e48e81;font:9px Consolas,monospace;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap}.world-label[hidden]{display:none}.world-hp,.world-shield{width:36px;height:3px;background:#14232c;margin:1px auto;border:1px solid #0b141a}.world-hp i,.world-shield i{display:block;height:100%;background:#c96c59}.world-shield i{background:#62b7df}.world-label.selected{color:#fff}.world-label.own{color:#a6d9ed}
+
+#audioControls{position:fixed;right:8px;top:48px;z-index:1500;pointer-events:auto;font:11px monospace;color:#b9dbe6}#audioControls button{font:inherit;padding:5px 9px;background:#172b36;color:#b9dbe6;border:1px solid #536e7c;cursor:pointer}#audioOptions{margin-top:4px;padding:9px;background:#101d27;border:1px solid #536e7c}#audioOptions[hidden]{display:none}#audioOptions label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}#audioOptions input{width:90px;accent-color:#70cde4}
+
+#alliance::backdrop{background:linear-gradient(120deg,#02050aef,#0711239c,#040611e8),url(assets/backgrounds/orion.webp) center/cover}
+#alliance{background:none;color:#edfaff;border:none;width:min(890px,93vw);text-align:center;padding:1vw;font:14px system-ui}
+#alliance small,#alliance p{font:12px monospace;letter-spacing:1px;color:#c2d7e4}
+#alliance h1{font:900 clamp(24px,4vw,55px) system-ui;letter-spacing:-.04em;margin:10px 0 4vh}
+#alliance section{display:flex;gap:12px}
+#alliance section button{flex:1;min-width:0;padding:24px 4px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--c) 16%,transparent),transparent 65%),#060e1ce8;border:1px solid #425365;color:white;font:14px system-ui;clip-path:polygon(0 0,92% 0,100% 8%,100% 100%,8% 100%,0 92%);transition:.2s}
+#alliance section button:is(:hover,[aria-pressed=true],:focus-visible){border-color:var(--c);box-shadow:inset 0 -4px var(--c),inset 0 0 60px color-mix(in srgb,var(--c) 18%,transparent);transform:translateY(-5px)}
+#alliance svg{display:block;width:52%;margin:3vh auto;fill:var(--c);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 55%,transparent))}
+#alliance strong{display:block;font:900 clamp(16px,3vw,34px) system-ui;letter-spacing:.1em;color:var(--c);margin-bottom:8px}
+#alliance p{margin:26px auto}
+#enlist{background:var(--tone);color:#06111b;padding:15px 40px;font:bold 14px monospace;letter-spacing:2px;border:none;clip-path:polygon(6% 0,100% 0,100% 70%,94% 100%,0 100%,0 30%)}
+#hudnav #fleetTag{width:auto;color:var(--ion);border-color:var(--ion);font:bold 11px monospace;padding:0 10px}
+.hud-window,.hud-slot{background:linear-gradient(125deg,#142130ec,#040913ed);border-color:#41556b}
+.hud-title{border-left:3px solid var(--ion);background:linear-gradient(100deg,#233649,#0a1020);letter-spacing:1px}
+.world-label.own,.hud-title span{color:var(--ion)}
+.speedtrack i{background:var(--ion);box-shadow:0 0 10px var(--ion)}
+
+/* Classic orbital terminal */
+body:has(#equipment:not([hidden])) > :not(#equipment){visibility:hidden!important}
+#equipment{
+ --gold:#ffe19a;--ice:#a6e4ff;--frame:#49555d;
+ --face:linear-gradient(#58626b,#323941 14%,#232830 47%,#12161a 51%,#262e35 93%,#0b0d12);
+ --panel:linear-gradient(115deg,#27323b,#111820 65%,#1d252b);
+ --steel:linear-gradient(90deg,#13191d,#646f78 15%,#aebac0 22%,#59606b 43%,#252933 70%,#181b21 86%,#515a63);
+ position:fixed;inset:0;transform:none;width:100%;height:100%;max-height:none;z-index:500;
+ padding:clamp(8px,2.4vh,30px) 2vw;border:none;overflow:auto;display:flex;
+ background:radial-gradient(ellipse,#101a2799,#020509dc 85%),url(assets/backgrounds/crimson.webp) center/cover;
+ color:#d5dde0;font:13px 'Segoe UI',Arial,sans-serif;letter-spacing:0
+}
+#equipment [hidden]{display:none!important}
+.chassis{
+ width:min(1120px,100%);margin:auto;position:relative;isolation:isolate;
+ padding:12px 17px 9px;border-radius:12px 12px 6px 6px;border:1px solid #929aa0;
+ background:repeating-linear-gradient(3deg,#fff1 0,transparent 1px,transparent 4px),linear-gradient(135deg,#4c555d,#181d22 24%,#383e47 55%,#11161b 78%,#404951);
+ box-shadow:inset 0 2px 2px #cbd6db77,inset 0 -3px 4px black,0 0 0 3px #07090c,0 24px 80px #000
+}
+.chassis::before,.chassis::after{
+ content:"";position:absolute;top:17%;bottom:16%;width:13px;left:-6px;border-radius:9px;
+ background:linear-gradient(#000c,transparent 5%,transparent 93%,#000c),var(--steel);
+ box-shadow:0 0 0 1px #05090b,2px 3px 4px #0008
+}
+.chassis::after{left:auto;right:-6px}
+#equipment button{
+ border:1px solid #56616a;border-radius:2px;background:var(--face);color:#e4ebec;
+ box-shadow:inset 0 1px #ffffff38,0 1px 3px #000a;text-shadow:0 1px 2px #000;
+ padding:9px;font:700 12px 'Segoe UI',Arial,sans-serif
+}
+#equipment button:disabled{opacity:.52;cursor:default}
+#equipment button:enabled:hover,#equipment button:focus-visible{border-color:#a1e2ff;color:white;filter:brightness(1.25)}
+#equipment button:active:enabled{transform:translateY(1px)}
+.consoleHead{display:grid;grid-template-columns:175px 1fr 145px;gap:14px;align-items:center;padding:0 6px 12px}
+.wordmark{transform:skewX(-15deg);text-align:center;filter:drop-shadow(2px 3px 1px #05070a)}
+.wordmark b{display:block;color:transparent;font:1000 29px/.82 Arial,sans-serif;letter-spacing:-1.6px;background:linear-gradient(#fff,#ccd7df 38%,#67737e 49%,#e0e9f4 57%,#707e89 87%,#eee);background-clip:text}
+.wordmark b:first-child{letter-spacing:1px}
+.account{display:flex;justify-content:space-around;align-items:center;gap:5px;padding:7px;border:3px solid #14171c;border-radius:4px;
+ background:repeating-linear-gradient(#5632000a 0 1px,transparent 1px 3px),linear-gradient(100deg,#b6884e,#f8dea0 42%,#c1975a);
+ color:#2b210f;box-shadow:inset 0 2px 7px #431e02b8,0 1px 1px #a0a9b5;font:bold 13px Consolas,monospace}
+#equipment .account small{color:#5f4727;font:700 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+#equipment #equipClose{
+ color:#082333;border:3px solid #161e25;background:linear-gradient(#e7fbff,#a5cbda 38%,#6b9db6 52%,#9ed0e7 88%,#d1f6ff);
+ text-transform:uppercase;font:bold italic 17px Arial;letter-spacing:.04em;text-shadow:0 1px #d4efff;box-shadow:0 0 0 1px #708692,inset 0 0 8px #fff
+}
+.yard-layout{display:grid;grid-template-columns:166px minmax(0,1fr);gap:10px}
+.switchbank{display:flex;flex-direction:column;padding:17px 19px 16px 9px;position:relative;border:1px solid #101519;background:linear-gradient(105deg,#0b0e13,#2a3036 80%,#0f1319);box-shadow:inset 0 3px 10px #000,0 1px #727d86}
+.switchbank::after{content:"";position:absolute;right:2px;top:5%;height:90%;width:9px;background:var(--steel);border:1px solid #111;border-radius:6px;box-shadow:0 3px 3px black}
+.tabs{display:grid;gap:6px}
+#equipment .tabs button{font:700 12px 'Arial Narrow',Arial,sans-serif;text-transform:uppercase;text-align:left;height:43px;letter-spacing:.02em;border-radius:4px}
+.tabs button::before{content:"";display:inline-block;width:6px;height:7px;margin:0 10px 0 2px;background:#645e4b;box-shadow:0 0 0 2px #10141a}
+#equipment .tabs button[aria-pressed=true]{color:var(--gold);border-color:#b39156;background:linear-gradient(#66553d,#302921 48%,#191919 51%,#433c32)}
+.tabs button[aria-pressed=true]::before{background:#ffdf81;box-shadow:0 0 8px #ffaa1c,0 0 2px #fff}
+.coolant{margin:auto 6px 8px;padding:10px;display:flex;gap:5px;justify-content:center;align-items:center;border:1px solid #51575b;border-radius:4px;background:repeating-linear-gradient(#090c0f 0 3px,#22292e 4px 6px)}
+.coolant i{width:7px;height:35px;background:linear-gradient(#236789,#dbffff 22%,#7bddff 84%,#275572);border-radius:3px;box-shadow:0 0 9px #66d0ff99}
+.yard-workspace{min-width:0;background:#070a0e;border:3px ridge #4b535c;padding:7px;box-shadow:0 0 0 1px #0e1114}
+.berth-bay,#outlet{display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:8px}
+.inspection{position:relative;background:#060a0e;isolation:isolate;min-height:320px;height:clamp(330px,49vh,510px);border:1px solid #42535d}
+#equipment img{display:block;width:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #000a)}
+#equipment #inspectionHull{height:100%;filter:none;object-fit:cover}
+.inspection-title{position:absolute;left:0;right:0;bottom:0;padding:24px 15px 11px;background:linear-gradient(transparent,#01050aeb)}
+.inspection-title h2{color:#f7fdff;font:italic 800 clamp(19px,2vw,28px)/1 Arial;letter-spacing:-.03em;margin:4px 0 0}
+#equipment .inspection-title small{color:var(--ice);font:700 10px Arial;text-transform:uppercase}
+.rack,.hangargrid>section,.order{background:var(--panel);border:1px solid #44515a;padding:9px;min-width:0}
+.rack{display:flex;flex-direction:column;gap:7px}
+#equipment h3,#equipment .hangargrid>section>small{margin:0;padding:6px 8px;color:#ffdf92;background:var(--face);font:bold 12px Arial;letter-spacing:.035em;text-transform:uppercase;border-block:1px solid #515b64}
+.specs{display:grid;grid-template-columns:auto 1fr;margin:0;font:12px/1.6 Arial}
+.specs dd{margin:0;color:var(--gold);text-align:right;font-family:Consolas,monospace}
+.specs dd,.specs dt{padding:1px 4px}
+.specs :nth-child(4n+1),.specs :nth-child(4n+2){background:#03091266}
+#installedModules{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1}
+#installedModules>div{background:radial-gradient(#37414a,#0c1016);border:1px inset #49555e;text-align:center;padding:2px;font:11px Arial}
+#installedModules img{height:clamp(32px,5vh,48px)}
+#installedModules small{display:none}
+#fleet,#inventory,#shop,#oreCards{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#fleet,#inventory,#oreCards{margin:7px 0}
+#equipment :is(#fleet,#inventory,#shop) button,#oreCards>div{position:relative;text-align:center;background:linear-gradient(#111820 5%,#233341 20%,#475766 50%,#26323c 73%,#0f161c 85%);border:1px solid #394550;box-shadow:inset 0 0 0 2px #0a1018;padding:7px;min-width:0;font-size:12px}
+#equipment #fleet .fleetItem[aria-pressed=true],#equipment #shop [aria-pressed=true]{border:1px solid #ffce63;box-shadow:inset 0 0 12px #ffbf3940;color:var(--gold)}
+#fleet img{height:clamp(54px,9vh,98px)}
+#equipment #orientation{font-size:11px;padding:4px 8px;color:#bdd2db}
+#equipment :is(#manageRack,#equipApply,#buy,#refine,#alloy,#delivery){background:linear-gradient(#40708a,#1e4358 46%,#0e2634 51%,#1e4358);border-color:#6292ac;color:#e3f6ff}
+#equipment #slots label{display:grid;grid-template-columns:48px 55px minmax(0,1fr);gap:6px;border-bottom:1px solid #56606b;padding:6px;margin:4px 0}
+#slots img{height:40px}
+#equipment .hangargrid{display:grid;grid-template-columns:44% 1fr;gap:8px;margin:0}
+#equipment select{width:100%;min-width:0;max-width:none;padding:6px;font:12px Arial;background:#10171e;color:#e0eaf0;border:1px inset #5a646e}
+#equipment #fitting>label{display:inline-flex;width:45%;margin:12px 2%}
+#eqStats{color:var(--gold);text-align:center;font:12px/2 monospace}
+#equipApply{width:100%}
+#inventory img,#oreCards img,#shop img{height:clamp(55px,10vh,110px)}
+#inventory span,#equipment #oreCards small,#equipment #shop small{display:block;letter-spacing:0;font:11px Arial;color:#c5d5e0;margin:3px 0}
+#shop strong,#productCost{display:block;color:var(--gold)}
+.product{justify-content:center;text-align:center}
+.product img{height:clamp(115px,21vh,240px);background:repeating-radial-gradient(circle,#60788628 0 1px,transparent 2px 24px),radial-gradient(#465b69,#111b23)}
+.serial{white-space:pre-line;font:13px/1.7 Consolas,monospace;padding:12px 5px;color:#ffe1a3;background:#0b0d0e;border:2px inset #58616a}
+#oreCards{grid-template-columns:repeat(4,1fr)}
+#equipment #oreCards button{font-size:11px;padding:6px}
+#trade p{color:#bbcbd6;margin:10px 0}
+.order{margin-top:10px}
+.statusline{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 0;gap:6px}
+#equipment #saveStatus{letter-spacing:.06em;font:10px monospace;color:#a6c4ce}
+#equipment #eqMessage{margin:0;color:var(--gold)}
+#receipt{position:fixed;top:24%;left:50%;transform:translateX(-50%);pointer-events:none;color:#b1ffed;font:bold 15px monospace;text-shadow:0 0 6px black;opacity:0}
+@media(max-width:980px){
+ .yard-layout{grid-template-columns:1fr}.switchbank{padding:5px}.switchbank::after,.coolant{display:none}.tabs{grid-template-columns:repeat(4,1fr)}
+ #equipment .tabs button{text-align:center;height:auto}.consoleHead{grid-template-columns:130px 1fr 105px}.wordmark b{font-size:23px}
+ #equipment #equipClose{font-size:13px}.berth-bay,#outlet{grid-template-columns:1fr 230px}
+}
+@media(max-width:720px){
+ .chassis{padding:9px}.consoleHead{grid-template-columns:1fr 110px;gap:8px}.account{grid-area:2/1/3/3;font-size:10px}
+ .wordmark{justify-self:start}.tabs{gap:2px}#equipment .tabs button{font-size:10px;padding:9px 0}.tabs button::before{display:none}
+ .berth-bay,#outlet,#equipment .hangargrid{grid-template-columns:1fr}.inspection{min-height:0;height:auto;aspect-ratio:4/3}
+ #installedModules{grid-template-columns:repeat(4,1fr)}#oreCards{grid-template-columns:1fr 1fr}#inventory{grid-template-columns:1fr 1fr}
+ #equipment #fleet .fleetItem{font-size:10px}#equipment #fitting>label{width:96%;margin:6px 2%}
+}
+
+/* Flight instruments */
+#stats,.ship select,.radar select,header .online{display:none}
+#spaceBackdrop{filter:brightness(.93)}
+.hud-window{background:linear-gradient(115deg,#121f2cef,#0a121ce0);border:1px solid #406074;box-shadow:0 3px 9px #0008,inset 0 0 0 2px #09111a;border-radius:4px 4px 10px 4px;overflow:hidden;font:11px Arial}
+.hud-title{background:linear-gradient(#2c4a59,#152b39 54%,#14232e);border-top:1px solid #87aaba6b;border-bottom:1px solid #3c6171;box-shadow:none;height:23px}
+.hud-title span{font:bold 10px Arial;letter-spacing:.04em;color:#d0dfe5}
+.hud-title button{border:0;background:#112732;color:#a8c6ce}
+#map{background:linear-gradient(#04101775,#04101775),var(--chart) center/cover}
+#hudnav button,.hud-slot{background:linear-gradient(135deg,#223d4d,#0c1925);border:1px solid #456677;border-radius:4px;color:#8ab9d1;box-shadow:inset 0 0 0 2px #101e28}
+#hudnav button:hover,.hud-slot:hover{border-color:#a6eafd;color:white}
+.ship .metric,.radar .metric{font:10px Consolas,monospace;margin:7px 0 3px}
+#combat{background:#09111bbd;box-shadow:0 2px 6px #0008;border:1px solid #496675;border-radius:5px;bottom:11px;text-align:center;padding:5px}
+.actions{grid-template-columns:repeat(4,60px);gap:4px}
+.hud-slot{height:51px}
+.actions .hud-slot button,.actions .hud-slot #jump{font:600 9px Arial;height:100%;padding:32px 0 0}
+.actions .hud-slot button::before{content:none!important}
+.hud-slot svg{left:17px;top:3px}
+.hud-slot kbd{color:#fed27b;z-index:2}
+.hud-slot:has(#laser),.hud-slot:has(#rocket){background-position:center 0;background-size:auto 78%;background-repeat:no-repeat;background-color:#172632}
+.hud-slot:has(#laser){background-image:url(assets/laser0.png)}
+.hud-slot:has(#rocket){background-image:url(assets/rockets.png)}
+.hud-slot:has(#laser) svg,.hud-slot:has(#rocket) svg{visibility:hidden}
+.hud-slot:has(.active){border-color:#f5bf69;box-shadow:inset 0 -3px #f5bf69}
+.actions .hud-slot button.active{background:#eeb36326}
+.world-label{font:600 11px Arial;color:#ff917f;text-shadow:0 1px 2px black,0 0 4px black}
+.pilot-bars .world-hp i{background:#7bd054}
+.pilot-bars .world-hp,.pilot-bars .world-shield{width:53px;height:4px}
+#fleet .fleetItem,#inventory .inventoryItem{margin:0}
+#equipment #inspectionHull{object-fit:contain}
+.inspection{height:auto;min-height:0;aspect-ratio:4/3;align-self:center}
+@media(max-width:720px){.inspection{aspect-ratio:4/3}.hud-window[data-window=radar]{bottom:105px}}
+.starSheet{position:absolute;inset:0;pointer-events:none;opacity:.72}
+.starSheet+.starSheet{opacity:.9}

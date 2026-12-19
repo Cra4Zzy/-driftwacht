@@ -1,1 +1,56 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Driftwacht</title><meta http-equiv="refresh" content="0;url=./Driftwacht-V2.2-FixedFlight.html"><script>location.replace("./Driftwacht-V2.2-FixedFlight.html"+location.search+location.hash);</script></head><body style="background:#061018;color:#fff;font-family:system-ui"><a style="color:#fff" href="./Driftwacht-V2.2-FixedFlight.html">Driftwacht starten</a></body></html>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Space Engine / Foundry 0.8.8</title><link rel="stylesheet" href="style.css"><script src="vendor/babylon.js"></script><script src="vendor/loaders.js"></script></head><body><div id="spaceBackdrop" aria-hidden="true"></div><canvas id="game"></canvas><header><span class="mark">◈</span><div><b>SPACE ENGINE</b><small> TACTICAL SYSTEMS // 0.8.8</small></div><span class="online">● LOCAL SIMULATION</span></header><aside class="ship"><small>01 // SHIP SYSTEMS</small><h2 id="shipname">VANGUARD</h2><select id="shipselect"><option value="vanguard">Vanguard X-01 WARCLASS</option><option value="spectre">Spectre</option><option value="leviathan">Leviathan</option></select><p>ACTIVE VESSEL // TELEMETRY</p><div class="metric">HÜLLE <span id="hptext">100%</span></div><div class="track"><div id="hpbar" class="bar"></div></div><div class="metric">SCHILD <span id="shieldtext">100%</span></div><div class="track"><div id="shieldbar" class="bar blue"></div></div><hr><div id="stats">INITIALIZING</div></aside><aside class="radar"><small>02 // SECTOR SCANNER</small><canvas id="map" width="260" height="161"></canvas><div class="metric"><span id="sectorname">ORION FRONTIER</span></div><small id="mapDimensions"></small><select id="sectorselect"><option value="0">Orion Frontier</option><option value="1">Crimson Expanse</option><option value="2">Viridian Rift</option></select><div id="worldstatus"></div><button id="jump">SPRUNG [J]</button></aside><section id="contacts"></section><section id="combat"><div class="paneltag">03 // WEAPONS CONTROL <span>● LIVE</span></div><div id="economy"></div><div id="targetstats"></div><div class="actions"><button id="laser">LASER [1]</button><button id="rocket">RAKETE [2]</button><button id="repair">REPARATUR [3]</button></div><div id="combatlog"></div></section><button id="equipToggle">▦ &nbsp; HANGAR [E]</button><div id="receipt"></div><aside id="equipment" hidden>
+<div class="chassis">
+ <div class="consoleHead">
+  <div class="wordmark"><b>SPACE</b><b>ENGINE</b></div>
+  <div class="account">
+   <div><small>Raumstation</small><strong id="dockName"></strong></div>
+   <div><small id="pilotRank"></small><strong id="pilotXP"></strong></div>
+   <div><small>Guthaben</small><strong id="wallet"></strong></div>
+  </div>
+  <button id="equipClose" title="Zurück zum Flug [E]">Starten <span>»</span></button>
+ </div>
+ <div class="yard-layout">
+  <div class="switchbank">
+   <nav class="tabs" aria-label="Werftbereiche">
+    <button data-tab="berth" aria-pressed="true">Hangar</button>
+    <button data-tab="fitting">Ausrüstung</button>
+    <button data-tab="outlet">Handel</button>
+    <button data-tab="trade">Raffinerie</button>
+   </nav>
+   <div class="coolant" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+  <div class="yard-workspace">
+   <section id="berth">
+    <div class="berth-bay">
+     <div class="inspection">
+      <img id="inspectionHull" alt="">
+      <div class="inspection-title"><small>Schiff im Dock</small><h2 id="inspectionName"></h2></div>
+     </div>
+     <section class="rack">
+      <h3>Schiffsdaten</h3>
+      <dl class="specs">
+       <dt>Hülle</dt><dd id="installedHp"></dd>
+       <dt>Schild</dt><dd id="installedShield"></dd>
+       <dt>Laserschaden</dt><dd id="installedLaser"></dd>
+       <dt>Drohnen</dt><dd id="installedWing"></dd>
+       <dt>Formation</dt><dd id="installedFormation"></dd>
+       <dt>Fracht</dt><dd id="installedCargo"></dd>
+      </dl>
+      <h3>Bestückung</h3><div id="installedModules"></div>
+      <button id="manageRack">Ausrüstung ändern</button>
+     </section>
+    </div>
+    <div id="fleet"></div>
+   </section>
+<div id="fitting" hidden><div class="hangargrid"><section><small>AUSRÜSTUNGSSLOTS</small><div id="slots"></div></section><section><small>INVENTAR</small><div id="inventory"></div></section></div><label>Drohnen <select id="droneCount"><option>0</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label><label>Formation <select id="formation"><option>Ring</option><option>Pfeil</option><option>Eskorte</option></select></label><div id="eqStats"></div><button id="equipApply">KONFIGURATION ÜBERNEHMEN</button></div><div id="outlet" hidden>
+ <div id="shop"></div>
+ <section class="rack product">
+  <h3 id="productName"></h3><img id="productPic" alt="">
+  <div class="serial" id="productInfo"></div>
+  <strong id="productCost"></strong>
+  <button id="buy">Kaufen</button>
+ </section>
+</div>
+<div id="trade" hidden><h3 id="hold"></h3><div id="oreCards"></div><button id="refine">2 Azurit + 2 Solarkerne → 1 Prismat veredeln</button><button id="alloy">1 Prismat + 2 Dunkelglas → 1 Sternlegierung</button>
+<section class="order"><h3>Versorgungsauftrag</h3><p>Die Werft benötigt 4 Ferron und 2 Glazion. Vergütung pro Lieferung: 1.100 CR und 320 XP.</p><button id="delivery">Fracht liefern</button></section>
+<p>Ferron findest du in Orion und Crimson, Glazion in Orion und Viridian, Dunkelglas in Crimson und Viridian. Abgebaute Vorkommen wachsen nach 55 Sekunden nach.</p><p>Fliege durch leuchtende Kristalle im Sektor oder sammle die Fracht besiegter Gegner ein.</p></div></div></div><div class="statusline"><p id="eqMessage" role="status"></p><small id="saveStatus"></small></div></div></aside><div id="flightReadout" aria-hidden="true"><span>FLIGHT VECTOR</span><b id="flightSpeed">000</b><small>UNITS / SEC</small><div class="speedtrack"><i id="speedFill"></i></div></div><div id="floaters"></div><div id="death" hidden><h2>SCHIFF ZERSTÖRT</h2><button id="revive">NEUSTART</button></div><footer><div><small>FLIGHT CONTROL</small><b>CLICK / HOLD TO STEER</b></div><div><small>CAMERA</small><b>SCROLL TO ZOOM</b></div><button id="reset">RECENTER [R]</button><button id="debug">DEBUG [F2]</button></footer><div id="error"></div><script type="module" src="main.js"></script><script type="module" src="hud.js"></script></body></html>

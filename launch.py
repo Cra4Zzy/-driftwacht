@@ -1,0 +1,24 @@
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+import os,webbrowser
+from pathlib import Path
+os.chdir(Path(__file__).resolve().parent)
+class Handler(SimpleHTTPRequestHandler):
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary','.webp':'image/webp'}
+    def end_headers(self):
+        self.send_header('Cache-Control','no-store')
+        super().end_headers()
+class Server(ThreadingHTTPServer):
+    allow_reuse_address=False
+for port in range(8080,8100):
+    try:
+        server=Server(('127.0.0.1',port),Handler)
+        break
+    except OSError:
+        continue
+else:
+    raise SystemExit('Kein freier Port 8080-8099.')
+url=f'http://localhost:{port}/index.html?v=088'
+print('Space Engine 0.8.8',url,flush=True)
+if port!=8080: print('Port 8080 belegt. Spielstand kann abweichen.')
+webbrowser.open(url)
+server.serve_forever()
