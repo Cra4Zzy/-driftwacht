@@ -21,7 +21,7 @@ if(!B){document.querySelector('#error').textContent='Babylon.js konnte nicht gel
 const canvas=document.querySelector('#game'), engine=new B.Engine(canvas,true,{alpha:true,stencil:true},true), scene=new B.Scene(engine);scene.clearColor=new B.Color4(.008,.015,.035,1);
 const V=(x=0,y=0,z=0)=>new B.Vector3(x,y,z), C=(r,g,b)=>new B.Color3(r,g,b);
 const camera=new B.FreeCamera('flight',V(0,100,-47),scene);camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=3000;let zoom=47;function resize(){engine.resize();const a=engine.getRenderWidth()/engine.getRenderHeight();camera.orthoTop=zoom;camera.orthoBottom=-zoom;camera.orthoLeft=-zoom*a;camera.orthoRight=zoom*a}resize();window.addEventListener('resize',resize);
-new B.HemisphericLight('ambient',V(0,1,0),scene).intensity=.85;const sun=new B.DirectionalLight('sun',V(-.6,-1,.4),scene);sun.intensity=2.2;sun.diffuse=C(.78,.88,1);const rim=new B.DirectionalLight('rim',V(1,-.2,-1),scene);rim.diffuse=C(1,.66,.42);rim.intensity=1.55;
+new B.HemisphericLight('ambient',V(0,1,0),scene).intensity=.55;const sun=new B.DirectionalLight('sun',V(-.6,-1,.4),scene);sun.intensity=1.48;sun.diffuse=C(.78,.88,1);const rim=new B.DirectionalLight('rim',V(1,-.2,-1),scene);rim.diffuse=C(1,.66,.42);rim.intensity=.93;
 function mat(n,color,metal=.6,rough=.35,em=null){const m=new B.PBRMaterial(n,scene);m.albedoColor=color;m.metallic=metal;m.roughness=rough;if(em)m.emissiveColor=em;return m}
 const steel=mat('titanium',C(.36,.44,.53)), dark=mat('carbon',C(.055,.075,.1)), trim=mat('ceramic',C(.72,.76,.78),.35), blue=mat('ion',C(.08,.4,.7),.1,.2,C(.1,.8,1)), gold=mat('markings',C(.75,.35,.08));
 const ship=new B.TransformNode('VX01',scene);function box(n,x,y,z,w,h,d,m,rot=0){const o=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);o.parent=ship;o.position=V(x,y,z);o.rotation.y=rot;o.material=m;return o}
@@ -29,10 +29,11 @@ function hull(n,outline,y,h,m){const verts=[],idx=[];for(const yy of [y-h/2,y+h/
 hull('central hull',[[0,5],[-1.3,2],[-1.5,-3],[0,-4],[1.5,-3],[1.3,2]],.2,1.3,steel);hull('upper armor',[[0,4],[-.8,1],[-.9,-2],[.9,-2],[.8,1]],1, .5,trim);hull('cockpit',[[0,3],[-.55,1.6],[-.45,.2],[.45,.2],[.55,1.6]],1.35,.35,blue);
 for(const s of [-1,1]){hull('wing '+s,[[s*1,2],[s*4.5,-.4],[s*4.1,-3.6],[s*2.2,-2.8],[s*1,-3]],0,.65,steel);box('engine housing',s*2.3,.25,-2.4,1.2,1.1,3,dark);box('armor rail',s*2.3,.95,-2.3,.85,.25,2.4,trim);box('engine core',s*2.3,.25,-4,.8,.7,.25,blue);box('cannon',s*3.6,.45,.2,.4,.45,2.8,dark);box('muzzle',s*3.6,.45,1.7,.3,.3,.3,blue);for(let i=0;i<4;i++)box('vent',s*2.3,1.1,-1.5-i*.45,.55,.08,.15,dark);box('stripe',s*3.3,.4,-1.4,.15,.1,1.8,gold)}
 const fallback=ship.getChildMeshes().slice();
-const glow=new B.GlowLayer('glow',scene);glow.intensity=.55;const light=new B.PointLight('engine light',V(0,0,-4),scene);light.parent=ship;light.diffuse=C(.1,.6,1);light.intensity=4;light.range=12;
+const glow=new B.GlowLayer('glow',scene);glow.intensity=.33;const light=new B.PointLight('engine light',V(0,0,-4),scene);light.parent=ship;light.diffuse=C(.1,.6,1);light.intensity=4;light.range=12;
 const trails=[];for(const s of [-1,1]){const p=B.MeshBuilder.CreateCylinder('exhaust',{height:3,diameterTop:.08,diameterBottom:.82,tessellation:12},scene);p.parent=ship;p.position=V(s*2.3,.25,-5.5);p.rotation.x=-Math.PI/2;p.material=blue;p.isPickable=false;
  const jet=B.MeshBuilder.CreateCylinder('exhaust filament',{height:2.1,diameterTop:.025,diameterBottom:.46,tessellation:12},scene);
  jet.parent=p;jet.position.y=-.46;jet.material=mat('plasma filament',C(.72,.93,1),0,.15,C(1.7,2,2));jet.isPickable=false;
+ glow.addIncludedOnlyMesh(p);glow.addIncludedOnlyMesh(jet);
  trails.push(p)}
 // Procedural distant sky, no external art assets.
 const sky=B.MeshBuilder.CreateSphere('sky',{diameter:1800,segments:24},scene);const skyMat=new B.StandardMaterial('sky material',scene);skyMat.backFaceCulling=false;skyMat.disableLighting=true;const tex=new B.DynamicTexture('starfield',{width:2048,height:1024},scene,false);const ctx=tex.getContext();ctx.fillStyle='#030712';ctx.fillRect(0,0,2048,1024);let seed=12345;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}for(let i=0;i<40;i++){const x=rand()*2048,y=rand()*1024,r=80+rand()*240,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,i%2?'rgba(33,75,120,.12)':'rgba(75,35,100,.10)');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}for(let i=0;i<4500;i++){ctx.fillStyle=`rgba(190,220,255,${rand()*.8+.1})`;ctx.fillRect(rand()*2048,rand()*1024,rand()*1.7+.3,rand()*1.7+.3)}tex.update();skyMat.emissiveTexture=tex;sky.material=skyMat;sky.isPickable=false;sky.infiniteDistance=true;
@@ -213,6 +214,8 @@ function beam(a,b,m){
  const mesh=B.MeshBuilder.CreateSphere('plasma bolt',{diameter:1,segments:6},scene);
  mesh.position.copyFrom(a);mesh.lookAt(b);mesh.scaling.set(.29,.29,length);
  mesh.material=m;mesh.isPickable=false;
+ glow.addIncludedOnlyMesh(mesh);
+ mesh.onDisposeObservable.addOnce(()=>glow.removeIncludedOnlyMesh(mesh));
  const core=B.MeshBuilder.CreateSphere('hot tip',{diameter:1,segments:6},scene);
  core.parent=mesh;core.position.z=.19;core.scaling.set(.73,.73,.77);
  core.material=arcCore;core.isPickable=false;
@@ -356,19 +359,19 @@ function route(i){
  log('Kurs · '+(gate?catalog.sectors[i].name:'D-09'));
 }
 const show=terminal({player,refinery,catalog,save:persist,fit,select,route,current:()=>current,close:()=>toggleEquipment()});
-function toggleEquipment(area='berth'){
+function toggleEquipment(area='fitting'){
  if(player.dead||paused()||jumpTime>0)return;
  releaseFlight();firing=false;pending=null;target=ship.position.clone();marker.isVisible=false;
  $('equipment').hidden=!$('equipment').hidden;
  if(!$('equipment').hidden)show(area);
 }
 $('equipToggle').onclick=$('equipClose').onclick=()=>toggleEquipment();
-for(const [id,area] of [['cargoKey','trade'],['dockKey','berth'],['mapKey','chart']]){
+for(const [id,area] of [['cargoKey','trade'],['dockKey','fitting'],['mapKey','chart']]){
  $(id).onclick=()=>toggleEquipment(area);
 }
 window.addEventListener('keydown',e=>{
  if(e.repeat||e.target.tagName==='SELECT')return;
- const view={e:'berth',m:'chart',f:'trade'}[e.key.toLowerCase()];
+ const view={e:'fitting',m:'chart',f:'trade',w:'outlet',h:'fleet'}[e.key.toLowerCase()];
  if(view)toggleEquipment(view);
 });
 

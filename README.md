@@ -1,4 +1,4 @@
-# Driftwacht 0.9 · Heimatdock D-09
+# Driftwacht 0.9.1 · Hangar D-09
 
 Lokales 2.5D-Spiel mit Babylon.js und orthografischer Kamera. Das Spiel startet direkt aus dem Hauptverzeichnis dieses Branches.
 
@@ -16,7 +16,8 @@ Der Browser speichert Inventar, Material, Ausrüstung, Guthaben und Fraktion lok
 | Mausrad / R | Zoom ändern / zurücksetzen |
 | Klick auf Gegner / Doppelklick | Anvisieren / automatisches Feuer |
 | 1 oder Leertaste / 2 / 3 | Laser / Rakete / Reparatur |
-| E oder Station | Dock öffnen, Flug pausieren |
+| E oder Station | Ausrüstung direkt öffnen, Flug pausieren |
+| H / W | Schiffe / Waffenshop |
 | F / M | Fracht und Handel / Sternenkarte |
 | J | Portal in Reichweite aktivieren |
 | Esc | Dock verlassen oder Ziel abwählen |
@@ -27,7 +28,7 @@ Der Browser speichert Inventar, Material, Ausrüstung, Guthaben und Fraktion lok
 ## Dock und Spielstand
 
 - **Vantar** startet in Crimson Expanse und erzielt 10 % mehr beim Verkauf, abgerundet auf ganze Credits pro Stück. **Aegis** startet in Orion Frontier mit 15 % mehr Schild. **Nexus** startet in Viridian Rift mit 10 % mehr Tempo. Die bisherigen drei Fraktionsplätze werden in dieser Reihenfolge übernommen.
-- **Ausrüstung** zeigt die verbauten Module und den freien Bestand. Platz wählen, Gegenstand auswählen und ausrüsten oder auf den Platz ziehen. Änderungen werden sofort gespeichert. Ältere Ausrüstungen mit zwei Schildmodulen und größeren Drohnenverbänden bleiben erhalten.
+- **Ausrüstung** zeigt die verbauten Module und den freien Bestand. Platz wählen und ein freies Modul anklicken oder direkt auf den Platz ziehen. Reparatur und Schildladung stehen unter den Schiffswerten. Änderungen werden sofort gespeichert. Ältere Ausrüstungen mit zwei Schildmodulen und größeren Drohnenverbänden bleiben erhalten.
 - **Handel** kauft in den Laderaum und verkauft zuerst vom Schiff, dann aus dem Stationslager. Das Lager fasst 180 Stück. Baupläne, Raffinerie und Waffenhandel greifen auf das Schiff zu. Die ersten vier Materialplätze heißen jetzt Platin, Gold, Iridium und Schrott. Mengen werden beim Umstieg übernommen.
 - **Drohnen** kosten je 6 Schrott und 3 Iridium. Meißel erhöht die Fundmenge, Sieb verdoppelt den Sammelradius und Spektral erhöht die Erfahrung durch Bergung.
 - **Waffen** enthält sechs Laserstufen. Korona benötigt Stufe 3 und 4 Schrott, Polarlicht Stufe 5 und 6 Glazion, Umbra Stufe 7 und 2 Sternlegierungen.
@@ -35,7 +36,14 @@ Der Browser speichert Inventar, Material, Ausrüstung, Guthaben und Fraktion lok
 
 ## Entwicklung
 
-Die zehn gelieferten Entwürfe unter `assets/art/` dienen als Texturatlanten. `art.js` wählt Bildbereiche für die Dockansichten, `surfaces.js` schneidet Texturen für Station, Asteroiden und Beute zur Laufzeit aus. Die Schiffe im Flug sind GLB-Modelle. `blender -b -P build-drift.py` erstellt die drei neuen Schiffe und Vorschaurenderings mit den Materialfunktionen aus `build-orbital.py` (Blender 4.3).
+Die Schiffe im Flug sind GLB-Modelle. Alle Ansichten des Hangars verwenden pro Objekt denselben Render. Die Fraktionswahl und einzelne Effekte greifen weiterhin auf die gelieferten Illustrationen unter `assets/art/` zu. Station und Erze verwenden eigene transparente Render ohne Glühen. Nur Abgasstrahlen und Laserpulse nehmen am Glow-Pass teil.
+
+Mit Blender 4.3 lassen sich die Vorschaubilder und die Ringstation aus dem Projektverzeichnis neu erstellen. Die Skripte für die Modelle zuerst ausführen, falls die GLB-Dateien fehlen.
+
+```sh
+blender -b -P build-catalog.py
+blender -b -P build-station.py
+```
 
 Die Simulationstests laufen mit Node 24 ohne Installation zusätzlicher Pakete.
 

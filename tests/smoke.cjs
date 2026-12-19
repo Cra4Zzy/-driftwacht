@@ -46,12 +46,12 @@ if(process.argv.includes('--legacy')){
 Object.assign(global,{window:global,document:{body,documentElement:new Elem(),createElement:()=>new Elem(),getElementById:$,querySelector:k=>k.startsWith('.')?classes[k.slice(1)]:$(k.slice(1)),addEventListener(){}},
  innerHeight:900,innerWidth:1440,addEventListener(){},setInterval(){},
  localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v))},
- Audio:class{play(){return Promise.resolve()}}, Image:class{set src(key){assert(fs.existsSync(key),key);queueMicrotask(()=>this.onload?.())}},
+ Audio:class{play(){return Promise.resolve()}}, Image:class{set src(key){assert(fs.existsSync(key.split('?')[0]),key);queueMicrotask(()=>this.onload?.())}},
  fetch:async path=>({json:()=>JSON.parse(fs.readFileSync(path))})});
 const base=require('node:url').pathToFileURL(process.cwd()+'/').href;
 const source=fs.readFileSync('main.js','utf8').replaceAll("from './","from '"+base)
  .replace('new B.Engine(canvas,true,{alpha:true,stencil:true},true)','globalThis.testEngine')
- +'\nexport {imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles};';
+ +'\nexport {glow,imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles};';
 async function run(){
  const app=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const {player:p,refinery:r,show}=app;
@@ -70,16 +70,28 @@ async function run(){
  assert.equal(p.maxShield,4600);
  frame();app.toggleEquipment();
  const host=$('workspace');
+ assert.equal(host.className,'fitting');
+ for(const surface of app.scene.meshes.filter(m=>/^(dock|ore[0-6]|rock)$/.test(m.name)&&m.material?.unlit)){
+  assert.equal(app.glow.hasMesh(surface),false);
+  assert(surface.material.albedoTexture?.hasAlpha);
+ }
+ assert(app.scene.meshes.some(m=>m.name==='dock'&&m.material?.unlit&&m.isVisible));
  function press(rx){
   const buttons=[...host.innerHTML.matchAll(/<button [^>]+>.*?<\/button>/gs)].map(x=>x[0]);
   const b=buttons.find(b=>rx.test(b));
   assert.ok(b,'Expected '+rx);assert(!b.includes(' disabled'),'Unavailable: '+rx);
   host.onclick({target:{closest:()=>({dataset:{run:b.match(/data-run="(\d+)"/)[1]}})}});
  }
- for(const k of ['berth','fleet','fitting','drones','outlet','trade','chart']){
+ for(const k of ['fleet','fitting','drones','outlet','trade','chart']){
   show(k);assert.ok(host.innerHTML.length>100);assert(!/undefined|NaN/.test(host.innerHTML),k);
  }
- show('fitting');press(/Ausrüsten/);assert.equal(p.stats.damage,420);
+ show('fitting');press(/data-part="laser:1"/);assert.equal(p.stats.damage,550);
+ press(/Entfernen/);assert.equal(p.stats.damage,210);
+ press(/data-part="laser:0"/);assert.equal(p.stats.damage,420);
+ for(const k of ['fleet','fitting','drones','outlet','trade','chart']){
+  show(k);assert(!host.innerHTML.includes('--sheet'));
+  for(const [,url] of host.innerHTML.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(url.split('?')[0]),url);
+ }
  show('outlet');press(/Munition/);press(/Kaufen/);assert.equal(p.ammo,3000);
  show('trade');r.cargo[2]=3;r.cargo[3]=6;show('trade');press(/Fracht einlagern/);assert.equal(r.total(),0);press(/Auslagern/);assert.equal(r.cargo[2],1);press(/Kaufen/);assert.equal(r.cargo[2],2);
  r.cargo[2]=3;r.cargo[3]=6;show('drones');press(/Fertigen/);assert.equal(p.loadout.drones,1);assert.equal(r.total(),0);
@@ -93,6 +105,6 @@ async function run(){
  assert.equal(p.rockets,79);assert.equal(p.ammo,2999);
  for(let n=0;n<220;n++)app.worldTick(.04);
  assert.ok(p.xp>0);assert.equal(JSON.parse(memory.get('space-engine-v06')).ship,'nadel');
- console.log('PASS 7 dock views, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
+ console.log('PASS 6 hangar views, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
 }
 run().then(()=>process.exit(0)).catch(e=>{console.error(e.stack.replace(/data:text\/javascript;base64,[a-zA-Z0-9+/=]+/g,'main.js').slice(0,1200));process.exit(1)});

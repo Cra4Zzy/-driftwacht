@@ -1,6 +1,6 @@
 // The supplied concept sheets double as texture atlases. Coordinates use
 // half resolution to keep the crop table readable. UI text is always live.
-export const url=key=>window.pack?.[key]||'assets/'+key;
+export const url=key=>window.pack?.[key]||'assets/'+key+'?v=091';
 export const sheet=i=>url('art/'+String(i).padStart(2,'0')+'.png');
 for(let i=1;i<=10;i++) document.documentElement.style.setProperty('--sheet'+i,'url("'+sheet(i)+'")');
 export function art(i,x,y,w,h,cls=''){
@@ -9,22 +9,13 @@ export function art(i,x,y,w,h,cls=''){
 }
 export const picture=key=>'<img alt="" draggable="false" src="'+url(key)+'">';
 export const crest=i=>art(1,[89,349,611][i],293,[34,46,35][i],32,'crest');
-export const shipArt=(id,bay=false)=>{
- if(id==='kestrel')return bay?art(4,1,77,598,320):art(5,22,92,330,228);
- if(id==='lastkahn'&&bay)return art(6,197,110,395,214);
- return picture((bay&&['vanguard','spectre','leviathan'].includes(id)?'bay-'+id+'.jpg':id+'.png'));
-};
-export const rock=i=>i<4?art(10,...[[36,312,114,72],[174,216,119,67],[325,198,236,140],[172,313,120,67]][i]):picture('ore'+i+'.png');
-export const robot=i=>art(7,24,136+66*i,76,51);
-export function moduleArt(t,n=0,big=false){
- if(t==='laser'&&n===0&&big)return art(8,237,126,343,170);
- if(t==='laser'&&n<4)return art(8,26+106*(n%2),147+86*Math.floor(n/2),91,49);
- if(t==='shield'&&!n)return art(5,653,168,45,43);
- if(t==='drive')return art(5,594,169,49,41);
+// One orthographic studio render per model across all inventory views.
+export const shipArt=id=>picture(id+'.png');
+export const rock=i=>picture('ore'+i+'.png');
+export const robot=i=>picture('bot'+i+'.png');
+export function moduleArt(t,n=0){
  if(t==='drone')return robot(n);
- if(t==='ammo')return art(8,32,313,79,41);
- if(t==='rockets')return art(8,605,405,83,31);
- return picture(t+n+'.png');
+ return picture(t+(['laser','shield'].includes(t)?n:'')+'.png');
 }
 const paths={
  berth:'M2 12 12 8 22 12 12 15Z M6 16H18 M10 19h4 M12 2V8 M12 16V22',
