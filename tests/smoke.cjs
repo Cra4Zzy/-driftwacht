@@ -161,7 +161,7 @@ async function run(){
   assert.ok(b,'Expected '+rx);assert(!b.includes(' disabled'),'Unavailable: '+rx);
   host.onclick({target:{closest:()=>({dataset:{run:b.match(/data-run="(\d+)"/)[1]}})}});
  }
- for(const k of ['fleet','fitting','drones','outlet','trade','chart']){
+ for(const k of ['jobs','arsenal','fleet','fitting','drones','outlet','trade','chart']){
   show(k);assert.ok(host.innerHTML.length>100);assert(!/undefined|NaN/.test(host.innerHTML),k);
  }
  show("chart");press(/V-01/);assert.match(host.innerHTML,/Ab Stufe 3/);
@@ -178,7 +178,7 @@ async function run(){
  show('fitting');press(/data-part="laser:1"/);assert.equal(p.stats.damage,39);
  press(/Entfernen/);assert.equal(p.stats.damage,15);
  press(/data-part="laser:0"/);assert.equal(p.stats.damage,30);
- for(const k of ['fleet','fitting','drones','outlet','trade','chart']){
+ for(const k of ['jobs','arsenal','fleet','fitting','drones','outlet','trade','chart']){
   show(k);assert(!host.innerHTML.includes('--sheet'));
   for(const [,url] of host.innerHTML.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(url.split('?')[0]),url);
  }
@@ -287,10 +287,19 @@ async function run(){
  assert.equal(starter.state,'PATROL');
  app.choose(starter);app.toggleLaser();app.laserCD.fill(0);app.fireLasers(.04);
  if(!starter.respawn){app.worldTick(.04);assert.equal(starter.state,'TRACKING')}
+ const {jobs,claim,journal,record}=require('../contracts.js');
+ assert.equal(jobs.length,53);assert.equal(p.journal.counts[0],1);
+ show('jobs');const prior=p.credits;press(/Belohnung abholen/);
+ assert.equal(p.credits,prior+45);assert.equal(p.journal.active,1);
+ assert(!claim(p,0));assert.equal(p.credits,prior+45);
+ assert.deepEqual(journal(JSON.parse(memory.get('space-engine-v06')).journal),p.journal);
+ assert(!record(p,'mine',0,1));assert(record(p,'mine',0,0,3));assert(claim(p,1));
  const seen=new Set();
  for(const [i,s] of sectors.entries()){
   app.enter(i);assert.equal(app.npcs.length,s.npcCount);
   assert.equal(app.npcs.filter(n=>n.type.boss).length,s.level>=24?1:0);
+  assert(app.npcs.some(n=>n.type.kind===jobs[3+i*2].target));
+  assert(oreField(i,s,s.ores).some(v=>v[2]===jobs[4+i*2].target));
   for(const n of app.npcs)seen.add(n.type.name.split(" · ")[0]);
  }
  app.enter(0);app.route(24);
@@ -298,10 +307,23 @@ async function run(){
   assert(app.pending);app.ship.position.copyFrom(app.pending.root.position);
   for(let n=0;n<40;n++)app.worldTick(.04);
  }
- assert.equal(app.current,24);
+ assert.equal(app.current,24);assert.equal(p.journal.counts[2],1);assert(claim(p,2));
+ show('jobs');press(/K-04 · Bergbau/);press(/Auftrag annehmen/);
+ assert(!record(p,'mine',23,2));assert(record(p,'mine',24,2,2));assert.equal(p.journal.counts[52],2);
+ const {buy,consume,siphon,magazines}=require('../rounds.js');
+ const balance=p.credits,standard=p.ammo;
+ show('arsenal');press(/200 Stück/);assert.equal(p.mag.twin,200);
+ assert.equal(p.credits,balance-420);
+ $('laserMode').onclick();assert.equal(p.mag.laser,'twin');
+ assert(consume(p,'laser'));assert.equal(p.ammo,standard);assert.equal(p.mag.twin,199);
+ assert.deepEqual(magazines(JSON.parse(JSON.stringify(p.mag)),p.xp),p.mag);
+ assert(!buy(p,Array(7).fill(0),'nova'));
+ const foe={shield:40,hp:500};p.shield=p.maxShield-10;
+ assert.equal(siphon(p,foe,80),40);assert.equal(foe.shield,0);assert.equal(foe.hp,500);assert.equal(p.shield,p.maxShield);
+ console.log('PASS 53 contracts, sector targets, rewards, ammo purchase, switching and shield drain');
  assert.equal(seen.size,9);console.log("PASS nine NPC types, sector populations and Archon");
  console.log('PASS 54 starter deposits and passive home patrol');
  console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');
- console.log('PASS 7 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
+ console.log('PASS 9 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
 }
 run().then(()=>process.exit(0)).catch(e=>{console.error(e.stack.replace(/data:text\/javascript;base64,[a-zA-Z0-9+/=]+/g,'main.js').slice(0,1200));process.exit(1)});

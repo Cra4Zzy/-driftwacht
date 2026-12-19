@@ -5,7 +5,7 @@ assets={str(p.relative_to('assets').as_posix()):data(p.read_bytes(),mimetypes.gu
 html=P('index.html').read_text()
 css=P('style.css').read_text()
 for k,v in assets.items():css=css.replace('assets/'+k,v)
-html=html.replace('<link rel="stylesheet" href="style.css?v=0915">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="style.css?v=0916">','<style>'+css+'</style>')
 for name in ['babylon','loaders']:
  js=P('vendor/'+name+'.js').read_text()
  html=html.replace('<script src="vendor/'+name+'.js"></script>','<script>'+js.replace('</script','<\\/script')+'\n</script>')

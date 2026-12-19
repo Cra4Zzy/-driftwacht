@@ -1,9 +1,10 @@
+import {record} from './contracts.js';
 import {cue} from './audio.js';
 import {oreField} from './space.js';
 import {salvageReward} from './equipment.js';
 import {minerals as names} from './progression.js';
 import {surface} from './surfaces.js';
-export const values=[16,22,105,14,30,57,260];
+export const values=[16,22,72,14,30,57,180];
 export const buyPrices=[130,180,840,240,330,430,1680];
 
 export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=()=>{},sectors){
@@ -146,6 +147,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   }
   const d=active,i=d.i,{amount,xp}=salvageReward(player,cap-total());
   cargo[i]+=amount;player.xp+=xp;cue('ore');
+  if(d.vein)record(player,'mine',sector,i,amount);
   if(d.vein)reserve.set(d.vein.key,d.vein.ready=time+90);
   cancel();remove(d);persist();
   notify('+'+amount+' '+names[i]+'  ·  +'+xp+' EP  ·  '+total()+'/'+cap);

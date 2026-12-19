@@ -1,3 +1,5 @@
+import {quantity,rounds} from './rounds.js';
+import {jobs} from './contracts.js';
 import {minerals} from "./progression.js";
 import {icon as dockIcon,url} from './art.js';
 export function initHud(){
@@ -10,6 +12,10 @@ document.body.append($('targetstats'),$('combatlog'));panel('ship',document.quer
 const bar=document.createElement('nav');bar.id='hudnav';document.body.append(bar);function button(k,title,fn){const b=document.createElement('button');b.innerHTML=icon(k);b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;b.dataset.tool=k;bar.append(b)}for(const [k,title] of [['ship','Schiffsstatus'],['radar','Minimap'],['target','Zielstatus'],['log','Kampfprotokoll']])button(k,title,()=>{windows[k].hidden=!windows[k].hidden;bar.querySelector('[data-tool='+k+']')?.setAttribute('aria-pressed',String(!windows[k].hidden));clamp();save()});button('hangar','Hangar [E]',()=>$('equipToggle').click());button('reset','Kamera zurücksetzen [R]',()=>$('reset').click());button('debug','Debug [F2]',()=>$('debug').click());button('layout','HUD zurücksetzen',()=>{for(const w of Object.values(windows)){w.removeAttribute('style');delete w.dataset.x;delete w.dataset.y;w.hidden=false;w.classList.remove('collapsed')}save()});
 const actions=document.querySelector('.actions');
 const contents=$('economy');
+const strip=document.createElement('div');
+strip.id='flightModes';
+strip.innerHTML='<button id="jobsKey" title="Aufträge [Q]"></button><button id="laserMode" title="Laserzellen wechseln"></button><button id="rocketMode" title="Raketentyp wechseln"></button>';
+$('combat').append(strip);
 function slotButton(id,k,key,title,art,row){
  const created=!['laser','rocket','repair','jump'].includes(id);
  const b=created?document.createElement('button'):$(id);
@@ -53,10 +59,14 @@ function write(id,value){
 }
 let lastRole,lastRepair;
 export function flightHud(player,refinery,rocketCD,repairCD){
- write('laserCount',player.ammo);
- write('headerAmmo',player.ammo);write('headerRockets',player.rockets);write('headerFreight',refinery.total()+' / '+player.cargoLimit);
+ const l=player.journal,i=l.active,j=jobs[i],m=player.mag;
+ write('jobsKey',!j?'[Q] Aufträge':l.counts[i]>=j.goal?'[Q] Belohnung abholen':'[Q] '+(j.map!=null?j.title.split(' · ')[0]+' ':'')+j.text+' · '+l.counts[i]+'/'+j.goal);
+ write('laserMode','Laser '+rounds[m.laser].label);
+ write('rocketMode',rounds[m.rocket].label);
+ write('laserCount',quantity(player,m.laser));
+ write('headerAmmo',quantity(player,m.laser));write('headerRockets',quantity(player,m.rocket));write('headerFreight',refinery.total()+' / '+player.cargoLimit);
  if(lastRepair!==player.repairTier){lastRepair=player.repairTier;get('repairArt').src=url('repair'+lastRepair+'.png')}
- write('rocketCount',rocketCD>0?rocketCD.toFixed(1)+'s':player.rockets);
+ write('rocketCount',rocketCD>0?rocketCD.toFixed(1)+'s':quantity(player,m.rocket));
  write('repairCount',repairCD>0?Math.ceil(repairCD)+'s':'');
  write('botKeyCount',player.loadout.drones);
  if(player.role!==lastRole){

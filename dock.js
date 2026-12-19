@@ -1,3 +1,5 @@
+import {jobs,claim,eligible} from './contracts.js';
+import {rounds,families,quantity,buy} from './rounds.js';
 import {course,oreLevel} from './galaxy.js';
 import {boosts,activate,gateLevel,accessible} from './upgrades.js';
 import {showroom} from './fleet3d.js';
@@ -13,7 +15,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Math.ceil(n).toLocaleString('de-DE');
 const cr=n=>fmt(n)+' CR';
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const areas={overview:'Übersicht',fitting:'Ausrüstung',fleet:'Schiffe',drones:'Drohnen',outlet:'Shop',trade:'Handel',chart:'Karte'};
+const areas={jobs:'Aufträge',arsenal:'Munitionslager',overview:'Übersicht',fitting:'Ausrüstung',fleet:'Schiffe',drones:'Drohnen',outlet:'Shop',trade:'Handel',chart:'Karte'};
 const row=(k,v)=>`<div class="line"><span>${k}</span><b>${v}</b></div>`;
 const rack=(title,body,cls='')=>`<section class="rack ${cls}"><h3>${title}</h3>${body}</section>`;
 const grid=(...parts)=>parts.join('');
@@ -39,11 +41,11 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  const host=$('workspace'),cargo=r.cargo,bank=p.bank;
  const ships=catalog.ships,active=()=>ships.find(s=>s.id===p.ship);
  let tab='fitting',hull=ships.findIndex(s=>s.id===p.ship),role=Math.max(0,p.role),item=0,ore=2,qty=1,sector=current(),pick=['laser',0],slot=1,shieldSlot=0;
- let actions=[];
+ let actions=[],focusJob=0;
  function btn(label,fn,cls='',off=false,pressed=false,attr=''){
   return `<button type="button" class="${cls}" data-run="${actions.push(fn)-1}" ${off?'disabled':''} aria-pressed="${pressed}" ${attr}>${label}</button>`;
  }
- function go(k,mineral){if(k==="trade"&&minerals[mineral])ore=mineral;tab=k==='berth'?'fitting':k;if(tab==='drones'&&p.role>=0)role=p.role;if(tab==='chart')sector=current();if(tab==='trade')qty=1;if(tab==='fleet')hull=ships.indexOf(active());render()}
+ function go(k,mineral){if(k==="trade"&&minerals[mineral])ore=mineral;if(k==='jobs')focusJob=p.journal.active<0?3+2*current():p.journal.active;tab=k==='berth'?'fitting':k;if(tab==='drones'&&p.role>=0)role=p.role;if(tab==='chart')sector=current();if(tab==='trade')qty=1;if(tab==='fleet')hull=ships.indexOf(active());render()}
  function done(msg){save();render(msg)}
  const store=()=>{
   if(sum(bank)+sum(cargo)>180)return render('Zu wenig Platz im Lager');
@@ -221,6 +223,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
    }).join('')+'</div>',
    rack(name,'<div class="preview">'+art(type,n)+'</div>'+(info[type]?.()??row('Menge',n))+row('Preis',cr(cost))+(a?.units?row(minerals[a.ore],a.units):'')+
     (['repair','drive'].includes(type)?'':row('Bestand',fmt(count)))+'<p>'+conditions.join(' · ')+'</p>'+
+    (category==='supply'?btn('Spezialmunition',()=>go('arsenal'),'ice'):'')+
     '<div class="purchase">'+btn('Kaufen',()=>done(purchase(item,p,cargo,fit)),'ice',!!conditions.length)+
     (type==='drone'&&count&&p.role!==n?btn('Aktivieren',()=>{p.role=n;fit({...p.loadout,drones:p.wing});done(name+' aktiv')},'ice'):'')+
     (a&&available(p.loadout,type,n)>0?
@@ -247,7 +250,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     '<div class="amount">'+btn('−',()=>{qty--;render()},'ice',qty<=1)+'<strong>'+qty+'</strong>'+btn('+',()=>{qty++;render()},'ice',qty>=260)+btn('Alle',()=>{qty=available||1;render()},'ice')+'</div>'+
     (ore===3?'<p>Nur durch Abschüsse · direkt in die Fracht</p>':btn(level<oreLevel[ore]?'Kauf ab Stufe '+oreLevel[ore]:'Kaufen · '+cr(qty*price),()=>{if(ore===3||level<oreLevel[ore])return;p.credits-=qty*price;cargo[ore]+=qty;done('Ware im Laderaum')},'ice',level<oreLevel[ore]||p.credits<qty*price||space<qty))+
     btn('Verkaufen · '+cr(qty*sale),()=>{const v=Math.min(qty,cargo[ore]);cargo[ore]-=v;bank[ore]-=qty-v;p.credits+=qty*sale;qty=1;done('Ware verkauft')},'ice',available<qty)),
-   rack('Veredelung',recipe(picture('studio/gem2.webp')+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,16)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,32)+recipe(rock(3)+'4 Schrott + 2 Glazion → 155 CR',[[3,4],[4,2]],null,36)+
+   rack('Veredelung',recipe(rock(5)+'1 Glazion + 2 Gold → Dunkelglas',[[4,1],[1,2]],5,12)+recipe(picture('studio/gem2.webp')+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,16)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,32)+recipe(rock(3)+'4 Schrott + 2 Glazion → 155 CR',[[3,4],[4,2]],null,36)+
     '<div class="infusion"><h4>Erzverstärkung · 120 s Flugzeit</h4>'+Object.entries(boosts).map(([k,b])=>
      btn(b.title+' +'+b.bonus+' % · '+(p.boosts[k]?Math.ceil(p.boosts[k])+' s':'1 '+minerals[b.ore]),()=>{
       if(activate(p,cargo,k))done(b.title+' verstärkt');
@@ -273,10 +276,52 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     (path?.length?'<p>'+[current(),...path].map(i=>maps[i].code).join(' → ')+'</p>':'')+
     btn(!path?'Ab Stufe '+gateLevel(fleet.home,sector):sector===current()?'Zum Dock fliegen':'Kurs zum Portal',()=>{close();route(sector)},'ice',!path),'atlasDetail'));
  }
- const views={overview,fleet:shipyard,fitting,trade,drones:workshop,outlet:weapons,chart};
+ function contracts(){
+  const l=p.journal,j=jobs[focusJob],i=focusJob;
+  const complete=l.counts[i]===j.goal,locked=!eligible(p,i,fleet.home);
+  const target=catalog.sectors[j.map];
+  const order=jobs.map((_,k)=>k).sort((a,b)=>weight(a)-weight(b));
+  function weight(k){
+   if(l.paid[k])return 5;
+   if(l.active===k)return 0;
+   if(!eligible(p,k,fleet.home))return 4;
+   if(k<3)return 1;
+   return jobs[k].map===current()?2:3;
+  }
+  return grid(rack('Aufträge · '+l.paid.filter(Boolean).length+' / '+jobs.length,order.map(k=>{
+   const job=jobs[k],open=eligible(p,k,fleet.home);
+   const tag=l.paid[k]?'Erledigt':l.counts[k]===job.goal?'Abholen':l.active===k?'Aktiv':open?l.counts[k]+' / '+job.goal:k<3?'Einführung':'Lv. '+gateLevel(fleet.home,job.map);
+   return btn('<b>'+job.title+'</b><small>'+tag+'</small><span>'+job.text+'</span>',()=>{focusJob=k;render()},'jobCard'+(!open?' gated':''),false,k===i);
+  }).join(''),'jobList'),
+  rack(j.title,(target?picture('backgrounds/'+target.background+'.webp'):'')+
+   '<h4>'+(target?target.name:'Flugschule')+'</h4><p>'+j.text+'</p>'+
+   row('Fortschritt',l.counts[i]+' / '+j.goal)+meter(l.counts[i],j.goal)+row('Erfahrung',fmt(j.xp)+' EP')+row('Prämie',cr(j.cr))+
+   (l.paid[i]?'<p>Prämie erhalten</p>':complete?btn('Belohnung abholen',()=>{
+    if(!claim(p,i))return;
+    if(l.active>=0)focusJob=l.active;
+    done('+'+j.xp+' EP · +'+cr(j.cr));
+   },'ice'):btn(locked?(target?'Ab Stufe '+gateLevel(fleet.home,j.map):'Vorigen Auftrag abschließen'):l.active===i?'Aktiv':'Auftrag annehmen',()=>{
+    if(!eligible(p,i,fleet.home))return;
+    l.active=i;done('Auftrag aktiv · '+j.text);
+   },'ice',locked||l.active===i))+
+   (target&&j.map!==current()&&accessible(p,fleet.home,j.map)?btn('Kurs setzen',()=>{close();route(j.map)},'ice'):'')+
+   '<p>Beim Wechsel bleibt dein Fortschritt erhalten. Nur der aktive Auftrag zählt.</p>','jobInfo'));
+ }
+ function arsenal(){
+  return Object.entries(families).map(([family,keys])=>rack(family==='laser'?'Laserzellen':'Raketen',keys.map(k=>{
+   const r=rounds[k],stock=quantity(p,k),active=p.mag[family]===k,locked=rank(p.xp).level<r.level;
+   return '<section class="roundItem'+(locked?' gated':'')+'">'+row(r.title+' · '+r.label,fmt(stock))+
+    '<small>'+(k==='drain'?'Überträgt Schildenergie, kein Hüllenschaden':r.mult+'× Schaden')+'</small>'+
+    (r.cost?btn(locked?'Ab Stufe '+r.level:r.qty+' Stück · '+cr(r.cost)+(r.ore?' + 1 '+minerals[r.ore]:''),()=>{
+     if(buy(p,cargo,k))done(r.title+' gekauft');
+    },'ice',locked||p.credits<r.cost||!!r.ore&&!cargo[r.ore]):btn('Zum Shop',()=>{item=offerId(k);go('outlet')},'ice'))+
+    btn(active?'Aktiv':'Laden',()=>{p.mag[family]=k;done(r.title+' geladen')},'ice',active||locked||!stock)+'</section>';
+  }).join(''))).join('');
+ }
+ const views={jobs:contracts,arsenal,overview,fleet:shipyard,fitting,trade,drones:workshop,outlet:weapons,chart};
  const nav=$('dockNav');
  const quick=$('dockTools');
- const links=[['Übersicht','overview'],['Hangar','fitting'],['Handel','trade'],['Drohnen','drones'],['Shop','outlet'],['Karte','chart']];
+ const links=[['Aufträge','jobs'],['Übersicht','overview'],['Hangar','fitting'],['Handel','trade'],['Drohnen','drones'],['Shop','outlet'],['Karte','chart']];
  quick.innerHTML=links.map(([name,k])=>'<button data-tab="'+k+'">'+icon(k==='overview'?'berth':k)+name+'</button>').join('');
  const sections=[['Schiffe','fleet'],['Ausrüstung','fitting'],['Drohnen','drones'],['Laser','laser',0],['Munition','supply',offerId('ammo')],['Schilde','shield',offerId('shield')],['Antriebe','drive',offerId('drive',3)],['Roboter','repair',offerId('repair')],['Veredelung','trade']];
  nav.innerHTML=sections.map(([name,k,j])=>'<button class="tab" data-tab="'+k+'" '+(j!=null?'data-offer="'+j+'"':'')+'>'+name+'</button>').join('');
@@ -295,11 +340,13 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function render(msg=''){
   gauges(p);actions=[];
   $('sectionName').textContent=areas[tab];
-  $('eqMessage').textContent=msg||({overview:'Aktives Schiff · '+repairBots[p.repairTier].name+' an Bord',fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Schiff + Lager · Verkaufspreis pro Stück · Veredelung nutzt die Fracht im Schiff',chart:'Sektor auswählen und Kurs setzen',outlet:product(item,p,cargo).category==='shield'?'Zwei Generatoren teilen sich Absorption und Ladezeit im Mittel. Die Ladung beginnt 5 s nach dem letzten Treffer.':'Laser und Schilde im Hangar einbauen. Drohnen, Antriebe und Roboter werden automatisch aktiviert.',drones:'Ein Modell pro Verband · Die ersten drei Modelle kannst du auch aus Erz fertigen.'}[tab]);
+  $('eqMessage').textContent=msg||({jobs:'Auftrag wählen · Mit Q im Flug öffnen',arsenal:'Klicke im Flug auf Laser oder Raketentyp, um zwischen gefüllten Vorräten zu wechseln.',overview:'Aktives Schiff · '+repairBots[p.repairTier].name+' an Bord',fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Schiff + Lager · Verkaufspreis pro Stück · Veredelung nutzt die Fracht im Schiff',chart:'Sektor auswählen und Kurs setzen',outlet:product(item,p,cargo).category==='shield'?'Zwei Generatoren teilen sich Absorption und Ladezeit im Mittel. Die Ladung beginnt 5 s nach dem letzten Treffer.':'Laser und Schilde im Hangar einbauen. Drohnen, Antriebe und Roboter werden automatisch aktiviert.',drones:'Ein Modell pro Verband · Die ersten drei Modelle kannst du auch aus Erz fertigen.'}[tab]);
   for(const b of quick.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   const area=tab==='outlet'?product(item,p,cargo).category:tab;
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===area));
+  const old=host.className==='jobs'?host.firstElementChild?.scrollTop:0;
   host.className=tab;host.innerHTML=views[tab]();
+  if(tab==='jobs'&&old)host.firstElementChild.scrollTop=old;
   if(['overview','fitting','fleet'].includes(tab)){
    const h=tab==='fleet'?ships[hull]:active();
    const panel=host.querySelector(tab==='overview'?'.berthView':'.preview');

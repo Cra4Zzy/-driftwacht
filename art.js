@@ -31,6 +31,7 @@ export function moduleArt(t,n=0){
  return picture(t+(['laser','shield','repair'].includes(t)?n:'')+'.png');
 }
 const paths={
+ jobs:'M5 4H19V22H5Z M9 2H15V6H9Z M8 12L11 15 16 9 M8 18H16',
  berth:'M2 12 12 8 22 12 12 15Z M6 16H18 M10 19h4 M12 2V8 M12 16V22',
  fitting:'M4 3l5 4-2 2-4-5Zm4 5 13 13 M3 21l12-12M15 9c-2-5 2-7 5-7l-3 4 2 2 3-3c0 3-2 7-7 4',
  fleet:'M1 14 9 10 11 5h2l2 5 8 4-1 2-7-1-3 4-3-4-7 1Z',

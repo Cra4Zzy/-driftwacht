@@ -796,3 +796,17 @@ body #hudnav{top:var(--top);gap:.38vw;left:1vw;background:none;box-shadow:none;b
 #listen{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin:6px 0}
 #listen button{padding:6px;text-align:left}
 #soundStatus{display:block;color:#ffdc95;margin-bottom:6px}
+#dockTools{grid-template-columns:repeat(7,minmax(0,1fr))}
+#workspace.jobs,#workspace.arsenal{grid-template-columns:1fr 1fr}
+#equipment .jobCard{display:grid;width:100%;text-align:left;grid-template-columns:1fr auto;gap:.45em;padding:.8em;margin:.32em 0;background:linear-gradient(#293846,#0a131c);border:1px solid #435260;color:#eff8ff}
+.jobCard span{grid-column:1/-1;color:#c1d3df}
+.jobCard small{color:#ffd590}
+#equipment .jobCard[aria-pressed=true]{border-color:#ffcf80;background:linear-gradient(#514432,#1c1e22)}
+.jobInfo>img{width:100%;height:8em;object-fit:cover}
+.roundItem{padding:.52em 0;border-bottom:1px solid #384756}
+.roundItem small{display:block;color:#a6c8df}
+#equipment .roundItem button{padding:.45em;margin:.32em .45em 0 0}
+#flightModes{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px;width:calc(8 * var(--cell) + 14px)}
+#flightModes button{background:#06101aee;border:1px solid #4f6576;color:#95efff;font:600 11px Arial;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px;cursor:pointer}
+#flightModes #jobsKey{color:#ffdc91;text-align:left}
+#flightModes button:hover{border-color:white}
