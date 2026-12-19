@@ -27,7 +27,7 @@ class Elem {
  }
  get innerHTML(){return this.html}
  append(...nodes){this.children.push(...nodes);this.lastChild=nodes.at(-1)}
- querySelector(k){if(k==='section')return new Elem();return $(k.slice(1))}
+ querySelector(k){if(k==='.berthView'||k==='.preview')return null;if(k==='section')return new Elem();return $(k.slice(1))}
  querySelectorAll(){return [new Elem(),new Elem()]}
  setAttribute(){} addEventListener(k,f){(this.events??={})[k]=f}
  getBoundingClientRect(){return {left:0,top:0,width:1440,height:900}} before(){} remove(){} blur(){} animate(){}
@@ -66,6 +66,10 @@ async function run(){
   assert.equal(app.current,2);frame();console.log('PASS legacy load');return;
  }
  assert.ok(app.scene.meshes.find(m=>m.name==='dock'&&m.material?.name==='dock'&&m.isVisible));assert.equal(p.ship,'kestrel');assert.equal(p.stats.damage,15);assert.equal(p.credits,100);
+ assert.equal(r.depositCount,108);
+ assert.equal(app.npcs[1].type.hp,app.npcs[0].type.hp);
+ assert(app.npcs[2].type.hp>app.npcs[1].type.hp);
+ assert(app.ship.getChildMeshes().some(m=>m.name==='laser-0'));
  const modal=$('alliance');assert.ok(modal.open);
  modal.onclick({target:{closest:()=>({dataset:{join:'1'}})}});
  assert.equal(p.maxShield,115);
@@ -113,6 +117,7 @@ async function run(){
  app.worldTick(5.1);app.repair();app.repairTick(60);assert.equal(p.hp,p.maxHP);
  assert(!p.repairing);app.toggleEquipment();
 
+ await new Promise(resolve=>setImmediate(resolve));
  for(const surface of app.scene.meshes.filter(m=>/^(dock|ore[0-6]|rock)$/.test(m.name)&&m.material?.unlit)){
   assert.equal(app.glow.hasMesh(surface),false);
   assert(surface.material.albedoTexture?.hasAlpha);
@@ -167,8 +172,8 @@ async function run(){
   show('fleet');press(new RegExp('assets/'+path));press(/Kaufen & wählen|Auswählen/);
   await Promise.all(models);assert.equal(p.ship,id);assert.equal($('error').textContent,'');assert.equal(app.imported.name,'__root__');
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(app.imported.isEnabled(),id==='manta');
-  if(id!=='manta')assert(app.scene.getMeshByName(id).isVisible);
+  assert(app.imported.isEnabled());
+  assert.equal(app.scene.getMeshByName(id),null);
   assert($('dockKeyArt').src.includes(path));
  }
  show('trade');assert.equal((host.innerHTML.match(/class="tile"/g)||[]).length,7);
@@ -185,6 +190,10 @@ async function run(){
  press(/>Laser</);press(/>Funke</);press(/Kaufen/);press(/>Platz 1</);
  press(/>Morgenrot</);r.cargo[5]=8;show('outlet');press(/Kaufen/);press(/>Platz 2</);
  assert.deepEqual(p.loadout.lasers,[6,8]);
+ const barrels=app.ship.getChildMeshes().filter(m=>m.name.startsWith('laser-'));
+ assert.equal(barrels.filter(m=>m.name==='laser-6').length,8);
+ assert.equal(barrels.filter(m=>m.name==='laser-8').length,4);
+ assert(!barrels.some(m=>m.name==='laser-0'));
  app.toggleEquipment();app.destination(0,-150);fly(19);
  const normal=app.speed;app.boost();fly(12);
  assert(app.boostLeft>0&&app.speed>normal*1.45);
@@ -200,6 +209,37 @@ async function run(){
  app.worldTick(.04);
  assert.equal(npc.hp+npc.shield,total-10);
  console.log('PASS combat drone salvo');
+ const yard=await import(base+'fleet3d.js');
+ const panel={isConnected:true,classList:{add(){},toggle(){}},append(c){
+  this.canvas=c;c.parentElement=this;c.isConnected=true;c.clientHeight=320;
+ }};
+ let viewer;
+ class Inspect extends B.NullEngine{constructor(){super({renderWidth:640,renderHeight:320});viewer=this}}
+ for(const id of ['kestrel','leviathan','ragnar']){
+  yard.showroom(panel,id,[0,2],Inspect);
+  await Promise.all(models);await new Promise(resolve=>setImmediate(resolve));
+  yard.renderShowroom(.04);
+  assert.equal(panel.canvas.style.visibility,'visible');
+  assert.equal(viewer.scenes.length,1);
+  const scene=viewer.scenes[0],cam=scene.activeCamera;
+  assert(scene.meshes.some(m=>m.name===id||m.name.startsWith(id+'_')));
+  assert.equal(scene.transformNodes.filter(m=>m.name==='muzzle').length,3);
+  assert(cam.orthoTop>0&&Number.isFinite(cam.orthoTop));
+  const before=cam.alpha;
+  panel.canvas.setPointerCapture=()=>{};
+  panel.canvas.onpointerdown({pointerId:1,clientX:0,clientY:0});
+  panel.canvas.onpointermove({clientX:60,clientY:15});
+  assert.notEqual(before,cam.alpha);
+ }
+ console.log('PASS 3D preview, ship switching, mounted weapons and drag rotation');
+ app.enter(0);
+ const starter=app.npcs[0];
+ app.ship.position.copyFrom(starter.home);
+ app.worldTick(.04);
+ assert.equal(starter.state,'PATROL');
+ app.choose(starter);app.toggleLaser();app.laserCD.fill(0);app.fireLasers(.04);
+ if(!starter.respawn){app.worldTick(.04);assert.equal(starter.state,'TRACKING')}
+ console.log('PASS 108 starter deposits and passive home patrol');
  console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');
  console.log('PASS 7 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
 }

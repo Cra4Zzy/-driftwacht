@@ -19,6 +19,15 @@ profiles=[
  [(3.43,-4.68,.78),(4.89,-3.39,1.28),(5.04,1.67,1.28),(4.64,4.76,.81),(4.02,5.87,.12)],
  [(1.65,-2.37,.52),(4.71,-3.21,1.12),(5.71,-1.1,.58),(5.46,2,.48),(4.06,5.52,.083)],
  [(1.57,1.9,.55),(3.98,2.57,.96),(5.35,.20,1.21),(5.07,-2.72,.59),(3.55,-4.67,.09)]]
+# New gunmetal series. Manta remains the original green interceptor.
+for i in [0,1,2,3,4,5,7]:
+ colors[i]=(.052,.073,.11)
+ lights[i]=(.008,.48 if i==1 else .27,1)
+profiles[0]=[(.88,-3.3,.55),(2.28,-1.7,1.08),(3.75,-1.76,.83),(3.22,2.4,.09)]
+profiles[2]=[(.8,-1.5,.4),(3.23,-.81,.68),(4.33,1.45,.52),(3.69,6.6,.06)]
+profiles[4]=[(1.12,-2.62,.39),(4.87,-3.54,.79),(5.4,.31,.89),(4.3,5.81,.05)]
+profiles[5]=[(1.28,2.3,.8),(4.2,1.71,1.21),(6.1,-.28,1.06),(8.2,-2.2,.11)]
+profiles[7]=[(1.75,-2.7,.76),(4.63,-1.24,1.04),(5.34,2.63,1.07),(4.82,6.6,.64),(3.95,10.48,.065)]
 def spar(points,hand,base,thick,painted):
  # cross sections perpendicular to the local path allow backwards swept tips
  def xy(i,t,u):
@@ -63,6 +72,8 @@ for k,entry in enumerate(catalog['ships']):
  dark=mat('Basalt',(.012,.017,.026),.27);steel=mat('Blasted steel',(.134,.164,.208),.46)
  rim=mat('Milled aluminium',(.76,.87,.96),.55)
  ice=mat('Armour',[(.58,.63,.66),(.23,.27,.29),(.54,.65,.76),(.095,.12,.17),(.57,.63,.72),(.37,.39,.45),(.16,.18,.23),(.052,.059,.071)][k],.38)
+ if k!=6:
+  ice.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(.235,.29,.36,1)
  paint=mat('Enamel',colors[k],.26);lamp=mat('Flux',lights[k],.1,2.4)
  glass=mat('Canopy',(.005,.084,.144),.52,.30)
  glass.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.11
@@ -92,7 +103,14 @@ for k,entry in enumerate(catalog['ships']):
   plate([(s*.55,1.57),(s*(x+.48),.85),(s*(x+.61),-stern+1.74),(s*.55,-2.55)],.02,.67,steel)
   plate([(s*.86,1.15),(s*(x+.33),.6),(s*(x+.46),-1.32),(s*.74,-1.85)],.52,.45,paint,.065)
   spar(profiles[k],s,.31,.52 if k in [0,2,4,6] else .93,paint)
-  if k in [1,5,7]:
+  if k==5:
+   plate([(s*.55,3.8),(s*4.3,1.9),(s*8.15,-2.2),(s*2.6,-1.38)],.06,.49,ice,.13)
+  if k in [2,4,7]:
+   X=s*(x+.47)
+   shellPoints=[(X-.19,-2),(X+.19,-2),(X+.09,-stern-1.6),(X-.09,-stern-1.6)]
+   plate(shellPoints,1.02,1.09,paint,.12)
+   box(X,-3.43,1.57,.097,1.54,.04,lamp,.01)
+  if k==1:
    for j in range(3):
     y=-3.17+j*1.62
     box(s*(x+.21),y,1.02,1.84,1.58,1.55,dark,.23)
@@ -110,6 +128,11 @@ for k,entry in enumerate(catalog['ships']):
    box(s*w*(.64+.044*j),y,1.12,.18,.32,.18,[steel,lamp,steel,rim,dark,steel][j],.033)
   cannon(s*[1.93,2.44,1.33,2.5,2.51,2.93,3.76,3.79][k],[2.65,3.6,3.47,4.09,1.8,4.94,1.67,3.84][k],.69,.195 if k<3 else .258)
   if k in [3,5,7]:cannon(s*(x+.89),2.72,1.28,.205)
+ if k==5:
+  drive(0,-stern,.17,.82)
+  for X in [-x,0,x]:
+   pipe(X,-stern+1.97,.17,.94,3.6,steel)
+   for Y in [.53,.84,2.55,3.29]:pipe(X,-stern+Y,.17,.974,.14,paint if Y!=.84 else lamp)
  for j,(r,a) in enumerate([(.79,dark),(.67,steel),(.53,rim),(.44,dark),(.31,lamp),(.24,glass)]):
   disk(0,-1.57,1.21+j*.07,r,.105,a)
  for j in range(4):box(0,-2.58-j*.22,1.05-j*.056,.85-j*.071,.14,.12,rim if j==0 else steel,.015)

@@ -1,3 +1,4 @@
+import {showroom} from './fleet3d.js';
 import {rank,minerals} from './progression.js';
 import {fleet} from './factions.js';
 import {values} from './salvage.js';
@@ -263,6 +264,11 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
   const area=tab==='outlet'?product(item,p,cargo).category:tab;
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===area));
   host.className=tab;host.innerHTML=views[tab]();
+  if(['overview','fitting','fleet'].includes(tab)){
+   const h=tab==='fleet'?ships[hull]:active();
+   const panel=host.querySelector(tab==='overview'?'.berthView':'.preview');
+   showroom(panel,h.id,p.loadout.lasers);
+  }
  }
  return go;
 }

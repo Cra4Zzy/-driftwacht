@@ -5,7 +5,7 @@ assets={str(p.relative_to('assets').as_posix()):data(p.read_bytes(),mimetypes.gu
 html=P('index.html').read_text()
 css=P('style.css').read_text()
 for k,v in assets.items():css=css.replace('assets/'+k,v)
-html=html.replace('<link rel="stylesheet" href="style.css?v=098fleet">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="style.css?v=099">','<style>'+css+'</style>')
 for name in ['babylon','loaders']:
  js=P('vendor/'+name+'.js').read_text()
  html=html.replace('<script src="vendor/'+name+'.js"></script>','<script>'+js.replace('</script','<\\/script')+'\n</script>')
@@ -14,7 +14,7 @@ for p in P('.').glob('*.js'):
  s=p.read_text()
  s=re.sub(r"""new URL\(['"]\./assets/(.*?)['"],import.meta.url\)""",r"window.pack['\1']",s)
  s=s.replace("await fetch('./assets/catalog.json?v=096').then(r=>r.json())",P('assets/catalog.json').read_text())
- s=s.replace("'./assets/',id+'.glb?v=092',scene,undefined,'.glb'","'',window.pack[id+'.glb'],scene,undefined,'.glb'")
+ s=s.replace("'./assets/',modelFile(id),scene,undefined,'.glb'","'',window.pack[id+'.glb'],scene,undefined,'.glb'")
  s=s.replace('assets/backgrounds/${i===0?"orion":i===1?"crimson":"viridian"}.webp','${window.pack["backgrounds/"+["orion","crimson","viridian"][i]+".webp"]}')
  s=s.replace("'assets/'+t+i+'.png'","window.pack[t+i+'.png']")
  for key,val in [("assets/'+id+'.png","id"),("assets/ore'+i+'.png","'ore'+i"),("assets/'+type+(item?n:'')+'.png","type+(item?n:'')")]:
