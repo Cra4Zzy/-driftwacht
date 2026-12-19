@@ -1,3 +1,5 @@
+import {rookie} from './hangar.js';
+const fleetKey=rookie?'se-fleet-rookie':'se-fleet';
 import {art,crest} from './art.js';
 const fleets=[
  ['Vantar','#ffae57','Handel und Bergbau','+10 % Verkaufserlös'],
@@ -9,7 +11,7 @@ modal.id='alliance';
 modal.innerHTML='<div class="chooser"><h1>Wähle deine Heimat</h1><section></section><button id="leaveFleet">Zurück</button></div>';
 document.body.append(modal);
 let active=-1;
-try{active=Number(localStorage.getItem('se-fleet')??-1)}catch{}
+try{active=Number(localStorage.getItem(fleetKey)??-1)}catch{}
 if(!fleets[active])active=-1;
 export const fleet={};
 const tag=document.createElement('button');
@@ -41,7 +43,7 @@ export function bindFleet(open,change){
   const i=+b.dataset.join;
   if(i!==active){
    active=i;apply(i);
-   try{localStorage.setItem('se-fleet',i)}catch{}
+   try{localStorage.setItem(fleetKey,i)}catch{}
    change();
   }
   modal.close();tag.blur();

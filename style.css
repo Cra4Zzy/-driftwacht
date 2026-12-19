@@ -408,31 +408,6 @@ body:has(#equipment[hidden]){
  --rail:linear-gradient(#365460 0,#1a3039 9%,#12232b 87%,#0a1119);
  --cell:clamp(36px,2.65vw,44px);
 }
-body:has(#equipment[hidden]) #bridge{
- top:47px;left:9px;right:auto;height:63px;width:365px;grid-template-columns:158px 200px;gap:6px;
- padding:0;border:none;background:none;box-shadow:none;font:bold 11px Tahoma,Arial,sans-serif;
- text-transform:none;z-index:6;filter:drop-shadow(1px 2px 3px #000b)
-}
-body:has(#equipment[hidden]) #bridge strong{display:none}
-body:has(#equipment[hidden]) #bridge .well{
- display:grid;grid-template-columns:1fr auto;grid-template-rows:19px 22px 1fr;
- gap:0 6px;padding:0 7px 5px;background:var(--pane);border:1px solid var(--edge);
- color:#faf0cf;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);
-}
-body:has(#equipment[hidden]) #bridge .well>b{
- grid-column:1/-1;background:var(--rail);border-bottom:1px solid #426373;margin:0 -7px;
- line-height:18px;padding:0 7px;color:#ffdea2;text-shadow:1px 1px 1px #000;
-}
-body:has(#equipment[hidden]) #bridge .well>b:before{content:'◆';margin-right:5px;color:#93bfca;font-size:10px}
-body:has(#equipment[hidden]) #bridge #wallet:before{content:'Guthaben';float:left}
-body:has(#equipment[hidden]) #bridge #wallet{text-align:right}
-body:has(#equipment[hidden]) #bridge .well:last-child{grid-template-columns:1fr;grid-template-rows:19px 19px 19px}
-body:has(#equipment[hidden]) #bridge .well:last-child span{display:block;width:auto;font-size:10px;padding:0;color:#ddeaf0;height:auto}
-body:has(#equipment[hidden]) #bridge span i{height:3px;bottom:-3px}
-body:has(#equipment[hidden]) #bridge span b{display:block;font-weight:bold}
-body:has(#equipment[hidden]) #bridge #pilotXP{display:block;color:#e3edf4;font-size:10px}
-body:has(#equipment[hidden]) #bridge #xpbar{background:linear-gradient(#fff0ac,#dd8a2a)}
-body:has(#equipment[hidden]) #bridge .well:first-child i{bottom:11px}
 #hudnav,#audioControls{top:8px}
 #hudnav{left:8px;gap:2px}
 #hudnav button,#audioToggle{
@@ -508,9 +483,6 @@ body:has(#equipment:not([hidden])) :is(#oreAim,#tractor){display:none}
  #hudnav{max-width:calc(100% - 70px)}
  #hudnav button,#audioToggle{min-width:26px;height:27px;padding:3px}
  #hudnav svg{width:15px;height:15px}
- body:has(#equipment[hidden]) #bridge{top:70px;left:6px;width:155px;display:block}
- body:has(#equipment[hidden]) #bridge .well{display:none}
- body:has(#equipment[hidden]) #bridge .well:last-child{display:grid}
  [data-window=radar]{width:138px;bottom:90px}
  #sectorname{display:none}
  [data-window=ship],[data-window=target]{top:145px}
@@ -518,6 +490,106 @@ body:has(#equipment:not([hidden])) :is(#oreAim,#tractor){display:none}
 @media(max-height:520px){
  [data-window=radar]{width:145px}
  #combatlog{min-height:0;max-height:42px;overflow:auto}
- body:has(#equipment[hidden]) #bridge{display:none}
  [data-window=ship]{top:62px}
+}
+
+/* Brushed flight console and shipyard */
+:root{--top:clamp(54px,6.6vh,68px);--alloy:linear-gradient(112deg,#ffffff06,#fff4 21%,#0004 31%,#fff2 75%,transparent 87%),repeating-linear-gradient(#ffffff09 0 1px,#0001 1px 3px),linear-gradient(#9299a3,#454851 12%,#24272d 32%,#0d0f15 71%,#444954 92%,#a2aab3)}
+#bridge{
+ grid-template-columns:21% 23% 1fr 16%;gap:.55em;padding:.35em 1.1em;background:var(--alloy);
+ font:700 clamp(10px,.8vw,13px) Tahoma,Arial,sans-serif;box-shadow:0 2px 6px #000,inset 0 0 0 2px #1c2028;border-bottom:1px solid #878d92
+}
+#bridge strong{grid-area:1/1;letter-spacing:-.03em;font:italic 1000 clamp(16px,2.1vw,36px) Arial,sans-serif;color:transparent;
+ background:linear-gradient(#323840 10%,white 30%,#929aa1 47%,#474d58 50%,#f0f3f5 76%,#626569 82%) text;text-shadow:none;filter:drop-shadow(2px 3px 1px black)}
+#bridge strong:before,#bridge strong:after{display:none}
+#bridge .well,#stores{
+ border-radius:3px;box-shadow:inset 0 0 0 1px #010203,inset 0 3px 6px #000,0 1px #9ca5ad;border:1px solid #090b10;
+ background:linear-gradient(105deg,#38424d,#151b22 47%,#273542);color:#e2ecf4;transform:none;
+ text-shadow:1px 1px 2px #000;padding:0 4%;display:grid;align-content:center;gap:3px;position:relative
+}
+#bridge .well:first-child{grid-column:2;grid-template-columns:1fr auto;padding-bottom:.6em}
+#pilotXP{grid-column:1/-1;font-size:.94em}
+#bridge .well:first-child i{bottom:8%}
+#bridge .well:last-child{grid-column:3;grid-row:1;grid-template-columns:31% 1fr;gap:3px 5%;transform:none;padding:0 3%}
+#bridge .well:last-child span{width:100%;display:block;padding-bottom:4px;font-size:.92em;color:#e3eaf3}
+#bridge span b{display:block;font-weight:bold}
+#bridge span i{height:3px}
+#bridge #wallet{grid-row:span 2;color:#ffdc95;text-align:center}
+#wallet:before{content:'Guthaben';display:block;color:#aab8c6;font-size:.87em;margin-bottom:3px}
+#stores{grid-area:1/4;font-size:.86em;gap:1px;padding:0 7%;color:#bfd2e4}
+#stores b{color:#fff3ca}
+#hudnav,#audioControls,[data-window=target]{top:calc(var(--top) + 7px)}
+[data-window=ship]{top:calc(var(--top) + 50px)}
+#map{background:linear-gradient(#0002,#01031944),var(--chart) center/cover}
+[data-window=radar] .hud-title,[data-window=log] .hud-title{background:var(--alloy)}
+#equipment{background:radial-gradient(ellipse,#060a1088 40%,#000918bc 80%,#020408f2),url(assets/backgrounds/viridian.webp) center/cover}
+#equipment .console{
+ width:min(84em,96vw);height:min(49em,calc(98vh - var(--top)));min-height:44em;
+ grid-template-columns:14.5em minmax(0,1fr);grid-template-rows:5.25em 3.2em minmax(0,1fr) 2em;
+ grid-template-areas:'nav tools' 'nav head' 'nav pane' 'nav foot';padding:11px;gap:4px;
+ background:var(--alloy);border:2px solid #111319;box-shadow:0 0 0 1px #616569,inset 0 0 0 1px #cdd1d6,inset 0 0 0 5px #292d34,inset 0 0 0 6px #07080c,0 30px 60px #000c
+}
+#dockTools{grid-area:tools;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#06080b;padding:3px;border:1px solid #59616b}
+#equipment #dockTools button,#equipment #equipClose{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.24em;
+ color:#0d1822;text-shadow:0 1px #fff;font:bold .87em Arial;letter-spacing:.03em;
+ border:1px solid #98aab6;box-shadow:inset 0 0 0 1px #333c46,inset 0 0 8px #fff9,0 2px 2px #000;
+ background:linear-gradient(116deg,#ffffff66,transparent 23% 64%,#ffffff5e 71%,transparent 81%),linear-gradient(#fff,#94a9bb 13%,#a6c1d5 39%,#e0f6ff 67%,#9fbfd2 90%,#597389)
+}
+#dockTools svg{width:2.46em;height:2.46em;filter:drop-shadow(0 1px white)}
+#equipment #dockTools button[aria-pressed=true],#equipment #equipClose:enabled{color:#241502;background:linear-gradient(#fff4d8,#d59a50 13%,#f6d29e 43%,#ffe4b9 61%,#bb8447 90%,#4a351d);border-color:#ffe0a6}
+#dockTop{background:var(--alloy);grid-template-columns:10em auto 1fr auto}
+#equipment #sectionName{color:#ffe0a0;font-size:.91em}
+#dockNav{background:#12141a url(assets/manifold.svg) center/100% 100% no-repeat;padding:0;gap:1%;justify-content:center;align-items:flex-start}
+#dockNav:before,#dockNav:after{display:none}
+#equipment #dockNav .tab{
+ height:6.25%;margin-left:4.7%;width:64%;padding:0 6%;font:bold .8em Arial;color:#e7edf5;
+ background:linear-gradient(100deg,#ffffff08,#ffffff26,transparent 79%),linear-gradient(#6f767d,#23272d 13%,#15191e 52%,#282d34 80%,#0c0e0e);
+ border:1px solid #53575c;box-shadow:inset 0 1px #85878b,0 1px 3px #000;
+}
+#equipment #dockNav .tab:before{content:'';position:static;width:5px;height:7px;margin-right:3px;background:#a58241;box-shadow:0 0 4px #ffae3177}
+#equipment #dockNav .tab[aria-pressed=true]{color:white;background:linear-gradient(#e4faff,#3d718d 22%,#245875 74%,#0c1c25);border-color:#93cde2}
+#equipment #dockNav .tab[aria-pressed=true]:before{background:#fffce2;box-shadow:0 0 7px 2px #ffba26}
+#workspace.overview{grid-template-rows:1fr auto;background:#08090b;border:3px ridge #8e9296}
+.berthView{position:relative;overflow:hidden;background:radial-gradient(ellipse,#18293966 30%,#000b 86%),url(assets/backgrounds/orion.webp) center/cover;border:1px solid #5b656c;box-shadow:inset 0 0 28px black}
+.berthView>img{width:76%;height:90%;position:absolute;left:13%;top:3%;filter:drop-shadow(1em 2em 1em #000d)}
+.bayLight{position:absolute;inset:10% 12%;border-radius:50%;background:radial-gradient(ellipse,#ffd69885,#ffc16420 48%,transparent 72%)}
+.berthView h2{position:absolute;top:5%;left:3%;font:1000 italic 2.15em Arial;letter-spacing:.01em;color:#f0f2f5;text-shadow:0 3px 3px black;z-index:1}
+.berthView h2 small{font:bold .4em Arial;letter-spacing:.23em;color:#d4dfe8}
+.manifest,.spec{position:absolute;width:27%;padding:.4em;background:#05060999;z-index:1}
+.manifest{top:26%;left:2%}.spec{right:2%;bottom:4%}
+#equipment .berthView .line{font:bold .93em Tahoma,Arial;min-height:1.75em;background:none;border:0;text-shadow:1px 1px #000;color:#efba6a}
+.berthView .line b{color:#ffdc97}
+.bayControls{position:absolute;bottom:5%;left:3%;display:flex;gap:.5em}
+#equipment .bayControls .ice{min-width:9em}
+.nextHull{padding:.49em 1em;background:var(--slate);color:#ffdb97;font-weight:bold}
+#equipment .preview{background:radial-gradient(ellipse,#62839b6e,#02050ddd),url(assets/backgrounds/orion.webp) center/cover}
+#equipment .slots .mount{min-height:3.85em;padding:.15em;margin-bottom:.24em}
+#equipment .slots .mount img,#equipment .slots .mount i{height:3.3em}
+#equipment .subnav .ice{min-width:0;flex:1}
+#equipment .weapons{grid-template-rows:repeat(3,minmax(7em,1fr));grid-auto-rows:minmax(7em,1fr)}
+#serviceBot{position:fixed;z-index:7;top:0;left:0;pointer-events:none}
+#serviceArt{position:absolute;left:-23px;top:-16px;width:46px;max-width:none;filter:drop-shadow(0 1px 4px #43ff9e)}
+#serviceTime{position:absolute;top:19px;left:-55px;width:110px;text-align:center;font:bold 11px Tahoma;color:#79ffbd;text-shadow:1px 1px 2px #000}
+#serviceBot:before{content:'';position:absolute;inset:-9px;border-radius:50%;background:#76ffb8;box-shadow:0 0 16px #94ffd5;animation:weld .45s alternate infinite}
+@keyframes weld{to{opacity:.15}}
+#tractor{height:12px;margin-top:-6px;clip-path:polygon(0 0,100% 42%,100% 58%,0 100%);background:repeating-linear-gradient(90deg,#81ccff22 0,#73ecffb5 12px,#e6fff6 14px,transparent 15px,transparent 32px)}
+#oreAim[data-state=collect]{border-color:transparent;box-shadow:none}
+#oreAim[data-state=collect]:before{content:'';position:absolute;inset:0;border:1px solid #87fff3;border-radius:50%;box-shadow:0 0 8px #48f4e4,inset 0 0 11px #2affc69c;transform:scale(calc(1 - var(--grab)*.9))}
+@media(max-width:930px){
+ #bridge{grid-template-columns:18% 24% 1fr 15%;padding-inline:.4em;gap:3px}
+ #bridge strong{font-size:1.8vw}
+ #equipment .console{grid-template-columns:12em 1fr}
+ #equipment #dockNav .tab{font-size:.72em}
+ [data-window=target]{top:calc(var(--top) + 51px)}
+}
+@media(max-width:680px){
+ #bridge{grid-template-columns:37% 1fr}
+ #bridge strong,#stores{display:none}
+ #bridge .well:first-child{grid-column:1}
+ #bridge .well:last-child{grid-column:2}
+ #bridge .well:last-child span{height:auto;min-height:10px}
+ #bridge span i{height:2px!important}
+ #bridge #pilotXP{display:block;font-size:8px}
+ [data-window=ship]{top:calc(var(--top) + 80px)}
 }

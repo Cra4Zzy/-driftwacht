@@ -24,7 +24,7 @@ function slotButton(id,k,key,title,art,row){
 }
 for(const [id,k,key,title,art] of [
  ['laser','laser','1','Laser','laser0'],['rocket','rocket','2','Rakete','rockets'],
- ['repair','repair','3','Hülle reparieren'],['botKey','drones','D','Drohnen','bot1'],
+ ['repair','repair','3','Reparaturroboter','repair0'],['botKey','drones','D','Drohnen','bot1'],
  ['dockKey','berth','E','Ausrüstung','kestrel'],['shopKey','outlet','W','Waffenshop','ammo'],
  ['mapKey','chart','M','Sternenkarte'],['jump','jump','J','Portalsprung']
 ])slotButton(id,k,key,title,art,actions);
@@ -39,9 +39,11 @@ function write(id,value){
  const el=get(id),label=String(value);
  if(el.textContent!==label)el.textContent=label;
 }
-let lastRole;
+let lastRole,lastRepair;
 export function flightHud(player,refinery,rocketCD,repairCD){
  write('laserCount',player.ammo);
+ write('headerAmmo',player.ammo);write('headerRockets',player.rockets);write('headerFreight',refinery.total()+' / '+player.cargoLimit);
+ if(lastRepair!==player.repairTier){lastRepair=player.repairTier;get('repairArt').src=url('repair'+lastRepair+'.png')}
  write('rocketCount',rocketCD>0?rocketCD.toFixed(1)+'s':player.rockets);
  write('repairCount',repairCD>0?Math.ceil(repairCD)+'s':'');
  write('botKeyCount',player.loadout.drones);
@@ -59,7 +61,7 @@ export function oreHud(d,progress,project,ship,scale,full){
  aim.hidden=!d;beam.hidden=!d||!progress;
  if(!d)return;
  const [x,y]=project(d.root.position);
- const radius=Math.max(16,scale*2.85);
+ const radius=Math.max(16,scale*2.85);aim.style.setProperty('--grab',progress||0);
  aim.style.left=x+'px';aim.style.top=y+'px';
  aim.style.width=aim.style.height=radius*2+'px';
  aim.dataset.state=progress?'collect':progress===0?'course':'hover';

@@ -17,8 +17,8 @@ for port in range(8080,8100):
         continue
 else:
     raise SystemExit('Kein freier Port 8080-8099.')
-url=f'http://localhost:{port}/index.html?v=093'
-print('Driftwacht 0.9.3',url,flush=True)
+url=f'http://localhost:{port}/index.html?v=094'
+print('Driftwacht 0.9.4',url,flush=True)
 if port!=8080: print('Port 8080 belegt. Spielstand kann abweichen.')
 webbrowser.open(url)
 server.serve_forever()

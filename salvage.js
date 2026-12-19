@@ -1,7 +1,7 @@
 import {minerals as names} from './progression.js';
 import {surface} from './surfaces.js';
 export const values=[65,90,420,120,165,215,840];
-const $=id=>document.getElementById(id);
+
 export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=()=>{}){
  const B=globalThis.BABYLON,V=B.Vector3;
  const cargo=names.map((_,i)=>Number.isInteger(stored.cargo?.[i])&&stored.cargo[i]>=0?stored.cargo[i]:0);
@@ -39,7 +39,11 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
  const veins=[],fields=[[0,3,4],[1,3,5],[0,4,5]];
  const range=()=>player.role===1?10:5;
  const loot=()=>fields[sector][Math.floor(Math.random()*3)];
- const cancel=()=>{active=null;elapsed=0};
+ const reserve=new Map();
+ function restore(d){
+  d.root.scaling.setAll(1);d.root.position.copyFrom(d.origin);d.root.rotation.y=0;
+ }
+ const cancel=()=>{if(active)restore(active);active=null;elapsed=0};
  const shine=new B.StandardMaterial('ore glint',scene);
  shine.disableLighting=true;shine.emissiveColor=new B.Color3(.93,.98,1);
  shine.alphaMode=B.Engine.ALPHA_ADD;
@@ -69,7 +73,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   glint.material=shine;glint.parent=root;glint.rotation.x=Math.PI/2;
   glint.position.set(-.65,.48,.65);glint.alphaIndex=2;glint.isPickable=false;
   if(vein)vein.live=true;
-  drops.push({root,i,vein,face,mineral,glint,phase});
+  drops.push({root,i,vein,face,mineral,glint,phase,origin:root.position.clone()});
  }
  function stream(){
   const view=scene.activeCamera;
@@ -88,23 +92,24 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   cancel();sector=nextSector;veins.length=0;
   for(const d of drops)d.root.dispose();drops.length=0;
   const field=fields[sector];
-  function add(x,z,i){veins.push({pos:new V(x,0,z),i,ready:0,live:false})}
-  // Short arcs of separate nuggets, with a safe first approach on either side.
-  for(const [x,z,i] of [[20,17,0],[12,21,0],[23,26,0],[14,31,0],[-12,-28,1],[-20,-21,1],[-25,-31,1],
-   [-59,-11,field[1]],[-66,-17,field[1]],[-64,-6,field[1]],[49,-26,field[2]],[57,-31,field[2]],[60,-21,field[2]],
-   [73,11,field[0]],[81,6,field[0]],[-54,40,field[2]],[-46,44,field[2]]])add(x,z,i);
+  function add(x,z,i){
+   const key=sector+'/'+veins.length;
+   veins.push({key,pos:new V(x,0,z),i,ready:reserve.get(key)||0,live:false})
+  }
+  // Clusters are singletons or pairs, with a clear lane between fields.
+  for(const [x,z,i] of [[20,17,0],[12,24,0],[-12,-28,1],[-22,-23,1],
+   [-59,-11,field[1]],[49,-26,field[2]],[59,-31,field[2]],
+   [76,11,field[0]],[-54,40,field[2]]])add(x,z,i);
   let seed=783+sector;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const hw=[1050,1500,2100][sector],hh=[650,1000,1300][sector];
   for(let x=-hw+62;x<hw-38;x+=117)for(let z=-hh+60;z<hh-38;z+=92){
-   const u=x+random()*54-27,v=z+random()*42-21;
-   if(Math.abs(u)<105&&Math.abs(v)<64||Math.abs(u-hw+100)<35&&Math.abs(v-hh+100)<35||
+   const u=x+random()*48-24,v=z+random()*34-17;
+   if(Math.abs(u)<122&&Math.abs(v)<86||Math.abs(u-hw+100)<35&&Math.abs(v-hh+100)<35||
     Math.abs(u+hw-100)<35&&Math.abs(v+hh-100)<35)continue;
    const i=field[Math.floor(random()*3)],a=random()*Math.PI*2;
-   for(let j=0,count=3+Math.floor(random()*3);j<count;j++){
-    const t=a+j*1.17,r=8+random()*5;
-    add(u+r*Math.sin(t),v+r*Math.cos(t),i);
-   }
+   add(u,v,i);
+   if(random()<.43)add(u+11*Math.sin(a),v+11*Math.cos(a),i);
   }
   stream();
  }
@@ -135,16 +140,25 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   if(!active)return;
   const cap=player.cargoLimit;
   if(player.dead||total()>=cap){cancel();return}
-  if(V.Distance(ship.position,active.root.position)>range()){elapsed=0;return}
+  if(V.Distance(ship.position,active.origin)>range()){elapsed=0;restore(active);return}
   elapsed+=dt;
-  if(elapsed<1.1)return;
-  const d=active,i=d.i,amount=Math.min(player.role===0?3:2,cap-total());
-  const xp=amount*(player.role===2?18:12);
+  if(elapsed<1.45){
+   // Arc below the ship toward the ventral hatch before rising into it.
+   const t=Math.max(0,(elapsed-.24)/1.21),u=t*t*(3-2*t),d=active;
+   const arc=Math.sin(t*Math.PI);
+   V.LerpToRef(d.origin,ship.position,u,d.root.position);
+   d.root.position.z-=arc*5.8;d.root.position.y=-arc*2.7-.55*u;
+   d.root.scaling.setAll(1-.94*u*u);
+   d.root.rotation.y=t*3.4;
+   return;
+  }
+  const d=active,i=d.i,amount=Math.min(player.role===0?2:1,cap-total());
+  const xp=amount*(player.role===2?36:24);
   cargo[i]+=amount;player.xp+=xp;
-  if(d.vein)d.vein.ready=time+55;
+  if(d.vein)reserve.set(d.vein.key,d.vein.ready=time+90);
   cancel();remove(d);persist();
   notify('+'+amount+' '+names[i]+'  ·  +'+xp+' EP  ·  '+total()+'/'+cap);
  }
  reset();return {tick,reset,drop,cargo,total,loot,pick,request,cancel,
-  get active(){return active},get progress(){return elapsed/1.1}};
+  get active(){return active},get progress(){return elapsed/1.45}};
 }

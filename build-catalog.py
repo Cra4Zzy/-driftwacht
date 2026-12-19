@@ -5,7 +5,7 @@ from pathlib import Path
 import random,sys
 exec(Path('build-orbital.py').read_text().split('for k,id in enumerate')[0])
 ships=['kestrel','lastkahn','nadel','vanguard','spectre','leviathan','manta','ragnar']
-parts=['laser'+str(i) for i in range(6)]+['shield'+str(i) for i in range(3)]+['drive','ammo','rockets']+['bot'+str(i) for i in range(3)]
+parts=['laser'+str(i) for i in range(6)]+['shield'+str(i) for i in range(3)]+['drive','ammo','rockets']+['bot'+str(i) for i in range(3)]+['repair'+str(i) for i in range(4)]
 def disk(x,y,z,r,h,a,facets=24):
  op.mesh.primitive_cylinder_add(vertices=facets,radius=r,depth=h,location=(x,y,z));finish(a,.025)
 def render(id):
@@ -74,6 +74,29 @@ for id in (sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ships+part
    pipe(x,-.62,0,.41,3.9,ceramic);pipe(x,-1.59,0,.435,.3,brass);pipe(x,-2.52,0,.48,.42,dark)
    for s in [-1,1]:box(x,-2.06,s*.52,.085,1.32,.51,steel)
    op.mesh.primitive_cone_add(radius1=.42,depth=1.6,location=(x,2.14,0),rotation=(-m.pi/2,0,0));finish(mat('Flare',(.78,.06,.02)),.02)
+ elif id.startswith('repair'):
+  paint=mat('Enamel',[(.95,.28,.018),(.036,.58,.9),(.055,.77,.33),(.92,.56,.05)][n],.25)
+  lens=mat('Weld arc',(.06,1,.62),.1,4)
+  box(0,0,.1,2.52,2.41,1.58,steel,.35)
+  box(0,-.1,.78,2.23,1.93,.77,paint,.22)
+  for angle in [0,m.pi/2]:
+   box(0,-.09,1.2,1.28,.39,.09,ceramic,.03);b.context.object.rotation_euler.z=angle
+  for j in range(5):pipe(0,1.1+j*.112,.12,[.74,.64,.56,.41,.29][j],.15,[dark,silver,black,steel,lens][j])
+  for s in [-1,1]:
+   box(s*1.22,-.13,.14,.67,2.78,1.24,dark,.19)
+   for j in range(n+1):box(s*1.2,-.92+j*.36,.8,.39,.17,.12,lens)
+   for j in range(5):pipe(s*1.87,-1.26+j*.32,0,.54,.32,[silver,steel,dark,paint,ceramic][j])
+   for j in range(3):pipe(s*1.87,.32+j*.29,0,.38-j*.08,.32,[dark,silver,paint][j])
+   pipe(s*1.87,1.44,.0,.13,.61,steel);pipe(s*1.87,1.8,.0,.11,.14,lens)
+   if n>0:
+    box(s*1.82,-.51,.53,.81,1.54,.34,paint,.11)
+    for j in range(4):box(s*1.82,-1+j*.29,.73,.56,.15,.08,steel)
+   if n>=2:
+    plate([(s*x,y) for x,y in [(2.1,-.82),(2.87,-1.75),(2.69,.2),(2.17,1.06)]],.12,.41,ceramic)
+   if n==3:
+    pipe(s*2.52,-.62,.35,.29,2.07,paint)
+    pipe(s*2.52,.59,.35,.15,.57,silver)
+    pipe(s*2.52,.91,.35,.11,.13,lens)
  elif id=='ammo':
   box(0,0,0,2.1,4.4,2.26,dark,.24)
   for i in range(6):box(1.06,-1.25+i*.5,0,.04,.3,1.3,lamp,.015)

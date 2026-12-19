@@ -1,4 +1,4 @@
-DRIFTWACHT 0.9.3 · D-09
+DRIFTWACHT 0.9.4 · D-09
 
 Windows mit Python 3
 START.bat doppelklicken. Der Browser öffnet sich automatisch.
@@ -6,6 +6,7 @@ Im Terminal alternativ python launch.py oder python3 launch.py ausführen.
 Für alte Spielstände dasselbe Browserprofil und localhost auf Port 8080 verwenden.
 
 Erz oder Gegnerbeute einzeln anklicken. Ein neuer Kurs oder Esc bricht die Bergung ab.
-E öffnet die Ausrüstung, W den Shop und H die Schiffe. Unter Schiffe kannst du kostenlos zur Kestrel wechseln.
+Taste 3 startet den Reparaturroboter. Bewegen und Kämpfen brechen die Reparatur ab.
+E öffnet die Hangarübersicht, W den Shop und H die Schiffe. Unter Schiffe kannst du kostenlos zur Kestrel wechseln.
 F öffnet die Fracht und M die Sternenkarte. E oder Esc führt zurück zum Flug.
 Details zu Ausrüstung und Steuerung stehen in README.md.

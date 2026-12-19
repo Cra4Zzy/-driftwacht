@@ -7,11 +7,13 @@
       "length": 1.1375,
       "nozzle": 1.06,
       "stern": 4.55,
-      "hp": 12000,
+      "hp": 420,
       "cargo": 40,
       "tempo": 1,
       "price": 0,
-      "role": "Starter-Jäger"
+      "role": "Starter-Jäger",
+      "level": 1,
+      "power": 1
     },
     {
       "id": "lastkahn",
@@ -20,11 +22,13 @@
       "length": 1.4375,
       "nozzle": 1.66,
       "stern": 5.75,
-      "hp": 19500,
+      "hp": 710,
       "cargo": 80,
-      "tempo": 0.78,
+      "tempo": 0.93,
       "price": 3650,
-      "role": "Schwerer Frachter"
+      "role": "Schwerer Frachter",
+      "level": 4,
+      "power": 1
     },
     {
       "id": "nadel",
@@ -33,11 +37,13 @@
       "length": 1.175,
       "nozzle": 0.78,
       "stern": 4.7,
-      "hp": 9700,
+      "hp": 485,
       "cargo": 40,
-      "tempo": 1.32,
-      "price": 5200,
-      "role": "Kurier"
+      "tempo": 1.38,
+      "price": 8150,
+      "role": "Kurier",
+      "level": 7,
+      "power": 1.06
     },
     {
       "id": "vanguard",
@@ -70,33 +76,39 @@
           ]
         ]
       },
-      "hp": 12000,
+      "hp": 950,
       "cargo": 40,
-      "tempo": 1,
-      "price": 0,
-      "role": "Bestandsflotte"
+      "tempo": 1.09,
+      "price": 19200,
+      "role": "Frontjäger",
+      "level": 12,
+      "power": 1.2
     },
     {
       "id": "spectre",
       "name": "Spectre IX-02",
       "width": 1.25,
       "length": 0.85,
-      "hp": 12000,
+      "hp": 865,
       "cargo": 40,
-      "tempo": 1,
-      "price": 0,
-      "role": "Bestandsflotte"
+      "tempo": 1.33,
+      "price": 56800,
+      "role": "Tarnjäger",
+      "level": 19,
+      "power": 1.32
     },
     {
       "id": "leviathan",
       "name": "Leviathan HX-03",
       "width": 1.5,
       "length": 1.4,
-      "hp": 12000,
+      "hp": 2280,
       "cargo": 40,
-      "tempo": 1,
-      "price": 0,
-      "role": "Bestandsflotte"
+      "tempo": 1.03,
+      "price": 740000,
+      "role": "Schwerer Kreuzer",
+      "level": 40,
+      "power": 1.67
     },
     {
       "id": "manta",
@@ -105,11 +117,13 @@
       "length": 1,
       "nozzle": 1.55,
       "stern": 4.37,
-      "hp": 14500,
+      "hp": 1330,
       "cargo": 52,
-      "tempo": 1.19,
-      "price": 8450,
-      "role": "Abfangjäger"
+      "tempo": 1.24,
+      "price": 185000,
+      "role": "Abfangjäger",
+      "level": 28,
+      "power": 1.46
     },
     {
       "id": "ragnar",
@@ -118,11 +132,13 @@
       "length": 1.3,
       "nozzle": 2.17,
       "stern": 5.27,
-      "hp": 22800,
+      "hp": 2920,
       "cargo": 62,
-      "tempo": 0.92,
-      "price": 12900,
-      "role": "Belagerungskreuzer"
+      "tempo": 1.15,
+      "price": 1920000,
+      "role": "Belagerungskreuzer",
+      "level": 50,
+      "power": 2
     }
   ],
   "sectors": [
