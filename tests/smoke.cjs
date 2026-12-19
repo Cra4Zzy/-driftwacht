@@ -29,7 +29,8 @@ class Elem {
  append(...nodes){this.children.push(...nodes);this.lastChild=nodes.at(-1)}
  querySelector(k){if(k==='section')return new Elem();return $(k.slice(1))}
  querySelectorAll(){return [new Elem(),new Elem()]}
- setAttribute(){} addEventListener(){} before(){} remove(){} blur(){} animate(){}
+ setAttribute(){} addEventListener(k,f){(this.events??={})[k]=f}
+ getBoundingClientRect(){return {left:0,top:0,width:1440,height:900}} before(){} remove(){} blur(){} animate(){}
  toDataURL(){return ''} closest(){return this}
  showModal(){this.open=true}close(){this.open=false}click(){this.onclick?.()}
 }
@@ -51,7 +52,7 @@ Object.assign(global,{window:global,document:{body,documentElement:new Elem(),cr
 const base=require('node:url').pathToFileURL(process.cwd()+'/').href;
 const source=fs.readFileSync('main.js','utf8').replaceAll("from './","from '"+base)
  .replace('new B.Engine(canvas,true,{alpha:true,stencil:true},true)','globalThis.testEngine')
- +'\nexport {glow,imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles};';
+ +'\nexport {glow,imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles,worldClick,screen,stopMining,hitPlayer};';
 async function run(){
  const app=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const {player:p,refinery:r,show}=app;
@@ -68,7 +69,41 @@ async function run(){
  const modal=$('alliance');assert.ok(modal.open);
  modal.onclick({target:{closest:()=>({dataset:{join:'1'}})}});
  assert.equal(p.maxShield,4600);
- frame();app.toggleEquipment();
+ frame();
+ const point=(x,z)=>new B.Vector3(x,0,z);
+ const at=point(20,17),near=point(21,17);
+ const fly=frames=>{for(let i=0;i<frames;i++)frame()};
+ // The unselected item is next to the first one and also within tractor range.
+ r.drop(near,3);app.ship.position.copyFrom(at);r.tick(2);
+ assert.equal(r.total(),0);assert.equal(p.xp,0);
+ assert.equal(r.pick(near).i,3);
+ app.ship.position.setAll(0);frame();
+ const [clientX,clientY]=app.screen(at);
+ $('game').events.pointerdown({button:0,clientX,clientY});
+ assert.equal(r.active.i,0);
+ fly(10);assert.equal(r.total(),0);assert.equal(r.progress,0);
+ fly(29);assert(r.progress>0&&r.progress<1);assert.equal(r.total(),0);
+ assert.equal(app.worldClick(point(4,4)),false);fly(31);
+ assert.equal(r.total(),0);assert.equal(r.active,null);
+ assert(!app.worldClick(at,true),'minimap does not select a nugget');
+ app.worldClick(at);fly(30);
+ assert.equal(r.cargo[0],2);assert.equal(r.total(),2);assert.equal(p.xp,24);
+ assert.equal(r.active,null);assert.equal(r.pick(at,.2),null);assert(r.pick(near));
+ assert.equal($('hold0Count').textContent,'2');
+ assert.equal(JSON.parse(memory.get('space-engine-v06')).cargo[0],2);
+ r.cargo[0]=p.cargoLimit;app.worldClick(near);assert.equal(r.active,null);assert(r.pick(near));
+ r.cargo[0]--;app.worldClick(near);fly(38);
+ assert.equal(r.total(),p.cargoLimit);assert.equal(r.cargo[3],1);assert.equal(r.pick(near,.1),null);
+ r.tick(56);assert(r.pick(at,.1));assert.equal(r.pick(near,.1),null);
+ r.cargo.fill(0);app.worldClick(at);app.toggleEquipment();
+ assert.equal(r.active,null);app.toggleEquipment();
+ $('hold4').click();assert.match($('workspace').innerHTML,/Handel · Glazion/);app.toggleEquipment();
+ p.role=1;app.ship.position.copyFrom(at.add(point(8,0)));
+ app.worldClick(at);r.tick(.6);assert(r.progress>0);
+ app.enter(0);assert(!r.active);r.tick(2);assert.equal(r.total(),0);
+ p.role=-1;p.xp=0;frame();
+ console.log('PASS manual pointer, approach, cancel, cargo cap, NPC loot, timed respawn, HUD, trade, drone range and sector reset');
+ app.toggleEquipment();
  const host=$('workspace');
  assert.equal(host.className,'fitting');
  for(const surface of app.scene.meshes.filter(m=>/^(dock|ore[0-6]|rock)$/.test(m.name)&&m.material?.unlit)){
@@ -93,7 +128,7 @@ async function run(){
   for(const [,url] of host.innerHTML.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(url.split('?')[0]),url);
  }
  show('outlet');press(/Munition/);press(/Kaufen/);assert.equal(p.ammo,3000);
- show('trade');r.cargo[2]=3;r.cargo[3]=6;show('trade');press(/Fracht einlagern/);assert.equal(r.total(),0);press(/Auslagern/);assert.equal(r.cargo[2],1);press(/Kaufen/);assert.equal(r.cargo[2],2);
+ show('trade',2);r.cargo[2]=3;r.cargo[3]=6;show('trade');press(/Fracht einlagern/);assert.equal(r.total(),0);press(/Auslagern/);assert.equal(r.cargo[2],1);press(/Kaufen/);assert.equal(r.cargo[2],2);
  r.cargo[2]=3;r.cargo[3]=6;show('drones');press(/Fertigen/);assert.equal(p.loadout.drones,1);assert.equal(r.total(),0);
  p.credits=12000;show('fleet');press(/Schwerer Frachter|Lastkahn/);press(/Kaufen & wählen/);assert.equal(p.cargoLimit,80);
  press(/Nadel/);press(/Kaufen & wählen/);assert.equal(p.ship,'nadel');

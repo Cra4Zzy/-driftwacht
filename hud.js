@@ -1,18 +1,75 @@
+import {minerals} from "./progression.js";
 import {icon as dockIcon,url} from './art.js';
 export function initHud(){
 const $=id=>document.getElementById(id);
 const icons={ship:'M12 2 21 20 12 16 3 20Z M12 2V16',radar:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M12 12 19 5 M12 7v10 M7 12h10',target:'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6 M12 8v8 M8 12h8',hangar:'M2 9 12 2 22 9v13H2Z M6 22V12h12v10 M6 16h12',laser:'M3 19 16 6l3 3L6 22Z M14 4l6-2 2 2-2 6',rocket:'M8 16 6 22l6-3 M8 16 3 15l3-6 4-1 M8 16l8-2 5-11-11 5Z M15 9l2-2',repair:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',jump:'M5 3h14v18H5Z M9 7l6 5-6 5',reset:'M4 10a8 8 0 1 1 2 8 M4 3v7h7',debug:'M4 4h16v16H4Z M7 8l4 4-4 4 M13 16h4',log:'M4 3h16v18H4Z M7 7h10 M7 11h10 M7 15h7',layout:'M3 3h18v18H3Z M3 9h18 M10 9v12'};
 function icon(k){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
-let saved={};try{saved=JSON.parse(localStorage.getItem('se-hud-067'))||{}}catch{}const windows={};let z=12;function save(){try{localStorage.setItem('se-hud-067',JSON.stringify(Object.fromEntries(Object.entries(windows).map(([k,w])=>[k,{left:w.style.left,top:w.style.top,hidden:w.hidden,collapsed:w.classList.contains('collapsed')}]))))}catch{}}
-function panel(k,el,title){const w=document.createElement('section');w.className='hud-window';w.dataset.window=k;const head=document.createElement('div');head.className='hud-title';head.innerHTML=icon(k)+`<span>${title}</span><button aria-label="Minimieren">−</button><button aria-label="Schließen">×</button>`;const body=document.createElement('div');body.className='hud-body';el.before(w);w.append(head,body);body.append(el);windows[k]=w;const [min,close]=head.querySelectorAll('button');min.onclick=()=>{w.classList.toggle('collapsed');save()};close.onclick=()=>{w.hidden=true;save()};w.addEventListener('pointerdown',()=>w.style.zIndex=++z);head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;head.setPointerCapture(e.pointerId);const move=e=>{w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-dx))+'px';w.style.top=Math.max(32,Math.min(innerHeight-24,e.clientY-dy))+'px';w.style.right='auto';w.style.bottom='auto'};head.addEventListener('pointermove',move);head.addEventListener('lostpointercapture',()=>{head.removeEventListener('pointermove',move);save()},{once:true})});if(k==='ship'||k==='log')w.hidden=true;const s=saved[k];if(s){if(s.left&&s.top){w.style.left=s.left;w.style.top=s.top;w.style.right='auto';w.style.bottom='auto'}w.hidden=!!s.hidden;w.classList.toggle('collapsed',!!s.collapsed)}return w}
-document.body.append($('targetstats'),$('combatlog'));panel('ship',document.querySelector('.ship'),'SCHIFF / TELEMETRIE');panel('radar',document.querySelector('.radar'),'SEKTOR / SCANNER');panel('target',$('targetstats'),'ZIEL / KONTAKT');panel('log',$('combatlog'),'KAMPF / PROTOKOLL');
+let saved={};try{saved=JSON.parse(localStorage.getItem('se-hud-093'))||{}}catch{}const windows={};let z=12;function save(){try{localStorage.setItem('se-hud-093',JSON.stringify(Object.fromEntries(Object.entries(windows).map(([k,w])=>[k,{left:w.style.left,top:w.style.top,hidden:w.hidden,collapsed:w.classList.contains('collapsed')}]))))}catch{}}
+function panel(k,el,title){const w=document.createElement('section');w.className='hud-window';w.dataset.window=k;const head=document.createElement('div');head.className='hud-title';head.innerHTML=icon(k)+`<span>${title}</span><button aria-label="Minimieren">−</button><button aria-label="Schließen">×</button>`;const body=document.createElement('div');body.className='hud-body';el.before(w);w.append(head,body);body.append(el);windows[k]=w;const [min,close]=head.querySelectorAll('button');min.onclick=()=>{w.classList.toggle('collapsed');save()};close.onclick=()=>{w.hidden=true;save()};w.addEventListener('pointerdown',()=>w.style.zIndex=++z);head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;head.setPointerCapture(e.pointerId);const move=e=>{w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-dx))+'px';w.style.top=Math.max(32,Math.min(innerHeight-24,e.clientY-dy))+'px';w.style.right='auto';w.style.bottom='auto'};head.addEventListener('pointermove',move);head.addEventListener('lostpointercapture',()=>{head.removeEventListener('pointermove',move);save()},{once:true})});if(k==='ship'||(k==='log'&&innerWidth<830))w.hidden=true;const s=saved[k];if(s){if(s.left&&s.top){w.style.left=s.left;w.style.top=s.top;w.style.right='auto';w.style.bottom='auto'}w.hidden=!!s.hidden;w.classList.toggle('collapsed',!!s.collapsed)}return w}
+document.body.append($('targetstats'),$('combatlog'));panel('ship',document.querySelector('.ship'),'Schiff');panel('radar',document.querySelector('.radar'),'Minikarte');panel('target',$('targetstats'),'Ziel');panel('log',$('combatlog'),'Logbuch');
 const bar=document.createElement('nav');bar.id='hudnav';document.body.append(bar);function button(k,title,fn){const b=document.createElement('button');b.innerHTML=icon(k);b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;bar.append(b)}for(const [k,title] of [['ship','Schiffsstatus'],['radar','Minimap'],['target','Zielstatus'],['log','Kampfprotokoll']])button(k,title,()=>{windows[k].hidden=!windows[k].hidden;save()});button('hangar','Hangar [E]',()=>$('equipToggle').click());button('reset','Kamera zurücksetzen [R]',()=>$('reset').click());button('debug','Debug [F2]',()=>$('debug').click());button('layout','HUD zurücksetzen',()=>{for(const w of Object.values(windows)){w.removeAttribute('style');w.hidden=false;w.classList.remove('collapsed')}save()});
 const actions=document.querySelector('.actions');
-for(const [id,title] of [['cargoKey','Fracht'],['dockKey','Hangar'],['mapKey','Karte']]){
- const el=document.createElement('button');el.id=id;el.textContent=title;actions.append(el);
+const contents=$('economy');
+function slotButton(id,k,key,title,art,row){
+ const created=!['laser','rocket','repair','jump'].includes(id);
+ const b=created?document.createElement('button'):$(id);
+ const slot=document.createElement('div');
+ if(created)b.id=id;
+ const label=title+(key?' ['+key+']':'');
+ b.setAttribute('aria-label',label);
+ slot.className='hud-slot';slot.title=label;
+ slot.innerHTML=(art?'<img id="'+id+'Art" alt="" src="'+url(art+'.png')+'">':icons[k]?icon(k):dockIcon(k))+
+  (key?'<kbd>'+key+'</kbd>':'')+'<span id="'+id+'Count"></span>';
+ slot.append(b);row.append(slot);
 }
-for(const [id,k,key] of [['laser','laser','1'],['rocket','rocket','2'],['repair','repair','3'],['cargoKey','trade','F'],['dockKey','berth','E'],['mapKey','chart','M'],['jump','jump','J']]){const b=$(id),slot=document.createElement('div');slot.className='hud-slot';const art={laser:'laser0',rocket:'rockets',cargoKey:'ore2',dockKey:'kestrel'}[id];
- slot.innerHTML=(art?'<img id="'+id+'Art" alt="" src="'+url(art+'.png')+'">':icons[k]?icon(k):dockIcon(k))+`<kbd>${key}</kbd>`;b.before(slot);slot.append(b);actions.append(slot);slot.title=b.textContent.replace(/ *\[.\]$/,'')+' ['+key+']';}
-function clamp(){for(const w of Object.values(windows)){if(w.hidden||!w.style.left)continue;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,parseFloat(w.style.left)))+'px';w.style.top=Math.max(32,Math.min(innerHeight-24,parseFloat(w.style.top)))+'px'}}window.addEventListener('resize',clamp);clamp();
+for(const [id,k,key,title,art] of [
+ ['laser','laser','1','Laser','laser0'],['rocket','rocket','2','Rakete','rockets'],
+ ['repair','repair','3','Hülle reparieren'],['botKey','drones','D','Drohnen','bot1'],
+ ['dockKey','berth','E','Ausrüstung','kestrel'],['shopKey','outlet','W','Waffenshop','ammo'],
+ ['mapKey','chart','M','Sternenkarte'],['jump','jump','J','Portalsprung']
+])slotButton(id,k,key,title,art,actions);
+minerals.forEach((name,i)=>slotButton('hold'+i,'','',name+' handeln','ore'+i,contents));
+slotButton('cargoKey','trade','F','Fracht & Veredelung',null,contents);
+function clamp(){for(const w of Object.values(windows)){if(w.hidden||!w.style.left)continue;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,parseFloat(w.style.left)))+'px';w.style.top=Math.max(32,Math.min(innerHeight-24,parseFloat(w.style.top)))+'px'}}
+window.addEventListener('resize',clamp);clamp();
+}
 
+const get=id=>document.getElementById(id);
+function write(id,value){
+ const el=get(id),label=String(value);
+ if(el.textContent!==label)el.textContent=label;
+}
+let lastRole;
+export function flightHud(player,refinery,rocketCD,repairCD){
+ write('laserCount',player.ammo);
+ write('rocketCount',rocketCD>0?rocketCD.toFixed(1)+'s':player.rockets);
+ write('repairCount',repairCD>0?Math.ceil(repairCD)+'s':'');
+ write('botKeyCount',player.loadout.drones);
+ if(player.role!==lastRole){
+  get('botKeyArt').src=url('bot'+(player.role<0?1:player.role)+'.png');
+  lastRole=player.role;
+ }
+ refinery.cargo.forEach((v,i)=>write('hold'+i+'Count',v));
+ write('cargoKeyCount',refinery.total()+'/'+player.cargoLimit);
+}
+
+// Screen overlays track the projection, including camera lag and wheel zoom.
+export function oreHud(d,progress,project,ship,scale,full){
+ const aim=get('oreAim'),beam=get('tractor');
+ aim.hidden=!d;beam.hidden=!d||!progress;
+ if(!d)return;
+ const [x,y]=project(d.root.position);
+ const radius=Math.max(16,scale*2.85);
+ aim.style.left=x+'px';aim.style.top=y+'px';
+ aim.style.width=aim.style.height=radius*2+'px';
+ aim.dataset.state=progress?'collect':progress===0?'course':'hover';
+ const name=minerals[d.i];
+ write('oreName',full?'Frachtraum voll':progress?name+' · '+Math.floor(progress*100)+' %':progress===0?'Anflug · '+name:name+' · Einsammeln');
+ get('oreFill').style.width=(progress||0)*100+'%';
+ if(progress){
+  const [u,v]=project(ship);
+  beam.style.left=x+'px';beam.style.top=y+'px';
+  beam.style.width=Math.hypot(u-x,v-y)+'px';
+  beam.style.transform='rotate('+Math.atan2(v-y,u-x)+'rad)';
+ }
 }

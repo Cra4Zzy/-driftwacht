@@ -1,4 +1,4 @@
-# Driftwacht 0.9.2 · Hangar D-09
+# Driftwacht 0.9.3 · Erzflug
 
 Lokales 2.5D-Spiel mit Babylon.js und orthografischer Kamera. Das Spiel startet direkt aus dem Hauptverzeichnis dieses Branches.
 
@@ -17,6 +17,9 @@ Der Browser speichert Inventar, Material, Ausrüstung, Guthaben und Fraktion lok
 | Eingabe | Aktion |
 | --- | --- |
 | Klick / gedrückt halten | Ziel setzen / laufend steuern |
+| Erz oder Beute anklicken | Ein Stück anfliegen und 1,1 Sekunden bergen |
+| Erz in der unteren Leiste anklicken | Handel für diese Sorte öffnen |
+| D | Drohnen und Formationen |
 | Mausrad / R | Zoom ändern / zurücksetzen |
 | Klick auf Gegner / Doppelklick | Anvisieren / automatisches Feuer |
 | 1 oder Leertaste / 2 / 3 | Laser / Rakete / Reparatur |
@@ -24,8 +27,10 @@ Der Browser speichert Inventar, Material, Ausrüstung, Guthaben und Fraktion lok
 | H / W | Schiffe / Waffenshop |
 | F / M | Fracht und Handel / Sternenkarte |
 | J | Portal in Reichweite aktivieren |
-| Esc | Dock verlassen oder Ziel abwählen |
+| Esc | Bergung abbrechen, Dock verlassen oder Ziel abwählen |
 | F2 / F8 | Telemetrie / Modell umdrehen |
+
+Ein Vorbeiflug sammelt nichts ein. Ein Klick genügt zum Anflug und zur Bergung des gewählten Stücks. Ein neuer Flugauftrag oder Esc bricht sie ab. Das Logbuch zeigt Menge und EP. Die untere Leiste zeigt die Fracht ohne Stationslager. Erz im Feld kehrt nach 55 Sekunden zurück, Beute von Gegnern bleibt einmalig. Iridium und Sternlegierung lassen sich im Handel veredeln.
 
 Über die Symbole oben links lassen sich die verschiebbaren Fenster für Schiff, Scanner, Ziel und Log einblenden. Die Fraktionswahl ist dort erneut erreichbar. Ein Wechsel versetzt das Schiff in den Heimatsektor.
 

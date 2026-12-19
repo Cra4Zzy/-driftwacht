@@ -39,7 +39,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function btn(label,fn,cls='',off=false,pressed=false,attr=''){
   return `<button type="button" class="${cls}" data-run="${actions.push(fn)-1}" ${off?'disabled':''} aria-pressed="${pressed}" ${attr}>${label}</button>`;
  }
- function go(k){tab=k==='berth'?'fitting':k;if(tab==='chart')sector=current();if(tab==='trade')qty=1;if(tab==='fleet')hull=ships.indexOf(active());render()}
+ function go(k,mineral){if(k==="trade"&&minerals[mineral])ore=mineral;tab=k==='berth'?'fitting':k;if(tab==='chart')sector=current();if(tab==='trade')qty=1;if(tab==='fleet')hull=ships.indexOf(active());render()}
  function done(msg){save();render(msg)}
  const store=()=>{
   if(sum(bank)+sum(cargo)>180)return render('Zu wenig Platz im Lager');
