@@ -1,49 +1,50 @@
+import {art,crest} from './art.js';
 const fleets=[
- ['KRYON','#ff5366','Sturmflotte','+20 % Laserschaden','M10 15L44 36V55L21 43ZM90 15L56 36V55L79 43ZM25 54L50 68L75 54L50 94Z'],
- ['NEXUS','#42eaff','Schildwache','+30 % Schildkapazität','M50 5L89 25V58L50 95L11 58V25ZM50 16L21 31V54L50 81L79 54V31ZM50 26L69 37V50L50 69L31 50V37Z'],
- ['VOID','#bf89ff','Abfangjäger','+25 % Flugtempo','M3 19L36 34L50 65L64 34L97 19L50 95ZM50 6L61 23L50 47L39 23Z']
+ ['Vantar','#ffae57','Handel und Bergbau','+10 % Verkaufserlös'],
+ ['Aegis','#77bbff','Schutz und Eskorte','+15 % Schild'],
+ ['Nexus','#43f4eb','Forschung und Aufklärung','+10 % Tempo']
 ];
 const modal=document.createElement('dialog');
 modal.id='alliance';
-modal.innerHTML='<small>SPACE ENGINE　 /　 HEIMATSEKTOR</small><h1>Wähle deine Fraktion</h1><section></section><p id="brief"></p><button id="enlist">SEKTOR BETRETEN　 ↗</button>';
+modal.innerHTML='<div class="chooser"><h1>Wähle deine Heimat</h1><section></section><button id="leaveFleet">Zurück</button></div>';
 document.body.append(modal);
-let active=Number(localStorage.getItem('se-fleet')??-1), choice;
+let active=-1;
+try{active=Number(localStorage.getItem('se-fleet')??-1)}catch{}
 if(!fleets[active])active=-1;
 export const fleet={};
 const tag=document.createElement('button');
 tag.id='fleetTag';
 function apply(i){
-
  const [name,color]=fleets[i];
- Object.assign(fleet,{name,color,home:[1,0,2][i],speed:i===2?30:24,laser:i===0?1.2:1,shield:i===1?1.3:1});
+ Object.assign(fleet,{name,color,home:[1,0,2][i],speed:i===2?26.4:24,laser:1,shield:i===1?1.15:1,sale:i===0?1.1:1});
  document.documentElement.style.setProperty('--ion',color);
- tag.textContent='◈ '+name;
+ tag.innerHTML=crest(i)+name;
 }
 apply(active<0?1:active);
-function pick(i){
- choice=i;
- modal.style.setProperty('--tone',fleets[i][1]);
- cards.forEach((c,j)=>c.setAttribute('aria-pressed',j===i));
- document.querySelector('#brief').textContent=['Crimson Expanse · Basis Hochofen','Orion Frontier · Basis Helix','Viridian Rift · Basis Umbra'][i];
-}
-const cards=fleets.map(([name,color,role,bonus,path],i)=>{
- const b=document.createElement('button');
- b.style.setProperty('--c',color);
- b.innerHTML='<small>0'+(i+1)+' / '+role+'</small><svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="'+path+'"/></svg><strong>'+name+'</strong>'+bonus;
- b.onclick=()=>pick(i);
- modal.querySelector('section').append(b);
- return b;
-});
 export function bindFleet(open,change){
  document.querySelector('#hudnav').append(tag);
  tag.title='Fraktion wechseln';
+ const back=modal.querySelector('#leaveFleet');
+ back.onclick=()=>modal.close();
  tag.onclick=()=>{
- if(!open())return;
- pick(active<0?1:active);modal.showModal();
+  if(!open())return;
+  back.hidden=active<0;
+  modal.querySelector('section').innerHTML=fleets.map(([name,color,role,bonus],i)=>
+   `<article class="chrome" style="--tone:${color}"><div>${art(1,37+i*262,91,239,196)}
+    <h2>${crest(i)}<span>${name}</span></h2><p>${role}</p><strong>${bonus}</strong>
+    <button class="ice" data-join="${i}">${i===active?'Aktiv':'Beitreten'}</button></div></article>`).join('');
+  modal.showModal();
  };
  modal.oncancel=e=>{if(active<0)e.preventDefault()};
- modal.querySelector('#enlist').onclick=()=>{
- active=choice;apply(choice);localStorage.setItem('se-fleet',choice);change();modal.close();tag.blur();
+ modal.onclick=e=>{
+  const b=e.target.closest('[data-join]');if(!b)return;
+  const i=+b.dataset.join;
+  if(i!==active){
+   active=i;apply(i);
+   try{localStorage.setItem('se-fleet',i)}catch{}
+   change();
+  }
+  modal.close();tag.blur();
  };
  if(active<0)tag.click();
 }

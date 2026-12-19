@@ -1,5 +1,6 @@
-export const docks=['Nexus • Helix','Kryon • Hochofen','Void • Umbra'];
-export const colors=['#40eaff','#ff5366','#bf89ff'];
+import {surface} from './surfaces.js';
+export const docks=['D-09 · Aegis','D-09 · Vantar','D-09 · Nexus'];
+export const colors=['#77bbff','#ffae57','#43f4eb'];
 export function station(scene,i){
  const B=globalThis.BABYLON,M=B.MeshBuilder,parts=[];
  const count=[6,4,3][i];
@@ -33,6 +34,12 @@ export function station(scene,i){
   }
  }
  const mesh=B.Mesh.MergeMeshes(parts,true,true,undefined,false,true);
- mesh.position.set(-19,-3,10);mesh.isPickable=false;
- return mesh;
+ const root=new B.TransformNode('D-09',scene);
+ mesh.parent=root;mesh.isPickable=false;
+ root.position.set(-34,-3,13);
+ surface(scene,'dock',33,root,mesh);
+ const path=Array.from({length:97},(_,j)=>new B.Vector3(Math.cos(j*Math.PI/48)*16,-.6,Math.sin(j*Math.PI/48)*16));
+ const zone=M.CreateDashedLines('Schutzzone',{points:path,dashSize:3,gapSize:2,dashNb:104},scene);
+ zone.color=B.Color3.FromHexString('#50e8ff');zone.parent=root;zone.isPickable=false;
+ return root;
 }

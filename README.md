@@ -1,38 +1,47 @@
-SPACE ENGINE 0.8.8 • FOUNDRY
-ZIP vollständig entpacken, alte Server schließen und START.bat doppelklicken.
-Python 3 erforderlich. Alternativ python3 launch.py ausführen.
-Der Browser öffnet sich automatisch. Port 8080 für den bisherigen Spielstand freihalten.
+# Driftwacht 0.9 · Heimatdock D-09
 
-Die erste Wahl bestimmt Startkarte und Wiederbelebung.
-KRYON • Crimson Expanse / Hochofen
-NEXUS • Orion Frontier / Helix
-VOID • Viridian Rift / Umbra
-Ein Klick auf den Fraktionsnamen öffnet den Wechsel. Er setzt die Karte zurück.
-Die Heimatstation steht links oberhalb des Startpunkts. Auf der Minimap ist
-die Basis ein farbiges Quadrat. Die Kreise führen in die anderen Sektoren.
+Lokales 2.5D-Spiel mit Babylon.js und orthografischer Kamera. Das Spiel startet direkt aus dem Hauptverzeichnis dieses Branches.
 
-Klick oder gedrückt halten zum Fliegen. Mausrad zum Zoomen.
-Gegner doppelklicken zum automatischen Feuern in Reichweite (52 Einheiten).
-1 oder Leertaste Laser umschalten, 2 Rakete, 3 Reparatur, J Sprung.
-E oder Station anklicken für den Hangar. Esc oder „Starten“ zum Verlassen.
-Während des Aufenthalts pausiert der Sektor. Du kehrst an dieselbe Position zurück.
-Im Handel einen Artikel wählen und mit Kaufen bestätigen. Ausrüstung im Inventar anklicken
-oder auf einen Slot ziehen, dann Konfiguration übernehmen.
-Einmalig 1.200 Startcredits. Abschüsse bringen weitere Credits.
-Einzelspielerstand im Browser. Gleiche Adresse und gleiches Profil verwenden.
+## Start
 
-V0.8 • Leuchtende Kristalle direkt anfliegen. Dein Laderaum fasst 40 Stück.
-Gegner hinterlassen ebenfalls Kristalle. Beim Sektorwechsel werden frei
-schwebende Kristalle neu erzeugt. Eingesammelte Fracht bleibt gespeichert.
-E → Raffinerie. Zwei Azurit und zwei Solarkerne ergeben ein Prismat.
-Verkaufspreis 420 CR, gegenüber 310 CR für die Rohstoffe.
-Blender 4.3 erstellt die Modelle mit build-orbital.py und die Dockansichten mit build-bay.py.
-F8 dreht das aktive Modell um 180 Grad. Die Einstellung wird pro Schiff gespeichert.
+Unter Windows mit installiertem Python 3 auf **START.bat** doppelklicken. Alternativ im Projektordner `python launch.py` oder `python3 launch.py` ausführen. Der Starter öffnet den Browser. Die Dateien werden über einen lokalen Webserver geladen. Für ein bestehendes Profil dieselbe Adresse und denselben Port verwenden, standardmäßig **localhost:8080**.
 
-Orbitalgießerei 0.8.8
-Stufe 3 / 1.200 XP: Korona L4, 3.600 CR und 4 Ferron.
-Stufe 5 / 4.200 XP: Polarlicht L5, 6.800 CR und 6 Glazion.
-Stufe 7 / 9.000 XP: Umbra L6, 10.500 CR und 2 Sternlegierungen.
-Sammeln, Veredeln, Lieferungen und Abschüsse bringen XP. Unter Handel
-kaufst du die Emitter. Unter Ausrüstung wählst du den Slot und übernimmst
-die Konfiguration. Erzquellen und Rezepte stehen in der Raffinerie.
+Der Browser speichert Inventar, Material, Ausrüstung, Guthaben und Fraktion lokal. Der Speicherplatz aus 0.8.8 wird weiterverwendet. Bestehende Piloten behalten ihr Schiff. Im Dock unter **Schiffe** steht die Kestrel kostenlos bereit. Neue Piloten starten mit der Kestrel, einem Pulslaser, einem Schild, einem Antrieb und einem leeren Drohnenplatz.
+
+## Flug
+
+| Eingabe | Aktion |
+| --- | --- |
+| Klick / gedrückt halten | Ziel setzen / laufend steuern |
+| Mausrad / R | Zoom ändern / zurücksetzen |
+| Klick auf Gegner / Doppelklick | Anvisieren / automatisches Feuer |
+| 1 oder Leertaste / 2 / 3 | Laser / Rakete / Reparatur |
+| E oder Station | Dock öffnen, Flug pausieren |
+| F / M | Fracht und Handel / Sternenkarte |
+| J | Portal in Reichweite aktivieren |
+| Esc | Dock verlassen oder Ziel abwählen |
+| F2 / F8 | Telemetrie / Modell umdrehen |
+
+Über die Symbole oben links lassen sich die verschiebbaren Fenster für Schiff, Scanner, Ziel und Log einblenden. Die Fraktionswahl ist dort erneut erreichbar. Ein Wechsel versetzt das Schiff in den Heimatsektor.
+
+## Dock und Spielstand
+
+- **Vantar** startet in Crimson Expanse und erzielt 10 % mehr beim Verkauf, abgerundet auf ganze Credits pro Stück. **Aegis** startet in Orion Frontier mit 15 % mehr Schild. **Nexus** startet in Viridian Rift mit 10 % mehr Tempo. Die bisherigen drei Fraktionsplätze werden in dieser Reihenfolge übernommen.
+- **Ausrüstung** zeigt die verbauten Module und den freien Bestand. Platz wählen, Gegenstand auswählen und ausrüsten oder auf den Platz ziehen. Änderungen werden sofort gespeichert. Ältere Ausrüstungen mit zwei Schildmodulen und größeren Drohnenverbänden bleiben erhalten.
+- **Handel** kauft in den Laderaum und verkauft zuerst vom Schiff, dann aus dem Stationslager. Das Lager fasst 180 Stück. Baupläne, Raffinerie und Waffenhandel greifen auf das Schiff zu. Die ersten vier Materialplätze heißen jetzt Platin, Gold, Iridium und Schrott. Mengen werden beim Umstieg übernommen.
+- **Drohnen** kosten je 6 Schrott und 3 Iridium. Meißel erhöht die Fundmenge, Sieb verdoppelt den Sammelradius und Spektral erhöht die Erfahrung durch Bergung.
+- **Waffen** enthält sechs Laserstufen. Korona benötigt Stufe 3 und 4 Schrott, Polarlicht Stufe 5 und 6 Glazion, Umbra Stufe 7 und 2 Sternlegierungen.
+- **Karte** zeigt die drei spielbaren Sektoren. Ein Kurs führt zum passenden Sprungportal oder im eigenen Sektor zur Station. Ein neuer Flugklick bricht den Kurs ab.
+
+## Entwicklung
+
+Die zehn gelieferten Entwürfe unter `assets/art/` dienen als Texturatlanten. `art.js` wählt Bildbereiche für die Dockansichten, `surfaces.js` schneidet Texturen für Station, Asteroiden und Beute zur Laufzeit aus. Die Schiffe im Flug sind GLB-Modelle. `blender -b -P build-drift.py` erstellt die drei neuen Schiffe und Vorschaurenderings mit den Materialfunktionen aus `build-orbital.py` (Blender 4.3).
+
+Die Simulationstests laufen mit Node 24 ohne Installation zusätzlicher Pakete.
+
+```sh
+node tests/smoke.cjs
+node tests/smoke.cjs --legacy
+```
+
+Sie verwenden Babylons NullEngine und den glTF-Importer mit einem vereinfachten DOM. Layout, Beleuchtung und WebGL-Ausgabe müssen im Browser beurteilt werden.

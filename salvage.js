@@ -1,11 +1,12 @@
 import {minerals as names} from './progression.js';
-const values=[65,90,420,120,165,215,840];
+import {surface} from './surfaces.js';
+export const values=[65,90,420,120,165,215,840];
 const $=id=>document.getElementById(id);
-export function salvage(scene,ship,player,stored,persist,drawShop,initialSector=0){
- const B=globalThis.BABYLON,V=B.Vector3,cap=40;
+export function salvage(scene,ship,player,stored,persist,initialSector=0){
+ const B=globalThis.BABYLON,V=B.Vector3;
  const cargo=names.map((_,i)=>Number.isInteger(stored.cargo?.[i])&&stored.cargo[i]>=0?stored.cargo[i]:0);
  const total=()=>cargo.reduce((a,b)=>a+b,0);
- if(total()>cap)cargo.fill(0);
+
  const drops=[],mats=['#47dfff','#ff982e','#ad61ef','#df755a','#85ffcc','#b76ef0'].map(c=>{
   const m=new B.StandardMaterial('crystal',scene);m.diffuseColor=B.Color3.FromHexString(c);
   m.emissiveColor=m.diffuseColor.scale(.5);return m
@@ -32,33 +33,6 @@ export function salvage(scene,ship,player,stored,persist,drawShop,initialSector=
   mesh.setEnabled(false);mesh.isPickable=false;
   return mesh;
  });
- function draw(){
-  $('hold').textContent='FRACHT　'+total()+' / '+cap;
-  $('oreCards').replaceChildren();
-  names.forEach((name,i)=>{
-   const card=document.createElement('div');
-   card.innerHTML='<strong>'+name+' × '+cargo[i]+'</strong><img alt="" src="assets/ore'+i+'.png"><small>'+values[i]+' CR pro Stück</small>';
-   const sell=document.createElement('button');sell.textContent='Alle verkaufen · '+cargo[i]*values[i]+' CR';sell.disabled=!cargo[i];
-   sell.onclick=()=>{player.credits+=cargo[i]*values[i];cargo[i]=0;commit(name+' verkauft.')};
-   card.append(sell);$('oreCards').append(card)
-  });
-  $('alloy').disabled=cargo[2]<1||cargo[5]<2;
-  $('delivery').disabled=cargo[3]<4||cargo[4]<2;
-  $('refine').disabled=cargo[0]<2||cargo[1]<2;
- }
- function commit(msg){persist();draw();drawShop();$('eqMessage').textContent=msg}
- $('refine').onclick=()=>{
-  if(cargo[0]<2||cargo[1]<2)return;
-  cargo[0]-=2;cargo[1]-=2;cargo[2]++;player.xp+=60;commit('Prismat hergestellt.')
- };
- $('alloy').onclick=()=>{
-  if(cargo[2]<1||cargo[5]<2)return;
-  cargo[2]--;cargo[5]-=2;cargo[6]++;player.xp+=140;commit('Sternlegierung gegossen · +140 XP');
- };
- $('delivery').onclick=()=>{
-  if(cargo[3]<4||cargo[4]<2)return;
-  cargo[3]-=4;cargo[4]-=2;player.xp+=320;player.credits+=1100;commit('Versorgungsauftrag erfüllt · +1.100 CR · +320 XP');
- };
  let sector=initialSector;
  const veins=[],fields=[[0,3,4],[1,3,5],[0,4,5]];
  function loot(){const field=fields[sector];return field[Math.floor(Math.random()*field.length)]}
@@ -69,7 +43,9 @@ export function salvage(scene,ship,player,stored,persist,drawShop,initialSector=
   const root=new B.TransformNode('ore',scene);root.position.copyFrom(pos);
   const mineral=deposits[i].createInstance('mineral deposit');
   mineral.parent=root;mineral.setEnabled(true);mineral.isPickable=false;
-  drops.push({root,i,vein})
+  const skin=vein?['ice','gold','violet','rock','ice','violet'][i]:'debris';
+  const face=surface(scene,skin,vein?6.6:4,root,mineral);
+  drops.push({root,i,vein,face,mineral})
  }
  function reset(nextSector=sector){
   sector=nextSector;veins.length=0;
@@ -86,13 +62,16 @@ export function salvage(scene,ship,player,stored,persist,drawShop,initialSector=
    vein.time-=dt;if(vein.time<=0)drop(vein.pos,vein.i,vein);
   }
   for(let j=drops.length-1;j>=0;j--){
-   const {root,i,vein}=drops[j];root.rotation.y+=dt*.48;
-   if(V.Distance(ship.position,root.position)>5||total()>=cap)continue;
-   const amount=Math.min(2,cap-total());cargo[i]+=amount;player.xp+=amount*12;if(vein)vein.time=55;
-   root.dispose();drops.splice(j,1);draw();persist();
+   const {root,i,vein,face,mineral}=drops[j];
+   mineral.rotation.y+=dt*.48;
+   face.position.y=.35*Math.sin(j+performance.now()*.0017);
+   const cap=player.cargoLimit;
+   if(V.Distance(ship.position,root.position)>(player.role===1?10:5)||total()>=cap)continue;
+   const amount=Math.min(player.role===0?3:2,cap-total());cargo[i]+=amount;player.xp+=amount*(player.role===2?18:12);if(vein)vein.time=55;
+   root.dispose();drops.splice(j,1);persist();
    $('receipt').textContent='+'+amount+' '+names[i]+'　•　'+total()+'/'+cap;
    $('receipt').animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],2200)
   }
  }
- draw();reset();return {tick,reset,drop,cargo,draw,loot};
+ reset();return {tick,reset,drop,cargo,total,loot};
 }

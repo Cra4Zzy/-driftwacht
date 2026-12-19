@@ -1,0 +1,98 @@
+// Run from the repository root with Node 24. Uses Babylon's real simulation
+// and glTF importer, plus a minimal DOM adapter in place of a GPU/browser.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const B=global.BABYLON=require('../vendor/babylon.js');
+const loader=fs.readFileSync('vendor/loaders.js','utf8');
+new Function('module','exports','require',loader)({exports:{}},{},()=>B);
+const engine=global.testEngine=new B.NullEngine({renderWidth:1440,renderHeight:900});
+engine.runRenderLoop=fn=>global.frame=fn;engine.getDeltaTime=()=>40;
+const getModel=B.SceneLoader.ImportMeshAsync.bind(B.SceneLoader);
+const models=[];
+B.SceneLoader.ImportMeshAsync=(names,path,file,scene)=>{
+ const data='data:model/gltf-binary;base64,'+fs.readFileSync(path+file).toString('base64');
+ const task=getModel(names,'',data,scene,undefined,'.glb');
+ models.push(task);return task;
+};
+const ctx=new Proxy({getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createRadialGradient:()=>({addColorStop(){}})}, {get:(t,k)=>t[k]||(()=>{})});
+const elements=new Map();
+class Elem {
+ constructor(){this.style={setProperty(){}};this.dataset={};this.children=[];this.classList={add(){},remove(){},toggle(){},contains(){return false}};this.clientWidth=1440;this.clientHeight=900;this.hidden=false;this.textContent=''}
+ set id(i){elements.set(i,this);this._id=i}
+ get id(){return this._id}
+ getContext(){return ctx}
+ set innerHTML(html){
+  this.html=html;this.children=[];
+  for(const [,id] of html.matchAll(/ id="(\w+)"/g)){const el=new Elem();el.id=id}
+  if(html.includes('world-hp'))this.append(...[1,2,3].map(()=>{const e=new Elem();e.firstChild=new Elem();return e}));
+ }
+ get innerHTML(){return this.html}
+ append(...nodes){this.children.push(...nodes);this.lastChild=nodes.at(-1)}
+ querySelector(k){if(k==='section')return new Elem();return $(k.slice(1))}
+ querySelectorAll(){return [new Elem(),new Elem()]}
+ setAttribute(){} addEventListener(){} before(){} remove(){} blur(){} animate(){}
+ toDataURL(){return ''} closest(){return this}
+ showModal(){this.open=true}close(){this.open=false}click(){this.onclick?.()}
+}
+function $(id){if(!elements.has(id))throw Error('Missing element '+id);return elements.get(id)}
+const body=new Elem();
+body.innerHTML=fs.readFileSync('index.html','utf8');
+$('equipment').hidden=true;
+const classes={ship:new Elem(),radar:new Elem(),actions:new Elem()};
+const memory=new Map();
+if(process.argv.includes('--legacy')){
+ memory.set('space-engine-v06',JSON.stringify({ship:'vanguard',dockGrant:true,credits:4205,xp:784,cargo:[2,3,4],loadout:{lasers:[0,1],shields:[0,0],drones:4,formation:1}}));
+ memory.set('se-fleet','2');
+}
+Object.assign(global,{window:global,document:{body,documentElement:new Elem(),createElement:()=>new Elem(),getElementById:$,querySelector:k=>k.startsWith('.')?classes[k.slice(1)]:$(k.slice(1)),addEventListener(){}},
+ innerHeight:900,innerWidth:1440,addEventListener(){},setInterval(){},
+ localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v))},
+ Audio:class{play(){return Promise.resolve()}}, Image:class{set src(key){assert(fs.existsSync(key),key);queueMicrotask(()=>this.onload?.())}},
+ fetch:async path=>({json:()=>JSON.parse(fs.readFileSync(path))})});
+const base=require('node:url').pathToFileURL(process.cwd()+'/').href;
+const source=fs.readFileSync('main.js','utf8').replaceAll("from './","from '"+base)
+ .replace('new B.Engine(canvas,true,{alpha:true,stencil:true},true)','globalThis.testEngine')
+ +'\nexport {imported,enter,scene,player,npcs,toggleEquipment,show,refinery,choose,toggleLaser,fireRocket,ship,current,route,pending,worldTick,gates,projectiles};';
+async function run(){
+ const app=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const {player:p,refinery:r,show}=app;
+ await Promise.all(models);
+ assert.equal($('error').textContent,'');
+ const cockpit=app.imported.getChildMeshes().find(m=>['Canopy','Glass'].includes(m.material?.name));
+ cockpit.computeWorldMatrix(true);
+ assert.ok(cockpit.getBoundingInfo().boundingBox.centerWorld.z>0,'cockpit points forward');
+ if(process.argv.includes('--legacy')){
+  assert.equal(p.ship,'vanguard');assert.equal(p.credits,4205);assert.equal(p.loadout.drones,4);assert.equal(p.stats.shield,8000);assert.equal(r.total(),9);
+  assert.equal(app.current,2);frame();console.log('PASS legacy load');return;
+ }
+ assert.ok(app.scene.meshes.find(m=>m.name==='dock'&&m.material?.name==='dock'&&m.isVisible));assert.equal(p.ship,'kestrel');assert.equal(p.stats.damage,210);assert.equal(p.credits,1200);
+ const modal=$('alliance');assert.ok(modal.open);
+ modal.onclick({target:{closest:()=>({dataset:{join:'1'}})}});
+ assert.equal(p.maxShield,4600);
+ frame();app.toggleEquipment();
+ const host=$('workspace');
+ function press(rx){
+  const buttons=[...host.innerHTML.matchAll(/<button [^>]+>.*?<\/button>/gs)].map(x=>x[0]);
+  const b=buttons.find(b=>rx.test(b));
+  assert.ok(b,'Expected '+rx);assert(!b.includes(' disabled'),'Unavailable: '+rx);
+  host.onclick({target:{closest:()=>({dataset:{run:b.match(/data-run="(\d+)"/)[1]}})}});
+ }
+ for(const k of ['berth','fleet','fitting','drones','outlet','trade','chart']){
+  show(k);assert.ok(host.innerHTML.length>100);assert(!/undefined|NaN/.test(host.innerHTML),k);
+ }
+ show('fitting');press(/Ausrüsten/);assert.equal(p.stats.damage,420);
+ show('outlet');press(/Munition/);press(/Kaufen/);assert.equal(p.ammo,3000);
+ show('trade');r.cargo[2]=3;r.cargo[3]=6;show('trade');press(/Fracht einlagern/);assert.equal(r.total(),0);press(/Auslagern/);assert.equal(r.cargo[2],1);press(/Kaufen/);assert.equal(r.cargo[2],2);
+ r.cargo[2]=3;r.cargo[3]=6;show('drones');press(/Fertigen/);assert.equal(p.loadout.drones,1);assert.equal(r.total(),0);
+ p.credits=12000;show('fleet');press(/Schwerer Frachter|Lastkahn/);press(/Kaufen & wählen/);assert.equal(p.cargoLimit,80);
+ press(/Nadel/);press(/Kaufen & wählen/);assert.equal(p.ship,'nadel');
+ await Promise.all(models);
+ show('chart');press(/V-01/);press(/Kurs zum Portal/);assert.equal(app.pending.to,1);
+ app.ship.position.copyFrom(app.pending.root.position);for(let n=0;n<42;n++)frame();
+ assert.equal(app.current,1);
+ app.enter(0);frame();app.choose(app.npcs[0]);app.toggleLaser();app.fireRocket();frame();
+ assert.equal(p.rockets,79);assert.equal(p.ammo,2999);
+ for(let n=0;n<220;n++)app.worldTick(.04);
+ assert.ok(p.xp>0);assert.equal(JSON.parse(memory.get('space-engine-v06')).ship,'nadel');
+ console.log('PASS 7 dock views, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
+}
+run().then(()=>process.exit(0)).catch(e=>{console.error(e.stack.replace(/data:text\/javascript;base64,[a-zA-Z0-9+/=]+/g,'main.js').slice(0,1200));process.exit(1)});

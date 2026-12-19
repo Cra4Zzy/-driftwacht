@@ -1,6 +1,45 @@
 {
   "ships": [
     {
+      "id": "kestrel",
+      "name": "Kestrel",
+      "width": 0.451063829787234,
+      "length": 1.1375,
+      "nozzle": 1.06,
+      "stern": 4.55,
+      "hp": 12000,
+      "cargo": 40,
+      "tempo": 1,
+      "price": 0,
+      "role": "Starter-Jäger"
+    },
+    {
+      "id": "lastkahn",
+      "name": "Lastkahn",
+      "width": 0.7063829787234042,
+      "length": 1.4375,
+      "nozzle": 1.66,
+      "stern": 5.75,
+      "hp": 19500,
+      "cargo": 80,
+      "tempo": 0.78,
+      "price": 3650,
+      "role": "Schwerer Frachter"
+    },
+    {
+      "id": "nadel",
+      "name": "Nadel",
+      "width": 0.33191489361702126,
+      "length": 1.175,
+      "nozzle": 0.78,
+      "stern": 4.7,
+      "hp": 9700,
+      "cargo": 40,
+      "tempo": 1.32,
+      "price": 5200,
+      "role": "Kurier"
+    },
+    {
       "id": "vanguard",
       "name": "Vanguard X-01 // WARCLASS",
       "width": 1,
@@ -30,19 +69,34 @@
             -4.38
           ]
         ]
-      }
+      },
+      "hp": 12000,
+      "cargo": 40,
+      "tempo": 1,
+      "price": 0,
+      "role": "Bestandsflotte"
     },
     {
       "id": "spectre",
       "name": "Spectre IX-02",
       "width": 1.25,
-      "length": 0.85
+      "length": 0.85,
+      "hp": 12000,
+      "cargo": 40,
+      "tempo": 1,
+      "price": 0,
+      "role": "Bestandsflotte"
     },
     {
       "id": "leviathan",
       "name": "Leviathan HX-03",
       "width": 1.5,
-      "length": 1.4
+      "length": 1.4,
+      "hp": 12000,
+      "cargo": 40,
+      "tempo": 1,
+      "price": 0,
+      "role": "Bestandsflotte"
     }
   ],
   "sectors": [

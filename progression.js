@@ -1,4 +1,4 @@
-export const minerals=['Azurit','Solarkern','Prismat','Ferron','Glazion','Dunkelglas','Sternlegierung'];
+export const minerals=['Platin','Gold','Iridium','Schrott','Glazion','Dunkelglas','Sternlegierung'];
 const thresholds=[0,400,1200,2400,4200,6500,9000];
 export function rank(xp){
  const next=thresholds.findIndex(limit=>xp<limit);

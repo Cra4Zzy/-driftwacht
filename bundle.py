@@ -23,5 +23,5 @@ for p in P('.').glob('*.js'):
  s=s.replace("'assets/bay-'+id+'.jpg'", "window.pack['bay-'+id+'.jpg']")
  s=s.replace("from './","from 'game-")
  imports['game-'+p.name]=data(s.encode(),'text/javascript')
-html=html[:html.index('<script type="module"')]+ '<script>window.pack='+json.dumps(assets)+'</script><script type="importmap">'+json.dumps(dict(imports=imports))+'</script><script type="module">import "game-hud.js";import "game-main.js";</script></body></html>'
-P('Space-Engine-088.html').write_text(html+'\n<!-- Babylon.js\n'+P('vendor/LICENSE.txt').read_text()+'-->')
+html=html[:html.index('<script type="module"')]+ '<script>window.pack='+json.dumps(assets)+'</script><script type="importmap">'+json.dumps(dict(imports=imports))+'</script><script type="module">import "game-main.js";</script></body></html>'
+P('Space-Engine-090.html').write_text(html+'\n<!-- Babylon.js\n'+P('vendor/LICENSE.txt').read_text()+'-->')
