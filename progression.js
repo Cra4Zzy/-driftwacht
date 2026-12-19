@@ -16,7 +16,11 @@ export function rank(xp){
 // Enemies have fixed strength by region, independent of the pilot.
 export function encounter(kind,radius){
  const band=radius<.22?0:radius<.58?1:2;
- const [hp,attack,xp,credits]=[
+ const specialist=[
+  [115,23,23,34], [455,54,121,124], [890,89,174,184],
+  [1650,126,207,238], [3100,188,295,347], [6200,258,480,570]
+ ][kind-3];
+ const [hp,attack,xp,credits]=specialist??[
   [[62,19,12,24],[138,31,24,44],[345,53,48,85]],
   [[240,41,95,89],[560,72,148,150],[1200,115,208,225]],
   [[810,103,145,192],[1950,154,224,276],[3850,225,330,430]]

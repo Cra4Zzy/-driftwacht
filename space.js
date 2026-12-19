@@ -3,8 +3,11 @@ export const dockPoint={x:-34,z:13};
 export function blocks(a,b,sector){
  return Math.hypot((a.x-b.x)*10/sector.width,(a.z-b.z)*10/sector.height);
 }
-export function onRadar(n,ship,sector){
- return n.respawn<=0&&blocks(n.root.position,ship,sector)<=4;
+// Contact range stays fixed even in the outer sectors.
+export const radarRange=80;
+export function onRadar(n,ship){
+ const p=n.root.position;
+ return n.respawn<=0&&Math.hypot(p.x-ship.x,p.z-ship.z)<=radarRange;
 }
 export function oreField(index,sector,types){
  let seed=783+index;

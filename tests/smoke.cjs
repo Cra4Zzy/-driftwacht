@@ -83,10 +83,12 @@ async function run(){
  for(const [i,s] of sectors.entries()){
   assert.equal(oreField(i,s,[0,3,4]).length,[54,373,722][i]);
   assert(oreField(i,s,[0,3,4]).every(([x,z])=>blocks({x,z},dockPoint,s)>1));
-  const n={respawn:0,root:{position:point(.4*s.width,0)}};
+  const n={respawn:0,root:{position:point(80,0)}};
   assert(onRadar(n,point(0,0),s));n.root.position.z=2;
   assert(!onRadar(n,point(0,0),s));
-  assert(onRadar(n,point(.25*s.width,0),s));
+  assert(onRadar(n,point(80,2),s));
+  n.respawn=1;assert(!onRadar(n,point(80,2),s));
+  n.respawn=0;n.root.position=point(57,57);assert(!onRadar(n,point(0,0),s));
  }
  assert(app.npcs.every(n=>blocks(n.home,dockPoint,sectors[0])>1.24));
  assert(!r.pick(point(20,17)));
@@ -95,7 +97,7 @@ async function run(){
  assert(2*(buyPrices[0]+buyPrices[1])>values[2]*1.1);
  assert(buyPrices[2]+2*buyPrices[5]>values[6]*1.1);
  assert(4*buyPrices[3]+2*buyPrices[4]>155);
- console.log('PASS station clearance and four-cell radar boundary');
+ console.log('PASS station clearance and 80-unit radar boundary');
  const fly=frames=>{for(let i=0;i<frames;i++)frame()};
  // The unselected item is next to the first one and also within tractor range.
  r.drop(near,3);app.ship.position.copyFrom(at);r.tick(2);
@@ -263,6 +265,13 @@ async function run(){
  assert.equal(starter.state,'PATROL');
  app.choose(starter);app.toggleLaser();app.laserCD.fill(0);app.fireLasers(.04);
  if(!starter.respawn){app.worldTick(.04);assert.equal(starter.state,'TRACKING')}
+ const seen=new Set();
+ for(const [i,s] of sectors.entries()){
+  app.enter(i);assert.equal(app.npcs.length,s.npcCount);
+  assert.equal(app.npcs.filter(n=>n.type.boss).length,i===2?1:0);
+  for(const n of app.npcs)seen.add(n.type.name.split(" · ")[0]);
+ }
+ assert.equal(seen.size,9);console.log("PASS nine NPC types, sector populations and Archon");
  console.log('PASS 54 starter deposits and passive home patrol');
  console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');
  console.log('PASS 7 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
