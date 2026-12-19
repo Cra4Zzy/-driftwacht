@@ -35,13 +35,15 @@ class Elem {
  showModal(){this.open=true}close(){this.open=false}click(){this.onclick?.()}
 }
 function $(id){if(!elements.has(id))throw Error('Missing element '+id);return elements.get(id)}
+const fresh=process.argv.includes('--test-flight');
+if(fresh)global.location={search:'?pilot=test-0917'};
 const body=new Elem();
 body.innerHTML=fs.readFileSync('index.html','utf8');
 $('equipment').hidden=true;
 const classes={ship:new Elem(),radar:new Elem(),actions:new Elem()};
 const played=new Set();
 const memory=new Map();
-if(process.argv.includes('--legacy')){
+if(fresh||process.argv.includes('--legacy')){
  memory.set('space-engine-v06',JSON.stringify({ship:'vanguard',repairTier:3,dockGrant:true,credits:4205,xp:784,cargo:[2,3,4],loadout:{lasers:[0,1],shields:[0,0],drones:4,formation:1}}));
  memory.set('se-fleet','2');
 }
@@ -59,6 +61,15 @@ async function run(){
  const {player:p,refinery:r,show}=app;
  await Promise.all(models);
  assert.equal($('error').textContent,'');
+ if(fresh){
+  assert.equal(p.ship,'kestrel');assert.equal(p.xp,0);assert.equal(p.credits,0);
+  assert.deepEqual(p.loadout.lasers,[0,-1]);assert.equal(p.loadout.drones,0);assert.equal(p.ammo,500);
+  assert.equal(r.total(),0);assert(p.bank.every(v=>v===0));assert(p.owned.length===1);
+  assert.equal(JSON.parse(memory.get('space-engine-v06')).credits,4205);
+  assert.equal(JSON.parse(memory.get('space-engine-test-0917')).credits,0);
+  assert($('alliance').open);assert.equal(memory.get('se-fleet'),'2');
+  console.log('PASS isolated test flight and untouched prior save');return;
+ }
  const cockpit=app.imported.getChildMeshes().find(m=>['Canopy','Glass'].includes(m.material?.name));
  cockpit.computeWorldMatrix(true);
  assert.ok(cockpit.getBoundingInfo().boundingBox.centerWorld.z>0,'cockpit points forward');
@@ -79,6 +90,9 @@ async function run(){
  const {oreField,blocks,dockPoint,onRadar}=require('../space.js');
  const {galaxy:sectors,course,required}=require('../galaxy.js');
  assert.equal(sectors.length,25);
+ const nearby=app.npcs.filter(n=>onRadar(n,app.ship.position));
+ assert(nearby.length>0&&nearby.length<=3);
+ assert($('economy').children.slice(0,7).every(s=>s.hidden));
  const sites=oreField(0,sectors[0],sectors[0].ores);
  const [x,z]=sites.find(([x,z,i])=>i===0&&Math.hypot(x,z)<200);
  const at=point(x,z),near=point(x+1,z);
@@ -93,12 +107,12 @@ async function run(){
    if(level>1)assert.equal(course(home,i,home,level-1),null);
   }
   assert(field.every(([x,z])=>blocks({x,z},dockPoint,s)>1));
-  const n={respawn:0,root:{position:point(80,0)}};
+  const n={respawn:0,root:{position:point(190,0)}};
   assert(onRadar(n,point(0,0),s));n.root.position.z=2;
   assert(!onRadar(n,point(0,0),s));
-  assert(onRadar(n,point(80,2),s));
-  n.respawn=1;assert(!onRadar(n,point(80,2),s));
-  n.respawn=0;n.root.position=point(57,57);assert(!onRadar(n,point(0,0),s));
+  assert(onRadar(n,point(190,2),s));
+  n.respawn=1;assert(!onRadar(n,point(190,2),s));
+  n.respawn=0;n.root.position=point(135,135);assert(!onRadar(n,point(0,0),s));
  }
  assert(app.npcs.every(n=>blocks(n.home,dockPoint,sectors[0])>1.24));
  assert(!r.pick(point(20,17)));
@@ -107,7 +121,7 @@ async function run(){
  assert(2*(buyPrices[0]+buyPrices[1])>values[2]*1.1);
  assert(buyPrices[2]+2*buyPrices[5]>values[6]*1.1);
  assert(4*buyPrices[3]+2*buyPrices[4]>155);
- console.log('PASS station clearance and 80-unit radar boundary');
+ console.log('PASS station clearance and 190-unit radar boundary');
  const fly=frames=>{for(let i=0;i<frames;i++)frame()};
  // The unselected item is next to the first one and also within tractor range.
  r.drop(near,3);assert.equal(r.pick(near,.1),null);r.drop(near,1);app.ship.position.copyFrom(at);r.tick(2);
@@ -126,6 +140,7 @@ async function run(){
  assert.equal(r.cargo[0],1);assert.equal(r.total(),1);assert.equal(p.xp,8);
  assert.equal(r.active,null);assert.equal(r.pick(at,.2),null);assert(r.pick(near));
  assert.equal($('hold0Count').textContent,'1');
+ assert.equal($('economy').children[0].hidden,false);
  assert.equal(JSON.parse(memory.get('space-engine-v06')).cargo[0],1);
  r.cargo[0]=p.cargoLimit;app.worldClick(near);assert.equal(r.active,null);assert(r.pick(near));
  r.cargo[0]--;app.worldClick(near);fly(52);
@@ -137,7 +152,7 @@ async function run(){
  p.role=1;app.ship.position.copyFrom(at.add(point(8,0)));
  app.worldClick(at);r.tick(.6);assert(r.progress>0);
  app.enter(0);assert(!r.active);r.tick(2);assert.equal(r.total(),0);
- p.role=-1;p.xp=0;frame();
+ p.role=-1;p.xp=0;frame();assert.equal($('economy').children[0].hidden,true);
  console.log('PASS manual pointer, approach, cancel, cargo cap, NPC loot, timed respawn, HUD, trade, drone range and sector reset');
  app.toggleEquipment();
  const host=$('workspace');

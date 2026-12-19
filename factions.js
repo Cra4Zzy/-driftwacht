@@ -1,5 +1,5 @@
-import {rookie} from './hangar.js';
-const fleetKey=rookie?'se-fleet-rookie':'se-fleet';
+import {rookie,testFlight} from './hangar.js';
+const fleetKey=testFlight?'se-fleet-test-0917':rookie?'se-fleet-rookie':'se-fleet';
 import {art,crest} from './art.js';
 const fleets=[
  ['Vantar','#ffae57','Handel und Bergbau','+10 % Verkaufserlös'],

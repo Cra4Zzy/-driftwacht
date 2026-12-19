@@ -1,7 +1,10 @@
 import {items} from './equipment.js';
 export const stock={laser:items.laser.map((_,i)=>+(i===0)),shield:items.shield.map((_,i)=>+(i===0))};
-export const rookie=new URLSearchParams(globalThis.location?.search).get('pilot')==='rookie';
-export const key=rookie?'space-engine-rookie':'space-engine-v06';
+const pilot=new URLSearchParams(globalThis.location?.search).get('pilot');
+export const rookie=pilot==='rookie';
+export const testFlight=pilot==='test-0917'||documentIsTest();
+function documentIsTest(){return globalThis.document?.documentElement?.dataset?.testFlight==='0917'}
+export const key=testFlight?'space-engine-test-0917':rookie?'space-engine-rookie':'space-engine-v06';
 export function available(l,t,i){
  const ship=l[t+'s'].filter(x=>x===i).length;
  const reserved=(l.slots||[]).filter(x=>x?.type===t&&x.id===i).length;

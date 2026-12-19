@@ -810,3 +810,6 @@ body #hudnav{top:var(--top);gap:.38vw;left:1vw;background:none;box-shadow:none;b
 #flightModes button{background:#06101aee;border:1px solid #4f6576;color:#95efff;font:600 11px Arial;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px;cursor:pointer}
 #flightModes #jobsKey{color:#ffdc91;text-align:left}
 #flightModes button:hover{border-color:white}
+#combat #economy{display:flex;justify-content:center;gap:2px}
+#economy .hud-slot[hidden]{display:none}
+#equipment .bayControls{flex-wrap:wrap;max-width:65%}

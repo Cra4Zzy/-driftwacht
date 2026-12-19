@@ -3,7 +3,7 @@ import {magazines,rounds,families,quantity,consume,siphon} from './rounds.js';
 import {galaxy,portalPosition,patrol,course} from './galaxy.js';
 import {url as skyUrl} from './art.js';
 import {boosts,timers,factor,accessible,gateLevel} from './upgrades.js';
-import {blocks,dockPoint,onRadar} from './space.js';
+import {blocks,dockPoint,onRadar,radarRange} from './space.js';
 import {guns,modelFile,renderShowroom} from './fleet3d.js';
 import {url,hullFile} from './art.js';
 import {buildRaiders} from './raiders.js';
@@ -16,7 +16,7 @@ import {minerals,rank,encounter} from './progression.js';
 import {initHud,flightHud,oreHud} from './hud.js';
 initHud();
 import {cue,laserSound,updateThrust} from './audio.js';
-import {stock,valid,read,save,rookie} from './hangar.js';
+import {stock,valid,read,save,rookie,testFlight} from './hangar.js';
 import {fleet,bindFleet,paused} from './factions.js';
 function calculate(l){
  const stats=baseStats(l,player.role);
@@ -268,8 +268,27 @@ n.state=retreat||leash>80||B.Vector3.Distance(ship.position,bases[current].posit
  B.Vector3.Distance(ship.position,bases[current].position)>=16&&chase?'TRACKING':n.state==='TRACKING'?'RETURN':'PATROL';const goal=n.state==='TRACKING'?ship.position:n.state==='RETURN'?n.home:n.home.add(V(Math.sin(clock*.16+n.phase)*(n.phase===0?6:22),0,Math.cos(clock*.16+n.phase)*(n.phase===0?6:22)));const d=goal.subtract(n.root.position),len=d.length();if(len>(n.state==='TRACKING'?12:1)){n.root.position.addInPlace(d.scale(Math.min(len,n.type.speed*dt)/len));const a=Math.atan2(d.x,d.z),diff=Math.atan2(Math.sin(a-n.root.rotation.y),Math.cos(a-n.root.rotation.y));n.root.rotation.y+=diff*Math.min(1,dt*5)}}for(const g of gates){g.core.scaling.setAll(1+.05*Math.sin(clock*3));}if(pending&&jumpTime===0&&nearestGate()===pending)startJump();if(jumpTime>0){jumpTime-=dt;status.textContent='JUMP DRIVE '+Math.max(0,jumpTime).toFixed(1)+'s';if(jumpTime<=0&&pending){const to=pending.to,goal=onward;enter(to,current);record(player,"jump",to);persist();if(goal!=null&&goal!==to)route(goal);}}else status.textContent=nearestGate()?galaxy[nearestGate().to].code+' · Portal [J]':pending?'Kurs · '+catalog.sectors[pending.to].name:portName(current);const near=nearestGate(),locked=near&&!accessible(player,fleet.home,near.to);
  if(locked)status.textContent='Gesperrt · Stufe '+gateLevel(fleet.home,near.to);
  jump.disabled=!near||!!locked||jumpTime>0;selection.isVisible=!!selected;if(selected){selection.position.copyFrom(selected.root.position);selection.position.y=.2;selection.scaling.setAll(selected.type.scale+.18);contacts.textContent=selected.type.name+' | '+selected.state+' | HP '+selected.hp+' / '+selected.type.hp+' | '+B.Vector3.Distance(selected.root.position,ship.position).toFixed(0)+' u';}else contacts.textContent=npcs.filter(n=>onRadar(n,ship.position)).length+' NPC-KONTAKTE · Kein Ziel';};
-worldRadar=()=>{const x=radarX,y=radarY;
-mc.strokeStyle=colors[galaxy[current].owner];mc.strokeRect(x(bases[current].position)-4,y(bases[current].position)-4,8,8);for(const n of npcs){if(!onRadar(n,ship.position))continue;mc.fillStyle=n===selected?'#fff':'#ef735e';mc.fillRect(x(n.root.position)-2,y(n.root.position)-2,4,4)}for(const g of gates){mc.strokeStyle='#55e8ff';mc.lineWidth=2;mc.beginPath();mc.arc(x(g.root.position),y(g.root.position),5,0,Math.PI*2);mc.stroke();mc.lineWidth=1;}};
+worldRadar=()=>{
+ const x=radarX,y=radarY;
+ mc.save();
+ mc.strokeStyle=colors[galaxy[current].owner];
+ mc.strokeRect(x(dockPoint)-4,y(dockPoint)-4,8,8);
+ for(const g of gates){
+  mc.strokeStyle='#55e8ff';mc.lineWidth=2;mc.beginPath();
+  mc.arc(x(g.root.position),y(g.root.position),5,0,Math.PI*2);mc.stroke();
+ }
+ const cx=x(ship.position),cy=y(ship.position);
+ mc.beginPath();mc.strokeStyle='#71cfff80';mc.lineWidth=1;
+ mc.ellipse(cx,cy,radarRange*mapW/(2*halfW),radarRange*mapH/(2*halfH),0,0,Math.PI*2);mc.stroke();
+ for(const n of npcs){
+  if(!onRadar(n,ship.position))continue;
+  const p=n.root.position;
+  mc.beginPath();mc.arc(x(p),y(p),n===selected?4:3.2,0,Math.PI*2);
+  mc.lineWidth=1.5;mc.strokeStyle=n===selected?'#fff':'#170000';
+  mc.fillStyle='#ff3039';mc.fill();mc.stroke();
+ }
+ mc.restore();
+};
 document.querySelector('#sectorselect').innerHTML=galaxy.map((s,i)=>'<option value="'+i+'">'+s.code+' · '+s.name+'</option>').join('');
 document.querySelector('#sectorselect').disabled=true;enter(fleet.home);
 
@@ -528,6 +547,7 @@ function rebuildDrones(){
 const stored=read();
 player.boosts=timers(stored.boosts);
 player.journal=journal(stored.journal);
+if(testFlight)$('pilotName').textContent='Testflug';
 if(rookie)$('pilotName').textContent='Pilot Echo';
 // 0.9.3 included extra stock even on profiles that had no stock field.
 if(stored.loadout&&!stored.stock){
@@ -545,7 +565,7 @@ for(const k of ['credits','xp','ammo','rockets']){
  if(Number.isSafeInteger(stored[k])&&stored[k]>=0)player[k]=stored[k];
 }
 player.mag=magazines(stored.mag,player.xp);
-if(!stored.dockGrant)player.credits+=100;
+if(!testFlight&&!stored.dockGrant)player.credits+=100;
 player.bank=Array.from({length:7},(_,i)=>Number.isSafeInteger(stored.bank?.[i])&&stored.bank[i]>=0?stored.bank[i]:0);
 player.owned=catalog.ships.filter(s=>!s.price||stored.owned?.includes(s.id)||(!stored.owned&&stored.ship===s.id)).map(s=>s.id);
 player.epCarry=Number.isInteger(stored.epCarry)&&stored.epCarry>=0&&stored.epCarry<100?stored.epCarry:0;
@@ -757,7 +777,7 @@ function thrustTick(dt,dist){
  boostKey.hidden=!drive.boost;
  boostKey.disabled=recharge>0||speed<1;
  boostKey.classList.toggle('burning',boostLeft>0);
- const max=velocity(player,player.drives,fleet)*factor(player,"drive");
+ const max=velocity(player,player.drives,fleet,rank(player.xp).level)*factor(player,"drive");
  const label=boostLeft>0?'Schub · '+boostLeft.toFixed(1)+' s':recharge>0?'Laden · '+Math.ceil(recharge)+' s':'Schub [Shift]';
  const txt=Math.round(speed)+' u/s　'+label;
  if(boostKey.textContent!==txt)boostKey.textContent=txt;

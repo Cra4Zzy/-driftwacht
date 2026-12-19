@@ -13,6 +13,7 @@ assert.equal(rank(Number.MAX_SAFE_INTEGER).level,50);
 assert.equal(levelCost(40)/(60*180+150*36+30*60),24);
 assert.equal(shot(15,()=>0),10);assert.equal(shot(15,()=>.999999),20);
 assert.equal(velocity(ships[0],2,{speed:24}),14);
+for(let level=2;level<=50;level++)assert(velocity(ships[0],2,{speed:24},level)>velocity(ships[0],2,{speed:24},level-1));
 const p={xp:0,credits:500000,repairTier:0,drives:2,bots:[]};
 assert(product(1,p,[]).conditions.length);
 purchase(offerId('repair',1),p,[]);assert.equal(p.repairTier,0);assert.equal(p.credits,500000);

@@ -5,7 +5,7 @@ export function blocks(a,b,sector){
  return Math.hypot((a.x-b.x)*10/sector.width,(a.z-b.z)*10/sector.height);
 }
 // Contact range stays fixed even in the outer sectors.
-export const radarRange=80;
+export const radarRange=190;
 export function onRadar(n,ship){
  const p=n.root.position;
  return n.respawn<=0&&Math.hypot(p.x-ship.x,p.z-ship.z)<=radarRange;

@@ -66,7 +66,10 @@ export function salvageReward(p,space){
  p.epCarry=cents%100;
  return {amount,xp:amount*8+Math.floor(cents/100)};
 }
-export const velocity=(h,drives,fleet)=>Math.round(h.tempo*engineFor(drives).speed*fleet.speed/24);
+export const velocity=(h,drives,fleet,level=1)=>{
+ const base=h.tempo*engineFor(drives).speed*fleet.speed/24;
+ return Math.round(base*(1+.005*(level-1))*100)/100;
+};
 export function calculate(loadout,role=-1){
  const wing=wingStats(role,loadout.drones,loadout.formation);
  const extra=(loadout.slots||[]).slice(0,loadout.drones).filter(m=>m?.type==='shield').map(m=>m.id);
