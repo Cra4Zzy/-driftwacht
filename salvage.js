@@ -1,9 +1,11 @@
+import {oreField} from './space.js';
 import {salvageReward} from './equipment.js';
 import {minerals as names} from './progression.js';
 import {surface} from './surfaces.js';
-export const values=[65,90,420,120,165,215,840];
+export const values=[16,22,105,14,30,57,260];
+export const buyPrices=[130,180,840,240,330,430,1680];
 
-export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=()=>{}){
+export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=()=>{},sectors){
  const B=globalThis.BABYLON,V=B.Vector3;
  const cargo=names.map((_,i)=>Number.isInteger(stored.cargo?.[i])&&stored.cargo[i]>=0?stored.cargo[i]:0);
  const total=()=>cargo.reduce((a,b)=>a+b,0);
@@ -98,22 +100,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
    const key=sector+'/'+veins.length;
    veins.push({key,pos:new V(x,0,z),i,ready:reserve.get(key)||0,live:false})
   }
-  // Clusters are singletons or pairs, with a clear lane between fields.
-  const starts=[[20,17,0],[12,24,0],[-12,-28,1],[-22,-23,1],
-   [-59,-11,field[1]],[49,-26,field[2]],[59,-31,field[2]],
-   [76,11,field[0]],[-54,40,field[2]]];
-  for(const [x,z,i] of sector===0?[starts[0],starts[2],starts[5]]:starts)add(x,z,i);
-  let seed=783+sector;
-  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const hw=[1050,1500,2100][sector],hh=[650,1000,1300][sector];
-  for(let x=-hw+62;x<hw-38;x+=(sector===0?175:117))for(let z=-hh+60;z<hh-38;z+=(sector===0?140:92)){
-   const u=x+random()*48-24,v=z+random()*34-17;
-   if(Math.abs(u)<122&&Math.abs(v)<86||Math.abs(u-hw+100)<35&&Math.abs(v-hh+100)<35||
-    Math.abs(u+hw-100)<35&&Math.abs(v+hh-100)<35)continue;
-   const i=field[Math.floor(random()*3)],a=random()*Math.PI*2;
-   add(u,v,i);
-   if(sector!==0&&random()<.43)add(u+11*Math.sin(a),v+11*Math.cos(a),i);
-  }
+  for(const [x,z,i] of oreField(sector,sectors[sector],field))add(x,z,i);
   stream();
  }
  function pick(p,tolerance=2.6){

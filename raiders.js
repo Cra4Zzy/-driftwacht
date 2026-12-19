@@ -1,4 +1,4 @@
-// Each class shares one set of faceted, flat-shaded meshes across the sector.
+// Each class shares one set of smooth, instanced meshes across the sector.
 export function buildRaiders(scene,types){
  const B=globalThis.BABYLON;
  return types.map((type,k)=>{
@@ -6,8 +6,8 @@ export function buildRaiders(scene,types){
   function surface(name,color,emission=0){
    const mat=new B.StandardMaterial(name,scene);
    mat.diffuseColor=color.scale(.63);
-   mat.emissiveColor=color.scale(emission||.19);
-   mat.specularColor=new B.Color3(.19,.21,.23);
+   mat.emissiveColor=color.scale(emission||.085);
+   mat.specularColor=new B.Color3(.58,.65,.76);
    mat.backFaceCulling=false;
    groups.set(mat,[]);
    return mat;
@@ -25,37 +25,38 @@ export function buildRaiders(scene,types){
   function block(mat,x,y,z,width,height,depth){
    return mount(B.MeshBuilder.CreateBox('module',{width,height,depth},scene),mat,x,y,z);
   }
-  // Loft four-sided ribs across the length of the fuselage and wing pods.
+  // Rounded cross sections swept along a cubic spline, sharing normals at the seams.
   function shell(mat,hand,sections){
-   const data=new B.VertexData(),vertices=[],triangles=[];
-   for(const [x,z,width,depth] of sections){
-    const base=vertices.length/3;
-    vertices.push(hand*x,depth,z,hand*(x-width),.04,z,hand*x,-depth*.55,z,hand*(x+width),.04,z);
-    if(!base)continue;
-    for(let i=0;i<4;i++){
-     const a=base+i,b=base+(i+1)%4;
-     triangles.push(a-4,b-4,a,b-4,b,a);
+   const data=new B.VertexData(),vertices=[],triangles=[],sides=16;
+   const steps=(sections.length-1)*5;
+   for(let j=0;j<=steps;j++){
+    const i=Math.min(sections.length-2,Math.floor(j/5)),t=j/5-i;
+    const [x,z,width,depth]=sections[i].map((p,k)=>{
+     const q=sections[i+1][k],a=sections[Math.max(0,i-1)][k],b=sections[Math.min(i+2,sections.length-1)][k];
+     return p+.5*t*(q-a+t*(2*a-5*p+4*q-b+t*(3*(p-q)+b-a)));
+    });
+    for(let n=0;n<sides;n++){
+     const a=2*Math.PI*n/sides,h=Math.sin(a);
+     vertices.push(hand*(x+Math.cos(a)*width),h*depth*(h<0 ? .58 : 1),z);
+     if(!j)continue;
+     const l=j*sides+n,r=j*sides+(n+1)%sides;
+     triangles.push(l-sides,l,r,r,r-sides,l-sides);
     }
    }
+   for(let i=1;i<sides-1;i++){
+    const end=steps*sides;
+    triangles.push(0,i,i+1,end,end+i+1,end+i);
+   }
+   if(hand*(sections[sections.length-1][1]-sections[0][1])<0)triangles.reverse();
    data.positions=vertices;data.indices=triangles;data.normals=[];
    data.uvs=new Array(vertices.length/3*2).fill(0);
    B.VertexData.ComputeNormals(vertices,triangles,data.normals);
    const part=new B.Mesh('Carapace',scene);data.applyToMesh(part);
-   part.convertToFlatShadedMesh();
-   // Correct mirrored and swept sections independently so both wings
-   // receive the same key light, including the rear-facing scout fins.
-   const positions=part.getVerticesData(B.VertexBuffer.PositionKind);
-   const normals=part.getVerticesData(B.VertexBuffer.NormalKind);
-   for(let j=0;j<positions.length;j+=9){
-    const top=positions[j+1]+positions[j+4]+positions[j+7]>.12;
-    if((normals[j+1]>0)!==top)for(let v=0;v<9;v++)normals[j+v]*=-1;
-   }
-   part.setVerticesData(B.VertexBuffer.NormalKind,normals);
    mount(part,mat,0,0,0);
   }
   const profiles=[
-   [[1,-2,.35,.4],[3,-2.8,1,.6],[4.5,-4,.04,.12]],
-   [[1,-2.5,.4,.7],[3.3,.5,1.2,.9],[3.5,2,.75,.66],[2.9,5,.06,.12]],
+   [[.88,-1,.29,.26],[2.65,-1.8,1.2,.63],[4,-3,.74,.34],[4.75,-4.58,.04,.08]],
+   [[1,-2.5,.4,.7],[3.25,-1.25,1.17,.77],[4.16,.65,.95,.6],[4,2.94,.69,.36],[3.22,5.3,.04,.08]],
    [[2,-4,.62,.48],[3,-2,1.5,1.2],[3,1,1.65,1.4],[2.5,3.8,.14,.4]]
   ];
   shell(dark,1,[[0,-4,.14,.3],[0,-1,2.4,1.2],[0,2,1.3,1],[0,5,.04,.1]]);
@@ -63,22 +64,28 @@ export function buildRaiders(scene,types){
   for(const s of [-1,1]){
    shell(silver,s,profiles[k]);
    block(dark,s*1.95,0,-1.15,2.8,.55,2.1).rotation.y=s*.18;
-   block(silver,s*1.7,.45,-1.74,1.12,.62,3.1);
+   function tube(material,x,y,z,d,h){
+    const part=B.MeshBuilder.CreateCylinder('turbine',{diameter:d,height:h,tessellation:18},scene);
+    mount(part,material,s*x,y,z).rotation.x=Math.PI/2;
+   }
+   tube(silver,1.7,.43,-1.74,1.17,3.06);
+   tube(dark,1.7,.43,-3.22,1.27,.4);
+   tube(lamp,1.7,.43,-3.46,.86,.12);
+   tube(dark,1.7,.43,-2.78,1.2,.1);
    block(paint,s*1.7,.83,-1.74,.81,.19,2.7);
    for(let j=0;j<4;j++)block(dark,s*1.7,.97,-2.7+j*.39,.56,.11,.21);
-   block(lamp,s*1.7,.48,-3.35,.86,.49,.32);
-   block(dark,s*1.55,.5,1.29,.43,.43,3.69);
+
+   tube(dark,1.55,.5,1.29,.45,3.69);
    block(lamp,s*1.55,.56,3.15,.31,.3,.2);
-   for(const z of [.2,.58,2.38,2.74])block(silver,s*1.55,.52,z,.51,.49,.14);
+   for(const z of [.2,.58,2.38,2.74])tube(silver,1.55,.52,z,.54,.14);
    block(silver,s*.78,1.07,-.82,.15,.13,2.57).rotation.y=-s*.12;
    block(paint,s*2.52,.41,-1.34,.4,.18,1.59).rotation.y=s*.23;
    block(lamp,s*2.62,.49,-.58,.11,.08,.37);
    for(let j=0;j<3;j++)block(silver,s*.43,1.26,-1.72+j*.33,.39,.19,.11);
    if(k===2)for(let j=0;j<4;j++)block(silver,s*3,1.2,-1.9+j*.79,1.07,.26,.54);
   }
-  block(silver,0,1.32,.22,.93,.21,1.78);
-  block(dark,0,1.48,.21,.76,.22,1.51);
-  block(lamp,0,1.6,.64,.59,.08,.31);
+  mount(B.MeshBuilder.CreateSphere('visor',{diameterX:1.32,diameterY:.88,diameterZ:2.61,segments:12},scene),dark,0,1.36,.41);
+  mount(B.MeshBuilder.CreateSphere('sensor',{diameterX:.81,diameterY:.28,diameterZ:1.09,segments:10},scene),lamp,0,1.61,.91);
   const parts=Array.from(groups.values(),meshes=>{
    const master=B.Mesh.MergeMeshes(meshes,true,true);
    master.isPickable=false;master.setEnabled(false);

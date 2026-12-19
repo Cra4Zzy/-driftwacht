@@ -1,7 +1,7 @@
 import {showroom} from './fleet3d.js';
 import {rank,minerals} from './progression.js';
 import {fleet} from './factions.js';
-import {values} from './salvage.js';
+import {values,buyPrices} from './salvage.js';
 import {stock,valid} from './hangar.js';
 import {items,formations,drones,wingStats,calculate,velocity,repairBots,dps,engineFor} from './equipment.js';
 import {picture,icon,moduleArt,shipArt,robot,rock} from './art.js';
@@ -205,11 +205,11 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
   );
  }
  function trade(){
-  const sale=Math.floor(values[ore]*fleet.sale),price=values[ore]*2;
+  const sale=Math.floor(values[ore]*fleet.sale),price=buyPrices[ore];
   const available=cargo[ore]+bank[ore],space=p.cargoLimit-r.total();
   const recipe=(label,need,output,xp)=>btn(label,()=>{
    need.forEach(([i,v])=>cargo[i]-=v);
-   if(output!==null)cargo[output]++;else p.credits+=1100;
+   if(output!==null)cargo[output]++;else p.credits+=155;
    p.xp+=xp;done('Auftrag erfüllt · +'+xp+' EP');
   },'ice',need.some(([i,v])=>cargo[i]<v));
   return grid(
@@ -223,7 +223,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     '<div class="amount">'+btn('−',()=>{qty--;render()},'ice',qty<=1)+'<strong>'+qty+'</strong>'+btn('+',()=>{qty++;render()},'ice',qty>=260)+btn('Alle',()=>{qty=available||1;render()},'ice')+'</div>'+
     btn('Kaufen · '+cr(qty*price),()=>{p.credits-=qty*price;cargo[ore]+=qty;done('Ware im Laderaum')},'ice',p.credits<qty*price||space<qty)+
     btn('Verkaufen · '+cr(qty*sale),()=>{const v=Math.min(qty,cargo[ore]);cargo[ore]-=v;bank[ore]-=qty-v;p.credits+=qty*sale;qty=1;done('Ware verkauft')},'ice',available<qty)),
-   rack('Veredelung',recipe(picture('studio/gem2.webp')+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,60)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,140)+recipe(rock(3)+'4 Schrott + 2 Glazion → 1.100 CR',[[3,4],[4,2]],null,320),'recipes')
+   rack('Veredelung',recipe(picture('studio/gem2.webp')+'2 Platin + 2 Gold → Iridium',[[0,2],[1,2]],2,16)+recipe(rock(6)+'1 Iridium + 2 Dunkelglas → Legierung',[[2,1],[5,2]],6,32)+recipe(rock(3)+'4 Schrott + 2 Glazion → 155 CR',[[3,4],[4,2]],null,36),'recipes')
 
   );
  }

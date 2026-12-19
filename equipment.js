@@ -62,9 +62,9 @@ export function wingStats(role,count,formation){
 export function salvageReward(p,space){
  if(p.role===0)p.harvest=((p.harvest||0)+1)%5;
  const amount=Math.min(space,p.role===0&&!p.harvest?2:1);
- const cents=(p.epCarry||0)+(p.role===2?72*amount:0);
+ const cents=(p.epCarry||0)+(p.role===2?24*amount:0);
  p.epCarry=cents%100;
- return {amount,xp:amount*24+Math.floor(cents/100)};
+ return {amount,xp:amount*8+Math.floor(cents/100)};
 }
 export const velocity=(h,drives,fleet)=>Math.round(h.tempo*engineFor(drives).speed*fleet.speed/24);
 export function calculate(loadout,role=-1){

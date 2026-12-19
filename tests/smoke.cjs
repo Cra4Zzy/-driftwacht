@@ -65,8 +65,8 @@ async function run(){
   assert.equal(p.repairTier,7);assert.equal(p.ship,'vanguard');assert.equal(p.credits,4205);assert.equal(p.loadout.drones,4);assert.equal(p.stats.shield,200);assert.equal(r.total(),9);
   assert.equal(app.current,2);frame();console.log('PASS legacy load');return;
  }
- assert.ok(app.scene.meshes.find(m=>m.name==='dock'&&m.material?.name==='dock'&&m.isVisible));assert.equal(p.ship,'kestrel');assert.equal(p.stats.damage,15);assert.equal(p.credits,100);
- assert.equal(r.depositCount,108);
+ assert.ok(app.scene.meshes.find(m=>m.parent?.name==='D-09'&&m.material?.name==='dock'&&m.isVisible));assert.equal(p.ship,'kestrel');assert.equal(p.stats.damage,15);assert.equal(p.credits,100);
+ assert.equal(r.depositCount,54);
  assert.equal(app.npcs[1].type.hp,app.npcs[0].type.hp);
  assert(app.npcs[2].type.hp>app.npcs[1].type.hp);
  assert(app.ship.getChildMeshes().some(m=>m.name==='laser-0'));
@@ -75,13 +75,33 @@ async function run(){
  assert.equal(p.maxShield,115);
  frame();
  const point=(x,z)=>new B.Vector3(x,0,z);
- const at=point(20,17),near=point(21,17);
+ const {oreField,blocks,dockPoint,onRadar}=require('../space.js');
+ const {sectors}=require('../assets/catalog.json');
+ const sites=oreField(0,sectors[0],[0,3,4]);
+ const [x,z]=sites.find(([x,z,i])=>i===0&&Math.hypot(x,z)<200);
+ const at=point(x,z),near=point(x+1,z);
+ for(const [i,s] of sectors.entries()){
+  assert.equal(oreField(i,s,[0,3,4]).length,[54,373,722][i]);
+  assert(oreField(i,s,[0,3,4]).every(([x,z])=>blocks({x,z},dockPoint,s)>1));
+  const n={respawn:0,root:{position:point(.4*s.width,0)}};
+  assert(onRadar(n,point(0,0),s));n.root.position.z=2;
+  assert(!onRadar(n,point(0,0),s));
+  assert(onRadar(n,point(.25*s.width,0),s));
+ }
+ assert(app.npcs.every(n=>blocks(n.home,dockPoint,sectors[0])>1.24));
+ assert(!r.pick(point(20,17)));
+ const {values,buyPrices}=require("../salvage.js");
+ assert(values.every((v,i)=>v*1.1<buyPrices[i]));
+ assert(2*(buyPrices[0]+buyPrices[1])>values[2]*1.1);
+ assert(buyPrices[2]+2*buyPrices[5]>values[6]*1.1);
+ assert(4*buyPrices[3]+2*buyPrices[4]>155);
+ console.log('PASS station clearance and four-cell radar boundary');
  const fly=frames=>{for(let i=0;i<frames;i++)frame()};
  // The unselected item is next to the first one and also within tractor range.
  r.drop(near,3);app.ship.position.copyFrom(at);r.tick(2);
  assert.equal(r.total(),0);assert.equal(p.xp,0);
  assert.equal(r.pick(near).i,3);
- app.ship.position.setAll(0);frame();
+ app.ship.position.copyFrom(point(x-20,z-17));app.destination(x-20,z-17);for(let i=0;i<32;i++)frame();
  const [clientX,clientY]=app.screen(at);
  $('game').events.pointerdown({button:0,clientX,clientY});
  assert.equal(r.active.i,0);
@@ -91,7 +111,7 @@ async function run(){
  assert.equal(r.total(),0);assert.equal(r.active,null);
  assert(!app.worldClick(at,true),'minimap does not select a nugget');
  app.worldClick(at);fly(46);
- assert.equal(r.cargo[0],1);assert.equal(r.total(),1);assert.equal(p.xp,24);
+ assert.equal(r.cargo[0],1);assert.equal(r.total(),1);assert.equal(p.xp,8);
  assert.equal(r.active,null);assert.equal(r.pick(at,.2),null);assert(r.pick(near));
  assert.equal($('hold0Count').textContent,'1');
  assert.equal(JSON.parse(memory.get('space-engine-v06')).cargo[0],1);
@@ -122,7 +142,7 @@ async function run(){
   assert.equal(app.glow.hasMesh(surface),false);
   assert(surface.material.albedoTexture?.hasAlpha);
  }
- assert(app.scene.meshes.some(m=>m.name==='dock'&&m.material?.unlit&&m.isVisible));
+ assert(app.scene.meshes.some(m=>m.parent?.name==='traffic ring'&&m.isVisible));
  function press(rx){
   const buttons=[...host.innerHTML.matchAll(/<button [^>]+>.*?<\/button>/gs)].map(x=>x[0]);
   const b=buttons.find(b=>rx.test(b));
@@ -181,7 +201,7 @@ async function run(){
  show('chart');press(/V-01/);press(/Kurs zum Portal/);assert.equal(app.pending.to,1);
  app.ship.position.copyFrom(app.pending.root.position);for(let n=0;n<42;n++)frame();
  assert.equal(app.current,1);
- app.enter(0);frame();app.choose(app.npcs[0]);app.toggleLaser();app.fireRocket();frame();
+ app.enter(0);app.ship.position.copyFrom(app.npcs[0].home);app.ship.position.x-=25;app.destination(app.ship.position.x,app.ship.position.z);frame();app.choose(app.npcs[0]);app.toggleLaser();app.fireRocket();frame();
  assert.equal(p.rockets,19);assert.equal(p.ammo,998);
  for(let n=0;n<220;n++)app.worldTick(.04);
  assert.ok(p.xp>0);assert.equal(JSON.parse(memory.get('space-engine-v06')).ship,'nadel');
@@ -198,7 +218,7 @@ async function run(){
  const normal=app.speed;app.boost();fly(12);
  assert(app.boostLeft>0&&app.speed>normal*1.45);
  fly(40);assert.equal(app.boostLeft,0);app.boost();assert.equal(app.boostLeft,0);
- app.enter(0);const elite=app.npcs[2];elite.root.position.set(65,0,0);
+ app.enter(0);const elite=app.npcs.find(n=>n.hp>500);elite.root.position.set(65,0,0);
  app.choose(elite);app.toggleLaser();const ammo=p.ammo;
  app.fireLasers(.04);assert.equal(p.ammo,ammo-1);
  elite.root.position.set(29,0,0);app.fireLasers(.04);assert.equal(p.ammo,ammo-2);
@@ -239,7 +259,7 @@ async function run(){
  assert.equal(starter.state,'PATROL');
  app.choose(starter);app.toggleLaser();app.laserCD.fill(0);app.fireLasers(.04);
  if(!starter.respawn){app.worldTick(.04);assert.equal(starter.state,'TRACKING')}
- console.log('PASS 108 starter deposits and passive home patrol');
+ console.log('PASS 54 starter deposits and passive home patrol');
  console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');
  console.log('PASS 7 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
 }

@@ -5,7 +5,7 @@ const positions={
  vanguard:[4.13,1.45,-.04],spectre:[1.53,1.24,-.14],leviathan:[2.78,.99,.43],
  manta:[1.52,1.12,.72],ragnar:[3.47,1.12,.22]
 };
-export const modelFile=id=>id+'.glb?v=0910';
+export const modelFile=id=>id+'.glb?v=0911';
 // Both scenes use the same local sockets. Each muzzle is a real transform.
 export function guns(parent,hull,lasers){
  const scene=parent.getScene(),[x,y,z]=positions[hull];

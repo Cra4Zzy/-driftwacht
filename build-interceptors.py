@@ -16,7 +16,7 @@ fleet={
 'vanguard':(4.3,1.58,2.35,4.38,3.25,[(-3.4,4.68,.11,.09),(-1.65,3,2.69,.36),(-.6,2.92,2.28,.51),(.46,3.58,1.5,.57),(2.18,3.92,.98,.37),(5.87,3.76,.14,.08)]),
 'spectre':(4.9,1.46,2.94,3.4,3.82,[(-3.75,5.41,.4,.22),(-2.47,3.25,2.75,.41),(-1.15,2.73,2.32,.37),(.3,1.87,1.4,.32),(1.32,1.6,.37,.09)]),
 'leviathan':(6.2,2.02,3.525,5.6,1.72,[(-1.25,7.93,.19,.09),(-.55,4.4,3.91,.38),(.65,3.56,3.17,.46),(2.18,2.6,2.18,.34),(4.5,1.52,.46,.17)]),
-'ragnar':(4.37,1.69,2.17,5.27,2.53,[(-3,1.94,.39,.2),(-2.11,2.68,1.65,.45),(-.4,3.26,2.23,.59),(1.38,4.25,1.59,.54),(3.25,4.97,1.13,.46),(5.32,4.99,.93,.36),(8.2,4.57,.61,.24),(11.25,3.75,.11,.075)])}
+'ragnar':(4.37,1.69,2.17,5.27,2.53,[(-3,1.94,.39,.2),(-2.11,2.68,1.65,.45),(-.4,3.26,2.23,.59),(1.38,4.25,1.59,.54),(3.25,5.09,1.23,.52),(5.32,5.22,1.16,.47),(8.2,4.59,.94,.33),(10.36,3.24,.63,.24),(11.25,2.1,.12,.095)])}
 def loft(rows,material,s=1,bevel=.045):
  verts=[];faces=[]
  for i,(y,x,w,z,h) in enumerate(rows):
@@ -32,16 +32,26 @@ def loft(rows,material,s=1,bevel=.045):
  o=b.data.objects.new('Hull',mesh);b.context.collection.objects.link(o);b.context.view_layer.objects.active=o;finish(material,bevel)
 
 def foil(s,profile,z):
- loft([(y,x,w,z,h) for y,x,w,h in profile],dark,s)
+ curved=name in ['ragnar','nadel'] and len(profile)>=5
+ def sample(i,t):
+  a,c=profile[i:i+2]
+  if not curved:return [p+t*(q-p) for p,q in zip(a,c)]
+  start=profile[max(0,i-1)]
+  end=profile[min(len(profile)-1,i+2)]
+  return [p+.5*t*(q-u+t*(2*u-5*p+4*q-v+t*(3*(p-q)+v-u)))
+          for u,p,q,v in zip(start,a,c,end)]
+ times=(.013,.25,.5,.75,.987) if curved else (.013,.987)
+ rows=[sample(i,t) for i in range(len(profile)-1) for t in ((0,.25,.5,.75) if curved else (0,))]
+ loft([(y,x,w,z,h) for y,x,w,h in rows+[profile[-1]]],dark,s)
  for i,(a,c) in enumerate(zip(profile,profile[1:])):
   def skin(t,u,width,height,depth):
-   y,x,w,h=[p+t*(q-p) for p,q in zip(a,c)]
+   y,x,w,h=sample(i,t)
    return y,x+u*w,w*width,z+h+height,depth
   # Separate plates preserve narrow black panel gaps even at oblique angles.
   for u,w,h,d,m in [(0,.948,-.035,.112,steel),(-.075,.73,.079,.063,ice if i%3!=1 else paint),(.81,.057,.086,.019,rim)]:
-   loft([skin(t,u,w,h,d) for t in (.013,.987)],m,s,.017)
+   loft([skin(t,u,w,h,d) for t in times],m,s,.017)
   if i>=1:
-   loft([skin(t,-.61,.079,.161,.019) for t in (.11,.91)],lamp,s,.008)
+   loft([skin(t,-.61,.079,.161,.019) for t in ((.11,.36,.65,.91) if curved else (.11,.91))],lamp,s,.008)
   if i==1 or (i==3 and name=="ragnar"):
    for t in [.24,.34,.44,.54,.64]:
     loft([skin(t+j,.19,.27,.15,.017) for j in (0,.05)],dark,s,.006)

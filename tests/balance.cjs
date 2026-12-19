@@ -56,7 +56,7 @@ for(let i=1;i<=100;i++){
  assert.equal(salvageReward(miner,10).amount,i%5===0?2:1);
  sum+=salvageReward(scanner,1).xp;
 }
-assert.equal(sum,2472);assert.equal(scanner.epCarry,0);
+assert.equal(sum,824);assert.equal(scanner.epCarry,0);
 for(let i=0;i<4;i++)assert.equal(wingStats(i,8,1).droneDamage,0);
 assert.equal(wingStats(4,2,0).droneDamage,10);
 const mixed=calculate({shields:[1,3],lasers:[0,-1],drones:2,formation:0},5);
