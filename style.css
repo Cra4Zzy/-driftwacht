@@ -159,7 +159,23 @@ svg{height:1.55em;width:1.55em;vertical-align:middle;flex-shrink:0}
 .outlet{grid-template-rows:auto minmax(0,1fr)}
 .subnav{grid-column:1/-1;display:flex;gap:.5em;padding:.3em}
 #equipment .subnav .ice{min-width:8em;min-height:2em;padding:.3em .8em}
-.outlet .preview{height:12.5em}
+.outlet .rack,.craft,.fleet .rack{display:flex;flex-direction:column}
+.outlet .rack>*,.craft>*,.fleet .rack>*{flex:none}
+.outlet .rack .preview,.craft .preview,.fleet .rack .preview{height:auto;flex:1 1 0;min-height:6em}
+#equipment .outlet .rack p{margin:.5em .25em;font-size:.92em;line-height:1.28}
+#equipment .outlet .rack>.ice,#equipment .fleet .rack>.ice{margin:.4em 0 0}
+#equipment .craft .line{min-height:2em;padding-block:.3em}
+#equipment .inventory .part{aspect-ratio:auto;height:5.7em}
+#equipment .mount{min-height:4.7em}
+#equipment .slots:has([data-slot="shield:1"]) .mount{min-height:4.1em;margin-bottom:.3em}
+#equipment .slots:has([data-slot="shield:1"]) .mount img,#equipment .slots:has([data-slot="shield:1"]) .mount i{height:3.37em}
+#equipment .trade .rack>.ice{margin:.5em auto .15em}
+#equipment .trade .mineral{height:10em}
+#equipment .trade .materials{grid-auto-rows:6.25em}
+#equipment .chart .rack>img{max-height:7em}
+#equipment .service .ice{min-height:2.86em}
+body:has(#equipment:not([hidden])) :is(#combat,#hudnav,#audioControls,.hud-window){visibility:hidden}
+
 .drones,.trade{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:27fr 43fr 30fr}
 #equipment .drones .tile{height:29%;width:100%;margin-bottom:.55em;grid-template-rows:minmax(0,1fr) auto}
 .showcase{position:relative;display:flex;align-items:center;justify-content:center}

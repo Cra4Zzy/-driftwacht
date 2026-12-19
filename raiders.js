@@ -5,9 +5,9 @@ export function buildRaiders(scene,types){
   const groups=new Map();
   function surface(name,color,emission=0){
    const mat=new B.StandardMaterial(name,scene);
-   mat.diffuseColor=color;
-   mat.emissiveColor=color.scale(emission);
-   mat.specularColor=new B.Color3(.38,.47,.54);
+   mat.diffuseColor=color.scale(.63);
+   mat.emissiveColor=color.scale(emission||.19);
+   mat.specularColor=new B.Color3(.19,.21,.23);
    mat.backFaceCulling=false;
    groups.set(mat,[]);
    return mat;
@@ -15,7 +15,7 @@ export function buildRaiders(scene,types){
   const dark=surface('Reactor',B.Color3.FromHexString('#293649'));
   const silver=surface('Edge armour',B.Color3.FromHexString('#92a6ba'));
   const paint=surface('Hull',type.color.scale(.64));
-  const lamp=surface('Radiator',type.color,1.7);
+  const lamp=surface('Radiator',type.color,.74);
   function mount(part,material,x,y,z){
    part.position.set(x,y,z);
    part.material=material;
@@ -41,7 +41,17 @@ export function buildRaiders(scene,types){
    data.uvs=new Array(vertices.length/3*2).fill(0);
    B.VertexData.ComputeNormals(vertices,triangles,data.normals);
    const part=new B.Mesh('Carapace',scene);data.applyToMesh(part);
-   part.convertToFlatShadedMesh();mount(part,mat,0,0,0);
+   part.convertToFlatShadedMesh();
+   // Correct mirrored and swept sections independently so both wings
+   // receive the same key light, including the rear-facing scout fins.
+   const positions=part.getVerticesData(B.VertexBuffer.PositionKind);
+   const normals=part.getVerticesData(B.VertexBuffer.NormalKind);
+   for(let j=0;j<positions.length;j+=9){
+    const top=positions[j+1]+positions[j+4]+positions[j+7]>.12;
+    if((normals[j+1]>0)!==top)for(let v=0;v<9;v++)normals[j+v]*=-1;
+   }
+   part.setVerticesData(B.VertexBuffer.NormalKind,normals);
+   mount(part,mat,0,0,0);
   }
   const profiles=[
    [[1,-2,.35,.4],[3,-2.8,1,.6],[4.5,-4,.04,.12]],
@@ -59,9 +69,16 @@ export function buildRaiders(scene,types){
    block(lamp,s*1.7,.48,-3.35,.86,.49,.32);
    block(dark,s*1.55,.5,1.29,.43,.43,3.69);
    block(lamp,s*1.55,.56,3.15,.31,.3,.2);
+   for(const z of [.2,.58,2.38,2.74])block(silver,s*1.55,.52,z,.51,.49,.14);
+   block(silver,s*.78,1.07,-.82,.15,.13,2.57).rotation.y=-s*.12;
+   block(paint,s*2.52,.41,-1.34,.4,.18,1.59).rotation.y=s*.23;
+   block(lamp,s*2.62,.49,-.58,.11,.08,.37);
+   for(let j=0;j<3;j++)block(silver,s*.43,1.26,-1.72+j*.33,.39,.19,.11);
    if(k===2)for(let j=0;j<4;j++)block(silver,s*3,1.2,-1.9+j*.79,1.07,.26,.54);
   }
-  block(lamp,0,1.47,.28,.66,.12,1.35);
+  block(silver,0,1.32,.22,.93,.21,1.78);
+  block(dark,0,1.48,.21,.76,.22,1.51);
+  block(lamp,0,1.6,.64,.59,.08,.31);
   const parts=Array.from(groups.values(),meshes=>{
    const master=B.Mesh.MergeMeshes(meshes,true,true);
    master.isPickable=false;master.setEnabled(false);
