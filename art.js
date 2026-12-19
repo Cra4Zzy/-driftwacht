@@ -9,8 +9,18 @@ export function art(i,x,y,w,h,cls=''){
 }
 export const picture=key=>'<img alt="" draggable="false" src="'+url(key)+'">';
 export const crest=i=>art(1,[89,349,611][i],293,[34,46,35][i],32,'crest');
-// One orthographic studio render per model across all inventory views.
-export const shipArt=id=>picture(id+'.png');
+// Span in world units, clockwise bow angle from north, nozzle centres in 256-unit artwork.
+export const hulls={
+ kestrel:[11,239,[[165,72],[219,93]]],
+ lastkahn:[12,135,[[27,90],[163,70]]],
+ nadel:[11,235,[[174,73],[212,96]]],
+ vanguard:[13,124,[[69,96],[109,76]]],
+ spectre:[13.5,124,[[73,70],[91,66]]],
+ leviathan:[16,56,[[29,149],[81,180],[53,165]]],
+ ragnar:[19,232,[[187,72],[216,100]]]
+};
+export const hullFile=id=>hulls[id]?'studio/'+id+'.webp':id+'.png';
+export const shipArt=id=>picture(hullFile(id));
 export const rock=i=>picture([0,1,2,4].includes(i)?'studio/ore'+i+'.webp':'ore'+i+'.png');
 export const robot=i=>picture('studio/bot'+i+'.webp');
 export function moduleArt(t,n=0){

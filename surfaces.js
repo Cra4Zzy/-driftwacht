@@ -1,4 +1,4 @@
-import {sheet,url} from './art.js';
+import {sheet,url,hulls} from './art.js';
 // Baked metal and ore have their own lighting. Sample the source alpha
 // directly, without additive blending or emissive white in the glow pass.
 const cache=new WeakMap();
@@ -9,7 +9,8 @@ const shapes={
 for(let i=0;i<7;i++)shapes['ore'+i]=['ore'+i,0,0,520,346];
 for(let i=0;i<12;i++)shapes['flight'+i]=['flight'+i,0,0,192,128];
 for(const i of [0,1,2,4])shapes['gem'+i]=['studio/gem'+i,0,0,488,540];
-export function surface(scene,key,size,root,replace=null){
+for(const id of Object.keys(hulls))shapes[id]=['studio/'+id,0,0,1024,1024];
+export function surface(scene,key,size,root,replace=null,onReady=null){
  const B=globalThis.BABYLON;
  if(!cache.has(scene))cache.set(scene,new Map());
  const map=cache.get(scene);
@@ -17,7 +18,7 @@ export function surface(scene,key,size,root,replace=null){
  if(!map.has(key)){
   const material=new B.PBRMaterial(key,scene);
   material.unlit=true;material.backFaceCulling=false;
-  material.albedoColor=key.startsWith('ore')?new B.Color3(1,1,1):new B.Color3(.86,.86,.86);
+  material.albedoColor=hulls[key]||key.startsWith('ore')?new B.Color3(1,1,1):new B.Color3(.86,.86,.86);
   material.useAlphaFromAlbedoTexture=true;
   material.transparencyMode=B.Material.MATERIAL_ALPHABLEND;
   material.metallic=0;material.roughness=1;
@@ -57,7 +58,7 @@ export function surface(scene,key,size,root,replace=null){
      resolve(true);
     }catch{resolve(false)}
    };
-   image.src=sprite?url(source+(key.startsWith('gem')?'.webp':'.png')):sheet(source);
+   image.src=sprite?url(source+(hulls[key]||key.startsWith('gem')?'.webp':'.png')):sheet(source);
   });
   map.set(key,{material,ready});
  }
@@ -67,7 +68,7 @@ export function surface(scene,key,size,root,replace=null){
  p.rotation.x=Math.PI/2;p.isVisible=false;
  ready.then(ok=>{
   if(!ok||p.isDisposed())return;
-  p.isVisible=true;if(replace)replace.isVisible=false;
+  p.isVisible=true;onReady?.();if(replace)replace.isVisible=false;
  });
  return p;
 }

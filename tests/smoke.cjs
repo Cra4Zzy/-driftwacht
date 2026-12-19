@@ -163,9 +163,13 @@ async function run(){
  console.log('PASS drone purchase, formation size, deployment, fractional HP and shield swap');
 
  for(const id of ['spectre','leviathan','manta','ragnar','nadel']){
-  show('fleet');press(new RegExp('assets/'+id+'[.]png'));press(/Kaufen & wählen|Auswählen/);
+  const path=id==='manta'?id+'.png':'studio/'+id+'.webp';
+  show('fleet');press(new RegExp('assets/'+path));press(/Kaufen & wählen|Auswählen/);
   await Promise.all(models);assert.equal(p.ship,id);assert.equal($('error').textContent,'');assert.equal(app.imported.name,'__root__');
-  assert($('dockKeyArt').src.includes(id+'.png'));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(app.imported.isEnabled(),id==='manta');
+  if(id!=='manta')assert(app.scene.getMeshByName(id).isVisible);
+  assert($('dockKeyArt').src.includes(path));
  }
  show('trade');assert.equal((host.innerHTML.match(/class="tile"/g)||[]).length,7);
  r.cargo[0]=2;r.cargo[1]=2;show('trade');press(/2 Platin/);assert.equal(r.cargo[2],1);
