@@ -6,6 +6,8 @@ from pathlib import Path
 src=Path('build-orbital.py').read_text()
 exec(src[:src.index('for k,id')].replace('v.segments=3','v.segments=1').replace('vertices=24','vertices=12'))
 exec('def shell'+Path('build-drift.py').read_text().split('def shell')[1].split('for k,id')[0])
+# Keep the original Manta, delegate the seven updated hulls to the new yard.
+exec(Path('build-interceptors.py').read_text(),{'__name__':'__main__'})
 catalog=json.loads(Path('assets/catalog.json').read_text())
 colors=[(.95,.205,.013),(.95,.38,.015),(.018,.32,.94),(.86,.018,.022),(.43,.079,.77),(.92,.56,.035),(.028,.73,.20),(.85,.055,.025)]
 lights=[(.02,.78,1),(1,.42,.015),(.02,.86,1),(.98,.04,.01),(.17,.95,1),(1,.57,.04),(.13,1,.43),(1,.06,.02)]
@@ -67,6 +69,7 @@ def cannon(x,y,z,r):
  pipe(x,y+.165,z,r*.49,.04,lamp)
 for k,entry in enumerate(catalog['ships']):
  id=entry['id']
+ if id!='manta':continue
  if '--' in sys.argv and id not in sys.argv[sys.argv.index('--')+1:]:continue
  op.wm.read_factory_settings(use_empty=True)
  dark=mat('Basalt',(.012,.017,.026),.27);steel=mat('Blasted steel',(.134,.164,.208),.46)
