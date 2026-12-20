@@ -45,3 +45,11 @@ const paths={
  laser:'M2 12h20M12 2v20M5 5l14 14m0-14L5 19M12 5a7 7 0 1 0 .1 0'
 };
 export const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="${paths[k]}"/></svg>`;
+
+// One framing for the flight deck, navigation chart and mission briefs.
+const fields=[4,0,8,7,3,5,6,1,9,10,2,11,5,11,7,1,9,10,2,6,3,11,3,5,2];
+export function panorama(i){
+ const cell=fields[i]??4;
+ return 'url("'+url('classic/stars.png')+'") '+(cell%4*100/3)+'% '+(Math.floor(cell/4)*50)+'% / 400% 300% no-repeat';
+}
+export const sectorView=i=>`<div class="sectorView" style='background:${panorama(i)}'></div>`;

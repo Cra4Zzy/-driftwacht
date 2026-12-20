@@ -8,7 +8,7 @@ import {fleet} from './factions.js';
 import {values,buyPrices} from './salvage.js';
 import {stock,valid,available} from './hangar.js';
 import {items,formations,drones,wingStats,calculate,velocity,repairBots,dps,engineFor} from './equipment.js';
-import {picture,icon,moduleArt,shipArt,robot,rock} from './art.js';
+import {sectorView,picture,icon,moduleArt,shipArt,robot,rock} from './art.js';
 import {offers,product,purchase,offerId} from './market.js';
 
 const $=id=>document.getElementById(id);
@@ -263,13 +263,13 @@ export function terminal({npcTypes,player:p,refinery:r,catalog,save,fit,select,r
  function chart(){
   const maps=catalog.sectors,s=maps[sector],level=rank(p.xp).level;
   const path=course(current(),sector,fleet.home,level);
-  const preview=m=>'<div style="filter:hue-rotate('+m.hue+'deg)">'+picture('backgrounds/'+m.background+'.webp')+'</div>';
+  const preview=m=>sectorView(maps.indexOf(m));
   const entries=maps.map((m,i)=>{
    const need=gateLevel(fleet.home,i);
    return btn(preview(m)+'<b>'+m.code+'</b><small>'+(i===current()?'Hier':'Lv. '+need)+'</small>',
     ()=>{sector=i;render()},'starNode'+(need>level?' gated':'')+(i===current()?' here':''),false,i===sector,'title="'+m.name+'"');
   });
-  const lanes=['Aegis','Vantar','Nexus','Kampfzone'].map((name,k)=>
+  const lanes=['Erde','Mars','Venus','Kampfzone'].map((name,k)=>
    '<section><h4>'+name+'</h4>'+entries.filter((_,i)=>i>=21?k===3:i%3===k).join('')+'</section>');
   return grid('<div class="starLanes well">'+lanes.join('')+'</div>',
    rack(s.code+' · '+s.name,preview(s)+row('Sektor',s.width+' × '+s.height)+row('Patrouillen',s.npcCount)+
@@ -295,7 +295,7 @@ export function terminal({npcTypes,player:p,refinery:r,catalog,save,fit,select,r
    const tag=l.paid[k]?'Erledigt':l.counts[k]===job.goal?'Abholen':l.active===k?'Aktiv':open?l.counts[k]+' / '+job.goal:k<3?'Einführung':'Lv. '+gateLevel(fleet.home,job.map);
    return btn('<b>'+job.title+'</b><small>'+tag+'</small><span>'+job.text+'</span>',()=>{focusJob=k;render()},'jobCard'+(!open?' gated':''),false,k===i);
   }).join(''),'jobList'),
-  rack(j.title,(target?picture('backgrounds/'+target.background+'.webp'):'')+
+  rack(j.title,(target?sectorView(j.map):'')+
    '<h4>'+(target?target.name:'Flugschule')+'</h4><p>'+j.text+'</p>'+
    row('Fortschritt',l.counts[i]+' / '+j.goal)+meter(l.counts[i],j.goal)+row('Erfahrung',fmt(j.xp)+' EP')+row('Prämie',cr(j.cr))+
    (l.paid[i]?'<p>Prämie erhalten</p>':complete?btn('Belohnung abholen',()=>{

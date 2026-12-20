@@ -1,5 +1,5 @@
 import {dockPoint} from './space.js';
-export const docks=['D-09 · Aegis','D-09 · Vantar','D-09 · Nexus'];
+export const docks=['D-09 · Erde','D-09 · Mars','D-09 · Venus'];
 export const colors=['#77bbff','#ffae57','#43f4eb'];
 export function station(scene,i){
  const B=globalThis.BABYLON,M=B.MeshBuilder,parts=[];

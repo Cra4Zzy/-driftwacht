@@ -1,7 +1,7 @@
 import {journal,record} from './contracts.js';
 import {magazines,rounds,families,quantity,consume,siphon} from './rounds.js';
 import {galaxy,portalPosition,patrol,course} from './galaxy.js';
-import {url as skyUrl} from './art.js';
+import {panorama} from './art.js';
 import {boosts,timers,factor,accessible,gateLevel} from './upgrades.js';
 import {blocks,dockPoint,onRadar,radarRange} from './space.js';
 import {paintHull,guns,modelFile,renderShowroom} from './fleet3d.js';
@@ -89,34 +89,6 @@ function starSheet(size,count){
  backdrop.append(plane);
  return plane;
 }
-// Billowed gas and eclipsed planets, generated once per arrival behind the parallax layers.
-const skyLayer=document.createElement('canvas');
-skyLayer.width=1280;skyLayer.height=800;skyLayer.className='orbitSky';backdrop.append(skyLayer);
-function horizon(id,x,y){
- const c=skyLayer.getContext('2d');
- c.clearRect(0,0,1280,800);
- let seed=7717+id;
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const hue=[205,24,164][galaxy[id].owner];
- for(let j=0;j<320;j++){
-  const u=rand()*1500-100,v=400+260*Math.sin(u/470+id)+rand()*210-105,r=30+rand()*185;
-  const g=c.createRadialGradient(u,v,0,u,v,r);
-  g.addColorStop(0,'hsla('+hue+',75%,65%,.038)');g.addColorStop(1,'transparent');
-  c.fillStyle=g;c.fillRect(u-r,v-r,2*r,2*r);
- }
- if(id<3)return;
- for(let j=0;j<1+id%3;j++){
-  const u=j?rand()*1280:100+x*11,v=j?rand()*800:y*7+40,r=j?12+rand()*33:74+rand()*212;
-  c.save();c.beginPath();c.arc(u,v,r,0,Math.PI*2);c.clip();
-  const g=c.createRadialGradient(u+r*.27,v+r*.36,r*.28,u+r*.13,v+r*.19,r*1.24);
-  for(const [t,col] of [[0,'#000207'],[.76,'#020611'],[.91,'hsl('+hue+',46%,17%)'],[.985,'hsl('+hue+',70%,60%)'],[1,'#c8eeff']])g.addColorStop(t,col);
-  c.fillStyle=g;c.fillRect(u-r,v-r,r*2,r*2);
-  for(let k=0;k<110;k++){
-   c.fillStyle='rgba(190,207,230,'+rand()*.028+')';c.fillRect(u-r,v-r+rand()*r*2,2*r,rand()*r*.06);
-  }
-  c.restore();
- }
-}
 const distantStars=starSheet(719,144),nearStars=starSheet(503,45);
 function drift(x,z){
  distantStars.style.backgroundPosition=(-x*.27)+'px '+(z*.27)+'px';
@@ -179,14 +151,9 @@ async function loadShip(id){const token=++request;try{const entry=catalog.ships.
 const landmarks=[];const rockMat=mat('asteroid',C(.24,.22,.21),.05,.95);for(let i=0;i<90;i++){const rock=B.MeshBuilder.CreatePolyhedron('asteroid'+i,{type:2,size:1+rand()*4},scene);rock.position=V((rand()-.5)*450,-3-rand()*8,(rand()-.5)*450);rock.rotation=V(rand()*6,rand()*6,rand()*6);rock.material=rockMat;rock.isPickable=false;landmarks.push(rock);
  const frame=new B.TransformNode('asteroid image',scene);frame.position=rock.position;rock.metadata={frame};
  surface(scene,'rock',rock.getBoundingInfo().boundingSphere.radius*2,frame,rock);}
-function sector(i){releaseFlight();const d=catalog.sectors[i];halfW=d.width/2;halfH=d.height/2;mapH=Math.round(mapW*d.height/d.width);map.width=mapW;map.height=mapH;document.querySelector("#mapDimensions").textContent=`${d.width.toLocaleString("de-DE")} × ${d.height.toLocaleString("de-DE")} u`;const art=true;const texture=skyUrl('backgrounds/'+d.background+'.webp');
- const x=(i*37+9)%100,y=(i*61+13)%100;
- backdrop.style.backgroundImage='url("'+texture+'")';
- backdrop.style.backgroundPosition=x+'% '+y+'%';
- backdrop.style.backgroundSize=d.zone&&window.innerWidth>window.innerHeight*1.6?120+i%4*13+'% auto':'cover';
- backdrop.style.filter='hue-rotate('+d.hue+'deg)';
- horizon(i,x,y);
- backdrop.dataset.sector=i;map.style.setProperty('--chart',backdrop.style.backgroundImage);backdrop.hidden=!art;sky.setEnabled(!art);planet.setEnabled(!art);document.querySelector('#sectorname').textContent=d.name.toUpperCase();pm.albedoColor=C(...d.color);scene.clearColor=art?new B.Color4(0,0,0,0):new B.Color4(...d.color.map(x=>x*.08),1);skyMat.emissiveColor=C(...d.color.map(x=>.45+x));planet.position=V(i===1?-130:135,-95,i===2?-100:90);for(let j=0;j<landmarks.length;j++){const r=landmarks[j];r.position.x=Math.sin(j*12.7+i*2)*(halfW-70);r.position.z=Math.cos(j*7.3+i)*(halfH-70);const visible=blocks(r.position,dockPoint,d)>=1;r.setEnabled(visible);r.metadata.frame.setEnabled(visible);}ship.position.set(0,0,0);target=V();speed=0;marker.isVisible=false;}
+function sector(i){releaseFlight();const d=catalog.sectors[i];halfW=d.width/2;halfH=d.height/2;mapH=Math.round(mapW*d.height/d.width);map.width=mapW;map.height=mapH;document.querySelector("#mapDimensions").textContent=`${d.width.toLocaleString("de-DE")} × ${d.height.toLocaleString("de-DE")} u`;const art=true;const field=panorama(i);
+ backdrop.style.background=field;
+ backdrop.dataset.sector=i;map.style.setProperty('--chart',field);backdrop.hidden=!art;sky.setEnabled(!art);planet.setEnabled(!art);document.querySelector('#sectorname').textContent=d.name.toUpperCase();pm.albedoColor=C(...d.color);scene.clearColor=art?new B.Color4(0,0,0,0):new B.Color4(...d.color.map(x=>x*.08),1);skyMat.emissiveColor=C(...d.color.map(x=>.45+x));planet.position=V(i===1?-130:135,-95,i===2?-100:90);for(let j=0;j<landmarks.length;j++){const r=landmarks[j];r.position.x=Math.sin(j*12.7+i*2)*(halfW-70);r.position.z=Math.cos(j*7.3+i)*(halfH-70);const visible=blocks(r.position,dockPoint,d)>=1;r.setEnabled(visible);r.metadata.frame.setEnabled(visible);}ship.position.set(0,0,0);target=V();speed=0;marker.isVisible=false;}
 
 // Sector simulation: independent NPC state, portal graph and targeting.
 const npcTypes=[{name:'Plünderer',speed:13,color:C(.95,.18,.12),scale:.63},{name:'Corsair Hunter',speed:10,color:C(1,.48,.12),scale:.72},{name:'Sentinel Heavy',speed:6,color:C(.8,.15,.65),scale:1.05},
@@ -757,7 +724,7 @@ ownBars.children[0].firstChild.style.width=100*player.hp/player.maxHP+'%';
 ownBars.children[1].firstChild.style.width=100*player.shield/player.maxShield+'%';
 if(player.dead)ownBars.hidden=true;
 placeLabel(baseLabel,bases[current].position.add(V(0,0,-15)));
-ownLabel.textContent='['+fleet.name.slice(0,3).toUpperCase()+'] '+(rookie?'Echo':'Nova')+'  ·  '+$('shipname').textContent.split(' ')[0];placeLabel(ownLabel,ship.position.add(V(0,0,-(portraits[player.ship][0]*.52+zoom*32/canvas.clientHeight))));if(player.dead)ownLabel.hidden=true;});
+ownLabel.textContent='['+fleet.name.slice(0,3).toUpperCase()+'] '+(testFlight?'Testflug':rookie?'Echo':'Nova')+'  ·  '+$('shipname').textContent.split(' ')[0];placeLabel(ownLabel,ship.position.add(V(0,0,-(portraits[player.ship][0]*.52+zoom*32/canvas.clientHeight))));if(player.dead)ownLabel.hidden=true;});
 
 // Start rendering only after all asynchronous initialization and game state setup.
 
