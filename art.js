@@ -1,6 +1,6 @@
 // The supplied concept sheets double as texture atlases. Coordinates use
 // half resolution to keep the crop table readable. UI text is always live.
-export const url=key=>window.pack?.[key]||'assets/'+key+'?v=0918';
+export const url=key=>window.pack?.[key]||'assets/'+key+'?v=0919';
 export const sheet=i=>url('art/'+String(i).padStart(2,'0')+'.png');
 for(let i=1;i<=10;i++) document.documentElement.style.setProperty('--sheet'+i,'url("'+sheet(i)+'")');
 export function art(i,x,y,w,h,cls=''){

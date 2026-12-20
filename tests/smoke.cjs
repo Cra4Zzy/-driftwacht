@@ -83,6 +83,10 @@ async function run(){
  assert(app.npcs[2].type.hp>app.npcs[1].type.hp);
  assert(app.ship.getChildMeshes().some(m=>m.name==='laser-0'));
  const modal=$('alliance');assert.ok(modal.open);
+ assert.equal($('joinWorld').dataset.join,1);
+ modal.onclick({target:{closest:q=>q==='[data-world]'?{dataset:{world:'2'}}:null}});
+ assert.match($('command').textContent,/Venus/);
+ assert.equal($('joinWorld').dataset.join,2);
  modal.onclick({target:{closest:()=>({dataset:{join:'1'}})}});
  assert.equal(p.maxShield,115);
  frame();
@@ -231,6 +235,8 @@ async function run(){
   await Promise.all(models);assert.equal(p.ship,id);assert.equal($('error').textContent,'');assert.equal(app.imported.name,'__root__');
   await new Promise(resolve=>setImmediate(resolve));
   assert(app.imported.isEnabled());
+  assert(app.scene.getMeshByName('pilot-'+id)?.isVisible);
+  assert(app.imported.getChildMeshes().every(m=>!m.isVisible));
   assert.equal(app.scene.getMeshByName(id),null);
   assert($('dockKeyArt').src.includes(path));
  }

@@ -3,7 +3,7 @@ import {jobs} from './contracts.js';
 import {minerals} from './progression.js';
 import {icon as dockIcon,url} from './art.js';
 import {testFlight} from './hangar.js';
-const hudKey=testFlight?'se-hud-test-0917':'se-hud-093';
+const hudKey=testFlight?'se-hud-test-0919':'se-hud-0919';
 let cargoSlots;
 export function initHud(){
 const $=id=>document.getElementById(id);
@@ -11,7 +11,7 @@ const icons={ship:'M12 2 21 20 12 16 3 20Z M12 2V16',radar:'M12 2a10 10 0 1 0 0 
 function icon(k){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 let saved={};try{saved=JSON.parse(localStorage.getItem(hudKey))||{}}catch{}const windows={};let z=12;function save(){try{localStorage.setItem(hudKey,JSON.stringify(Object.fromEntries(Object.entries(windows).map(([k,w])=>[k,{left:w.dataset.x,top:w.dataset.y,hidden:w.hidden,collapsed:w.classList.contains('collapsed')}]))))}catch{}}
 function panel(k,el,title){const w=document.createElement('section');w.className='hud-window';w.dataset.window=k;const head=document.createElement('div');head.className='hud-title';head.innerHTML=icon(k)+`<span>${title}</span><button aria-label="Minimieren">−</button><button aria-label="Schließen">×</button>`;const body=document.createElement('div');body.className='hud-body';el.before(w);w.append(head,body);body.append(el);windows[k]=w;const [min,close]=head.querySelectorAll('button');min.onclick=()=>{w.classList.toggle('collapsed');clamp();save()};close.onclick=()=>{w.hidden=true;save()};w.addEventListener('pointerdown',()=>w.style.zIndex=++z);head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;head.setPointerCapture(e.pointerId);const move=e=>position(w,e.clientX-dx,e.clientY-dy,true);head.addEventListener('pointermove',move);head.addEventListener('lostpointercapture',()=>{head.removeEventListener('pointermove',move);save()},{once:true})});if(k==='ship'||(k==='log'&&innerWidth<830))w.hidden=true;const s=saved[k];if(s){if(s.left&&s.top){w.dataset.x=s.left;w.dataset.y=s.top}w.hidden=!!s.hidden;w.classList.toggle('collapsed',!!s.collapsed)}return w}
-document.body.append($('targetstats'),$('combatlog'));panel('ship',document.querySelector('.ship'),'Schiff');panel('radar',document.querySelector('.radar'),'Minikarte');panel('target',$('targetstats'),'Ziel');panel('log',$('combatlog'),'Logbuch');
+document.body.append($('targetstats'),$('combatlog'));panel('ship',document.querySelector('.ship'),'Schiff');panel('radar',document.querySelector('.radar'),'Minikarte');panel('target',$('targetstats'),'Ziel');panel('log',$('combatlog'),'Bordfunk · Logbuch');
 const bar=document.createElement('nav');bar.id='hudnav';document.body.append(bar);function button(k,title,fn){const b=document.createElement('button');b.innerHTML=icon(k);b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;b.dataset.tool=k;bar.append(b)}for(const [k,title] of [['ship','Schiffsstatus'],['radar','Minimap'],['target','Zielstatus'],['log','Kampfprotokoll']])button(k,title,()=>{windows[k].hidden=!windows[k].hidden;bar.querySelector('[data-tool='+k+']')?.setAttribute('aria-pressed',String(!windows[k].hidden));clamp();save()});button('hangar','Hangar [E]',()=>$('equipToggle').click());button('reset','Kamera zurücksetzen [R]',()=>$('reset').click());button('debug','Debug [F2]',()=>$('debug').click());button('layout','HUD zurücksetzen',()=>{for(const w of Object.values(windows)){w.removeAttribute('style');delete w.dataset.x;delete w.dataset.y;w.hidden=false;w.classList.remove('collapsed')}save()});
 const actions=document.querySelector('.actions');
 const contents=$('economy');
@@ -26,8 +26,9 @@ function slotButton(id,k,key,title,art,row){
  if(created)b.id=id;
  const label=title+(key?' ['+key+']':'');
  b.setAttribute('aria-label',label);
- slot.className='hud-slot';slot.title=label;
- slot.innerHTML=(art?'<img id="'+id+'Art" alt="" src="'+url(art==='ore3'?'foundry/salvage.webp':art==='repair0'||art==='rockets'?'foundry/'+art+'.webp':art+'.png')+'">':icons[k]?icon(k):dockIcon(k))+
+ slot.className='hud-slot';
+ slot.dataset.label=({laser:'Laser',rocket:'Rakete',repair:'Rep.Bot',botKey:'Drohnen',dockKey:'Hangar',shopKey:'Waffen',mapKey:'Karte',jump:'Sprung'})[id]||'';slot.title=label;
+ slot.innerHTML=(art?'<img id="'+id+'Art" alt="" src="'+url(['ore0','ore1','ore2','ore4'].includes(art)?'studio/'+art+'.webp':art==='ore3'?'foundry/salvage.webp':art==='repair0'||art==='rockets'?'foundry/'+art+'.webp':art+'.png')+'">':icons[k]?icon(k):dockIcon(k))+
   (key?'<kbd>'+key+'</kbd>':'')+'<span id="'+id+'Count"></span>';
  slot.append(b);row.append(slot);return slot;
 }

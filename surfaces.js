@@ -9,11 +9,14 @@ const shapes={
 };
 for(let i=0;i<7;i++)shapes['ore'+i]=['ore'+i,0,0,520,346];
 for(let i=0;i<12;i++)shapes['flight'+i]=['flight'+i,0,0,192,128];
-for(const i of [0,1,2,4])shapes['gem'+i]=['studio/gem'+i,0,0,488,540];
+for(const i of [0,1,2,4])shapes['gem'+i]=['studio/ore'+i,0,0,488,548];
 for(const id of Object.keys(hulls))shapes[id]=['studio/'+id,0,0,1024,1024];
 for(const [prefix,count,side] of [['gate',3,640],['patrol',9,416]]){
  for(let i=0;i<count;i++)shapes[prefix+i]=['foundry/'+prefix+i,0,0,side,side];
 }
+// The flight view and the shipyard share the same high-detail hull portraits.
+for(const id of [...Object.keys(hulls),'manta'])shapes['pilot-'+id]=['foundry/'+id,0,0,768,512];
+shapes.aperture=['classic/gear',842,1072,280,280];
 export function surface(scene,key,size,root,replace=null,onReady=null){
  const B=globalThis.BABYLON;
  if(!cache.has(scene))cache.set(scene,new Map());
@@ -34,6 +37,14 @@ export function surface(scene,key,size,root,replace=null,onReady=null){
      const texture=new B.DynamicTexture(key,{width:w,height:h},scene,true);
      const ctx=texture.getContext();
      ctx.drawImage(image,x,y,w,h,0,0,w,h);
+     if(key==='aperture'){
+      const pixels=ctx.getImageData(0,0,w,h),a=pixels.data;
+      for(let j=0;j<a.length;j+=4){
+       const l=Math.max(a[j],a[j+1],a[j+2]);
+       a[j+3]=255*Math.min(1,Math.max(0,(l-5)/16));
+      }
+      ctx.putImageData(pixels,0,0);
+     }
      if(key.startsWith('gem')){
       // Fade the dark studio background while retaining the faceted centre.
       const pixels=ctx.getImageData(0,0,w,h),a=pixels.data;
@@ -58,6 +69,7 @@ export function surface(scene,key,size,root,replace=null,onReady=null){
      }
      texture.hasAlpha=true;texture.update(true);
      material.albedoTexture=texture;
+     if(key.startsWith('pilot-')||key==='aperture')material.transparencyMode=B.Material.MATERIAL_ALPHATESTANDBLEND;
      if(key==='fire')material.alphaMode=B.Engine.ALPHA_ADD;
      resolve(true);
     }catch{resolve(false)}
