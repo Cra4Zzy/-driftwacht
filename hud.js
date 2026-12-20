@@ -27,7 +27,7 @@ function slotButton(id,k,key,title,art,row){
  const label=title+(key?' ['+key+']':'');
  b.setAttribute('aria-label',label);
  slot.className='hud-slot';slot.title=label;
- slot.innerHTML=(art?'<img id="'+id+'Art" alt="" src="'+url(art+'.png')+'">':icons[k]?icon(k):dockIcon(k))+
+ slot.innerHTML=(art?'<img id="'+id+'Art" alt="" src="'+url(art==='ore3'?'foundry/salvage.webp':art==='repair0'||art==='rockets'?'foundry/'+art+'.webp':art+'.png')+'">':icons[k]?icon(k):dockIcon(k))+
   (key?'<kbd>'+key+'</kbd>':'')+'<span id="'+id+'Count"></span>';
  slot.append(b);row.append(slot);return slot;
 }
@@ -64,7 +64,7 @@ function write(id,value){
  const el=get(id),label=String(value);
  if(el.textContent!==label)el.textContent=label;
 }
-let lastRole,lastRepair;
+let lastRole,lastRepair,lastRocket;
 export function flightHud(player,refinery,rocketCD,repairCD){
  const l=player.journal,i=l.active,j=jobs[i],m=player.mag;
  write('jobsKey',!j?'[Q] Aufträge':l.counts[i]>=j.goal?'[Q] Belohnung abholen':'[Q] '+(j.map!=null?j.title.split(' · ')[0]+' ':'')+j.text+' · '+l.counts[i]+'/'+j.goal);
@@ -72,7 +72,8 @@ export function flightHud(player,refinery,rocketCD,repairCD){
  write('rocketMode',rounds[m.rocket].label);
  write('laserCount',quantity(player,m.laser));
  write('headerAmmo',quantity(player,m.laser));write('headerRockets',quantity(player,m.rocket));write('headerFreight',refinery.total()+' / '+player.cargoLimit);
- if(lastRepair!==player.repairTier){lastRepair=player.repairTier;get('repairArt').src=url('repair'+lastRepair+'.png')}
+ if(lastRepair!==player.repairTier){lastRepair=player.repairTier;get('repairArt').src=url('foundry/repair'+lastRepair+'.webp')}
+ if(lastRocket!==m.rocket){lastRocket=m.rocket;get('rocketArt').src=url('foundry/'+lastRocket+'.webp')}
  write('rocketCount',rocketCD>0?rocketCD.toFixed(1)+'s':quantity(player,m.rocket));
  write('repairCount',repairCD>0?Math.ceil(repairCD)+'s':'');
  write('botKeyCount',player.loadout.drones);
@@ -97,7 +98,7 @@ export function oreHud(d,progress,project,ship,scale,full){
  aim.style.left=x+'px';aim.style.top=y+'px';
  aim.style.width=aim.style.height=radius*2+'px';
  aim.dataset.state=progress?'collect':progress===0?'course':'hover';
- const name=minerals[d.i];
+ const name=d.i===3?'Schrottbehälter':minerals[d.i];
  write('oreName',full?'Frachtraum voll':progress?name+' · '+Math.floor(progress*100)+' %':progress===0?'Anflug · '+name:name+' · Einsammeln');
  get('oreFill').style.width=(progress||0)*100+'%';
  if(progress){

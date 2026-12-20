@@ -17,8 +17,8 @@ for port in range(8080,8100):
         continue
 else:
     raise SystemExit('Kein freier Port 8080-8099.')
-url=f'http://localhost:{port}/index.html?v=0917'
-print('Driftwacht 0.9.17',url,flush=True)
+url=f'http://localhost:{port}/index.html?v=0918'
+print('Driftwacht 0.9.18',url,flush=True)
 if port!=8080: print('Port 8080 belegt. Spielstand kann abweichen.')
 if '--test' in sys.argv:
     url+='&pilot=test-0917'

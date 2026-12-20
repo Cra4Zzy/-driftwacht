@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Math.ceil(n).toLocaleString('de-DE');
 const cr=n=>fmt(n)+' CR';
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const areas={jobs:'Aufträge',arsenal:'Munitionslager',overview:'Übersicht',fitting:'Ausrüstung',fleet:'Schiffe',drones:'Drohnen',outlet:'Shop',trade:'Handel',chart:'Karte'};
+const areas={archive:'Modellarchiv',jobs:'Aufträge',arsenal:'Munitionslager',overview:'Übersicht',fitting:'Ausrüstung',fleet:'Schiffe',drones:'Drohnen',outlet:'Shop',trade:'Handel',chart:'Karte'};
 const row=(k,v)=>`<div class="line"><span>${k}</span><b>${v}</b></div>`;
 const rack=(title,body,cls='')=>`<section class="rack ${cls}"><h3>${title}</h3>${body}</section>`;
 const grid=(...parts)=>parts.join('');
@@ -37,7 +37,7 @@ export function gauges(p){
  $('hullFill').style.width=p.hp/p.maxHP*100+'%';
  $('shieldFill').style.width=p.shield/p.maxShield*100+'%';
 }
-export function terminal({player:p,refinery:r,catalog,save,fit,select,route,current,close,repair:service}){
+export function terminal({npcTypes,player:p,refinery:r,catalog,save,fit,select,route,current,close,repair:service}){
  const speedOf=(h,n=p.drives)=>velocity(h,n,fleet,rank(p.xp).level);
  const host=$('workspace'),cargo=r.cargo,bank=p.bank;
  const ships=catalog.ships,active=()=>ships.find(s=>s.id===p.ship);
@@ -312,7 +312,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function arsenal(){
   return Object.entries(families).map(([family,keys])=>rack(family==='laser'?'Laserzellen':'Raketen',keys.map(k=>{
    const r=rounds[k],stock=quantity(p,k),active=p.mag[family]===k,locked=rank(p.xp).level<r.level;
-   return '<section class="roundItem'+(locked?' gated':'')+'">'+row(r.title+' · '+r.label,fmt(stock))+
+   return '<section class="roundItem'+(locked?' gated':'')+'">'+(family==='rocket'?picture('foundry/'+k+'.webp'):'')+row(r.title+' · '+r.label,fmt(stock))+
     '<small>'+(k==='drain'?'Überträgt Schildenergie, kein Hüllenschaden':r.mult+'× Schaden')+'</small>'+
     (r.cost?btn(locked?'Ab Stufe '+r.level:r.qty+' Stück · '+cr(r.cost)+(r.ore?' + 1 '+minerals[r.ore]:''),()=>{
      if(buy(p,cargo,k))done(r.title+' gekauft');
@@ -320,7 +320,29 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
     btn(active?'Aktiv':'Laden',()=>{p.mag[family]=k;done(r.title+' geladen')},'ice',active||locked||!stock)+'</section>';
   }).join(''))).join('');
  }
- const views={jobs:contracts,arsenal,overview,fleet:shipyard,fitting,trade,drones:workshop,outlet:weapons,chart};
+ let page=0,focus=0;
+ const groups=[
+  ['Schiffe',ships.map(h=>[h.id,h.name.split(' //')[0],h.role+' · Stufe '+h.level])],
+  ['Gegner',npcTypes.map((n,i)=>['hunter'+i,n.name,(n.boss?'Kommandoschiff':'Patrouille')+' · '+n.speed+' u/s'])],
+  ['Portale',['Orion','Crimson','Viridian'].map((name,i)=>['gate'+i,name,'Sprungtor · '+['A','V','N'][i]+'-Sektoren'])],
+  ['Raketen',families.rocket.map(k=>[k,rounds[k].title,rounds[k].label+' · '+rounds[k].mult+'× Schaden'])],
+  ['Roboter',repairBots.map((b,i)=>['repair'+i,b.name,'Volle Reparatur · '+b.seconds+' s'])],
+  ['Bergung',[['salvage','Schrottbehälter','Nach dem Abschuss anklicken · 1 Schrott']]]
+ ];
+ function archive(){
+  const [label,list]=groups[page], [id,title,sub]=list[focus];
+  const art=id=>picture('foundry/'+id+'.webp');
+  const move=delta=>{focus=(focus+delta+list.length)%list.length;render()};
+  return '<div class="subnav">'+groups.map(([name],i)=>btn(name,()=>{page=i;focus=0;render()},'ice',false,page===i)).join('')+'</div>'+
+   '<div class="catalogue" style="--cols:'+Math.min(3,list.length)+';--rows:'+Math.ceil(list.length/3)+'">'+
+   list.map(([key,name],i)=>btn(art(key)+'<span>'+name+'</span>',()=>{focus=i;render()},'tile',false,i===focus)).join('')+'</div>'+
+   '<div class="modelStage"><h3>'+title+'</h3><span>'+sub+'</span>'+art(id)+
+   '<div>'+btn('‹',()=>move(-1),'ice',list.length===1,false,'aria-label="Voriges Modell"')+
+   '<b>'+label+'　'+(focus+1)+' / '+list.length+'</b>'+
+   btn('›',()=>move(1),'ice',list.length===1,false,'aria-label="Nächstes Modell"')+'</div></div>';
+ }
+ $('archiveKey').onclick=()=>go('archive');
+ const views={archive,jobs:contracts,arsenal,overview,fleet:shipyard,fitting,trade,drones:workshop,outlet:weapons,chart};
  const nav=$('dockNav');
  const quick=$('dockTools');
  const links=[['Aufträge','jobs'],['Übersicht','overview'],['Hangar','fitting'],['Handel','trade'],['Drohnen','drones'],['Shop','outlet'],['Karte','chart']];
@@ -342,7 +364,7 @@ export function terminal({player:p,refinery:r,catalog,save,fit,select,route,curr
  function render(msg=''){
   gauges(p);actions=[];
   $('sectionName').textContent=areas[tab];
-  $('eqMessage').textContent=msg||({jobs:'Auftrag wählen · Mit Q im Flug öffnen',arsenal:'Klicke im Flug auf Laser oder Raketentyp, um zwischen gefüllten Vorräten zu wechseln.',overview:'Aktives Schiff · '+repairBots[p.repairTier].name+' an Bord',fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Schiff + Lager · Verkaufspreis pro Stück · Veredelung nutzt die Fracht im Schiff',chart:'Sektor auswählen und Kurs setzen',outlet:product(item,p,cargo).category==='shield'?'Zwei Generatoren teilen sich Absorption und Ladezeit im Mittel. Die Ladung beginnt 5 s nach dem letzten Treffer.':'Laser und Schilde im Hangar einbauen. Drohnen, Antriebe und Roboter werden automatisch aktiviert.',drones:'Ein Modell pro Verband · Die ersten drei Modelle kannst du auch aus Erz fertigen.'}[tab]);
+  $('eqMessage').textContent=msg||({archive:'Modellarchiv · Alle Baureihen ansehen, auch vor der Freischaltung.',jobs:'Auftrag wählen · Mit Q im Flug öffnen',arsenal:'Klicke im Flug auf Laser oder Raketentyp, um zwischen gefüllten Vorräten zu wechseln.',overview:'Aktives Schiff · '+repairBots[p.repairTier].name+' an Bord',fitting:'Platz wählen und freies Modul anklicken oder hineinziehen.',fleet:'Vergleich mit deinem aktiven Schiff',trade:'Schiff + Lager · Verkaufspreis pro Stück · Veredelung nutzt die Fracht im Schiff',chart:'Sektor auswählen und Kurs setzen',outlet:product(item,p,cargo).category==='shield'?'Zwei Generatoren teilen sich Absorption und Ladezeit im Mittel. Die Ladung beginnt 5 s nach dem letzten Treffer.':'Laser und Schilde im Hangar einbauen. Drohnen, Antriebe und Roboter werden automatisch aktiviert.',drones:'Ein Modell pro Verband · Die ersten drei Modelle kannst du auch aus Erz fertigen.'}[tab]);
   for(const b of quick.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   const area=tab==='outlet'?product(item,p,cargo).category:tab;
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===area));

@@ -1,6 +1,6 @@
 // The supplied concept sheets double as texture atlases. Coordinates use
 // half resolution to keep the crop table readable. UI text is always live.
-export const url=key=>window.pack?.[key]||'assets/'+key+'?v=096';
+export const url=key=>window.pack?.[key]||'assets/'+key+'?v=0918';
 export const sheet=i=>url('art/'+String(i).padStart(2,'0')+'.png');
 for(let i=1;i<=10;i++) document.documentElement.style.setProperty('--sheet'+i,'url("'+sheet(i)+'")');
 export function art(i,x,y,w,h,cls=''){
@@ -19,14 +19,15 @@ export const hulls={
  leviathan:[16,56,[[29,149],[81,180],[53,165]]],
  ragnar:[19,232,[[187,72],[216,100]]]
 };
-export const hullFile=id=>hulls[id]?'studio/'+id+'.webp':id+'.png';
+export const hullFile=id=>'foundry/'+id+'.webp';
 export const shipArt=id=>picture(hullFile(id));
-export const rock=i=>picture([0,1,2,4].includes(i)?'studio/ore'+i+'.webp':'ore'+i+'.png');
+export const rock=i=>picture(i===3?'foundry/salvage.webp':[0,1,2,4].includes(i)?'studio/ore'+i+'.webp':'ore'+i+'.png');
 export const robot=i=>picture('studio/bot'+i+'.webp');
 export function moduleArt(t,n=0){
  if(t==='drone')return robot(n);
  if(t==='laser')return picture('studio/laser'+n+'.webp');
- if(t==='repair')return picture('studio/repair'+Math.floor(n/2)+'.webp');
+ if(t==='repair')return picture('foundry/repair'+n+'.webp');
+ if(t==='rockets')return picture('foundry/rockets.webp');
  if(t==='drive')return picture(n>2?'drive'+n+'.png':'drive.png');
  return picture(t+(['laser','shield','repair'].includes(t)?n:'')+'.png');
 }

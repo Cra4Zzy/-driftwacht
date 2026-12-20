@@ -1,4 +1,4 @@
-# Driftwacht 0.9.6 · Sternwerft
+# Driftwacht 0.9.18 · Sternwerft
 
 Lokales 2.5D-Spiel mit Babylon.js und orthografischer Kamera. Das Spiel startet direkt aus dem Hauptverzeichnis dieses Branches.
 
@@ -84,3 +84,17 @@ Sie verwenden Babylons NullEngine und den glTF-Importer mit einem vereinfachten 
 ## Werkstattgrafiken
 
 Nach dem Grundkatalog erzeugt `blender -b -P build-escorts.py` die Studio- und Flugansichten der Drohnen und die Schildgeneratoren. `blender -b -P build-panel.py` rendert die Seitenkonsole. `python build-type.py` baut mit FontTools die Werft-Versalien und den Schriftzug. Barlow Condensed Bold ist lokal eingebunden, Lizenz in `assets/Barlow-OFL.txt`.
+
+## Modellarchiv und Bergung
+
+Über **G** oder **Modelle** im Hangar öffnet sich die Vorschau aller 36 Modelle. `?ansicht=modelle` führt beim Start direkt dorthin. Ein neuer Pilot wählt vorher seine Heimat. Die Ansicht kauft und aktiviert nichts.
+
+Nach einem Abschuss bleiben Credits und Kampf-EP sofort beim Piloten. Für ein Stück Schrott den Behälter am Abschussort anklicken. Ein abgebrochener Anflug lässt den Behälter liegen. Es gibt keine zusätzlichen Bergungs-EP für Schrott. Pro Sektor bleiben bis zu zwölf Behälter bis zum Kartenwechsel im All.
+
+Die Spielerflotte nutzt die montierbaren Waffen und die laufenden GLB-Modelle mit individuellen Lackierungen. Für die orthografische Kamera sind Gegner und Portale als freigestellte Ansichten gerendert. Die Neonringe und das Sprungfeld animiert Babylon.js zur Laufzeit. Die Schiffsvorschauen basieren auf den vorhandenen GLBs. Für die Atelieransicht und den Flug gelten dieselben Farbwerte aus `assets/livery.json` und `fleet3d.js`.
+
+```sh
+blender -b -P build-foundry.py
+blender -b -P build-foundry.py -- --parts gates supply hunter frontier dock
+node tests/smoke.cjs --test-flight
+```

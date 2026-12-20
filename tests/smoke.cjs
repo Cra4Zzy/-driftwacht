@@ -124,7 +124,7 @@ async function run(){
  console.log('PASS station clearance and 190-unit radar boundary');
  const fly=frames=>{for(let i=0;i<frames;i++)frame()};
  // The unselected item is next to the first one and also within tractor range.
- r.drop(near,3);assert.equal(r.pick(near,.1),null);r.drop(near,1);app.ship.position.copyFrom(at);r.tick(2);
+ r.drop(near,1);app.ship.position.copyFrom(at);r.tick(2);
  assert.equal(r.total(),0);assert.equal(p.xp,0);
  assert.equal(r.pick(near).i,1);
  app.ship.position.copyFrom(point(x-20,z-17));app.destination(x-20,z-17);for(let i=0;i<32;i++)frame();
@@ -176,8 +176,13 @@ async function run(){
   assert.ok(b,'Expected '+rx);assert(!b.includes(' disabled'),'Unavailable: '+rx);
   host.onclick({target:{closest:()=>({dataset:{run:b.match(/data-run="(\d+)"/)[1]}})}});
  }
- for(const k of ['jobs','arsenal','fleet','fitting','drones','outlet','trade','chart']){
+ for(const k of ['archive','jobs','arsenal','fleet','fitting','drones','outlet','trade','chart']){
   show(k);assert.ok(host.innerHTML.length>100);assert(!/undefined|NaN/.test(host.innerHTML),k);
+ }
+ show('archive');
+ for(const [name,count] of [['Schiffe',8],['Gegner',9],['Portale',3],['Raketen',3],['Roboter',12],['Bergung',1]]){
+  press(new RegExp('>'+name+'<'));assert.equal((host.innerHTML.match(/class="tile"/g)||[]).length,count);
+  for(const [,url] of host.innerHTML.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(url.split('?')[0]),url);
  }
  show("chart");press(/V-01/);assert.match(host.innerHTML,/Ab Stufe 3/);
  r.cargo[2]=1;show("trade");press(/Laser .20/);assert.equal(p.boosts.laser,120);assert.equal(r.cargo[2],0);
@@ -193,7 +198,7 @@ async function run(){
  show('fitting');press(/data-part="laser:1"/);assert.equal(p.stats.damage,39);
  press(/Entfernen/);assert.equal(p.stats.damage,15);
  press(/data-part="laser:0"/);assert.equal(p.stats.damage,30);
- for(const k of ['jobs','arsenal','fleet','fitting','drones','outlet','trade','chart']){
+ for(const k of ['archive','jobs','arsenal','fleet','fitting','drones','outlet','trade','chart']){
   show(k);assert(!host.innerHTML.includes('--sheet'));
   for(const [,url] of host.innerHTML.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(url.split('?')[0]),url);
  }
@@ -221,7 +226,7 @@ async function run(){
  console.log('PASS drone purchase, formation size, deployment, fractional HP and shield swap');
 
  for(const id of ['spectre','leviathan','manta','ragnar','nadel']){
-  const path=id==='manta'?id+'.png':'studio/'+id+'.webp';
+  const path='foundry/'+id+'.webp';
   show('fleet');press(new RegExp('assets/'+path));press(/Kaufen & wählen|Auswählen/);
   await Promise.all(models);assert.equal(p.ship,id);assert.equal($('error').textContent,'');assert.equal(app.imported.name,'__root__');
   await new Promise(resolve=>setImmediate(resolve));
@@ -238,7 +243,16 @@ async function run(){
  assert.equal(p.rockets,19);assert.equal(p.ammo,998);
  for(let n=0;n<220;n++)app.worldTick(.04);
  const victim=app.npcs[0];
- assert(victim.respawn>0);assert(r.cargo[3]>0);
+ assert(victim.respawn>0);
+ const loot=r.pick(victim.root.position,.1),before=r.cargo[3],ep=p.xp;
+ assert.equal(loot.i,3);assert.equal(loot.face.name,'salvage');
+ r.tick(2);assert.equal(r.cargo[3],before);
+ const shipPos=app.ship.position.clone();
+ app.ship.position.copyFrom(loot.origin);r.request(loot);r.tick(.6);assert(r.progress>0);r.cancel();
+ assert.equal(r.cargo[3],before);assert.equal(r.pick(loot.origin,.1),loot);
+ assert(app.worldClick(loot.origin));r.tick(1.46);assert.equal(r.cargo[3],before+1);
+ assert.equal(p.xp,ep);assert.equal(r.pick(loot.origin,.1),null);
+ app.ship.position.copyFrom(shipPos);
  app.worldTick(victim.respawn+.011);
  assert.equal(victim.respawn,0);
  assert(app.worldClick(victim.root.position));assert.equal(app.selected,victim);
@@ -246,7 +260,7 @@ async function run(){
  app.toggleLaser();app.fireLasers(.04);
  assert(victim.hp+victim.shield<life);
  for(const key of ['lock','ore','rocket','kill','jump'])assert(played.has(key+'.mp3'),key);
- console.log('PASS first shot after respawn, audio triggers and automatic scrap');
+ console.log('PASS first shot after respawn, audio triggers and manual scrap pickup');
  assert.ok(p.xp>0);assert.equal(JSON.parse(memory.get('space-engine-v06')).ship,'nadel');
  app.enter(0);app.toggleEquipment('outlet');
  press(/Antriebe/);press(/Kaufen/);assert.equal(p.drives,4);
@@ -339,6 +353,6 @@ async function run(){
  assert.equal(seen.size,9);console.log("PASS nine NPC types, sector populations and Archon");
  console.log('PASS 54 starter deposits and passive home patrol');
  console.log('PASS direct laser installation, independent fire rates, distance checks and Shift boost');
- console.log('PASS 9 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
+ console.log('PASS 10 hangar views, workshop upgrades, timed repair, ship gates, flight, storage, faction, ship purchase, workshop, equipment, portal & combat');
 }
 run().then(()=>process.exit(0)).catch(e=>{console.error(e.stack.replace(/data:text\/javascript;base64,[a-zA-Z0-9+/=]+/g,'main.js').slice(0,1200));process.exit(1)});

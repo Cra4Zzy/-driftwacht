@@ -3,6 +3,7 @@ import {sheet,url,hulls} from './art.js';
 // directly, without additive blending or emissive white in the glow pass.
 const cache=new WeakMap();
 const shapes={
+ salvage:['foundry/salvage',0,0,384,384],
  dock:['d09',0,0,960,640],
  debris:[3,1124,508,72,94],rock:[2,1544,148,94,88],fire:[3,1142,404,194,122]
 };
@@ -10,6 +11,9 @@ for(let i=0;i<7;i++)shapes['ore'+i]=['ore'+i,0,0,520,346];
 for(let i=0;i<12;i++)shapes['flight'+i]=['flight'+i,0,0,192,128];
 for(const i of [0,1,2,4])shapes['gem'+i]=['studio/gem'+i,0,0,488,540];
 for(const id of Object.keys(hulls))shapes[id]=['studio/'+id,0,0,1024,1024];
+for(const [prefix,count,side] of [['gate',3,640],['patrol',9,416]]){
+ for(let i=0;i<count;i++)shapes[prefix+i]=['foundry/'+prefix+i,0,0,side,side];
+}
 export function surface(scene,key,size,root,replace=null,onReady=null){
  const B=globalThis.BABYLON;
  if(!cache.has(scene))cache.set(scene,new Map());
@@ -18,7 +22,7 @@ export function surface(scene,key,size,root,replace=null,onReady=null){
  if(!map.has(key)){
   const material=new B.PBRMaterial(key,scene);
   material.unlit=true;material.backFaceCulling=false;
-  material.albedoColor=hulls[key]||key.startsWith('ore')?new B.Color3(1,1,1):new B.Color3(.86,.86,.86);
+  material.albedoColor=(sprite&&source.startsWith('foundry/'))||hulls[key]||key.startsWith('ore')?new B.Color3(1,1,1):new B.Color3(.86,.86,.86);
   material.useAlphaFromAlbedoTexture=true;
   material.transparencyMode=B.Material.MATERIAL_ALPHABLEND;
   material.metallic=0;material.roughness=1;
@@ -58,7 +62,7 @@ export function surface(scene,key,size,root,replace=null,onReady=null){
      resolve(true);
     }catch{resolve(false)}
    };
-   image.src=sprite?url(source+(hulls[key]||key.startsWith('gem')?'.webp':'.png')):sheet(source);
+   image.src=sprite?url(source+(source.startsWith('foundry/')||hulls[key]||key.startsWith('gem')?'.webp':'.png')):sheet(source);
   });
   map.set(key,{material,ready});
  }

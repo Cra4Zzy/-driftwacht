@@ -43,7 +43,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
  let sector=initialSector,active=null,elapsed=0,time=0;
  const veins=[];
  const range=()=>player.role===1?10:5;
- function loot(){if(total()>=player.cargoLimit){notify('Schrott verloren · Frachtraum voll');return false}cargo[3]++;return true}
+ function loot(position){drop(position,3)}
  const reserve=new Map();
  function restore(d){
   d.root.scaling.setAll(1);d.root.position.copyFrom(d.origin);d.root.rotation.y=0;
@@ -66,7 +66,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   if(d.vein)d.vein.live=false;
  }
  function drop(pos,i,vein=null){
-  if(i===3)return;
+  if(i===3&&vein)return;
   if(!vein&&drops.filter(d=>!d.vein).length>=12)remove(drops.find(d=>!d.vein&&d!==active));
   const root=new B.TransformNode('ore',scene);
   root.position.set(pos.x,0,pos.z);
@@ -74,8 +74,8 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   mineral.parent=root;mineral.setEnabled(true);mineral.isPickable=false;
   const phase=pos.x*.37+pos.z*.16;
   const sprite=!vein&&[0,1,2,4].includes(i)?'gem':'ore';
-  const face=surface(scene,sprite+i,(vein?6.35:5.7)+.55*Math.cos(phase),root,mineral);
-  face.rotation.y=.35*Math.sin(phase);
+  const face=surface(scene,i===3?'salvage':sprite+i,i===3?5.1:(vein?6.35:5.7)+.55*Math.cos(phase),root,mineral);
+  face.rotation.y=i===3?-.32:.35*Math.sin(phase);
   const glint=B.MeshBuilder.CreatePlane('ore reflection',{size:3.1},scene);
   glint.material=shine;glint.parent=root;glint.rotation.x=Math.PI/2;
   glint.position.set(-.65,.48,.65);glint.alphaIndex=2;glint.isPickable=false;
@@ -126,6 +126,7 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
   time+=dt;stream();
   for(const d of drops){
    d.mineral.rotation.y+=dt*.48;
+   if(d.i===3)d.face.rotation.y=-.32+.15*Math.sin(time+d.phase);
    d.face.position.y=.32*Math.sin(d.phase+time*1.7);
    const flash=Math.max(0,Math.sin(d.phase+time*1.24))**30;
    d.glint.isVisible=flash>.05;d.glint.scaling.setAll(flash);
@@ -145,12 +146,12 @@ export function salvage(scene,ship,player,stored,persist,initialSector=0,notify=
    d.root.rotation.y=t*3.4;
    return;
   }
-  const d=active,i=d.i,{amount,xp}=salvageReward(player,cap-total());
+  const d=active,i=d.i,{amount,xp}=i===3?{amount:1,xp:0}:salvageReward(player,cap-total());
   cargo[i]+=amount;player.xp+=xp;cue('ore');
   if(d.vein)record(player,'mine',sector,i,amount);
   if(d.vein)reserve.set(d.vein.key,d.vein.ready=time+90);
   cancel();remove(d);persist();
-  notify('+'+amount+' '+names[i]+'  ·  +'+xp+' EP  ·  '+total()+'/'+cap);
+  notify('+'+amount+' '+names[i]+(xp?'  ·  +'+xp+' EP':'')+'  ·  '+total()+'/'+cap);
  }
  reset();return {tick,reset,drop,cargo,total,loot,pick,request,cancel,
   get depositCount(){return veins.length},get active(){return active},get progress(){return elapsed/1.45}};

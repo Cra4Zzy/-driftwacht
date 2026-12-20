@@ -1,5 +1,14 @@
 import {items} from './equipment.js';
 const B=globalThis.BABYLON;
+const finishes={"kestrel":[1,0.25,0.05],"lastkahn":[1,0.52,0.08],"nadel":[0.18,0.47,1],"vanguard":[0.89,0.072,0.035],"spectre":[0.48,0.18,0.84],"leviathan":[0.28,0.67,0.74],"manta":[0.045,0.74,0.53],"ragnar":[0.85,0.4,0.08]};
+export function paintHull(root,id){
+ const rgb=finishes[id];
+ if(!rgb)return;
+ for(const part of root.getChildMeshes()){
+  const m=part.material;
+  if(m?.name==='Alloy')m.albedoColor=new B.Color3(...rgb);
+ }
+}
 const positions={
  kestrel:[1.46,1.37,.32],lastkahn:[4.11,1.79,-.48],nadel:[2.24,.99,-.75],
  vanguard:[4.13,1.45,-.04],spectre:[1.53,1.24,-.14],leviathan:[2.78,.99,.43],
@@ -123,7 +132,7 @@ export function showroom(host,id,lasers,Engine=B.Engine){
   B.SceneLoader.ImportMeshAsync('','./assets/',modelFile(id),scene,undefined,'.glb').then(({meshes})=>{
    if(display!==scene)return;
    const root=meshes[0];
-   root.rotationQuaternion=null;
+   root.rotationQuaternion=null;paintHull(root,id);
    guns(new B.TransformNode('loadout',scene),id,lasers);
    const {min,max}=root.getHierarchyBoundingVectors(true);
    cam.setTarget(min.add(max).scale(.5));

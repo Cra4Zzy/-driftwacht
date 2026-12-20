@@ -813,3 +813,34 @@ body #hudnav{top:var(--top);gap:.38vw;left:1vw;background:none;box-shadow:none;b
 #combat #economy{display:flex;justify-content:center;gap:2px}
 #economy .hud-slot[hidden]{display:none}
 #equipment .bayControls{flex-wrap:wrap;max-width:65%}
+
+/* Die Werft verwendet dieselbe Bühne für Modellarchiv, Vorschau und Katalog. */
+#equipment{--drydock:linear-gradient(180deg,#010609d6,#04101b18 26%,#040c1422 68%,#000b 100%),url(assets/foundry/dock.webp) center/100% 100% no-repeat}
+#equipment #dockTop{grid-template-columns:9em auto 1fr auto auto;gap:.45em}
+#equipment #archiveKey{padding:.32em .85em;min-height:1.9em;color:#e3f7ff;border-color:#7899ae}
+#equipment .berthView,#equipment .outlet .rack .preview,#equipment .fleet .preview,#equipment .craft .preview,#equipment .drones .showcase,#equipment .modelStage{background:var(--drydock)}
+#equipment .berthView .bayLight{display:none}
+#equipment .chooserList .tile,#equipment .catalogue .tile,#equipment .weapons .tile:has(img[src*="foundry/"]){background:var(--drydock);box-shadow:inset 0 0 15px #020508}
+#equipment .chooserList .tile.gated,#equipment .weapons .tile.gated{filter:none;opacity:1}
+#equipment .chooserList .tile>span,#equipment .catalogue .tile>span{background:#010609ce;color:#f1f8ff;text-transform:uppercase;font:700 1.15em/1.26 var(--labels);letter-spacing:.045em}
+#equipment .chooserList .tile>small{font:700 .98em var(--labels);color:#e1e9ee}
+#equipment .chooserList .tile img{transform:scale(.94);transition:transform .2s}
+#equipment .chooserList .tile:hover img{transform:scale(1.02)}
+#equipment .roundItem>img{float:left;width:32%;height:4.7em;margin:.2em .8em .2em 0;object-fit:contain;filter:drop-shadow(0 3px 4px #000)}
+#equipment .roundItem{display:flow-root}
+#serviceArt{mask-image:none;filter:drop-shadow(1px 3px 3px #010811)}
+#equipment .archive{grid-template-columns:44fr 56fr;grid-template-rows:auto minmax(0,1fr)}
+#equipment .catalogue{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:.35em}
+#equipment .catalogue .tile{grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#equipment .catalogue .tile img{transform:scale(.92)}
+#equipment .catalogue .tile:hover img{transform:scale(1)}
+#equipment .catalogue .tile[aria-pressed=true]{border-color:#ffca68;box-shadow:inset 0 0 13px #f6aa3877}
+#equipment .catalogue .tile[aria-pressed=true] span{color:#ffd799}
+#equipment .modelStage{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;text-align:center;padding:1.3em 1em .75em;box-shadow:inset 0 0 1.4em #020508;border:1px solid #71808e}
+.modelStage h3{margin:0;color:white;text-shadow:0 2px 3px #000;font:700 1.42em/1.2 var(--face);text-transform:uppercase}
+.modelStage>span,.modelStage b{font:700 1.1em var(--labels);color:#c6e4f2;letter-spacing:.08em;text-shadow:0 2px 2px #000;text-transform:uppercase}
+.modelStage>span{margin-top:.4em}
+.modelStage>img{width:100%;height:100%;min-height:0;filter:drop-shadow(0 .8em .65em #010612bb)}
+.modelStage>div{display:flex;align-items:center;justify-content:space-between}
+#equipment .modelStage button{font-size:1.55em;min-height:1.4em;width:2em;padding:0}
+@media(max-width:995px){#equipment #dockTop{grid-template-columns:7em auto 1fr auto auto;font-size:.88em}#equipment .catalogue .tile>span{font-size:.98em}}
