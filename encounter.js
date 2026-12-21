@@ -3,6 +3,12 @@ import {protectedAt} from './station.js?v=5';
 import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=7';
 
 const range=470, cooldown=.65;
+export const laserAccuracy=.8;
+// Roll once at launch. Both the renderer and damage resolution use this result.
+function laser(damage,random){
+ const miss=random()>=laserAccuracy;
+ return {age:0,miss,damage:miss?0:damage};
+}
 function pilotState(){
  return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,kills:0,
   pilotShield:1000,pilotHull:2000,ammo:1000};
@@ -39,6 +45,7 @@ function impacts(m,dt){
  if(shot.age>1)m.pulse=null;
  if(shot.landed||shot.age<.16)return false;
  shot.landed=true;
+ if(shot.miss)return false;
  const absorb=Math.min(m.shield,shot.damage*.5);
  m.shield-=absorb;m.hp=Math.max(0,m.hp-shot.damage+absorb);
  if(m.hp)return false;
@@ -61,9 +68,9 @@ export function step(e,p,dt,random=Math.random){
   }else roam(m,e,p,dt);
   // Retaliation belongs to the ship that was fired on, even after deselection.
   if(m.provoked&&!m.counter&&Math.hypot(m.x-p.x,m.y-p.y)<=range){
-   const damage=10+Math.floor(random()*11),absorb=Math.min(damage,e.pilotShield);
+   m.reply=laser(10+Math.floor(random()*11),random);m.counter=1;
+   const damage=m.reply.damage,absorb=Math.min(damage,e.pilotShield);
    e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
-   m.reply={age:0,damage};m.counter=1;
    if(!e.pilotHull){
     Object.assign(e,pilotState());Object.assign(p,spawn());
     for(const n of e.mobs){n.pulse=n.reply=null;n.pass=null;n.following=n.provoked=false}
@@ -83,7 +90,7 @@ export function step(e,p,dt,random=Math.random){
  p.heading=Math.atan2(dy,dx);
  if(!e.cooldown){
   e.cooldown=cooldown;e.ammo--;
-  m.pulse={age:0,damage:60};
+  m.pulse=laser(60,random);
   m.disengageAt=m.time+retaliationTime;
   if(!m.provoked){m.provoked=true;m.counter=.4}
   if(!e.ammo){e.attacking=false;return 'Laser leer'}

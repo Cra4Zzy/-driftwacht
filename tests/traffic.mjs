@@ -51,7 +51,7 @@ for(const [i,m] of [a,b].entries()){
  Object.assign(m,{x:pilot.x+180*(i?1:-1),y:pilot.y,hp:30,shield:0,following:false});
  selectTarget(e,m);
  assert.equal(toggleAttack(e,pilot),'Laser aktiv');
- for(let n=0;n<30&&m.hp;n++)step(e,pilot,.05,random);
+ for(let n=0;n<30&&m.hp;n++)step(e,pilot,.05,()=>0);
  assert.equal(m.hp,0);
  assert.equal(m.respawn,respawnDelay);
  assert.equal(e.kills,i+1);

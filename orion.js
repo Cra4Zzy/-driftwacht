@@ -1,13 +1,13 @@
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=3';
-import {createField,createOreView,tickField,cargo} from './ore.js?v=3';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=4';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=4';
 import {createStation,protectedAt} from './station.js?v=5';
-import {createStreuner} from './streuner.js?v=16';
-import {readout} from './encounter.js?v=15';
+import {createStreuner} from './streuner.js?v=17';
+import {readout} from './encounter.js?v=16';
 import {createHUD} from './hud.js?v=10';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight,speed} from './flight.js?v=5';
 import {createStars} from './stars.js?v=1';
-import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=1';
+import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=2';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
@@ -102,8 +102,7 @@ function paint(idle=false){
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
  drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
- if(boxes.capture(ctx,loot,pilot,w,h,s))animated=true;
- if(ore.particles(ctx,field,pilot,w,h,s))animated=true;
+ if(boxes.capture(ctx,field.target?field:loot,pilot,w,h,s))animated=true;
  if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
@@ -118,7 +117,7 @@ function flyTo(target){
  wake();
 }
 function steer(){
- loot.target=null;
+ loot.target=null;field.target=null;
  aim(pilot,pointer.x-w/2,pointer.y-h/2,scale());
 }
 function tick(now){
@@ -167,7 +166,11 @@ canvas.onpointerdown=e=>{
  const rock=ore.at(e.clientX,e.clientY);
  if(rock){
   if(cargo(field).cargo>=field.limit){syncCombat('Laderaum voll','LADERAUM');return}
-  flyTo(rock);field.target=rock;return;
+  if(field.target!==rock){
+   pointer=null;loot.target=null;
+   pilot.goal=approach(field,rock);wake();
+  }
+  return;
  }
  if(npc.select(e.clientX,e.clientY)){audio.play('signal',.20);syncCombat();paint();return}
  canvas.setPointerCapture(e.pointerId);

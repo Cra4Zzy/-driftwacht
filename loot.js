@@ -10,9 +10,28 @@ export function fits(field){
 }
 // Screen north is negative world Y. The intake stays above the cargo.
 const intakeY=box=>Math.max(0,box.y-range);
-export function approach(loot,box){
- loot.target=box;loot.elapsed=0;
- return {x:box.x,y:intakeY(box)};
+export function approach(state,item){
+ state.target=item;state.elapsed=0;
+ state.destination={x:item.x,y:intakeY(item)};
+ return state.destination;
+}
+export function opacity(state){
+ return Math.max(0,1-state.elapsed/(duration*.56));
+}
+export function collect(state,p,dt){
+ const item=state.target;
+ if(!item)return false;
+ if(p.goal){
+  if(p.goal!==state.destination)state.target=null;
+  return false;
+ }
+ if(Math.hypot(p.x-item.x,p.y-intakeY(item))>.01){
+  state.target=null;return false;
+ }
+ state.elapsed+=dt;
+ if(state.elapsed+1e-9<duration)return false;
+ state.target=null;
+ return true;
 }
 export function tickLoot(loot,field,p,dt){
  for(let i=loot.boxes.length-1;i>=0;i--){
@@ -21,13 +40,8 @@ export function tickLoot(loot,field,p,dt){
   if(b.age>=lifetime&&b!==loot.target)loot.boxes.splice(i,1);
  }
  const b=loot.target;
- if(!b||p.goal)return false;
- if(Math.hypot(p.x-b.x,p.y-intakeY(b))>.01||!fits(field)){
-  loot.target=null;return false;
- }
- loot.elapsed+=dt;
- if(loot.elapsed+1e-9<duration)return false;
- loot.target=null;
+ if(!fits(field)){loot.target=null;return false}
+ if(!collect(loot,p,dt))return false;
  loot.boxes.splice(loot.boxes.indexOf(b),1);
  field.hold[0]+=amount;field.hold[1]+=amount;
  return true;
@@ -78,8 +92,8 @@ export function createLootView(){
     const r=Math.max(16,28*s);
     if(x<-r||y<-r||x>w+r||y>h+r)continue;
     if(box===loot.target&&!p.goal){
-     const opacity=1-loot.elapsed/(duration*.56);
-     if(opacity>0)drawDrop(c,box,x,y,s,opacity);
+     const alpha=opacity(loot);
+     if(alpha>0)drawDrop(c,box,x,y,s,alpha);
      continue;
     }
     hits.push({x,y,r,box});

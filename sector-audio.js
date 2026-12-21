@@ -15,7 +15,7 @@ export function combatSounds(before,state,p){
   const old=before.mobs.get(m),level=audible(m,p);
   if(!old||!level)continue;
   if(m.reply&&m.reply!==old.reply)events.push(['hiss',level*.36]);
-  if(m.pulse?.landed&&!old.landed)events.push(['impact',level*.4]);
+  if(m.pulse?.landed&&!m.pulse.miss&&!old.landed)events.push(['impact',level*.4]);
   if(old.hp&&!m.hp)events.push(['explosion',level*.6]);
  }
  if(state.pilotShield<before.shield||state.pilotHull<before.hull)events.push(['impact',.42]);

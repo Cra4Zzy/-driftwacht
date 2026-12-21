@@ -1,3 +1,4 @@
+import {collect,opacity} from './loot.js?v=4';
 import {width,height} from './flight.js?v=4';
 import {station} from './station.js?v=5';
 
@@ -34,7 +35,7 @@ export function createField(random=Math.random,ship='k2'){
   const near=i%5===1?rocks.at(-1):null;
   add(site(rocks,random,near),random()<.5?0:1);
  }
- return {rocks,hold,limit:capacity[ship],random,target:null,sparks:[]};
+ return {rocks,hold,limit:capacity[ship],random,target:null,elapsed:0};
 }
 export function cargo(f){
  return {cargo:f.hold[0]+f.hold[1],limit:f.limit,prometium:f.hold[0],endurium:f.hold[1]};
@@ -48,18 +49,13 @@ export function tickField(f,p,dt){
    if(loc)Object.assign(r,loc,{delay:0});else r.delay=2;
   }
  }
- for(const s of f.sparks)s.age+=dt;
- while(f.sparks[0]?.age>.65)f.sparks.shift();
  const r=f.target;
  if(!r)return;
- if(p.goal&&p.goal!==r){f.target=null;return}
- if(distance(p,r)>3){if(!p.goal)f.target=null;return}
- f.target=null;p.goal=null;
- if(r.delay)return;
- if(cargo(f).cargo>=f.limit)return 'Laderaum voll';
+ if(r.delay){f.target=null;return}
+ if(cargo(f).cargo>=f.limit){f.target=null;return 'Laderaum voll'}
+ if(!collect(f,p,dt))return;
  f.hold[r.kind]++;
  r.delay=28+f.random()*22;
- f.sparks.push({x:r.x,y:r.y,age:0});
  return '+1 '+names[r.kind];
 }
 
@@ -119,20 +115,23 @@ export function createOreView(){
     const x=w/2+(r.x-p.x)*s,y=h/2+(r.y-p.y)*s;
     const size=Math.max(27,s*39);
     if(x<-size||x>w+size||y<-size||y>h+size)continue;
-    hits.push({x,y,r,radius:Math.max(20,size*.48)});
+    const capturing=f.target===r&&!p.goal;
+    const alpha=capturing?opacity(f):1;
+    if(!alpha)continue;
+    if(!capturing)hits.push({x,y,r,radius:Math.max(20,size*.48)});
     const {base,frame,next,weight}=oreFrame(r,now);
     mix.clearRect(0,0,128,128);
     mix.globalCompositeOperation='lighter';
     view(base+frame,1-weight);view(base+next,weight);
     ctx.save();ctx.translate(x,y);
-    ctx.imageSmoothingQuality='high';
+    ctx.globalAlpha=alpha;ctx.imageSmoothingQuality='high';
     ctx.drawImage(tile,-size/2,-size/2,size,size);
     const angle=(frame+weight)*Math.PI/24;
-    shine(ctx,-.08*size,.19*size,.45*size,r.kind,.46+.19*Math.sin(angle*2),false);
+    shine(ctx,-.08*size,.19*size,.45*size,r.kind,alpha*(.46+.19*Math.sin(angle*2)),false);
     const flash=Math.max(0,Math.cos(angle-(r.variant+1)*1.1))**28;
-    if(flash>.01)shine(ctx,.16*size,-.18*size,.32*size,r.kind,flash,true);
+    if(flash>.01)shine(ctx,.16*size,-.18*size,.32*size,r.kind,alpha*flash,true);
     ctx.restore();
-    if(hovered===r||f.target===r){
+    if(!capturing&&(hovered===r||f.target===r)){
      ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.lineWidth=3;
      ctx.strokeStyle='#000';ctx.fillStyle=r.kind?'#b9edff':'#ffb38b';
      ctx.strokeText(names[r.kind],x,y-size*.5-5);ctx.fillText(names[r.kind],x,y-size*.5-5);
@@ -140,20 +139,6 @@ export function createOreView(){
    }
    ctx.restore();
    return !!hits.length;
-  },
-  particles(ctx,f,p,w,h,s){
-   ctx.save();ctx.globalCompositeOperation='lighter';
-   for(const a of f.sparks){
-    const t=a.age/.65;
-    for(let i=0;i<26;i++){
-     const x=w/2+(a.x-p.x+Math.sin(i*17)*(1-t)*17)*s;
-     const y=h/2+(a.y-p.y+(42+i%9*3)*(1-t)-t*22)*s;
-     ctx.globalAlpha=(1-t)*.85;ctx.fillStyle=i%3?'#49dcff':'white';
-     ctx.fillRect(x,y,1.3*s,(2+i%6)*s);
-    }
-   }
-   ctx.restore();
-   return !!f.sparks.length;
   }
  };
 }

@@ -15,9 +15,9 @@ globalThis.cancelAnimationFrame=noop;
 const {openOrion,closeOrion}=await import('../orion.js');
 openOrion('erde',noop);
 let t=performance.now();
-for(const [x,y] of [[85,281],[800,465]]){
+for(const [x,y] of [[85,281],[800,553]]){
  canvas.onpointerdown({isPrimary:true,button:0,clientX:x,clientY:y});
- for(let i=0;i<60;i++)frame(t+=50);
+ for(let i=0;i<80;i++)frame(t+=50);
 }
 console.log([...texts].filter(t=>/1500|ENDURIUM|PROMETIUM/.test(t)));
 assert.ok(texts.has('2 / 1500'));

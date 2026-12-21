@@ -1,5 +1,5 @@
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=15';
+import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=16';
 import {respawnDelay} from './traffic.js?v=7';
 
 function exhaust(c,x,y,u,{dx,dy},t){
@@ -23,7 +23,9 @@ function shot(c,a,x,y,X,Y,k,enemy){
  const t=Math.min(1,a.age/.16);
  c.save();
  if(t<1){
-  const dx=X-x,dy=Y-y;
+  const angle=Math.atan2(Y-y,X-x);
+  const offset=a.miss?(enemy?85:55)*k:0;
+  const dx=X-x-Math.sin(angle)*offset,dy=Y-y+Math.cos(angle)*offset;
   c.translate(x+dx*t,y+dy*t);c.rotate(Math.atan2(dy,dx));c.scale(k,k);
   c.shadowBlur=10;c.shadowColor=c.strokeStyle=enemy?'#68ceff':'#ff1717';
   c.lineWidth=4;c.beginPath();c.moveTo(-25,0);c.lineTo(25,0);c.stroke();
@@ -32,7 +34,7 @@ function shot(c,a,x,y,X,Y,k,enemy){
   c.globalAlpha=Math.min(1,(1-a.age)*2);
   c.textAlign='center';c.font='bold '+Math.round((enemy?16:23)*k)+'px Arial';
   c.shadowColor='#000';c.shadowBlur=4;c.fillStyle='#ff3535';
-  c.fillText(a.damage,X,Y-(75+44*a.age)*k);
+  c.fillText(a.miss?'MISS':a.damage,X,Y-(75+44*a.age)*k);
  }
  c.restore();
 }
@@ -83,7 +85,7 @@ export function createStreuner(random=Math.random){
  }
  return {
   get state(){return world},
-  tick(pilot,dt){return step(world,pilot,dt)},
+  tick(pilot,dt){return step(world,pilot,dt,random)},
   attack(pilot){return toggleAttack(world,pilot)},
   target(){
    const visible=hits.filter(hit=>hit.m.hp).sort((a,b)=>a.distance-b.distance);
