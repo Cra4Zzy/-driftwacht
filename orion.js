@@ -4,7 +4,9 @@ import {createStreuner} from './streuner.js?v=16';
 import {readout} from './encounter.js?v=15';
 import {createHUD} from './hud.js?v=10';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
-import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=4';
+import {spawn,aim,advance,width,height,unit,viewHeight,speed} from './flight.js?v=5';
+import {createStars} from './stars.js?v=1';
+import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=1';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
@@ -14,6 +16,7 @@ sector.append(canvas);
 const port=createStation(()=>{if(!sector.hidden)paint()});
 const npc=createStreuner(),ore=createOreView();
 let field;
+const audio=createSectorAudio();
 const hud=createHUD(sector,sky,flyTo,fire);
 function syncCombat(message,topic){
  hud.updateCombat({...readout(npc.state),...cargo(field)},npc.state.attacking,message,topic);
@@ -35,24 +38,10 @@ function resize(){
 }
 new ResizeObserver(resize).observe(sector);
 sky.onload=()=>{if(!sector.hidden)paint()};
-function stars(seed,count,size,depth){
- const tile=document.createElement('canvas');
- tile.width=tile.height=1024;
- const c=tile.getContext('2d');
- function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
- for(let i=0;i<count;i++){
-  const r=(.35+rand()**5)*size;
-  const x=rand()*1012+6,y=rand()*1012+6;
-  c.fillStyle=i%8?'#d8ecff':'#ffe0b6';
-  c.globalAlpha=.35+rand()*.65;
-  if(r>1.3){c.shadowColor='#88c3ff';c.shadowBlur=4}
-  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
-  c.shadowBlur=0;
- }
- return {pattern:ctx.createPattern(tile,'repeat'),depth};
-}
-const layers=[stars(12,169,1.15,.18),stars(81,52,1.44,.55),stars(23,21,1.6,1)];
-function drawBackground(s,x,y){
+const layers=[createStars(ctx,12,169,1.15,.18),createStars(ctx,81,52,1.44,.55),createStars(ctx,23,21,1.6,1)];
+const reduceMotion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+const starTime=()=>reduceMotion?.matches?0:Math.floor(performance.now()/90)*.09;
+function drawBackground(s,x,y,t){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.fillStyle='#020408';ctx.fillRect(0,0,w,h);
  if(sky.naturalWidth){
@@ -64,8 +53,10 @@ function drawBackground(s,x,y){
  ctx.save();
  ctx.translate(w/2,h/2);
  ctx.scale(s,s);
- for(const {pattern,depth} of layers){
-  pattern.setTransform(new DOMMatrix([.5,0,0,.5,-x*depth,-y*depth]));
+ for(const layer of layers){
+  const {depth}=layer,pattern=layer.update(t);
+  const driftX=Math.sin(t*.23+depth)*depth*1.6,driftY=Math.sin(t*.17+depth*2)*depth*1.2;
+  pattern.setTransform(new DOMMatrix([.5,0,0,.5,-x*depth+driftX,-y*depth+driftY]));
   ctx.fillStyle=pattern;
   ctx.fillRect(-w/(2*s),-h/(2*s),w/s,h/s);
  }
@@ -81,21 +72,21 @@ function drawBackground(s,x,y){
 }
 // When only the NPC moves, reuse the static starfield at native density.
 const backdrop=document.createElement('canvas');
-let cached=false,animated=false;
+let cached=false,animated=false,cachedTime=-1;
 function paint(idle=false){
- const s=scale(),x=pilot.x,y=pilot.y;
- if(idle&&cached){
+ const s=scale(),x=pilot.x,y=pilot.y,t=starTime();
+ if(idle&&cached&&cachedTime===t){
   ctx.resetTransform();ctx.drawImage(backdrop,0,0);
   ctx.setTransform(dpr,0,0,dpr,0,0);
  }else{
-  drawBackground(s,x,y);
+  drawBackground(s,x,y,t);
   cached=false;
   if(!pointer&&!pilot.goal){
    if(backdrop.width!==canvas.width||backdrop.height!==canvas.height){
     backdrop.width=canvas.width;backdrop.height=canvas.height;
    }
    backdrop.getContext('2d',{alpha:false}).drawImage(canvas,0,0);
-   cached=true;
+   cached=true;cachedTime=t;
   }
  }
  const visibleStation=port.beacons(ctx,pilot,w,h,s,performance.now());
@@ -133,14 +124,18 @@ function tick(now){
  const dt=Math.max(0,Math.min(.1,(now-last)/1000));
  last=now;
  if(pointer && now-pointer.start>=150)steer();
+ const px=pilot.x,py=pilot.y;
  advance(pilot,dt);
+ audio.movement(dt&&pilot.goal?Math.hypot(pilot.x-px,pilot.y-py)/(dt*speed):0);
+ const previous=snapshot(npc.state);
  const {attacking, pilotShield, pilotHull}=npc.state;
  const message=npc.tick(pilot,dt);
- if(message==='Schiff wiederhergestellt'){field.target=null;field.hold.fill(0)}
+ if(message==='Schiff wiederhergestellt'){field.target=null;field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
+ else for(const [key,level] of combatSounds(previous,npc.state,pilot))audio.play(key,level);
  const pickup=tickField(field,pilot,dt);
- if(pickup)syncCombat(pickup,'LADERAUM');
+ if(pickup){syncCombat(pickup,'LADERAUM');if(pickup.startsWith('+1 '))audio.play('signal',.36)}
  if(attacking||message||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)syncCombat(message);
- paint(idle);
+ paint(idle && pilot.x===px && pilot.y===py);
  frame=requestAnimationFrame(tick);
 }
 function wake(){
@@ -155,7 +150,7 @@ canvas.onpointerdown=e=>{
   if(cargo(field).cargo>=field.limit){syncCombat('Laderaum voll','LADERAUM');return}
   flyTo(rock);field.target=rock;return;
  }
- if(npc.select(e.clientX,e.clientY)){syncCombat();paint();return}
+ if(npc.select(e.clientX,e.clientY)){audio.play('signal',.20);syncCombat();paint();return}
  canvas.setPointerCapture(e.pointerId);
  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
  steer();wake();
@@ -174,6 +169,7 @@ canvas.onpointerup=e=>{if(pointer?.id===e.pointerId)pointer=null};
 function halt(){
  cancelAnimationFrame(frame);frame=0;pointer=null;
  if(pilot)pilot.goal=null;
+ audio.movement(0);
  if(field)field.target=null;
  if(!sector.hidden){paint();wake()}
 }
@@ -203,8 +199,8 @@ export function openOrion(home,exit){
  hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';
- resize();syncCombat();sector.focus();wake();
+ resize();syncCombat();sector.focus();audio.open(home);wake();
 }
 export function closeOrion(){
- sector.hidden=true;halt();npc.close();hud.close();cached=false;backdrop.width=backdrop.height=1;
+ sector.hidden=true;audio.close();halt();npc.close();hud.close();cached=false;backdrop.width=backdrop.height=1;
 }

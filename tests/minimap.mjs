@@ -71,7 +71,7 @@ advance(pilot,1);nav.update(pilot);
 nav.bind(regions,button,1);
 assert.match(button['aria-label'],/POS 96\/64.*Ziel 168\/26/);
 nav.select({clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,detail:1});
-advance(pilot,3);nav.update(pilot);
+advance(pilot,3.3);nav.update(pilot);
 assert.equal(pilot.goal,null);
 assert.match(button['aria-label'],/POS 105\/65 · Flugziel/);
 button.onkeydown({key:'ArrowRight',preventDefault:noop});

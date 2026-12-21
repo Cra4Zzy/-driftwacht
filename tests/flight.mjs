@@ -23,6 +23,34 @@ for(const scale of [.75,1,1.5,2]){
  const p=spawn();
  aim(p,160*scale,0,scale);
  advance(p,.5);
+ assert.ok(p.x<start.x+160);
+ advance(p,.3);
  assert.equal(p.x,start.x+160);
  assert.equal(p.goal,null);
+}
+
+// Braking starts at the same distance at every frame rate, and the final
+// coordinate is reached without overshoot or a residual goal.
+import {remaining,brakeDistance,braking} from '../flight.js';
+assert.equal(brakeDistance,64);
+for(const hz of [30,60,144]){
+ const p=spawn(),goal={x:p.x+640,y:p.y};
+ p.goal=goal;
+ let elapsed=0,previous=Infinity,previousSpeed=speed;
+ while(p.goal){
+  const before=p.x;
+  advance(p,1/hz);
+  elapsed+=1/hz;
+  const left=goal.x-p.x,v=(p.x-before)*hz;
+  assert.ok(left>=0&&left<=previous);
+  assert.ok(v<=previousSpeed+1e-6);
+  previous=left;previousSpeed=v;
+ }
+ assert.equal(p.x,goal.x);
+ assert.ok(Math.abs(elapsed-2.2)<=1/hz+1e-8);
+}
+for(const distance of [.01,1,16,64,100,1000]){
+ const a=remaining(distance,.1),b=remaining(remaining(distance,.04),.06);
+ assert.ok(Math.abs(a-b)<1e-8);
+ assert.ok(a>=0&&a<=distance);
 }

@@ -2,25 +2,32 @@ import {station} from './station.js?v=5';
 
 // Display grid. Origin is the upper left.
 export const grid = {width:210,height:130};
-// Driftwacht tuning, not measured Flash constants.
 export const unit=100, speed=320, viewHeight=650;
 export const width=grid.width*unit, height=grid.height*unit;
 export const clamp=(n,max)=>Math.max(0,Math.min(max,n));
+export const braking=800, brakeDistance=speed*speed/(2*braking);
 export function spawn(){
- // Clearance below the western docking arm, including its lower antenna.
  return {x:station.x-545,y:station.y+204,heading:Math.PI/2,goal:null};
 }
 export function aim(p,dx,dy,scale){
  p.goal={x:clamp(p.x+dx/scale,width),y:clamp(p.y+dy/scale,height)};
 }
+// Integrate cruise and constant deceleration exactly, including the frame
+// that crosses the braking threshold. Arrival is independent of frame rate.
+export function remaining(distance,dt){
+ const cruise=Math.max(0,(distance-brakeDistance)/speed);
+ if(dt<=cruise)return distance-speed*dt;
+ const time=Math.max(0,Math.sqrt(2*Math.min(distance,brakeDistance)/braking)-(dt-cruise));
+ return braking*time*time/2;
+}
 export function advance(p,dt){
  if(!p.goal)return;
  const dx=p.goal.x-p.x,dy=p.goal.y-p.y,d=Math.hypot(dx,dy);
  if(d>0)p.heading=Math.atan2(dy,dx);
- const step=dt*speed;
- if(d<=step){
+ const left=remaining(d,Math.max(0,dt));
+ if(left<.000001){
   p.x=p.goal.x;p.y=p.goal.y;p.goal=null;
  }else{
-  p.x+=dx*step/d;p.y+=dy*step/d;
+  p.x+=dx*(d-left)/d;p.y+=dy*(d-left)/d;
  }
 }
