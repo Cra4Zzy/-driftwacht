@@ -6,12 +6,12 @@ args=sys.argv[sys.argv.index('--')+1:]
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene
 S.render.engine='CYCLES'
-S.cycles.samples=36
+S.cycles.samples=24
 S.cycles.max_bounces=3
 S.cycles.use_denoising=False
 S.render.film_transparent=True
 S.render.resolution_percentage=100
-S.render.resolution_x=S.render.resolution_y=320
+S.render.resolution_x=S.render.resolution_y=832
 S.view_settings.look='AgX - Medium High Contrast'
 S.world=b.data.worlds.new('sky')
 S.world.color=(.16,.18,.23)

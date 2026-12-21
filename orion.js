@@ -1,19 +1,18 @@
-import {drawShip} from "./ship.js?v=1";
+import {drawShip,loadShip,shipPixels} from "./ship.js?v=2";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
 const sky=new Image();
-const atlas=new Image();
-atlas.onload=()=>{if(!sector.hidden)paint()};
-atlas.src="assets/ships/goliath.webp";
+const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
 let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
 const scale=()=>h/viewHeight*zoom;
 function resize(){
  if(sector.hidden)return;
  w=sector.clientWidth;h=sector.clientHeight;
- dpr=Math.min(devicePixelRatio,2);
+ const maxDensity=Math.max(2,Math.min(3,Math.sqrt(6000000/(w*h))));
+ dpr=Math.min(devicePixelRatio,maxDensity);
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  paint();
 }
@@ -67,7 +66,7 @@ function paint(){
   ctx.strokeStyle='#a1def5';ctx.lineWidth=1;
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
- drawShip(ctx,atlas,pilot,w/2,h/2,Math.min(s,w/285*zoom));
+ drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
   ctx.fillText('A-01   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',18,28);

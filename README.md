@@ -21,4 +21,14 @@ Test mit Node 24 über `node tests/flight.mjs`. Der frühere Spielstand liegt im
 
 Das Modell ist anhand der bereitgestellten klassischen Spielbilder neu aufgebaut. Alle Fraktionen fliegen in A-01 vorerst dasselbe Schiff. Die Flugwerte bleiben unverändert.
 
-Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/render.sh` ausführen. Die Kamera blickt aus (0, −6, 9) orthografisch auf das Modell. 64 Ansichten mit fester Beleuchtung werden in einem transparenten WebP mit 8 × 8 Feldern zusammengefasst. Feld 0 zeigt nach oben. ship.js gleicht die perspektivische Verkürzung bei der Richtungswahl aus und zeichnet den Schub am Düsenende. Tests über `node tests/ship.mjs`.
+Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/render.sh` ausführen. Die Kamera blickt aus (0, −6, 9) orthografisch auf das Modell. Die 64 Ansichten mit fester Beleuchtung werden je mit 832 × 832 Pixeln gerendert. Vier transparente WebP-Dateien mit je 4 × 4 Feldern speichern die Ansichten mit 768 × 768 Pixeln. Das kompakte 8 × 8-WebP dient während des Ladens und bei Netzfehlern als Vorschau. Feld 0 zeigt nach oben. ship.js gleicht die perspektivische Verkürzung bei der Richtungswahl aus und zeichnet den Schub am Düsenende. Tests über `node tests/ship.mjs`.
+
+### Größenabgleich
+
+Im bereitgestellten 500 × 430-Spielbild belegt der nach unten gerichtete Rumpf einschließlich Flügeln ungefähr 70 × 80 Pixel. Bei derselben Fenstergröße und 100 % Zoom ist das Bildfeld in Driftwacht 120 × 120 Pixel groß, mit transparentem Rand. Die Grenzen von 240 CSS-Pixeln bei 100 % und 360 bei 150 % sind eine Abstimmung für Driftwacht. Die internen Renderwerte des Clients von 2009 sind nicht verifiziert.
+
+Die HD-Ansicht wird auf ganze Gerätepixel ausgerichtet. Bei 1920 × 1080 und 150 % Zoom werden auf einem Display mit doppelter Pixeldichte 720 × 720 Quellpixel als Zielgröße benötigt. Die HD-Quelle wird auch bei höheren Auflösungen höchstens in ihrer nativen Größe gezeichnet.
+
+Beide Renderings zeigen dieselbe Richtung bei gleicher Ausgabegröße. Links die frühere Fassung, rechts die HD-Fassung. Diese Vergrößerung dient dem Detailvergleich.
+
+![Vergleich der Renderauflösung](art/goliath-vergleich.png)

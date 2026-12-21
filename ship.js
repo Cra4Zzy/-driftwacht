@@ -1,4 +1,4 @@
-const count=64, columns=8, cell=256;
+const count=64;
 const projection=9/Math.hypot(6,9);
 const tau=2*Math.PI;
 
@@ -34,16 +34,50 @@ function exhaust(ctx,dx,dy,time){
  ctx.restore();
 }
 
-export function drawShip(ctx,atlas,pilot,x,y,scale){
- if(!atlas.naturalWidth)return;
+// At 430 px height the reference ship is roughly 70 x 80 px facing down.
+// Limit its footprint on large screens independently of sector navigation.
+export function shipPixels(w,h,zoom,dpr){
+ const base=Math.min(h*182/650,w*182/285,240);
+ return Math.max(1,Math.min(768,Math.round(base*zoom*dpr)));
+}
+
+export function sourceRect(frame,hd){
+ const columns=hd?4:8,cell=hd?768:256;
+ const index=frame%(columns*columns);
+ return [index%columns*cell,Math.floor(index/columns)*cell,cell,cell];
+}
+
+export function loadShip(refresh){
+ const preview=new Image(),pages=[];
+ preview.onload=refresh;
+ preview.src='assets/ships/goliath.webp';
+ // Request the starting view first. Keep the compact atlas for slow connections.
+ for(const group of [2,1,3,0]){
+  const page=new Image();
+  page.decoding='async';
+  page.fetchPriority=group===2?'auto':'low';
+  page.src='assets/ships/goliath-hd-'+group+'.webp';
+  page.decode().then(()=>{pages[group]=page;refresh()},()=>{});
+ }
+ return {preview,pages};
+}
+
+export function drawShip(ctx,atlas,pilot,pixels){
  const {frame,dx,dy}=pose(pilot.heading);
- const size=182*scale;
+ const page=atlas.pages[Math.floor(frame/16)];
+ const image=page||atlas.preview;
+ if(!image.naturalWidth)return;
+ const left=Math.round((ctx.canvas.width-pixels)/2);
+ const top=Math.round((ctx.canvas.height-pixels)/2);
  ctx.save();
- ctx.translate(x,y);
+ // Sample once, directly onto whole backing-store pixels, even at fractional DPR.
+ ctx.resetTransform();
+ ctx.imageSmoothingEnabled=true;
  ctx.imageSmoothingQuality='high';
- ctx.drawImage(atlas,frame%columns*cell,Math.floor(frame/columns)*cell,cell,cell,-size/2,-size/2,size,size);
+ ctx.drawImage(image,...sourceRect(frame,!!page),left,top,pixels,pixels);
  if(pilot.goal){
-  ctx.scale(size/11.6,size/11.6);
+  ctx.translate(left+pixels/2,top+pixels/2);
+  ctx.scale(pixels/11.6,pixels/11.6);
   exhaust(ctx,dx,dy,performance.now());
  }
  ctx.restore();
