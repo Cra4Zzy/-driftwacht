@@ -17,30 +17,60 @@ export function clearPath(from,x,y){
  return (ax+t*dx)**2+(ay+t*dy)**2>=exclusion**2;
 }
 
-// Pick the emptiest of several valid random positions, without assigning territories.
-// A replacement appears away from the pilot and from its previous wreck.
-function place(m,others,pilot,random){
- let best,score=-1;
- for(let i=0;i<16;i++){
+// A-01 tuning: four pairs, four trios, four groups of four, 12 long-range scouts.
+const groupSizes=[2,3,4,2,3,4,2,3,4,2,3,4],scouts=12;
+function around(center,radius,angle){
+ return {x:center.x+radius*Math.cos(angle),y:center.y+radius*Math.sin(angle)};
+}
+function available(p,m,others,pilot){
+ return (!pilot||(distance2(p,pilot)>=1300**2&&distance2(p,m)>=900**2))
+  && !others.some(n=>n.hp&&distance2(p,n)<95**2);
+}
+
+function spawnPoint(m,others,pilot,random){
+ const clearance=m.kind==='center'?exclusion+300:exclusion;
+ // Replacements can rejoin a busy group from outside the pilot's view.
+ if(m.kind==='group'){
+  const angle=random()*tau;
+  for(let i=0;i<60;i++){
+   const p=around(m.home,i<30?100+random()*150:1800,angle+i*2.39996323);
+   if(clearPath(m.home,p.x,p.y)&&available(p,m,others,pilot))return p;
+  }
+ }
+ // Sample directly so that open space and chance encounters both occur.
+ for(let i=0;i<48;i++){
   const p={x:margin+random()*(width-2*margin),y:margin+random()*(height-2*margin)};
-  if(distance2(p,station)<exclusion**2)continue;
-  if(pilot&&(distance2(p,pilot)<1300**2||distance2(p,m)<900**2))continue;
-  let gap=Infinity;
-  for(const other of others)if(other.hp)gap=Math.min(gap,distance2(p,other));
-  if(gap>score){best=p;score=gap}
+  if(distance2(p,station)>=clearance**2&&available(p,m,others,pilot))return p;
  }
- if(!best){
-  // A bounded fallback also works with a constant random source.
-  best=[{x:500,y:500},{x:width-500,y:500},{x:500,y:height-500},{x:width-500,y:height-500}]
-   .find(p=>!pilot||(distance2(p,pilot)>1300**2&&distance2(p,m)>900**2));
+ for(let y=500;y<height;y+=900)for(let x=500;x<width;x+=900){
+  const p={x,y};
+  if(distance2(p,station)>=clearance**2&&available(p,m,others,pilot))return p;
  }
+}
+
+function place(m,others,pilot,random){
+ const best=spawnPoint(m,others,pilot,random);
+ if(m.kind==='local')m.home=best;
  Object.assign(m,best,{hp:800,shield:400,respawn:0,pulse:null,reply:null,counter:0,
-  time:random()*10,provoked:false,following:false,pass:null,disengageAt:0,moving:true,heading:random()*tau});
+  time:random()*10,provoked:false,following:false,pass:null,disengageAt:0,
+  rest:0,moving:true,heading:random()*tau});
  course(m,random);
  m.visualHeading=m.heading;
 }
 
 function course(m,random){
+ if(m.home){
+  const angle=random()*tau;
+  for(let i=0;i<16;i++){
+   const p=around(m.home,m.radius*Math.sqrt(random()),angle+i*2.39996323);
+   if(distance2(m,p)<100**2||!clearPath(m,p.x,p.y))continue;
+   m.goal=p;m.heading=Math.atan2(p.y-m.y,p.x-m.x);return;
+  }
+  // Recover from a chase around the protected circle without crossing it.
+  if(clearPath(m,m.home.x,m.home.y)){
+   m.goal=m.home;return;
+  }
+ }
  const distance=700+random()*1700;
  const angle=m.heading+(random()-.5)*3.6;
  // Try other bearings at the sector edge or near the protected circle.
@@ -59,10 +89,18 @@ function course(m,random){
 
 export function populate(random){
  const mobs=[];
- for(let id=0;id<population;id++){
-  const m={id};
+ function add(kind,home=null){
+  const radius=kind==='group'?260:kind==='local'?300+random()*250:0;
+  const m={id:mobs.length,kind,home,radius};
   place(m,mobs,null,random);
   mobs.push(m);
+ }
+ const singles=population-scouts-groupSizes.reduce((a,b)=>a+b,0);
+ for(let i=0;i<singles;i++)add('local');
+ for(let i=0;i<scouts;i++)add('scout');
+ for(const size of groupSizes){
+  const center=spawnPoint({kind:'center'},mobs,null,random);
+  for(let i=0;i<size;i++)add('group',center);
  }
  return mobs;
 }
@@ -107,13 +145,20 @@ export function roam(m,e,p,dt){
  if(m.following&&!m.provoked)m.heading=Math.atan2(m.y-p.y,m.x-p.x);
  m.following=m.provoked;
  if(m.provoked){
-  m.goal=null;
+  m.goal=null;m.rest=0;
   if(move(m,m.pass.x,m.pass.y,dt))m.pass=null;
   m.heading=Math.atan2(p.y-m.y,p.x-m.x);
  }else{
   m.pass=null;
-  if(!m.goal)course(m,e.random);
-  if(m.goal&&move(m,m.goal.x,m.goal.y,dt))m.goal=null;
+  if(m.rest>0){
+   m.rest-=dt;m.moving=false;
+  }else{
+   if(!m.goal)course(m,e.random);
+   if(m.goal&&move(m,m.goal.x,m.goal.y,dt)){
+    m.goal=null;
+    if(m.home&&distance2(m,m.home)<=m.radius**2)m.rest=1+e.random()*5;
+   }
+  }
  }
  const delta=m.heading-m.visualHeading;
  const arc=Math.atan2(Math.sin(delta),Math.cos(delta));

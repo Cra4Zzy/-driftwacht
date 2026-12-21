@@ -14,7 +14,14 @@ Die [englische NPC-Tabelle](https://board-en.darkorbit.com/threads/npc-standard-
 
 ## Verhalten auf A-01
 
-Die Streuner suchen sich unabhängig voneinander neue Flugziele. Vorbeiflug und Zielwahl beeinflussen ihren Kurs nicht. Es gibt keine feste Grenze für gleichzeitig sichtbare Streuner. Erst ein abgefeuerter Laser löst beim beschossenen Schiff Gegenfeuer und einen Anflug aus. Es fliegt an einem festen Punkt vorbei und plant danach den nächsten Anflug. Vier Sekunden nach dem letzten Schuss, bei über 900 Einheiten Abstand oder beim Eintritt in die Schutzzone endet die Verfolgung. Diese Werte dienen der Abstimmung für Driftwacht. Die Schiffe teilen sich die Bilddateien. Nur die sichtbaren Schiffe benötigen eigene Zeichenpuffer.
+Die Verteilung ist ein Spieltest für Driftwacht. Die Aufnahme zeigt wechselnde Dichte und mehrere stehende Schiffe. Aus ihr lassen sich keine historischen Anteile ableiten.
+
+- 72 Einzelgänger suchen Ziele im Umkreis von 300 bis 550 Einheiten um ihren jeweiligen Spawn.
+- 36 Streuner teilen sich zwölf Gebiete mit je zwei, drei oder vier Schiffen. Jedes wählt eigene Ziele bis zu 260 Einheiten vom Mittelpunkt entfernt.
+- 12 Fernflieger erkunden die Karte auf langen Strecken ohne festen Mittelpunkt.
+- Ortsgebundene Streuner pausieren zwischen den Flügen für ein bis sechs Sekunden. Ein Angriff unterbricht die Pause. Danach suchen sie wieder Ziele im eigenen Gebiet.
+
+Vorbeiflug und Zielwahl beeinflussen ihren Kurs nicht. Es gibt keine feste Grenze für gleichzeitig sichtbare Streuner. Erst ein abgefeuerter Laser löst beim beschossenen Schiff Gegenfeuer und einen Anflug aus. Es fliegt an einem festen Punkt vorbei und plant danach den nächsten Anflug. Vier Sekunden nach dem letzten Schuss, bei über 900 Einheiten Abstand oder beim Eintritt in die Schutzzone endet die Verfolgung. Diese Werte dienen der Abstimmung für Driftwacht. Die Schiffe teilen sich die Bilddateien. Nur die sichtbaren Schiffe benötigen eigene Zeichenpuffer.
 
 Jeder Abschuss löst genau einen Respawn nach sechs Sekunden aus. Die Ersatzposition liegt mindestens 1300 Einheiten vom Piloten entfernt. Ein Wechsel des Ziels beendet den Angriff. Schon abgefeuerte Laserschüsse treffen weiterhin ihr ursprüngliches Ziel.
 

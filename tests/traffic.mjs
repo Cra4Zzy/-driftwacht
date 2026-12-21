@@ -120,3 +120,35 @@ for(const reason of ['safe','range','buffer']){
  assert.equal(m.pass,null);
  assert.equal(world.attacking,reason==='buffer');
 }
+
+// Ten minutes with the pilot parked at the station.
+const field=encounter(random),parked=spawn();
+const groups=new Map(),origins=field.mobs.map(m=>({...m})),far=new Set(),paused=new Set();
+for(const m of field.mobs){
+ if(m.kind==='group')groups.set(m.home,(groups.get(m.home)||0)+1);
+}
+assert.deepEqual([...groups.values()].sort(),[2,2,2,2,3,3,3,3,4,4,4,4]);
+assert.equal(field.mobs.filter(m=>m.kind==='local').length,72);
+for(let i=0;i<6000;i++){
+ step(field,parked,.1);
+ for(const m of field.mobs){
+  assert.ok(distance(m,station)>=minDistance);
+  if(m.home){
+   assert.ok(distance(m,m.home)<=m.radius+1e-6);
+   if(!m.moving)paused.add(m.id);
+  }else if(distance(m,origins[m.id])>3000)far.add(m.id);
+ }
+}
+assert.equal(far.size,12);
+assert.equal(paused.size,108);
+console.log('10 min: 108 local/group ships paused and stayed in range, 12 scouts crossed 3000 units');
+
+// A replacement returns to its group without appearing on top of a pilot.
+const member=field.mobs.find(m=>m.kind==='group'),home=member.home;
+member.hp=0;member.respawn=.05;
+step(field,{...home},.05);
+assert.equal(member.hp,800);
+assert.equal(member.home,home);
+assert.ok(distance(member,home)>=1300);
+for(let i=0;i<250;i++)step(field,parked,.1);
+assert.ok(distance(member,home)<=member.radius);
