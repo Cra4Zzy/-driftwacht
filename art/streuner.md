@@ -4,7 +4,7 @@
 
 ![Streuner aus drei Richtungen](streuner.png?v=4)
 
-Der Streuner ist nach der Fraktionswahl automatisch bei 105/65 unterwegs. Ein Klick auf das Schiff oder T wählt das Ziel. Der rote Ring, die grüne Hülle und der blaue Schild erscheinen zusammen. Laserangriff und Strg schalten das Feuer ein und aus. Esc löst zuerst die Auswahl. Ohne Ziel geht es mit Esc zurück zur Fraktionswahl.
+Der Streuner patrouilliert östlich der Startstation. Zum Angriff zuerst nach rechts aus der Schutzzone fliegen. Ein Klick auf das Schiff oder T wählt das Ziel. Der rote Ring, die grüne Hülle und der blaue Schild erscheinen zusammen. Laserangriff und Strg schalten das Feuer ein und aus. Esc löst zuerst die Auswahl. Ohne Ziel geht es mit Esc zurück zur Fraktionswahl.
 
 ## Belege und Grenzen
 

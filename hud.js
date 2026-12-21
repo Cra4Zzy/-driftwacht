@@ -1,5 +1,5 @@
-import {createMinimap} from './minimap.js?v=1';
-import {drawDeck,layout,initialState} from './deck.js?v=4';
+import {createMinimap} from './minimap.js?v=2';
+import {drawDeck,layout,initialState} from './deck.js?v=5';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -79,7 +79,10 @@ export function createHUD(sector,sky,flyTo,fire){
  document.fonts?.load('600 14px "Chakra Petch"').then(refresh,refresh);
  sky.addEventListener('load',refresh);
  return {
-  track:navigation.update,
+  track(pilot,safe){
+   navigation.update(pilot);
+   if(state&&state.safe!==safe){state.safe=safe;refresh()}
+  },
   updateCombat(values,active,message){
    if(!state)return;
    const laser=controls.get('weapon0');

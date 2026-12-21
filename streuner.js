@@ -1,6 +1,5 @@
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {width,height} from './flight.js?v=1';
-import {encounter,step,toggleAttack} from './encounter.js?v=4';
+import {encounter,step,toggleAttack,route} from './encounter.js?v=5';
 
 function exhaust(c,x,y,u,{dx,dy},t){
  const length=Math.hypot(dx,dy);
@@ -65,8 +64,8 @@ export function createStreuner(){
    load();hit=null;
    const size=npcPixels(w,h,zoom,dpr),k=size/(80*dpr);
    const x=w/2+(e.x-pilot.x)*scale,y=h/2+(e.y-pilot.y)*scale;
-   if(Math.abs(pilot.x-width/2)>228+(w+2*size/dpr)/(2*scale)||
-      Math.abs(pilot.y-height/2)>154+(h+2*size/dpr)/(2*scale)){
+   if(Math.abs(pilot.x-route.x)>route.rx+(w+2*size/dpr)/(2*scale)||
+      Math.abs(pilot.y-route.y)>route.ry+(h+2*size/dpr)/(2*scale)){
     e.selected=e.attacking=false;
     return e.respawn>0||!!(e.pulse&&!e.pulse.landed);
    }

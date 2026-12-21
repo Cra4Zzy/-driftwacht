@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {placement,protectedAt,station,createStation} from '../station.js';
+import {spawn} from '../flight.js';
+import {patrol,step,encounter,toggleAttack} from '../encounter.js';
+import {project} from '../minimap.js';
+const p=spawn();
+assert.equal(protectedAt(p),true);
+assert.equal(protectedAt(station),true);
+for(const s of [.75,1,1.5,2.1]){
+ const a=placement(p,1280,720,s),b=placement({...p,x:p.x+24},1280,720,s);
+ assert.ok(Math.abs(a.x-b.x-24*s)<1e-8);
+ assert.equal(a.visible,true);
+ assert.equal(placement({x:0,y:0},1280,720,s).visible,false);
+}
+assert.ok(project(station,250,130).x<project(p,250,130).x);
+for(let i=0;i<2800;i++)assert.equal(protectedAt(patrol(i/100)),false);
+const e=encounter();e.selected=true;
+assert.match(toggleAttack(e,p),/Schutzzone/);
+const outside={...p,x:p.x+100};
+assert.equal(toggleAttack(e,outside),'Laser aktiv');
+step(e,outside,.05);
+assert.ok(e.pulse);
+step(e,p,.05);
+assert.equal(e.attacking,false);
+assert.equal(e.pulse,null);
+assert.equal(e.shield,400);
+assert.equal(e.pilotShield,1000);
+const sources=[],drawn=[];
+globalThis.Image=class {constructor(){sources.push(this)}};
+const port=createStation(()=>{});
+const ctx={save(){},restore(){},drawImage(img){drawn.push(img)}};
+port.paint(ctx,p,1280,720,1);
+assert.equal(sources.length,2);
+sources[1].naturalWidth=2304;
+sources[1].onload();sources[0].onload();
+port.paint(ctx,p,1280,720,1);
+assert.deepEqual(drawn,[sources[1]]);

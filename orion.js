@@ -1,6 +1,7 @@
-import {createStreuner} from './streuner.js?v=5';
-import {readout} from './encounter.js?v=4';
-import {createHUD} from './hud.js?v=4';
+import {createStation,protectedAt} from './station.js?v=1';
+import {createStreuner} from './streuner.js?v=6';
+import {readout} from './encounter.js?v=5';
+import {createHUD} from './hud.js?v=5';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
@@ -9,6 +10,7 @@ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha
 const sky=new Image();
 const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
+const port=createStation(()=>{if(!sector.hidden)paint()});
 const npc=createStreuner();
 const hud=createHUD(sector,sky,flyTo,fire);
 function syncCombat(message){
@@ -73,6 +75,7 @@ function drawBackground(s,x,y){
  ctx.lineWidth=1/s;ctx.strokeStyle='#df785c';ctx.setLineDash([8,6]);
  ctx.strokeRect(0,0,width,height);
  ctx.restore();
+ port.paint(ctx,pilot,w,h,s);
 }
 // When only the NPC moves, reuse the static starfield at native density.
 const backdrop=document.createElement('canvas');
@@ -93,7 +96,8 @@ function paint(idle=false){
    cached=true;
   }
  }
- const visibleCourse=npc.draw(ctx,{pilot,w,h,dpr,zoom,scale:s});
+ const visibleStation=port.beacons(ctx,pilot,w,h,s,performance.now());
+ const visibleCourse=npc.draw(ctx,{pilot,w,h,dpr,zoom,scale:s})||visibleStation;
  if(visibleCourse)wake();
  if(pilot.goal){
   const a=w/2+(pilot.goal.x-x)*s,b=h/2+(pilot.goal.y-y)*s;
@@ -101,7 +105,7 @@ function paint(idle=false){
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
  drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
- if(!idle)hud.track(pilot);
+ if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
   ctx.fillText('A-01   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',12,hud.diagnosticsY);

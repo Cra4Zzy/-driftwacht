@@ -1,10 +1,12 @@
 import {width,height} from './flight.js?v=1';
 
+import {protectedAt} from './station.js?v=1';
+export const route={x:width/2+290,y:height/2,rx:165,ry:154};
 const range=470, cooldown=.65;
 export function patrol(seconds){
  const t=seconds*2*Math.PI/28+Math.PI*.73;
- return {x:width/2+228*Math.cos(t),y:height/2-154*Math.sin(t),
-         heading:Math.atan2(-154*Math.cos(t),-228*Math.sin(t))};
+ return {x:route.x+route.rx*Math.cos(t),y:route.y-route.ry*Math.sin(t),
+         heading:Math.atan2(-route.ry*Math.cos(t),-route.rx*Math.sin(t))};
 }
 
 export function encounter(){
@@ -22,6 +24,7 @@ export function readout(e){
 export function toggleAttack(e,p){
  if(!e.selected||!e.hp)return 'Zuerst ein Ziel wählen';
  if(e.attacking){e.attacking=false;return 'Angriff beendet'}
+ if(protectedAt(p))return 'Zum Angriff die Schutzzone verlassen';
  if(!e.ammo)return 'Laser leer';
  if(Math.hypot(e.x-p.x,e.y-p.y)>range)return 'Ziel außer Reichweite';
  e.attacking=true;e.counter=Math.max(e.counter,.4);
@@ -40,6 +43,9 @@ export function step(e,p,dt,random=Math.random){
  return message;
 }
 function advanceEncounter(e,p,dt,random){
+ if(protectedAt(p)&&(e.attacking||e.pulse||e.reply)){
+  e.attacking=false;e.pulse=e.reply=null;
+ }
  e.cooldown=Math.max(0,e.cooldown-dt);
  e.counter=Math.max(0,e.counter-dt);
  for(const key of ['pulse','reply']){

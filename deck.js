@@ -271,6 +271,14 @@ export function drawDeck(c,sheet,sky,L,state){
  }
  if(compact||!state.chat)tab('chat','Chat',0,compact?mobileY:h-34,compact?mwTab:111,34,state.chat,ink,14);
  if(compact||!state.map)tab('map','Karte',narrow?mwTab:w-(compact?mwTab:114),compact?mobileY:h-34,compact?mwTab:114,34,state.map,ink,14);
+ if(state.safe&&!state.message&&!state.help){
+  const bw=Math.min(314,compact?w-mw-4:w*.31),bh=compact?27:33;
+  const left=Math.round(Math.min(w/2-bw/2,mx-bw-2));
+  if(bw>90){
+   slice(408,110,596,79,left,top,bw,bh);
+   titleText(bw<214?'SCHUTZZONE':'STATION A-01   /   SCHUTZZONE',left+bw/2,top+bh*.5,compact?11:13,'center',bw-13,'#ffbf74',.045);
+  }
+ }
  if(state.message){
   const scale=Math.min(s,w/610),nw=596*scale,ny=top+((w-nw)/2<mw?mh*rows:0);
   slice(408,110,596,79,(w-nw)/2,ny,nw,79*scale);

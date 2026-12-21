@@ -1,3 +1,4 @@
+import {station} from './station.js?v=1';
 import {width,height,unit,clamp} from './flight.js?v=1';
 
 // The map spans the whole sector. Neither flight zoom nor pixel density enters
@@ -51,6 +52,10 @@ export function createMinimap(root,flyTo){
   const {x,y}=center;
   c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.moveTo(x,0);c.lineTo(x,h);
   c.lineWidth=1;c.strokeStyle='#aff0ff9c';c.stroke();
+  const base=project(station,w,h);
+  c.beginPath();c.arc(base.x,base.y,7,0,Math.PI*2);
+  c.strokeStyle='#171209';c.lineWidth=4;c.stroke();
+  c.strokeStyle='#ffbe54';c.lineWidth=1.5;c.stroke();
   if(pilot.goal){
    const goal=project(pilot.goal,w,h);
    c.beginPath();c.moveTo(x,y);c.lineTo(goal.x,goal.y);
@@ -92,7 +97,11 @@ export function createMinimap(root,flyTo){
   if(keyboard&&!cursor){cursor={x:pilot.x,y:pilot.y};draw();return}
   const target=keyboard?cursor:destination(button.getBoundingClientRect(),e.clientX,e.clientY);
   cursor=null;
-  flyTo(target);
+  const base=project(station,area.width,area.height);
+  const dest=project(target,area.width,area.height);
+  if(!keyboard&&Math.hypot(base.x-dest.x,base.y-dest.y)<8){
+   flyTo({x:station.x,y:station.y});
+  }else flyTo(target);
   draw();
  }
  return {bind,select,update(p){pilot=p;draw()},close(){area=pilot=cursor=null;layer.hidden=true}};

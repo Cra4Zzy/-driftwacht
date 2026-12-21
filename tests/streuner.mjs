@@ -43,6 +43,8 @@ assert.equal(draws[1][3],80);
 assert.match(names[0],/Streuner/);
 assert.equal(npc.select(0,0),false);
 assert.equal(npc.select(450+npc.state.x-pilot.x,325+npc.state.y-pilot.y),true);
+assert.match(npc.attack(pilot),/Schutzzone/);
+pilot.x+=100;
 assert.equal(npc.attack(pilot),'Laser aktiv');
 npc.tick(pilot,.033);
 assert.equal(npc.state.shield,400);
@@ -55,6 +57,7 @@ assert.equal(npc.draw(ctx,view),false);
 assert.equal(draws.length,2);
 npc.close();
 const e=encounter(),p=spawn();
+p.x+=100;
 assert.equal(toggleAttack(e,p),'Zuerst ein Ziel wählen');
 for(let i=0;i<100;i++)step(e,p,.05);
 assert.equal(e.pilotShield,1000);
@@ -100,6 +103,7 @@ for(const angle of [1e-7,-1e-7]){
 }
 assert.equal(npcPixels(1916,944,1.5,1),138);
 const ship=encounter(),target=spawn();
+target.x+=100;
 ship.selected=true;
 toggleAttack(ship,target);
 let old=ship.visualHeading;
