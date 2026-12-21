@@ -19,24 +19,22 @@ for(const [angle,r] of [[-2.885,11.46],[-.61,11.37]]){
  }
 }
 export function createStation(refresh){
- let texture,requested=false;
- function load(){
-  requested=true;
-  for(const size of [768,2304]){
-   const img=new Image();
-   img.decoding='async';
-   if(size>768)img.fetchPriority='low';
-   img.onload=()=>{
-    if(!texture||texture.naturalWidth<size){texture=img;refresh()}
-   };
-   img.src='assets/orion/station-'+size+'.webp?v=1';
-  }
+ let texture,preview=false,hd=false;
+ function load(size){
+  const img=new Image();
+  img.decoding='async';
+  img.fetchPriority=size===1536?'high':'auto';
+  img.onload=()=>{
+   if(!texture||texture.naturalWidth<size){texture=img;refresh()}
+  };
+  img.src='assets/orion/station-'+size+'.webp?v=2';
  }
  return {
-  paint(ctx,p,w,h,s){
+  paint(ctx,p,w,h,s,dpr=1){
    const {x,y,size,visible}=placement(p,w,h,s);
    if(!visible)return;
-   if(!requested)load();
+   if(!preview){preview=true;load(1536)}
+   if(!hd&&size*dpr>1536){hd=true;load(4096)}
    if(!texture)return;
    ctx.save();ctx.imageSmoothingQuality='high';
    ctx.drawImage(texture,x,y,size,size);

@@ -1,5 +1,5 @@
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,route} from './encounter.js?v=7';
+import {encounter,step,toggleAttack,route} from './encounter.js?v=8';
 
 function exhaust(c,x,y,u,{dx,dy},t){
  const length=Math.hypot(dx,dy);
@@ -61,11 +61,14 @@ export function createStreuner(){
   },
   clear(){e.selected=e.attacking=false},
   draw(c,{pilot,w,h,dpr,zoom,scale}){
-   load();hit=null;
+   hit=null;
    const size=npcPixels(w,h,zoom,dpr),k=size/(80*dpr);
    const x=w/2+(e.x-pilot.x)*scale,y=h/2+(e.y-pilot.y)*scale;
-   if(Math.abs(pilot.x-route.x)>route.rx+(w+2*size/dpr)/(2*scale)||
-      Math.abs(pilot.y-route.y)>route.ry+(h+2*size/dpr)/(2*scale)){
+   // Start decoding on approach, leaving bandwidth for the station on launch.
+   const gapX=Math.abs(pilot.x-route.x)-route.rx-(w/2+size/dpr)/scale;
+   const gapY=Math.abs(pilot.y-route.y)-route.ry-(h/2+size/dpr)/scale;
+   if(gapX<800&&gapY<800)load();
+   if(gapX>0||gapY>0){
     e.selected=e.attacking=false;
     return e.respawn>0||!!(e.pulse&&!e.pulse.landed);
    }

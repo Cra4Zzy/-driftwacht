@@ -1,4 +1,4 @@
-import {station} from './station.js?v=3';
+import {station} from './station.js?v=4';
 
 // Display grid. Origin is the upper left.
 export const grid = {width:210,height:130};

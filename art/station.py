@@ -5,17 +5,20 @@ from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene
 S.render.engine='CYCLES'
-S.cycles.samples=int(os.getenv('SAMPLES','24'))
-S.cycles.max_bounces=2
+S.cycles.samples=int(os.getenv('SAMPLES','32'))
+S.cycles.max_bounces=1
+S.cycles.sample_clamp_indirect=1.5
+S.cycles.adaptive_threshold=.035
+S.cycles.adaptive_min_samples=6
 S.cycles.use_denoising=False
 S.render.film_transparent=True
 S.render.resolution_percentage=100
-S.render.resolution_x=S.render.resolution_y=int(os.getenv('SIZE','2560'))
+S.render.resolution_x=S.render.resolution_y=int(os.getenv('SIZE','5632'))
 S.world=b.data.worlds.new('Orbital fill')
-S.world.color=(.115,.141,.184)
+S.world.color=(.145,.177,.245)
 S.view_settings.view_transform='AgX'
 S.view_settings.look='AgX - Medium High Contrast'
-S.view_settings.exposure=-.44
+S.view_settings.exposure=-.58
 random.seed(1909)
 def link(obj):
  S.collection.objects.link(obj)
@@ -28,7 +31,10 @@ def metal(name,color,met=.67,rough=.32,emit=0):
  p['Metallic'].default_value=met;p['Roughness'].default_value=rough
  if emit:
   m.cycles.emission_sampling='NONE'
-  p['Emission Color'].default_value=(*color,1);p['Emission Strength'].default_value=emit
+  p['Emission Color'].default_value=(*color,1);# Suppress isolated bright indirect samples in the shadowed hangars.
+  ray=n.new('ShaderNodeLightPath');gain=n.new('ShaderNodeMath');gain.operation='MULTIPLY_ADD'
+  gain.inputs[1].default_value=emit*.94;gain.inputs[2].default_value=emit*.06
+  L(ray.outputs['Is Camera Ray'],gain.inputs[0]);L(gain.outputs[0],p['Emission Strength'])
  else:
   co=n.new('ShaderNodeTexCoord');tex=n.new('ShaderNodeTexNoise')
   L(co.outputs['Object'],tex.inputs['Vector']);tex.inputs['Scale'].default_value=13
@@ -36,7 +42,7 @@ def metal(name,color,met=.67,rough=.32,emit=0):
   mix=n.new('ShaderNodeMixRGB')
   for i,k in [(1,.51),(2,1.39)]:mix.inputs[i].default_value=(*[x*k for x in color],1)
   L(tex.outputs['Fac'],mix.inputs[0]);L(mix.outputs[0],p['Base Color'])
-  bump=n.new('ShaderNodeBump');bump.inputs['Distance'].default_value=.008;bump.inputs['Strength'].default_value=.14
+  bump=n.new('ShaderNodeBump');bump.inputs['Distance'].default_value=.008;bump.inputs['Strength'].default_value=.082
   L(tex.outputs['Fac'],bump.inputs['Height']);L(bump.outputs[0],p['Normal'])
  return m
 ivory=metal('Porcelain thermal tiles',(.74,.719,.65),.37)
@@ -51,6 +57,7 @@ gold=metal('Copper',(.55,.28,.082))
 ice=metal('Arc lamps',(.27,.75,1),0,.4,6)
 lamp=metal('Habitat windows',(1,.64,.27),0,.5,4)
 red=metal('Obstruction beacon',(1,.032,.006),0,.3,12)
+paint=metal('Dock enamel',(.81,.914,1),.1,.4,1.24)
 parts={}
 def mesh(rows,m):
  v,f=parts.setdefault(m,([],[]));k=len(v);n=len(rows[0])
@@ -210,17 +217,203 @@ for i,(t,R) in enumerate([(-2.885,11.46),(-.61,11.37),(.84,8.65),(2.14,8.68)]):
  box(t,R-.07,0,z,.159,.198,.155,red)
  for side in (-1,1):
   tube(pt(t,1.7,0,.19),pt(t,4.41,side*.41,z-.27),.134,steel)
+# Recessed docking galleries along both edges. Each bay has a separate
+# pressure door, lintel and guide lamps. Carry the plumbing past the piers.
+ if i<2:
+  for s in (-1,1):
+   for j in range(10):
+    x=4.37+j*.575
+    y=.624-.038*(x-4)
+    h=.26-.009*(x-4)
+    box(t,x,s*(y+.017),z,.557,.115,h*2,steel)
+    box(t,x,s*(y+.079),z,.498,.054,h*1.7,black)
+    box(t,x,s*(y+.126),z+h*.83,.557,.124,.044,rim)
+    box(t,x,s*(y+.124),z-h*.85,.552,.11,.056,grey)
+    box(t,x-.247,s*(y+.12),z,.041,.087,h*1.77,grey)
+    if j%3!=1:
+     for k in (-1,1):
+      box(t,x+k*.101,s*(y+.11),z-.036,.18,.034,.169,dark)
+      box(t,x+k*.101,s*(y+.131),z-.043,.134,.023,.101,steel)
+      box(t,x+k*.176,s*(y+.164),z+.025,.018,.036,.14,lamp)
+     box(t,x,s*(y+.139),z+.139,.289,.034,.027,ice)
+    else:
+     for k in range(-4,5):
+      box(t,x+k*.045,s*(y+.114),z-.012,.019,.073,.24,steel)
+     box(t,x,s*(y+.147),z+.133,.393,.05,.04,rust)
+    for k in (-1,1):
+     box(t,x+k*.122,s*(y+.039),z+h+.015,.188,.161,.048,white if j%3 else grey)
+    box(t,x,s*(y+.08),z-h-.042,.211,.144,.075,dark)
+   for k in [0,1]:
+    tube(pt(t,3.98,s*(.684+.06*k),z-.32),pt(t,9.91,s*(.462+.06*k),z-.262),.028,gold if k else steel)
+   for j in range(4):
+    x=6.17+j*.98
+    y=2.53+.5*(x-5.75)/(R-6.25)
+    tube(pt(t,x,s*y,z-.1),pt(t,x+.79,s*(y+.075),z-.1),.061,dark)
+    tube(pt(t,x,s*y,z-.036),pt(t,x+.79,s*(y+.075),z-.036),.014,gold)
+    box(t,x+.02,s*y,z-.101,.131,.162,.148,white)
+    box(t,x+.02,s*y,z-.018,.073,.103,.03,ice if j%2 else lamp)
+   for j,x in enumerate((4.38,6.54,8.22)):
+    # Guide rails with sliding clamps and red end stops.
+    for k in (-1,1):
+     tube(pt(t,x+k*.126,s*.54,z-.197),pt(t,x+k*.126,s*1.39,z-.197),.029,rim)
+     box(t,x+k*.18,s*1.392,z-.069,.074,.265,.089,rust)
+    box(t,x,s*1.392,z-.268,.406,.20,.064,dark)
+    box(t,x,s*1.505,z-.19,.304,.032,.069,black)
+    for k in (-1,0,1):
+     box(t,x+k*.09,s*1.533,z-.19,.06,.025,.04,lamp)
+   tube(pt(t,9.78,s*.30,z-.12),pt(t,R-.16,s*.135,z-.022),.041,rim)
+   for k in range(6):
+    x=9.95+k*.21
+    box(t,x,s*(.33-.026*k),z,.107,.079,.253-.019*k,white if k%3 else rust)
+  for j in range(4,16):
+   x=2.44+(R-2.44)*j/16
+   level=z+.38-.063*j/16
+   box(t,x,0,level,.31,.26-.075*j/16,.039,black)
+   for k in range(-2,3):
+    box(t,x+k*.054,0,level+.026,.026,.172-.053*j/16,.038,steel)
+   for s in (-1,1):
+    box(t,x,s*(.405-.25*j/16),level-.039,.467,.055,.032,rust if j%4==0 else grey)
+    if j%2==0:
+     box(t,x-.179,s*(.404-.25*j/16),level-.015,.067,.042,.024,lamp)
+  # Long, readable station markings on the camera-facing side.
+  s=1 if i==0 else -1
+  x=7.21
+  box(t,x,s*.692,z,1.58,.116,.53,dark)
+  box(t,x,s*.756,z,1.48,.027,.421,black)
+  for k in (-1,1):
+   box(t,x,s*.756,z+.242*k,1.604,.075,.04,rim)
+   box(t,x+k*.749,s*.773,z,.086,.041,.422,rust)
+   box(t,x+k*.637,s*.786,z,.028,.034,.288,lamp)
+  label=b.data.curves.new('Port marking','FONT')
+  label.body='A-01';label.align_x='CENTER';label.align_y='CENTER'
+  label.size=.448;label.space_character=1.09;label.extrude=.004
+  label.materials.append(paint)
+  sign=link(b.data.objects.new('A-01',label))
+  sign.location=pt(t,x,s*.775,z)
+  sign.rotation_euler=(pi/2,0,t+(pi if s==1 else 0))
+# Repeated airlocks, heat exchangers and maintenance access on the three rings.
+for tier in range(3):
+ z=3.12+1.33*tier
+ R=5.13-.046*tier
+ for i in range(20):
+  t=(i+.5)*tau/20+.085
+  fan(t,R-.023,R+.029,z-.189,.191,.147,black)
+  for j in range(-5,6):
+   ang=t+j*.0246
+   window(ang,R+.033,z-.102,.084,.057,ice if (i+tier)%5==0 else lamp if random.random()>.33 else dark)
+  fan(t,R-.08,R+.043,z-.174,.018,.146,grey)
+  # Outboard locking mechanisms at radial seams.
+  a=t+.151
+  box(a,R,0,z-.04,.227,.162,.368,steel)
+  box(a,R+.093,0,z-.037,.086,.113,.276,grey)
+  box(a,R+.143,0,z-.04,.024,.102,.136,black)
+  box(a,R+.158,0,z-.02,.02,.061,.045,lamp if i%5 else ice)
+  for k in (-1,1):
+   box(a,R-.053,k*.111,z+.109,.241,.043,.041,rim)
+  for side in (-1,1):
+   a=t+side*.119
+   for j in range(3):
+    box(a,4.708+j*.077,0,z+.171-j*.006,.041,.109,.033,steel)
+   disk(z+.174,.036,.041,grey,10,a,4.527)
+   box(a,3.723,0,z+.243,.271,.075,.052,grey)
+   tube(pt(a,3.626,0,z+.274),pt(a,4.378,0,z+.219),.021,steel)
+  if i%5!=1:
+   a=t+.019*(1 if i%2 else -1)
+   if i%2:
+    fan(a,3.812,4.271,z+.208,.032,.058,dark,-.031)
+    for k in range(7):
+     fan(a,3.834+k*.062,3.861+k*.062,z+.24-.004*k,.026,.051,grey if k%2 else steel)
+    box(a,4.349,0,z+.192,.058,.318,.026,rust)
+   else:
+    disk(z+.207,.196,.059,steel,28,a,4.044)
+    disk(z+.239,.15,.024,black,28,a,4.044)
+    disk(z+.252,.116,.022,grey,16,a,4.044)
+    box(a,4.044,0,z+.267,.142,.046,.023,dark)
+   fan(t,4.628,4.676,z+.158,.021,.081,grey)
+  # A ladder of light underneath each of the shadowed inner galleries.
+  for side in (-1,1):
+   box(t,3.296,side*.332,z+.463,.074,.041,.422,rim)
+   box(t,3.29,side*.169,z+.344,.033,.224,.031,steel)
+   box(t,3.305,side*.169,z+.28,.02,.148,.019,gold)
+   for k in range(3):
+    box(t,3.15,side*(.587+k*.083),z+.414,.093,.041,.486,grey)
+  if i%5==1:
+   for j in range(3):
+    box(t,3.976+j*.143,0,z+.243-j*.011,.076,.141,.032,ivory)
+# Shielded power trunk, umbilicals and collars down the spindle.
+for i in range(8):
+ t=tau*i/8
+ for side in (-1,1):
+  tube(pt(t,.814,.182*side,-3.36),pt(t,.814,.182*side,1.365),.034,gold if side==1 else grey)
+ for j in range(6):
+  z=1.12-.747*j
+  box(t,.862,0,z,.132,.529,.105,dark)
+  box(t,.934,0,z,.031,.424,.057,grey)
+  box(t,.962,0,z,.026,.165,.029,ice if i%2 else lamp)
+ for j in range(4):
+  z=-6.22+j*.616
+  r=.732+j*.11
+  for k in range(4):
+   box(t,r+.09,-.126+k*.081,z+.46,.056,.046,.133,steel)
+  for side in (-1,1):
+   box(t,r+.089,side*.186,z+.228,.06,.023,.306,rust if j==2 else steel)
+for i in range(4):
+ t=i*pi/2+.24
+ for j in range(9):
+  z=.864-j*.24
+  x=1.935-.034*j
+  box(t,x,0,z,.094,.36,.19,grey)
+  box(t,x+.049,0,z,.024,.292,.118,black)
+  box(t,x+.064,0,z+.019,.015,.218,.029,lamp if j%4==0 else steel)
+ for s in (-1,1):
+  for j in range(5):
+   z=.93-j*.718
+   box(t,1.79-.026*j,s*.264,z,.24,.13,.106,grey)
+  tube(pt(t,1.79,s*.277,1.23),pt(t,1.63,s*.277,-2.564),.031,gold)
+ for j in range(4):
+  box(t,1.745,0,-1.45-j*.194,.086,.382,.103,rust if j%2 else grey)
+# Small navigation dishes between the command-deck buttresses.
+for i in range(4):
+ t=i*pi/2+.319
+ x=1.89
+ disk(7.451,.154,.302,dark,24,t,x)
+ disk(7.596,.229,.08,rim,28,t,x)
+ lathe([(7.615,.09),(7.758,.28),(7.812,.314),(7.825,.298),(7.699,.063)],white,32,t,x)
+ for j in range(3):
+  a=j*tau/3
+  tube(pt(t,x+.276*cos(a),.276*sin(a),7.8),pt(t,x,0,8.016),.012,steel)
+ disk(8.019,.044,.086,gold,12,t,x)
+# Nose cap and lock collars on the lower service pylons.
+for i in range(4):
+ t=i*pi/2+.24
+ for j in range(5):
+  z=-2.83-j*.415
+  x=1.547 if j==0 else 1.601-(j-.5)*.136
+  box(t,x,0,z,.215,.408,.207,dark)
+  box(t,x+.112,0,z+.04,.063,.366,.123,steel if j!=1 else rust)
+  box(t,x+.144,0,z+.056,.027,.257,.027,ivory if j else lamp)
+for i in range(16):
+ t=tau*i/16
+ box(t,.693,0,8.162,.166,.024,.094,steel)
+ box(t,.429,0,8.29,.109,.13,.087,grey)
+ if i%2==0:
+  disk(8.42,.043,.125,grey,12,t,.57)
+  disk(8.486+.22*((i//2)%3),.021,.038,lamp,10,t,.57)
+for i in range(12):
+ t=tau*i/12
+ box(t,2.314,0,-9.25,.07,.29,.12,dark)
+ box(t,2.358,0,-9.226,.04,.172,.051,lamp if i%2 else grey)
 # Keep materials separate for editing.
 for m,(v,f) in parts.items():
  data=b.data.meshes.new(m.name);data.from_pydata(v,[],f);data.update()
  o=link(b.data.objects.new(m.name,data));data.materials.append(m)
  if m not in (lamp,red,ice,black):
-  mod=o.modifiers.new('Machined edges','BEVEL');mod.width=.017;mod.segments=2;mod.limit_method='ANGLE';mod.angle_limit=.62
+  mod=o.modifiers.new('Machined edges','BEVEL');mod.width=.012;mod.segments=2;mod.limit_method='ANGLE';mod.angle_limit=.62
   mod.harden_normals=True
 cam=link(b.data.objects.new('Orbital camera',b.data.cameras.new('Ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=24
 cam.location=(0,-26,15);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,size,col in [((-8,-7,14),3970,5,(1,.933,.841)),((8,5,8),2800,4,(.63,.819,1)),((4,-9,-3),825,5,(.7,.795,1)),((-6,1,-9),570,4,(1,.865,.718))]:
+for pos,power,size,col in [((-8,-7,14),3740,4,(1,.933,.841)),((8,5,8),2800,4,(.63,.819,1)),((4,-9,-3),946,4,(.7,.795,1)),((-6,1,-9),570,4,(1,.865,.718))]:
  o=link(b.data.objects.new('Softbox',b.data.lights.new('Sunlight','AREA')))
  o.location=pos;o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
  o.data.energy=power;o.data.size=size;o.data.color=col

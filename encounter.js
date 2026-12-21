@@ -1,9 +1,9 @@
-import {spawn,unit} from './flight.js?v=2';
-import {protectedAt,station} from './station.js?v=3';
+import {spawn,unit} from './flight.js?v=3';
+import {protectedAt,station} from './station.js?v=4';
 
-// Start at the western tangent of the patrol, two map units beyond the safe radius.
-const rx=165;
-export const route=Object.freeze({x:station.x+station.radius+2*unit+rx,y:station.y,rx,ry:154});
+// Start at the western tangent of the patrol, well beyond the station view.
+const rx=165, clearance=16*unit;
+export const route=Object.freeze({x:station.x+station.radius+clearance+rx,y:station.y,rx,ry:154});
 const range=470, cooldown=.65;
 export function patrol(seconds){
  const t=seconds*2*Math.PI/28;

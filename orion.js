@@ -1,9 +1,9 @@
-import {createStation,protectedAt} from './station.js?v=3';
-import {createStreuner} from './streuner.js?v=8';
-import {readout} from './encounter.js?v=7';
-import {createHUD} from './hud.js?v=7';
+import {createStation,protectedAt} from './station.js?v=4';
+import {createStreuner} from './streuner.js?v=9';
+import {readout} from './encounter.js?v=8';
+import {createHUD} from './hud.js?v=8';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
-import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=2';
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=3';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
@@ -75,7 +75,7 @@ function drawBackground(s,x,y){
  ctx.lineWidth=1/s;ctx.strokeStyle='#df785c';ctx.setLineDash([8,6]);
  ctx.strokeRect(0,0,width,height);
  ctx.restore();
- port.paint(ctx,pilot,w,h,s);
+ port.paint(ctx,pilot,w,h,s,dpr);
 }
 // When only the NPC moves, reuse the static starfield at native density.
 const backdrop=document.createElement('canvas');

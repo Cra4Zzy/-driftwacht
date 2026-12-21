@@ -4,7 +4,7 @@ import {createStreuner} from '../streuner.js';
 import {createMixer,npcPose,npcPixels,npcRect} from '../streuner-frames.js';
 import {spawn} from '../flight.js';
 import {station} from '../station.js';
-const near={x:station.x+station.radius-40,y:station.y};
+const near={x:patrol(0).x-240,y:station.y};
 const frames=new Set();
 for(let i=0;i<2800;i++){
  const a=patrol(i/100),b=patrol(i/100+.001);
@@ -37,6 +37,7 @@ const ctx=new Proxy({
  fillText(t){names.push(t)}
 },{get:(target,key)=>target[key]||(()=>{})});
 assert.equal(npc.draw(ctx,view),false);
+assert.equal(npc.draw(ctx,{...view,w:1912,h:944,scale:944/650,pilot:{x:10700,y:6300}}),false);
 assert.equal(draws.length,0);
 Object.assign(pilot,near);
 assert.equal(npc.draw(ctx,view),true);
@@ -48,7 +49,7 @@ assert.equal(draws[1][3],80);
 assert.match(names[0],/Streuner/);
 assert.equal(npc.select(0,0),false);
 assert.equal(npc.select(450+npc.state.x-pilot.x,325+npc.state.y-pilot.y),true);
-assert.match(npc.attack(pilot),/Schutzzone/);
+assert.match(npc.attack(spawn()),/Schutzzone/);
 pilot.x+=100;
 assert.equal(npc.attack(pilot),'Laser aktiv');
 npc.tick(pilot,.033);
