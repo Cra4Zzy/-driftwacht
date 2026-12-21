@@ -23,6 +23,8 @@ Test mit Node 24 über `node tests/flight.mjs`. Der frühere Spielstand liegt im
 
 Die Vorlage ist das bereitgestellte Modell Goliath_Detailed_Merged.stl mit 1.468.406 Dreiecken. Das Renderprogramm passt die Form der Flügel, des Bugs, des Hecks und der Mittelkanone an das historische Spielbild an. Es ergänzt die vier Geschützläufe, die Antriebe, die segmentierte Panzerung und die olivgraue Lackierung. Die ursprüngliche STL bleibt unverändert außerhalb des Repositorys. Alle drei Fraktionen verwenden dasselbe Schiff mit unveränderten Flugwerten.
 
+Am Heck liegen zwei versetzte Verkleidungen über dem Motorblock. Die offenen Streben enden an den Triebwerken. Die Mittelkanone besteht aus einer erhöhten Abdeckung, seitlichen Führungen und einem schmalen Lauf. Die Projektion und die Düsenpositionen bleiben gegenüber der ersten 2009-Fassung gleich.
+
 ### Rendern und prüfen
 
 Blender 4.3 mit NumPy, ImageMagick und Node 24 verwenden. Aus dem Projektverzeichnis ausführen.
