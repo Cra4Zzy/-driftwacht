@@ -1,5 +1,5 @@
 import {menu,radio} from "./musik.js?v=2";
-import {openOrion,closeOrion} from './orion.js?v=11';
+import {openOrion,closeOrion} from './orion.js?v=12';
 
 const worlds = {
  mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],

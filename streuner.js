@@ -1,4 +1,4 @@
-import {pose,shipPixels,sourceRect} from './ship.js?v=5';
+import {shipPixels,sourceRect} from './ship.js?v=5';
 import {width,height} from './flight.js?v=1';
 
 // Fixed course in world space. A pan moves both ships relative to each other.
@@ -8,94 +8,52 @@ export function patrol(seconds){
          heading:Math.atan2(-154*Math.cos(t),-228*Math.sin(t))};
 }
 
-export function plumeOrigin(dx,dy,side,rear){
- const y=side*(rear?2.77:2.67),z=rear?1.04:-.62;
- const x=(rear?-3.07:2.24)-1.65-.32;
- return [dx*x+dy*y/.7,dy*x-dx*y*.7-z*Math.sqrt(.51)];
-}
-function plumes(c,dx,dy,seconds){
- for(const rear of [true,false])for(const side of [-1,1]){
-  const [x,y]=plumeOrigin(dx,dy,side,rear);
-  c.save();
-  c.translate(x,y);
-  c.rotate(Math.atan2(-dy,-dx));
-  c.scale(Math.hypot(dx,dy)*(1+.045*Math.sin(seconds*28+side)),1);
-  const glow=c.createLinearGradient(0,0,2.4,0);
-  glow.addColorStop(0,'#fff5cd');glow.addColorStop(.24,'#ffb465db');
-  glow.addColorStop(1,'#e2371800');
-  c.fillStyle=glow;
-  c.beginPath();c.moveTo(-.06,.23);c.quadraticCurveTo(.8,.32,2.4,0);
-  c.quadraticCurveTo(.8,-.32,-.06,-.23);c.fill();
-  c.restore();
- }
+// Orthographic elevation arcsin(0.4). Keep independent of the K2 camera.
+export const projection=.4;
+export function npcPose(heading){
+ const yaw=Math.atan2(Math.cos(heading),-Math.sin(heading)/projection);
+ const frame=(Math.round(yaw*32/Math.PI)+64)%64;
+ const angle=frame*Math.PI/32;
+ return {frame,dx:Math.sin(angle),dy:-Math.cos(angle)*projection};
 }
 
-// Small transparent layer below the existing HUD. No hit targets or second flight loop.
-export function createStreuner(sector){
- const layer=document.createElement('canvas'), c=layer.getContext('2d');
- layer.setAttribute('aria-hidden','true');
- layer.style.cssText='position:absolute;top:0;left:0;pointer-events:none';
- sector.append(layer);
+export function createStreuner(){
  const preview=new Image(),pages=[];
- let camera,started,raf=0,previous=-Infinity,previousFrame=-1,previousImage;
- function refresh(){
-  previousImage=null;
-  if(camera)wake();
- }
+ let started;
  function load(){
   if(preview.src)return;
-  preview.onload=refresh;
-  preview.src='assets/npc/streuner.webp';
+  preview.src='assets/npc/streuner.webp?v=2';
   for(const group of [2,3,0,1]){
    const page=new Image();
    page.decoding='async';page.fetchPriority='low';
-   page.src='assets/npc/streuner-hd-'+group+'.webp';
-   page.decode().then(()=>{pages[group]=page;refresh()},()=>{});
+   page.src='assets/npc/streuner-hd-'+group+'.webp?v=2';
+   page.decode().then(()=>{pages[group]=page},()=>{});
   }
- }
- function wake(){
-  if(!raf)raf=requestAnimationFrame(render);
- }
- function render(now){
-  raf=0;
-  if(!camera||sector.hidden)return;
-  const {pilot,w,h,dpr,zoom,scale}=camera;
-  const seconds=(now-started)/1000;
-  const npc=patrol(seconds);
-  const size=Math.round(shipPixels(w,h,zoom,dpr)*.61);
-  const pad=Math.ceil(size*.2), area=size+pad*2;
-  const x=Math.round((w/2+(npc.x-pilot.x)*scale)*dpr-area/2);
-  const y=Math.round((h/2+(npc.y-pilot.y)*scale)*dpr-area/2);
-  layer.hidden=x+area<0||y+area<0||x>w*dpr||y>h*dpr;
-  if(layer.hidden){
-   // A stationary camera outside the entire course needs no frame callbacks.
-   if(Math.abs(pilot.x-width/2)<228+(w+area/dpr)/(2*scale)&&
-      Math.abs(pilot.y-height/2)<154+(h+area/dpr)/(2*scale))wake();
-   return;
-  }
-  layer.style.transform='translate3d('+x/dpr+'px,'+y/dpr+'px,0)';
-  layer.style.width=layer.style.height=area/dpr+'px';
-  const {frame,dx,dy}=pose(npc.heading);
-  const page=pages[Math.floor(frame/16)],image=page||preview;
-  if(image.naturalWidth&&(image!==previousImage||frame!==previousFrame||
-     area!==layer.width||now-previous>33)){
-   if(layer.width!==area)layer.width=layer.height=area;
-   c.clearRect(0,0,area,area);
-   c.save();c.translate(area/2,area/2);c.scale(size/14,size/14);
-   plumes(c,dx,dy,seconds);c.restore();
-   c.imageSmoothingQuality='high';
-   c.drawImage(image,...sourceRect(frame,!!page),pad,pad,size,size);
-   previous=now;previousFrame=frame;previousImage=image;
-  }
-  wake();
  }
  return {
-  update(view){
-   if(!camera){started=performance.now();load()}
-   camera=view;wake();
+  // Draw on the sector canvas after the stars and before the player.
+  draw(ctx,{pilot,w,h,dpr,zoom,scale}){
+   const now=performance.now();
+   if(started===undefined){started=now;load()}
+   const size=Math.round(shipPixels(w,h,zoom,dpr)*.68);
+   if(Math.abs(pilot.x-width/2)>228+(w+size/dpr)/(2*scale)||
+      Math.abs(pilot.y-height/2)>154+(h+size/dpr)/(2*scale))return false;
+   const npc=patrol((now-started)/1000);
+   const x=Math.round((w/2+(npc.x-pilot.x)*scale)*dpr-size/2);
+   const y=Math.round((h/2+(npc.y-pilot.y)*scale)*dpr-size/2);
+   if(x+size<0||y+size<0||x>w*dpr||y>h*dpr)return true;
+   const {frame}=npcPose(npc.heading);
+   const page=pages[Math.floor(frame/16)],image=page||preview;
+   if(image.naturalWidth){
+    ctx.save();
+    ctx.resetTransform();
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,...sourceRect(frame,!!page),x,y,size,size);
+    ctx.restore();
+   }
+   return true;
   },
-  close(){
-   cancelAnimationFrame(raf);raf=0;camera=null;layer.hidden=true;
-  }
+  close(){started=undefined}
  };
 }

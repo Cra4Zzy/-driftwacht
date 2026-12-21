@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streuner · Driftwacht</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e3e5e9;background:#080b0f;font:15px system-ui;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer{width:min(92%,780px);margin:auto;padding:22px 0}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+strong{font-size:13px;font-weight:600;letter-spacing:.23em}
+a,output{color:#e7be88;font:13px monospace}a{text-decoration:none}
+main{display:grid;place-items:center;min-height:38svh;position:relative;background:radial-gradient(ellipse at center,#18212b,transparent 65%)}
+canvas{position:absolute;touch-action:none;cursor:ew-resize}
+footer{border-top:1px solid #29313a}
+input{width:100%;margin:18px 0;accent-color:#e7be88;cursor:pointer}
+button{color:inherit;background:#141a21;border:1px solid #3a434c;border-radius:4px;padding:10px 14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#e7be88;border-color:#e7be88}
+nav{justify-content:center}h1{font-size:22px;margin:0;font-weight:500}
+@media(max-width:520px){button{padding:9px}header,footer{padding:14px 0}}
+</style>
+<header><strong>DRIFTWACHT</strong><a href="../?npc=1&v=2">Auf A-01 ansehen ↗</a></header>
+<main><canvas aria-label="Streuner in der gewählten Flugrichtung"></canvas></main>
+<footer>
+<div class="line"><h1>Streuner</h1><output></output></div>
+<input type="range" min="0" max="63" value="37" aria-label="Flugrichtung">
+<nav><button data-frame="32">Front</button><button data-frame="48">Seite</button><button data-frame="0">Heck</button><button id="size" aria-pressed="false">Spielgröße</button><button id="spin" aria-pressed="false">Drehen</button></nav>
+</footer>
+<script type="module">
+import {sourceRect,shipPixels} from '../ship.js?v=5';
+const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const range=$('input'),spin=$('#spin'),size=$('#size'),pages=[];
+let timer,drag;
+function draw(){
+ const frame=+range.value,group=frame>>4;
+ const container=$('main'),dpr=devicePixelRatio;
+ const pixels=size.ariaPressed==='true'?Math.round(.68*shipPixels(innerWidth,innerHeight,1,dpr)):Math.min(768,Math.round(dpr*Math.min(container.clientWidth,container.clientHeight)*1.13));
+ canvas.width=canvas.height=pixels;
+ canvas.style.width=canvas.style.height=pixels/dpr+'px';
+ const image=pages[group]||preview;
+ $('output').textContent='Bild '+String(frame+1).padStart(2,'0')+' / 64   ·   '+(pages[group]?'HD':'Lädt …');
+ if(image.naturalWidth){
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(image,...sourceRect(frame,!!pages[group]),0,0,pixels,pixels);
+ }
+}
+const preview=new Image();
+preview.onload=draw;preview.src='../assets/npc/streuner.webp?v=2';
+for(const g of [2,3,0,1]){
+ const image=new Image();
+ image.src='../assets/npc/streuner-hd-'+g+'.webp?v=2';
+ image.decode().then(()=>{pages[g]=image;draw()},()=>{$('output').textContent='HD-Bild konnte nicht geladen werden'});
+}
+function stop(){clearInterval(timer);timer=null;spin.ariaPressed='false';spin.textContent='Drehen'}
+function show(i){range.value=(i%64+64)%64;draw()}
+spin.onclick=()=>{
+ if(timer)return stop();
+ spin.ariaPressed='true';spin.textContent='Pause';
+ timer=setInterval(()=>show(+range.value+1),105);
+};
+size.onclick=()=>{size.ariaPressed=String(size.ariaPressed!=='true');draw()};
+range.oninput=()=>{stop();draw()};
+for(const b of document.querySelectorAll('[data-frame]'))b.onclick=()=>{stop();show(+b.dataset.frame)};
+canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,+range.value]};
+canvas.onpointermove=e=>{if(drag)show(drag[1]+Math.round((e.clientX-drag[0])/7))};
+canvas.onlostpointercapture=()=>drag=null;
+new ResizeObserver(draw).observe($('main'));
+draw();
+</script>
+</html>
