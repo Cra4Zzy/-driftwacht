@@ -1,32 +1,37 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Driftwacht • Sternwerft 0.9.19</title><link rel="stylesheet" href="style.css?v=0919b"><script>
-let boot=true;
-function problem(msg){
- const el=document.getElementById('startup');
- if(el){el.hidden=false;el.textContent=msg+' · Zum Neuladen klicken'}
-}
-addEventListener('error',e=>{
- if(e.message) problem(e.message);
- else if(e.target?.tagName==='SCRIPT')problem('Ladefehler '+e.target.src.split('/').pop())
-},true);
-addEventListener('unhandledrejection',e=>problem(String(e.reason?.message||e.reason)));
-window.flightReady=()=>{boot=false;document.getElementById('startup').hidden=true};
-setTimeout(()=>{if(boot&&!document.getElementById('startup').textContent.includes('klicken'))problem('Start dauert länger als erwartet')},30000);
-</script></head><body><button id="startup" onclick="location.reload()">Driftwacht · Lade Flugsysteme …</button><div id="spaceBackdrop" aria-hidden="true"></div><canvas id="game"></canvas><div id="bridge" aria-label="Flugstatus">
- <div class="wordmark"><svg width="37" height="28" viewBox="0 0 37 28" aria-hidden="true"><path fill="#ff422d" d="M0 26 19 2H28L9 26ZM15 26 28 10H37L24 26Z"/></svg>Driftwacht</div>
- <div class="identity"><div id="pilotName">Pilot Nova</div><div id="pilotRank"></div><div class="track"><em id="xpbar"></em></div><div id="pilotXP"></div></div>
- <div class="money"><small>Guthaben</small><output id="wallet"></output></div>
- <div class="vitals">
- <small>Hülle</small><div class="track"><em id="hullFill"></em></div><output id="bridgeHp"></output><output id="hpRatio"></output>
- <small>Schild</small><div class="track"><em id="shieldFill"></em></div><output id="bridgeShield"></output><output id="spRatio"></output></div>
- <div class="resource"><small>Laser</small><output id="headerAmmo"></output></div>
- <div class="resource"><small>Raketen</small><output id="headerRockets"></output></div>
- <div class="resource"><small>Fracht</small><output id="headerFreight"></output></div>
-</div><div id="boostReadout" hidden></div><aside class="ship"><small>01 // SHIP SYSTEMS</small><h2 id="shipname">Kestrel</h2><select id="shipselect"><option value="kestrel">Kestrel</option><option value="lastkahn">Lastkahn</option><option value="nadel">Nadel</option><option value="vanguard">Vanguard X-01 WARCLASS</option><option value="spectre">Spectre</option><option value="leviathan">Leviathan</option><option value="manta">Manta</option><option value="ragnar">Ragnar</option></select><p>ACTIVE VESSEL // TELEMETRY</p><div class="metric">HÜLLE <span id="hptext">100%</span></div><div class="track"><div id="hpbar" class="bar"></div></div><div class="metric">SCHILD <span id="shieldtext">100%</span></div><div class="track"><div id="shieldbar" class="bar blue"></div></div><hr><div id="stats">INITIALIZING</div></aside><aside class="radar"><small>02 // SECTOR SCANNER</small><canvas id="map" width="260" height="161"></canvas><div class="metric"><b id="sectorXY"></b><span id="sectorname">ORION FRONTIER</span></div><small id="mapDimensions"></small><select id="sectorselect"><option value="0">Orion Frontier</option><option value="1">Crimson Expanse</option><option value="2">Viridian Rift</option></select><div id="worldstatus"></div><button id="jump">SPRUNG [J]</button></aside><section id="contacts"></section><section id="combat"><button id="afterburner" hidden>Schub [Shift]</button><div class="paneltag">03 // WEAPONS CONTROL <span>● LIVE</span></div><div id="economy"></div><div id="targetstats"></div><div class="actions"><button id="laser">LASER [1]</button><button id="rocket">RAKETE [2]</button><button id="repair">REPARATUR [3]</button></div><div id="combatlog"></div></section><button id="equipToggle">▦ &nbsp; HANGAR [E]</button><div id="receipt" role="status"></div><div id="oreAim" hidden><div id="oreNote"><b id="oreName"></b><i id="oreFill"></i></div></div><div id="tractor" hidden></div><div id="serviceBot" hidden><img id="serviceArt" alt=""><b id="serviceTime"></b></div><aside id="equipment" hidden>
-
- <div class="console">
-  <div id="dockTop"><strong class="dockBadge"><i></i> Hangar</strong><h2 id="dockName"></h2><div id="sectionName"></div><button id="archiveKey" class="ice">Modelle [G]</button><button id="equipClose" class="ice">Flug starten »</button></div>
-  <nav id="dockTools" aria-label="Stationsmenü"></nav><div id="workspace"></div>
-  <div class="statusline"><span id="eqMessage" role="status"></span><span id="saveStatus"></span></div>
-  <nav id="dockNav" aria-label="Hangarbereiche"></nav>
- </div>
-</aside><div id="flightReadout" aria-hidden="true"><span>FLIGHT VECTOR</span><b id="flightSpeed">000</b><small>UNITS / SEC</small><div class="speedtrack"><i id="speedFill"></i></div></div><div id="floaters"></div><div id="death" hidden><h2>SCHIFF ZERSTÖRT</h2><button id="revive">NEUSTART</button></div><footer><div><small>FLIGHT CONTROL</small><b>CLICK / HOLD TO STEER</b></div><div><small>CAMERA</small><b>SCROLL TO ZOOM</b></div><button id="reset">RECENTER [R]</button><button id="debug">DEBUG [F2]</button></footer><div id="error"></div><script src="vendor/babylon.js?v=0919b"></script><script src="vendor/loaders.js?v=0919b"></script><script type="importmap">{"imports":{"./rounds.js":"./rounds.js?v=0919b","./contracts.js":"./contracts.js?v=0919b","./galaxy.js":"./galaxy.js?v=0919b","./upgrades.js":"./upgrades.js?v=0919b","./space.js":"./space.js?v=0919b","./fleet3d.js":"./fleet3d.js?v=0919b","./art.js":"./art.js?v=0919b","./audio.js":"./audio.js?v=0919b","./dock.js":"./dock.js?v=0919b","./equipment.js":"./equipment.js?v=0919b","./factions.js":"./factions.js?v=0919b","./hangar.js":"./hangar.js?v=0919b","./hud.js":"./hud.js?v=0919b","./market.js":"./market.js?v=0919b","./progression.js":"./progression.js?v=0919b","./raiders.js":"./raiders.js?v=0919b","./salvage.js":"./salvage.js?v=0919b","./stations.js":"./stations.js?v=0919b","./surfaces.js":"./surfaces.js?v=0919b"}}</script><script type="module" src="main.js?v=0919b"></script></body></html>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Driftwacht · Wähle deine Heimat</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="heimat.css?v=1">
+  <script type="module" src="heimat.js?v=1"></script>
+</head>
+<body>
+  <main id="wahl">
+    <div class="panorama">
+      <h1>Wähle deine Heimat</h1>
+      <nav aria-label="Heimatwelten">
+        <button data-planet="mars" aria-pressed="false" aria-label="Mars"><span>Mars</span></button>
+        <button data-planet="erde" aria-pressed="true" aria-label="Erde"><span>Erde</span></button>
+        <button data-planet="venus" aria-pressed="false" aria-label="Venus"><span>Venus</span></button>
+      </nav>
+    </div>
+    <section class="funk" aria-label="Fraktionswahl">
+      <div aria-live="polite">
+        <h2 id="titel">Orbitalkommando // Erde</h2>
+        <p id="text">Von der Erde aus wacht die Flotte über die alten Sprungrouten. Ihr Auftrag ist der Schutz der Heimat.</p>
+      </div>
+      <div class="sender">
+        <button id="play"><span aria-hidden="true">▶</span> Funksignal abspielen</button>
+        <progress value="0" max="1" aria-label="Wiedergabe"></progress>
+        <output id="dauer">0:21</output>
+      </div>
+      <button id="beitritt">Erde wählen</button>
+    </section>
+  </main>
+  <main id="orion" tabindex="-1" aria-label="Orion Frontier" hidden></main>
+  <noscript>Bitte aktiviere JavaScript für die Fraktionswahl.</noscript>
+</body>
+</html>
