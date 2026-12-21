@@ -34,3 +34,18 @@ Object.assign(p,{x:b.x,y:b.y});
 assert.equal(tickField(f,p,0),'Laderaum voll');
 assert.equal(b.delay,0);
 assert.equal(cargo(f).cargo,1500);
+
+import {oreFrame} from '../ore.js';
+const frames=new Set();
+for(const kind of [0,1])for(const variant of [0,1,2]){
+ const rock={kind,variant,phase:0},period=3100+310*variant;
+ for(let i=0;i<48;i++){
+  const {base,frame,next,weight}=oreFrame(rock,(i+.5)*period/48);
+  frames.add(base+frame);
+  assert.equal(frame,i);
+  assert.equal(next,(i+1)%48);
+  assert.ok(Math.abs(weight-.5)<1e-8);
+ }
+ assert.deepEqual(oreFrame(rock,period),oreFrame(rock,0));
+}
+assert.equal(frames.size,288);

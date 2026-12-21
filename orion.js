@@ -1,4 +1,4 @@
-import {createField,createOreView,tickField,cargo} from './ore.js?v=1';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=2';
 import {createStation,protectedAt} from './station.js?v=4';
 import {createStreuner} from './streuner.js?v=15';
 import {readout} from './encounter.js?v=14';

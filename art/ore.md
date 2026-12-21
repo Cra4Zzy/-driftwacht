@@ -8,4 +8,6 @@ Klick oder Tippen setzt das Anflugziel. Pro Ankunft kommt eine Einheit in den La
 
 Die [Schiffstabelle](https://board-en.darkorbit.com/threads/ships-faq.114154/) führt 100 für die Phoenix und 1.500 für den Goliath auf. A-01 nutzt aktuell den K2.
 
-Die zwölf Modelle mit Blender 4.3 aus dem Projektverzeichnis über `blender -b -P art/ore.py` neu rendern. Die obere Reihe enthält Prometium, die untere Endurium.
+## Animation
+
+Mit Blender 4.3 aus dem Projektverzeichnis über `blender -b -P art/ore.py` neu rendern. Drei Formen pro Erzart mit je 48 Blickwinkeln ergeben 288 Bilder in einem WebP-Atlas. Die Kamera blickt orthografisch auf die rotierenden Modelle. Festes Licht und wechselnde Flächennormalen erzeugen wandernde Reflexe. Das Spiel überblendet benachbarte Ansichten und zeichnet den kurzen Glanzstern und das farbige Unterlicht separat. Die Renderparameter sind eine Annäherung an die bereitgestellten Bilder und die Aufnahme. Die [Engine-FAQ](https://board-de.darkorbit.com/threads/faq-3d-grafikengine-update.101254/) belegt den Wechsel vom 2D-Client zur optionalen 3D-Engine im Jahr 2015.

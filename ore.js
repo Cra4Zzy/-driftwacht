@@ -25,7 +25,7 @@ function site(rocks,random,near,pilot){
 export function createField(random=Math.random,ship='k2'){
  const rocks=[],hold=[0,0];
  function add(p,kind){
-  if(p)rocks.push({...p,kind,variant:Math.floor(random()*6),phase:random()*6.28,delay:0});
+  if(p)rocks.push({...p,kind,variant:Math.floor(random()*3),phase:random()*6.28,delay:0});
  }
  // Two finds just outside the western approach, then scattered singles and pairs.
  add({x:station.x-1120,y:station.y+160},1);
@@ -63,9 +63,40 @@ export function tickField(f,p,dt){
  return '+1 '+names[r.kind];
 }
 
+// Six meshes, four rows of twelve orthographic views per mesh.
+export function oreFrame(r,now){
+ const cycle=now/(3100+r.variant*310)+r.phase/(2*Math.PI);
+ const pose=48*(cycle-Math.floor(cycle));
+ const frame=Math.floor(pose);
+ return {base:48*(r.kind*3+r.variant),frame,next:(frame+1)%48,weight:pose-frame};
+}
+
+function shine(c,x,y,size,kind,alpha,star){
+ const g=c.createRadialGradient(x,y,0,x,y,size);
+ g.addColorStop(0,star?'#ffffff':kind?'#329cff':'#ff450b');
+ g.addColorStop(.33,kind?'#227aff66':'#ff391244');
+ g.addColorStop(1,'transparent');
+ c.globalCompositeOperation='lighter';c.globalAlpha=alpha;
+ c.fillStyle=g;c.fillRect(x-size,y-size,size*2,size*2);
+ if(!star)return;
+ c.fillStyle='#f8fcff';c.beginPath();
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,d=size*(i%2?.082:.89);
+  c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d);
+ }
+ c.closePath();c.fill();
+}
+
 export function createOreView(){
  const atlas=new Image();
- atlas.src='assets/ore/veins.webp?v=1';
+ atlas.src='assets/ore/veins.webp?v=2';
+ const tile=document.createElement('canvas');
+ tile.width=tile.height=128;
+ const mix=tile.getContext('2d');
+ function view(index,opacity){
+  mix.globalAlpha=opacity;
+  mix.drawImage(atlas,index%12*128,Math.floor(index/12)*128,128,128,0,0,128,128);
+ }
  const hits=[];
  let mouse;
  function at(x,y){
@@ -83,23 +114,23 @@ export function createOreView(){
    const hovered=mouse&&at(mouse.x,mouse.y);
    hits.length=0;
    ctx.save();
-   if(atlas.naturalWidth)for(const r of f.rocks){
+   if(atlas.complete&&atlas.naturalWidth)for(const r of f.rocks){
     if(r.delay)continue;
     const x=w/2+(r.x-p.x)*s,y=h/2+(r.y-p.y)*s;
-    const size=Math.max(26,s*37);
+    const size=Math.max(27,s*39);
     if(x<-size||x>w+size||y<-size||y>h+size)continue;
     hits.push({x,y,r,radius:Math.max(20,size*.48)});
-    const t=now*.001+r.phase;
-    ctx.save();ctx.translate(x,y);ctx.rotate(.18*Math.sin(t*.72)+r.phase);
-    ctx.drawImage(atlas,r.variant*192,r.kind*192,192,192,-size/2,-size/2,size,size);
-    const flash=Math.max(0,Math.cos(t*2.15))**14;
-    if(flash>.01){
-     const u=size*.16,v=-size*.15;
-     const g=ctx.createRadialGradient(u,v,0,u,v,size*.51);
-     g.addColorStop(0,'white');g.addColorStop(.23,r.kind?'#83daffb0':'#ff793ba8');g.addColorStop(1,'transparent');
-     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=flash;
-     ctx.fillStyle=g;ctx.fillRect(-size,-size,2*size,2*size);
-    }
+    const {base,frame,next,weight}=oreFrame(r,now);
+    mix.clearRect(0,0,128,128);
+    mix.globalCompositeOperation='lighter';
+    view(base+frame,1-weight);view(base+next,weight);
+    ctx.save();ctx.translate(x,y);
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(tile,-size/2,-size/2,size,size);
+    const angle=(frame+weight)*Math.PI/24;
+    shine(ctx,-.08*size,.19*size,.45*size,r.kind,.46+.19*Math.sin(angle*2),false);
+    const flash=Math.max(0,Math.cos(angle-(r.variant+1)*1.1))**28;
+    if(flash>.01)shine(ctx,.16*size,-.18*size,.32*size,r.kind,flash,true);
     ctx.restore();
     if(hovered===r||f.target===r){
      ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.lineWidth=3;
