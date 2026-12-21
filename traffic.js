@@ -53,7 +53,7 @@ function place(m,others,pilot,random){
  if(m.kind==='local')m.home=best;
  Object.assign(m,best,{hp:800,shield:400,respawn:0,pulse:null,reply:null,counter:0,
   time:random()*10,provoked:false,following:false,pass:null,disengageAt:0,
-  rest:0,moving:true,heading:random()*tau});
+  nearby:false,rest:0,moving:true,heading:random()*tau});
  course(m,random);
  m.visualHeading=m.heading;
 }
@@ -130,6 +130,31 @@ function move(m,x,y,dt){
  return travel===d;
 }
 
+// Only roll when a moving pilot enters the neighborhood. Never arm retaliation.
+export function noticePilot(e,p,dt,safe){
+ const moving=e.previousX!==undefined&&Math.hypot(p.x-e.previousX,p.y-e.previousY)>.01;
+ e.previousX=p.x;e.previousY=p.y;
+ e.quiet=Math.max(0,(e.quiet||0)-dt);
+ const blocked=safe||e.attacking||!moving||e.mobs.some(m=>m.provoked);
+ let candidate,nearest=360**2;
+ for(const m of e.mobs){
+  const d=distance2(m,p);
+  if(d>460**2)m.nearby=false;
+  if(!m.hp||m.nearby||d>360**2)continue;
+  m.nearby=true;
+  if(d<nearest){candidate=m;nearest=d}
+ }
+ if(e.interest){
+  const a=e.interest;
+  a.left-=dt;
+  if(blocked||!a.m.hp||a.left<=0||distance2(a.m,p)>590**2)e.interest=null;
+ }
+ if(!blocked&&!e.interest&&!e.quiet&&candidate&&e.random()<.58){
+  e.interest={m:candidate,left:1.2+e.random()*1.1};
+  e.quiet=7;
+ }
+}
+
 export function roam(m,e,p,dt){
  if(!m.hp){
   m.respawn-=dt;
@@ -150,7 +175,16 @@ export function roam(m,e,p,dt){
   m.heading=Math.atan2(p.y-m.y,p.x-m.x);
  }else{
   m.pass=null;
-  if(m.rest>0){
+  if(e.interest?.m===m){
+   const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);
+   const k=Math.max(0,1-110/(d||1));
+   const x=m.x+dx*k,y=m.y+dy*k;
+   m.rest=0;m.goal=null;m.moving=false;
+   if(clearPath(m,x,y)){
+    move(m,x,y,dt);
+    m.heading=Math.atan2(dy,dx);
+   }else e.interest=null;
+  }else if(m.rest>0){
    m.rest-=dt;m.moving=false;
   }else{
    if(!m.goal)course(m,e.random);

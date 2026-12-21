@@ -1,7 +1,8 @@
+import {createField,createOreView,tickField,cargo} from './ore.js?v=1';
 import {createStation,protectedAt} from './station.js?v=4';
-import {createStreuner} from './streuner.js?v=14';
-import {readout} from './encounter.js?v=13';
-import {createHUD} from './hud.js?v=8';
+import {createStreuner} from './streuner.js?v=15';
+import {readout} from './encounter.js?v=14';
+import {createHUD} from './hud.js?v=9';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=3';
 
@@ -11,10 +12,11 @@ const sky=new Image();
 const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
 const port=createStation(()=>{if(!sector.hidden)paint()});
-const npc=createStreuner();
+const npc=createStreuner(),ore=createOreView();
+let field;
 const hud=createHUD(sector,sky,flyTo,fire);
-function syncCombat(message){
- hud.updateCombat(readout(npc.state),npc.state.attacking,message);
+function syncCombat(message,topic){
+ hud.updateCombat({...readout(npc.state),...cargo(field)},npc.state.attacking,message,topic);
 }
 function fire(){
  syncCombat(npc.attack(pilot));
@@ -97,14 +99,16 @@ function paint(idle=false){
   }
  }
  const visibleStation=port.beacons(ctx,pilot,w,h,s,performance.now());
+ const visibleOre=ore.draw(ctx,field,pilot,w,h,s,performance.now());
  const visibleCourse=npc.draw(ctx,{pilot,w,h,dpr,zoom,scale:s})||visibleStation;
- animated=visibleCourse;
+ animated=visibleCourse||visibleOre;
  if(pilot.goal){
   const a=w/2+(pilot.goal.x-x)*s,b=h/2+(pilot.goal.y-y)*s;
   ctx.strokeStyle='#a1def5';ctx.lineWidth=1;
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
  drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
+ if(ore.particles(ctx,field,pilot,w,h,s))animated=true;
  if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
@@ -115,7 +119,7 @@ function paint(idle=false){
 function flyTo(target){
  // One goal and one flight loop for both navigation modes.
  pointer=null;
- pilot.goal=target;
+ field.target=null;pilot.goal=target;
  wake();
 }
 function steer(){
@@ -132,6 +136,9 @@ function tick(now){
  advance(pilot,dt);
  const {attacking, pilotShield, pilotHull}=npc.state;
  const message=npc.tick(pilot,dt);
+ if(message==='Schiff wiederhergestellt'){field.target=null;field.hold.fill(0)}
+ const pickup=tickField(field,pilot,dt);
+ if(pickup)syncCombat(pickup,'LADERAUM');
  if(attacking||message||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)syncCombat(message);
  paint(idle);
  frame=requestAnimationFrame(tick);
@@ -143,20 +150,31 @@ function wake(){
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||pointer)return;
  sector.focus({preventScroll:true});
+ const rock=ore.at(e.clientX,e.clientY);
+ if(rock){
+  if(cargo(field).cargo>=field.limit){syncCombat('Laderaum voll','LADERAUM');return}
+  flyTo(rock);field.target=rock;return;
+ }
  if(npc.select(e.clientX,e.clientY)){syncCombat();paint();return}
  canvas.setPointerCapture(e.pointerId);
  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
  steer();wake();
 };
 canvas.onpointermove=e=>{
- if(pointer?.id!==e.pointerId)return;
+ if(!pointer){
+  canvas.style.cursor=ore.hover(e.clientX,e.clientY)?'pointer':'';
+  return;
+ }
+ if(pointer.id!==e.pointerId)return;
  pointer.x=e.clientX;pointer.y=e.clientY;
  steer();
 };
+canvas.onpointerleave=()=>{ore.hover(-999,-999);canvas.style.cursor=''};
 canvas.onpointerup=e=>{if(pointer?.id===e.pointerId)pointer=null};
 function halt(){
  cancelAnimationFrame(frame);frame=0;pointer=null;
  if(pilot)pilot.goal=null;
+ if(field)field.target=null;
  if(!sector.hidden){paint();wake()}
 }
 canvas.onlostpointercapture=e=>{if(pointer?.id===e.pointerId)halt()};
@@ -181,7 +199,7 @@ sector.onkeydown=e=>{
  paint();
 };
 export function openOrion(home,exit){
- pilot=spawn();zoom=1;diagnostics=false;
+ field=createField();pilot=spawn();zoom=1;diagnostics=false;
  hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';

@@ -109,7 +109,7 @@ export function drawDeck(c,sheet,sky,L,state){
  c.clearRect(0,0,w,h);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  box(0,0,w,top);
- const creds=[v.credits,v.iridium,v.cargo],stats=[v.experience,v.level,v.honor,'–'];
+ const creds=[v.credits,v.iridium,v.limit?v.cargo+" / "+v.limit:v.cargo],stats=[v.experience,v.level,v.honor,'–'];
  if(!compact){
   // Stretch the two flat steel inlays only, preserving the logo and cables.
   const gap=Math.max(0,w-1406*s),a=gap*.42,b=gap-a;
@@ -173,9 +173,17 @@ export function drawDeck(c,sheet,sky,L,state){
  hit('mode',title+' wechseln',mx,top,mw-mh*1.45,mh);
  hit('mission',title+' ein- oder ausklappen',w-mh*1.45,top,mh*1.45,mh,state.mission);
  if(state.mission){
-  type(state.resources?'Gesammelt':'Keine aktiven Aufträge',mx+12,top+mh*1.5,fs,ink,'left',mw-20,400);
-  type(state.resources?'Rohstoffe':'Fortschritt',mx+12,top+mh*2.5,fs,hint,'left',mw-70,400);
+  if(state.resources){
+   [['Prometium',v.prometium,'#ffb38b'],['Endurium',v.endurium,'#9bdeff']].forEach(([name,n,tint],i)=>{
+    const y=top+mh*(1.5+i);
+    type(name,mx+12,y,fs,tint,'left',mw-68);
+    type(n||0,w-15,y,fs,ink,'right');
+   });
+  }else{
+  type('Keine aktiven Aufträge',mx+12,top+mh*1.5,fs,ink,'left',mw-20,400);
+  type('Fortschritt',mx+12,top+mh*2.5,fs,hint,'left',mw-70,400);
   type(v.progress+' / '+v.total,w-15,top+mh*2.5,fs,ink,'right');
+  }
  }
  // Dock. Areas outside its outline pass pointer input to the flight surface.
  const baseY=h-tray,kY=baseY-52*keys;
@@ -284,7 +292,7 @@ export function drawDeck(c,sheet,sky,L,state){
   slice(408,110,596,79,(w-nw)/2,ny,nw,79*scale);
   box((w-nw*.8)/2,ny,nw*.8,79*scale);
   type(state.message.toUpperCase(),w/2,ny+23*scale,18*scale,gold,'center',nw*.72);
-  type(state.combatNotice?'A-01   /   STREUNER':'Nicht verfügbar',w/2,ny+48*scale,17*scale,ink,'center',nw*.72);
+  type(state.combatNotice?'A-01   /   '+state.combatNotice:'Nicht verfügbar',w/2,ny+48*scale,17*scale,ink,'center',nw*.72);
  }
  if(state.help){
   const dw=Math.min(w-16,472),dh=Math.min(h-8,260),dx=(w-dw)/2,dy=(h-dh)/2;
@@ -292,7 +300,7 @@ export function drawDeck(c,sheet,sky,L,state){
   fill(0,0,w,h,'#0008');box(0,0,w,h);metal(dx,dy,dw,dh,true);
   type('FLUGSTEUERUNG',dx+19,dy+26,17,blue);
   tab('dismiss','×',dx+dw-42,dy+6,36,35,undefined,ink,23);
-  const lines=[['Klick / Tippen','Flugziel setzen'],['Halten','Richtung ändern'],['Minimap','Ziel automatisch anfliegen'],['Mausrad / 0','Zoom / zurücksetzen'],['K','Position und Zoom'],['Esc','Fenster schließen / zurück']];
+  const lines=[['Klick / Tippen','Flugziel setzen / Erz sammeln'],['Halten','Richtung ändern'],['Minimap','Ziel automatisch anfliegen'],['Mausrad / 0','Zoom / zurücksetzen'],['K','Position und Zoom'],['Esc','Fenster schließen / zurück']];
   lines.forEach(([a,b],i)=>{
    const y=dy+dh*(.238+i*.109);
    type(a,dx+18,y,15,ink,'left',dw*.35);

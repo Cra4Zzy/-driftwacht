@@ -1,0 +1,11 @@
+# A-01 · Erze und Frachtraum
+
+Die [Rohstoff-FAQ](https://board-es.darkorbit.com/threads/faqs-recursos.135689/) und die [Kartenübersicht](https://darkorbitwiki.com/maps/x-1-map/) stützen Prometium und Endurium auf X-1. Ein [Spielerbericht von 2014](https://board-en.darkorbit.com/threads/prometium.66329/) beschreibt verstreute Funde und Häufungen nahe Portalen. Für die damalige Stückzahl, Abstände und Respawnzeiten fehlt eine belastbare Angabe.
+
+In Driftwacht startet das Feld mit zwei Funden westlich der Station und bis zu 360 zufälligen Brocken. Einzelne Stücke und Paare, kein drittes Stück innerhalb von 320 Einheiten. Nach 28 bis 50 Sekunden wird ein neuer Ort außerhalb der direkten Umgebung gewählt. Diese Einstellungen dienen dem Spieltest.
+
+Klick oder Tippen setzt das Anflugziel. Pro Ankunft kommt eine Einheit in den Laderaum. Ein neuer Kurs bricht die Abholung ab. Über Aufträge lässt sich die Rohstoffansicht öffnen. Erze gelten für den laufenden Flug und gehen bei Zerstörung oder Verlassen verloren. Verkauf und Lager an der Station sind offen.
+
+Die [Schiffstabelle](https://board-en.darkorbit.com/threads/ships-faq.114154/) führt 100 für die Phoenix und 1.500 für den Goliath auf. A-01 nutzt aktuell den K2.
+
+Die zwölf Modelle mit Blender 4.3 aus dem Projektverzeichnis über `blender -b -P art/ore.py` neu rendern. Die obere Reihe enthält Prometium, die untere Endurium.

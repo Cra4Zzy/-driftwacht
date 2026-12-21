@@ -152,3 +152,20 @@ assert.equal(member.home,home);
 assert.ok(distance(member,home)>=1300);
 for(let i=0;i<250;i++)step(field,parked,.1);
 assert.ok(distance(member,home)<=member.radius);
+
+// A passing pilot can draw one curious ship, even from a full group.
+for(const roll of [.1,.95]){
+ const world=encounter(random),p={x:14000,y:4000};
+ world.random=()=>roll;
+ world.mobs.length=4;
+ for(const m of world.mobs)Object.assign(m,{x:14400,y:4000+m.id*10,rest:5,goal:null});
+ step(world,p,.05);
+ for(let i=0;i<5;i++){p.x+=16;step(world,p,.05)}
+ assert.equal(!!world.interest,roll===.1);
+ if(world.interest)assert.ok(world.interest.m.x<14400);
+ assert.equal(world.mobs.filter(m=>m.moving).length,roll===.1?1:0);
+ for(let i=0;i<50;i++){p.x+=16;step(world,p,.05)}
+ assert.ok(!world.interest);
+ assert.equal(world.pilotShield,1000);
+ assert.ok(world.mobs.every(m=>!m.provoked&&!m.reply));
+}

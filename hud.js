@@ -1,5 +1,5 @@
 import {createMinimap} from './minimap.js?v=5';
-import {drawDeck,layout,initialState} from './deck.js?v=5';
+import {drawDeck,layout,initialState} from './deck.js?v=6';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -83,7 +83,7 @@ export function createHUD(sector,sky,flyTo,fire){
    navigation.update(pilot);
    if(state&&state.safe!==safe){state.safe=safe;refresh()}
   },
-  updateCombat(values,active,message){
+  updateCombat(values,active,message,topic){
    if(!state)return;
    const laser=controls.get('weapon0');
    if(laser&&laser.ariaPressed!==String(active))laser.ariaPressed=String(active);
@@ -92,7 +92,7 @@ export function createHUD(sector,sky,flyTo,fire){
    Object.assign(state.values,values);
    if(message){
     clearTimeout(timer);
-    state.combatNotice=true;state.message=message;
+    state.combatNotice=topic||"STREUNER";state.message=message;
     timer=setTimeout(()=>{if(state){state.message='';refresh()}},1650);
    }
    refresh();

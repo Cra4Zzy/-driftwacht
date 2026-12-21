@@ -1,10 +1,10 @@
 import {spawn} from './flight.js?v=3';
 import {protectedAt} from './station.js?v=4';
-import {populate,roam,respawnDelay,retaliationTime} from './traffic.js?v=5';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=6';
 
 const range=470, cooldown=.65;
 function pilotState(){
- return {selected:null,attacking:false,cooldown:0,kills:0,
+ return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,kills:0,
   pilotShield:1000,pilotHull:2000,ammo:1000};
 }
 export function encounter(random=Math.random){
@@ -48,6 +48,7 @@ function impacts(m,dt){
 export function step(e,p,dt,random=Math.random){
  const safe=protectedAt(p);
  if(safe)e.attacking=false;
+ noticePilot(e,p,dt,safe);
  e.cooldown=Math.max(0,e.cooldown-dt);
  let message;
  for(const m of e.mobs){
