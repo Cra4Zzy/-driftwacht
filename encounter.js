@@ -1,0 +1,76 @@
+import {width,height} from './flight.js?v=1';
+
+const range=470, cooldown=.65;
+export function patrol(seconds){
+ const t=seconds*2*Math.PI/28+Math.PI*.73;
+ return {x:width/2+228*Math.cos(t),y:height/2-154*Math.sin(t),
+         heading:Math.atan2(-154*Math.cos(t),-228*Math.sin(t))};
+}
+
+export function encounter(){
+ return {time:0,...patrol(0),hp:800,shield:400,selected:false,attacking:false,
+  cooldown:0,counter:0,respawn:0,pulse:null,reply:null,kills:0,
+  pilotShield:1000,pilotHull:2000,ammo:1000};
+}
+
+export function readout(e){
+ return {shield:Math.ceil(e.pilotShield/10),hull:Math.ceil(e.pilotHull/20),
+  laser:Math.ceil(e.ammo/10),experience:e.kills*400,honor:e.kills*2,
+  credits:e.kills*400,iridium:e.kills};
+}
+
+export function toggleAttack(e,p){
+ if(!e.selected||!e.hp)return 'Zuerst ein Ziel wählen';
+ if(e.attacking){e.attacking=false;return 'Angriff beendet'}
+ if(!e.ammo)return 'Laser leer';
+ if(Math.hypot(e.x-p.x,e.y-p.y)>range)return 'Ziel außer Reichweite';
+ e.attacking=true;e.counter=Math.max(e.counter,.4);
+ return 'Laser aktiv';
+}
+
+// Times in seconds. The encounter belongs to the current flight.
+export function step(e,p,dt,random=Math.random){
+ e.cooldown=Math.max(0,e.cooldown-dt);
+ e.counter=Math.max(0,e.counter-dt);
+ for(const key of ['pulse','reply']){
+  if(e[key]&&(e[key].age+=dt)>1)e[key]=null;
+ }
+ // Apply damage once, when a bolt reaches its target.
+ if(e.pulse&&!e.pulse.landed&&e.pulse.age>=.16){
+  e.pulse.landed=true;
+  const damage=e.pulse.damage,absorb=Math.min(e.shield,damage*.5);
+  e.shield-=absorb;e.hp=Math.max(0,e.hp-damage+absorb);
+  if(!e.hp){
+   e.attacking=e.selected=false;e.kills++;e.respawn=6;e.reply=null;
+   return '+400 EP   +400 Credits   +2 Ehre   +1 Iridium';
+  }
+ }
+ if(!e.hp){
+  e.respawn-=dt;
+  if(e.respawn<=0)Object.assign(e,patrol(0),{time:0,hp:800,shield:400,respawn:0});
+  return;
+ }
+ if(!e.attacking){
+  e.time+=dt;
+  Object.assign(e,patrol(e.time));
+  return;
+ }
+ const dx=e.x-p.x,dy=e.y-p.y;
+ if(Math.hypot(dx,dy)>range){e.attacking=false;return 'Ziel außer Reichweite'}
+ p.heading=Math.atan2(dy,dx);
+ e.heading=p.heading+Math.PI;
+ if(!e.cooldown){
+  e.cooldown=cooldown;e.ammo--;
+  e.pulse={age:0,damage:60};
+  if(!e.ammo){e.attacking=false;return 'Laser leer'}
+ }
+ if(!e.counter){
+  const damage=10+Math.floor(random()*11),absorb=Math.min(damage,e.pilotShield);
+  e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
+  e.reply={age:0,damage};e.counter=1;
+  if(!e.pilotHull){
+   Object.assign(e,encounter());p.x=width/2;p.y=height/2;p.goal=null;
+   return 'Schiff wiederhergestellt';
+  }
+ }
+}

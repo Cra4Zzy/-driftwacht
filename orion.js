@@ -1,5 +1,6 @@
-import {createStreuner} from './streuner.js?v=2';
-import {createHUD} from './hud.js?v=3';
+import {createStreuner} from './streuner.js?v=3';
+import {readout} from './encounter.js?v=3';
+import {createHUD} from './hud.js?v=4';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
@@ -8,8 +9,15 @@ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha
 const sky=new Image();
 const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
-const npc=new URLSearchParams(location.search).get('npc')==='1'?createStreuner():null;
-const hud=createHUD(sector,sky,flyTo);
+const npc=createStreuner();
+const hud=createHUD(sector,sky,flyTo,fire);
+function syncCombat(message){
+ hud.updateCombat(readout(npc.state),npc.state.attacking,message);
+}
+function fire(){
+ syncCombat(npc.attack(pilot));
+ wake();
+}
 let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
 const scale=()=>h/viewHeight*zoom;
 function resize(){
@@ -66,7 +74,7 @@ function paint(idle=false){
  ctx.lineWidth=1/s;ctx.strokeStyle='#df785c';ctx.setLineDash([8,6]);
  ctx.strokeRect(0,0,width,height);
  ctx.restore();
- const visibleCourse=npc?.draw(ctx,{pilot,w,h,dpr,zoom,scale:s});
+ const visibleCourse=npc.draw(ctx,{pilot,w,h,dpr,zoom,scale:s});
  if(visibleCourse)wake();
  if(pilot.goal){
   const a=w/2+(pilot.goal.x-x)*s,b=h/2+(pilot.goal.y-y)*s;
@@ -90,19 +98,22 @@ function flyTo(target){
 function steer(){
  aim(pilot,pointer.x-w/2,pointer.y-h/2,scale());
 }
-let lastPreview=-Infinity;
+let lastIdle=-Infinity;
 function tick(now){
- const idle=npc&&!pointer&&!pilot.goal;
- if(idle&&now-lastPreview<32){
+ const idle=!npc.state.attacking&&!pointer&&!pilot.goal;
+ if(idle&&now-lastIdle<32){
   last=now;
   frame=requestAnimationFrame(tick);
   return;
  }
- if(idle)lastPreview=now;
+ if(idle)lastIdle=now;
  const dt=Math.max(0,Math.min(.1,(now-last)/1000));
  last=now;
  if(pointer && now-pointer.start>=150)steer();
  advance(pilot,dt);
+ const active=npc.state.attacking;
+ const message=npc.tick(pilot,dt);
+ if(active||message)syncCombat(message);
  const visibleCourse=paint(idle);
  frame=pointer||pilot.goal||visibleCourse?requestAnimationFrame(tick):0;
 }
@@ -113,6 +124,7 @@ function wake(){
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||pointer)return;
  sector.focus({preventScroll:true});
+ if(npc.select(e.clientX,e.clientY)){paint();return}
  canvas.setPointerCapture(e.pointerId);
  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
  steer();wake();
@@ -139,6 +151,11 @@ canvas.onwheel=e=>{
 };
 sector.onkeydown=e=>{
  if(hud.keydown(e))return;
+ if(e.key==='Escape'&&npc.state.selected){
+  e.stopPropagation();npc.clear();syncCombat();paint();return;
+ }
+ if(e.key.toLowerCase()==='t'&&!e.ctrlKey&&!e.metaKey){npc.target();paint();return}
+ if(e.key==='Control'&&!e.repeat&&npc.state.selected){fire();return}
  if(e.key==='0')zoom=1;
  else if(e.key.toLowerCase()==='k')diagnostics=!diagnostics;
  else return;
@@ -149,8 +166,8 @@ export function openOrion(home,exit){
  hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';
- resize();sector.focus();
+ resize();syncCombat();sector.focus();
 }
 export function closeOrion(){
- sector.hidden=true;halt();npc?.close();hud.close();
+ sector.hidden=true;halt();npc.close();hud.close();
 }

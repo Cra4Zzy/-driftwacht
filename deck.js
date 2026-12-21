@@ -276,7 +276,7 @@ export function drawDeck(c,sheet,sky,L,state){
   slice(408,110,596,79,(w-nw)/2,ny,nw,79*scale);
   box((w-nw*.8)/2,ny,nw*.8,79*scale);
   type(state.message.toUpperCase(),w/2,ny+23*scale,18*scale,gold,'center',nw*.72);
-  type('Nicht verfügbar',w/2,ny+48*scale,17*scale,ink,'center',nw*.72);
+  type(state.combatNotice?'A-01   /   STREUNER':'Nicht verfügbar',w/2,ny+48*scale,17*scale,ink,'center',nw*.72);
  }
  if(state.help){
   const dw=Math.min(w-16,472),dh=Math.min(h-8,260),dx=(w-dw)/2,dy=(h-dh)/2;
@@ -290,7 +290,7 @@ export function drawDeck(c,sheet,sky,L,state){
    type(a,dx+18,y,15,ink,'left',dw*.35);
    type(b,dx+dw-18,y,15,ink,'right',dw*.55,400);
   });
-  type('Kampf, Aufträge und Chat sind noch inaktiv.',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
+  type('Ziel anklicken oder T · Strg schaltet den Laser um',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
  }
  return regions;
 }

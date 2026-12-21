@@ -17,9 +17,9 @@ S.render.film_transparent=True
 S.render.resolution_percentage=100
 S.render.resolution_x=S.render.resolution_y=int(os.getenv("SIZE",864))
 S.view_settings.view_transform='Standard'
-S.view_settings.exposure=-.28
+S.view_settings.exposure=-.48
 S.world=b.data.worlds.new('space')
-S.world.color=(.175,.17,.18)
+S.world.color=(.105,.103,.108)
 def link(o):
  S.collection.objects.link(o)
  return o
@@ -56,7 +56,7 @@ steel=mat('Steel',(.169,.171,.19),.73,.34)
 alu=mat('Alloy',(.51,.505,.556),.71,.265)
 rim=mat('Polished edge',(.66,.66,.69),.83,.19)
 gold=mat('Fittings',(.42,.33,.15),.62,.31)
-glass=mat('Glass',(.026,.021,.023),.42,.395)
+glass=mat('Glass',(.012,.012,.014),.61,.28)
 light=mat('Navigation light',(1,.955,.81),light=2)
 parts={}
 def solid(rows,material,caps=True):
@@ -89,12 +89,12 @@ ship=link(b.data.objects.new('Streuner',None))
 ship.parent=root
 ship.rotation_euler.z=pi/2
 ship.location.y=0
-red=mat('Oxide red',(.345,.023,.04),.7,.218)
-wine=mat('Lacquered piping',(.261,.028,.036),.74,.22)
-sand=mat('Titanium olive',(.268,.254,.198),.68,.315)
+red=mat('Oxide red',(.105,.005,.01),.7,.218)
+wine=mat('Lacquered piping',(.078,.005,.01),.74,.22)
+sand=mat('Titanium olive',(.328,.302,.233),.61,.345)
 edge=mat('Buffed lips',(.407,.385,.318),.72,.27)
 void=mat('Intake',(.006,.006,.008),.32,.56)
-hot=mat('Throat',(.55,.038,.016),light=.55)
+hot=mat('Throat',(.19,.012,.004),light=.42)
 def section(x,w,h,z,n=32,p=.73):
  def power(v):return np.sign(v)*abs(v)**p
  return [(x,w*power(cos(j*2*pi/n)),z+h*power(sin(j*2*pi/n))) for j in range(n)]
@@ -103,7 +103,7 @@ def body(rows,m,p=.73):
 def skin(rows,a,c,m):
  solid([section(*row)[a:c+1] for row in rows],m,False)
 def ring(a,c,y,z,r,m,end=None):
- rod(a,c,y,z,r,m,r if end is None else end,n=32)
+ rod(a,c,y,z,r,m,r if end is None else end,n=64)
 # Loft the two decks independently. Dimensions in approximately intake radii.
 def loft(keys,m,p=.78,panels=None):
  rows=[]
@@ -148,18 +148,23 @@ for s in [-1,1]:
    t=2*pi*i/10
    ring(2.32,2.35,y+.277*cos(t),z+.277*sin(t),.029,edge)
  hose([(-.41,s*1.02,.47),(-1.49,s*1.39,.47),(-1.88,s*1.39,.68),(-2.04,s*1.39,1.29),(-2.66,s*1.38,1.53)],.148,coal)
- hose([(-2.67,0,2.57),(-2.67,s*1.58,2.32),(-2.67,s*2.35,2.14),(-2.67,s*2.85,1.72)],.086,red)
+ hose([(-2.67,0,2.05),(-2.67,s*1.58,1.91),(-2.67,s*2.35,1.72),(-2.67,s*2.85,1.36)],.086,red)
  for off in (0,.42):
-  hose([(-2.78+off,s*.56,1.12),(-2.78+off,s*.61,1.64),(-2.78+off,s*.28,2.57)],.089,iron)
+  hose([(-2.78+off,s*.56,1.12),(-2.78+off,s*.61,1.64),(-2.78+off,s*.28,2.08)],.089,iron)
  for i,(a,c,h,k) in enumerate([(0,.71,2.56,2.51),(.71,1.84,2.51,2.31),(1.84,2.55,2.31,2.12),(2.55,3.01,2.12,1.83)]):
-  solid([[(-3.16,s*u,v),(-2.14,s*u,v),(-2.25,s*u,v+.095),(-3.08,s*u,v+.095)] for u,v in [(a,h),(c,k)]],wine if i%2 else red)
-  block(-2.68,s*c,k+.093,.95,.065,.052,steel)
+  h-=.46;k-=.46
+  solid([[(-2.94,s*u,v),(-2.45,s*u,v),(-2.49,s*u,v+.095),(-2.91,s*u,v+.095)] for u,v in [(a,h),(c,k)]],wine if i%2 else red)
+  block(-2.68,s*c,k+.093,.55,.065,.052,steel)
  for back in [False,True]:
-  x,y,z=(-2.58,3.15*s,1.55) if back else (2.31,3.15*s,-1.55)
+  x,y,z=(-2.58,3.15*s,1.00) if back else (2.31,3.15*s,-.68)
   pipe((x-.48,0,z+.41*(not back)),(x-.48,y,z),.232,iron)
   pipe((x-.84,0,z+.41*(not back)),(x-.84,y,z),.128,wine)
   if not back:
    pipe((x-.48,0,-.96),(x-.48,y,-1.55),.283,steel)
+  # Flat mounting saddle and two pressure lines between nacelle and hull.
+  block(x-.38,y*.58,z+.16,.91,2.0,.22,iron)
+  for off in (-.68,-.08):
+   pipe((x+off,0,z+.31),(x+off,y,z+.31),.075,edge,16)
   # Four barrel housings with ribbed jackets and a recessed grille.
   ring(x-1.42,x-1.25,y,z,.92,iron,1.08)
   ring(x-1.25,x+1.12,y,z,1.08,sand,1.13)
@@ -171,9 +176,18 @@ for s in [-1,1]:
     solid([[(x+i,y+v*cos(t+d),z+v*sin(t+d)) for d,v in [(0,r-.04),(0,r),(arc,r),(arc,r-.04)]] for i in [start,end]],m)
    band(1.066,1.18,1.158,rim if j%3 else sand)
    band(-1.34,-1.23,1.068,steel)
-   band(-.78,.57,1.127,sand if j%5 else edge,.257)
+   band(-.78,-.31,1.129,sand if j%5 else edge,.253)
+   band(-.285,.56,1.132,sand if j%7 else edge,.255)
+   band(-.325,-.282,1.137,iron,.259)
+   if j%3==0:
+    band(-.65,.43,1.145,edge,.035)
+    for d in (-.62,.39):
+     rod(d+x,d+x+.06,y+1.14*cos(t),z+1.14*sin(t),.037,steel,n=12)
    band(.65,.89,1.14,edge if j%3 else sand,.25)
    band(-1.14,-.83,1.128,edge if j%4 else steel,.251)
+  for j in range(5):
+   block(x-.61+.25*j,y,z+1.126,.196,.48,.065,edge if j in [1,4] else drab)
+   block(x-.61+.25*j,y,z+1.163,.111,.405,.022,sand)
   ring(x+1.12,x+1.187,y,z,1.053,steel)
   ring(x+1.187,x+1.19,y,z,.98,void)
   for i in range(-4,5):
@@ -187,20 +201,36 @@ for s in [-1,1]:
   ring(x-1.62,x-1.6,y,z,.53,iron)
   ring(x-1.64,x-1.62,y,z,.31,hot)
   ring(x-1.65,x-1.64,y,z,.234,coal)
-  plate([(x-1.08,y+.86*s),(x-.6,y+1.91*s),(x+.16,y+1.95*s),(x+.99,y+.92*s)],z-.1,.22,drab)
-block(-2.69,0,2.67,1.25,.52,.112,red)
+  plate([(x-1.08,y+.86*s),(x-.6,y+1.64*s),(x+.16,y+1.67*s),(x+.99,y+.92*s)],z-.1,.22,drab)
+# Axial exhaust embedded in an inset stern. Angled flank armour along the cockpit.
+for a,c,r,t,material in [(-2.50,-3.04,.73,.68,iron),(-3.04,-3.25,.68,.59,steel),(-3.25,-3.52,.59,.63,iron),(-3.52,-3.57,.63,.61,edge),(-3.57,-3.60,.55,.49,coal),(-3.60,-3.62,.36,.33,light)]:
+ ring(a,c,0,1.07,r,material,t)
+for s in [-1,1]:
+ for j in range(7):
+  x=-1.52+j*.404
+  y=s*(1.135-.115*max(0,x))
+  z=1.38-max(0,x)*.135
+  plate([(x-.19,y-.192*s),(x+.165,y-.192*s),(x+.125,y+.165*s),(x-.24,y+.165*s)],z-.28,.285,edge if j in (0,5) else sand)
+  pipe((x-.12,y,z+.005),(x+.09,y,z+.005),.025,steel,12)
+ for j in range(5):
+  block(-1.63+j*.16,s*.51,1.637,.084,.32,.115,iron)
+block(-2.69,0,2.21,.74,.52,.112,red)
 for m,(verts,faces) in parts.items():
  data=b.data.meshes.new(m.name)
- data.from_pydata(verts,[],faces)
+ # Shorten the nose beyond the front housings for the in-flight silhouette.
+ data.from_pydata([(x-.54*max(0,x-3.66),y,z) for x,y,z in verts],[],faces)
  data.update()
  for poly in data.polygons:poly.use_smooth=True
  data.set_sharp_from_angle(angle=.52)
  obj=link(b.data.objects.new(m.name,data))
  obj.parent=ship;data.materials.append(m)
+b.context.view_layer.update()
+deps=b.context.evaluated_depsgraph_get()
+print('Mesh triangles',sum(len(o.evaluated_get(deps).data.loop_triangles) for o in S.objects if o.type=='MESH'))
 cam=link(b.data.objects.new('camera',b.data.cameras.new('ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=14
-cam.location=(0,-sqrt(84),4);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,size,col in [((-5,3,8),680,2,(1,.968,.905)),((1,-7,4),480,2,(1,.978,.966)),((3,7,2),560,1.5,(1,.97,.925)),((0,-2,8),240,1.25,(1,1,1))]:
+cam.location=(0,-sqrt(39.16),7.8);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+for pos,power,size,col in [((-5,3,8),1000,1.6,(1,.968,.905)),((1,-7,4),195,2,(1,.978,.966)),((3,7,2),345,1.5,(1,.97,.925)),((0,-2,8),350,1.65,(1,1,1))]:
  l=link(b.data.objects.new('softbox',b.data.lights.new('key','AREA')))
  l.location=pos;l.rotation_euler=(-l.location).to_track_quat('-Z','Y').to_euler()
  l.data.energy=power;l.data.size=size;l.data.color=col

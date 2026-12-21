@@ -1,9 +1,9 @@
 import {createMinimap} from './minimap.js?v=1';
-import {drawDeck,layout,initialState} from './deck.js?v=3';
+import {drawDeck,layout,initialState} from './deck.js?v=4';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
- state.message='';
+ state.message='';state.combatNotice=false;
  if(['chat','map','mission','mode'].includes(id)){
   const panel=id==='mode'?'mission':id;
   if(id==='mode')state.resources=!state.resources;
@@ -24,7 +24,7 @@ export function activate(state,id,label,compact){
 const names={previous:'Voriger Kanal',next:'Nächster Kanal',set:'Chat-Transparenz umschalten',
  hide:'Chat minimieren',close:'Chat schließen',dismiss:'Hilfe schließen',
  config1:'Konfiguration 1',config2:'Konfiguration 2'};
-export function createHUD(sector,sky,flyTo){
+export function createHUD(sector,sky,flyTo,fire){
  const root=document.createElement('div'),surface=document.createElement('canvas');
  const ctx=surface.getContext('2d'),sheet=new Image();
  root.className='hud';
@@ -59,6 +59,7 @@ export function createHUD(sector,sky,flyTo){
   navigation.bind(regions,controls.get('navigate'),density);
  }
  function run(id,label){
+  if(id==='weapon0')return fire();
   if(id==='logout')return exit();
   clearTimeout(timer);
   activate(state,id,label,current.compact);
@@ -79,6 +80,20 @@ export function createHUD(sector,sky,flyTo){
  sky.addEventListener('load',refresh);
  return {
   track:navigation.update,
+  updateCombat(values,active,message){
+   if(!state)return;
+   const laser=controls.get('weapon0');
+   if(laser&&laser.ariaPressed!==String(active))laser.ariaPressed=String(active);
+   const changed=Object.keys(values).some(key=>state.values[key]!==values[key]);
+   if(!message&&!changed)return;
+   Object.assign(state.values,values);
+   if(message){
+    clearTimeout(timer);
+    state.combatNotice=true;state.message=message;
+    timer=setTimeout(()=>{if(state){state.message='';refresh()}},1650);
+   }
+   refresh();
+  },
   open(planet,onExit){
    home=planet;exit=onExit;
    if(!sheet.src)sheet.src='assets/hud/deck.webp?v=1';
