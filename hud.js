@@ -1,4 +1,4 @@
-import {createMinimap} from './minimap.js?v=5';
+import {createMinimap} from './minimap.js?v=6';
 import {drawDeck,layout,initialState} from './deck.js?v=6';
 
 // Control changes stay local to the cockpit until gameplay is connected.

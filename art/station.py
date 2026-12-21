@@ -5,20 +5,21 @@ from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene
 S.render.engine='CYCLES'
-S.cycles.samples=int(os.getenv('SAMPLES','32'))
+S.cycles.samples=int(os.getenv('SAMPLES','25'))
 S.cycles.max_bounces=1
+S.cycles.use_light_tree=True
 S.cycles.sample_clamp_indirect=1.5
 S.cycles.adaptive_threshold=.035
 S.cycles.adaptive_min_samples=6
 S.cycles.use_denoising=False
 S.render.film_transparent=True
 S.render.resolution_percentage=100
-S.render.resolution_x=S.render.resolution_y=int(os.getenv('SIZE','5632'))
+S.render.resolution_x=S.render.resolution_y=int(os.getenv('SIZE','4608'))
 S.world=b.data.worlds.new('Orbital fill')
-S.world.color=(.145,.177,.245)
+S.world.color=(.095,.12,.166)
 S.view_settings.view_transform='AgX'
 S.view_settings.look='AgX - Medium High Contrast'
-S.view_settings.exposure=-.58
+S.view_settings.exposure=-.32
 random.seed(1909)
 def link(obj):
  S.collection.objects.link(obj)
@@ -40,22 +41,22 @@ def metal(name,color,met=.67,rough=.32,emit=0):
   L(co.outputs['Object'],tex.inputs['Vector']);tex.inputs['Scale'].default_value=13
   tex.inputs['Detail'].default_value=3
   mix=n.new('ShaderNodeMixRGB')
-  for i,k in [(1,.51),(2,1.39)]:mix.inputs[i].default_value=(*[x*k for x in color],1)
+  for i,k in [(1,.31),(2,1.52)]:mix.inputs[i].default_value=(*[x*k for x in color],1)
   L(tex.outputs['Fac'],mix.inputs[0]);L(mix.outputs[0],p['Base Color'])
   bump=n.new('ShaderNodeBump');bump.inputs['Distance'].default_value=.008;bump.inputs['Strength'].default_value=.082
   L(tex.outputs['Fac'],bump.inputs['Height']);L(bump.outputs[0],p['Normal'])
  return m
-ivory=metal('Porcelain thermal tiles',(.74,.719,.65),.37)
-white=metal('Cool ceramic',(.62,.67,.72),.42)
-grey=metal('Pearl silver',(.39,.425,.465))
-steel=metal('Brushed alloy',(.26,.288,.32),.81,.26)
+ivory=metal('Porcelain thermal tiles',(.395,.348,.256),.58,.44)
+white=metal('Cool ceramic',(.34,.355,.343),.61,.39)
+grey=metal('Pearl silver',(.206,.224,.24))
+steel=metal('Brushed alloy',(.153,.176,.198),.74,.34)
 rim=metal('Polished edges',(.76,.79,.84),.84,.22)
 dark=metal('Gunmetal',(.08,.091,.109))
 black=metal('Undercroft',(.017,.023,.032),.44)
-rust=metal('Dock red',(.49,.047,.012),.49)
+rust=metal('Dock red',(.61,.122,.016),.49)
 gold=metal('Copper',(.55,.28,.082))
-ice=metal('Arc lamps',(.27,.75,1),0,.4,6)
-lamp=metal('Habitat windows',(1,.64,.27),0,.5,4)
+ice=metal('Arc lamps',(.27,.71,1),0,.4,9)
+lamp=metal('Habitat windows',(1,.49,.136),0,.5,8)
 red=metal('Obstruction beacon',(1,.032,.006),0,.3,12)
 paint=metal('Dock enamel',(.81,.914,1),.1,.4,1.24)
 parts={}
@@ -102,7 +103,7 @@ for tier in range(3):
   for j in range(3):
    for k in range(3):
     r=3.1+j*.634
-    fan(t+(k-1)*.095,r,r+.619,z+.187-j*.042,.060,.0464,random.choice([white,ivory,white,grey,white]),-.04,3)
+    fan(t+(k-1)*.095,r,r+.619,z+.187-j*.042,.060,.0464,random.choice(([white,grey,grey,steel,ivory],[steel,dark,steel,grey,dark],[white,ivory,white,grey,white])[tier]),-.04,3)
   for side in (-1,1):
    fan(t+side*.146,2.81,R+.012,z+.187,.083,.005,rim,-.156)
   fan(t,R-.09,R+.025,z+.012,.075,a,white)
@@ -403,6 +404,90 @@ for i in range(12):
  t=tau*i/12
  box(t,2.314,0,-9.25,.07,.29,.12,dark)
  box(t,2.358,0,-9.226,.04,.172,.051,lamp if i%2 else grey)
+# Weathered decks, recessed bays, and pressure-lit control towers.
+slate=metal('Titanium-blue',(.09,.125,.159),.66,.47)
+ochre=metal('Service ochre',(.72,.283,.048),.3,.46)
+glass=metal('Docking slit',(.065,.32,.56),0,.3,4)
+def tower(t,r,y,z,h,w):
+ for side in (-1,1):
+  mesh([[pt(t,r+u*width,y+side*offset+v*.061,z+d*h) for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]] for d,offset,width in [(0,w*.81,w*.62),(.22,w*.63,w*.53),(.71,w*.443,w*.32)]],steel)
+  tube(pt(t,r+w*.485,side*w*.36+y,z+.24*h),pt(t,r+w*.485,side*w*.36+y,z+.79*h),.021,gold)
+  for j in range(4):box(t,r+side*w*.54,y,z+h*(.38+.086*j),.052,w*.51,.034,lamp if j==2 else steel)
+ disk(z+h*1.078,w*.26,.08,steel,24,t,r,y)
+ disk(z+h*1.11,w*.17,.09,rim,24,t,r,y)
+ tube(pt(t,r,y,z+h),pt(t,r,y,z+h*1.44),.017,dark)
+ for u,v,d,m in [(0,.25,1.3,steel),(.21,.56,1,dark),(.47,.1,1.07,rim),(.73,.18,1.25,slate),(.87,.1,1.32,black),(.95,.055,1.39,grey)]:
+  box(t,r,y,z+h*(u+v/2),w*d,w*d*.84,h*v,m)
+ for sign in (-1,1):
+  box(t,r+sign*w*.46,y,z+h*.5,.084,w*.93,h*.59,grey)
+  for j in range(5):
+   box(t,r+sign*w*.664,y+(j-2)*w*.19,z+h*.923,.017,w*.135,h*.036,lamp if j%3 else glass)
+   box(t,r+(j-2)*w*.23,y+sign*w*.56,z+h*.923,w*.186,.019,h*.036,lamp)
+  for j in range(7):
+   box(t,r+w*.21*sign,y-w*.425,z+h*(.31+j*.056),w*.22,.025,h*.019,lamp if j%3 else black)
+  box(t,r+sign*w*.26,y,z+h*1.04,w*.28,w*.6,h*.084,steel)
+  tube(pt(t,r+sign*w*.26,y,z+h),pt(t,r+sign*w*.26,y,z+h*(1.21+sign*.09)),.018,rim)
+ disk(z+h*1.315,.034,.057,red,12,t,r+w*.26,y)
+for t,r,z,h,w in [(2.8,3.98,5.95,2.88,.63),(2.54,4,5.94,1.59,.48),(.34,4.14,5.95,1.84,.57),(1.54,3.47,6,2.36,.42),(-2.885,5.67,1.85,.94,.46),(-.61,8.48,1.82,.85,.39)]:
+ tower(t,r,0,z,h,w)
+# Two projecting cargo aprons. Recessed doors, warning bars and landing strips.
+for t in [-1.34,-2.36,.05]:
+ z=4.46
+ box(t,4.99,0,z-.17,2.34,1.96,.29,dark)
+ box(t,5.31,0,z,1.86,1.83,.07,steel)
+ box(t,5.34,0,z+.045,1.78,1.35,.04,black)
+ box(t,4.53,0,z+.46,.41,1.96,.92,slate)
+ box(t,4.76,0,z+.426,.093,1.52,.72,black)
+ box(t,4.83,0,z+.4,.04,1.27,.51,glass)
+ for j in range(-4,5):
+  box(t,4.866,j*.14,z+.38,.03,.116,.44,dark if j%3 else steel)
+  box(t,4.893,j*.14,z+.59,.04,.108,.038,ice)
+ for sign in [-1,1]:
+  box(t,4.91,sign*.865,z+.42,.73,.265,.88,grey)
+  box(t,5.29,sign*.865,z+.42,.068,.207,.64,ochre)
+  for j in range(4):
+   box(t,5.34,sign*.865,z+.22+.13*j,.046,.226,.069,black)
+  box(t,5.5,sign*.834,z+.1,1.48,.152,.19,slate)
+  tube(pt(t,4.47,sign*.861,z-1.11),pt(t,6.11,sign*.861,z-.26),.091,steel)
+  for j in range(6):
+   box(t,5.03+j*.21,sign*.59,z+.077,.118,.043,.018,ice if j%3 else lamp)
+  for j in range(3):
+   box(t,6.18,sign*(.17+.24*j),z-.139,.05,.164,.063,lamp)
+ box(t,5.034,0,z+.863,.61,1.59,.135,steel)
+ box(t,5.35,0,z+.819,.024,1.36,.061,ice)
+for i in range(20):
+ t=(i+.5)*tau/20+.085
+ # Ribbed external radiators, pipes and asymmetric heavy plating
+ if i%5 in [2,3]:
+  fan(t,3.3,4.97,6.053,.066,.136,slate,-.098)
+  for k in range(9):
+   fan(t+(k-4)*.027,3.39,4.93,6.13,.027,.0052,steel,-.101)
+  for j in (-1,1):
+   tube(pt(t,3.45,j*.444,6.11),pt(t,4.94,j*.669,6.07),.038,gold)
+ if i%5==1:
+  fan(t,4.51,4.94,6.016,.043,.135,ochre,-.024)
+  for k in [-1,0,1]:
+   fan(t+k*.062,4.56,4.89,6.061,.014,.016,black,-.019)
+ for z in (3.15,4.48):
+  for j in range(7):
+   window(t+.035*(j-3),3.49,z+.69,.087,.089,lamp if random.random()>.33 else black)
+  if i%5 in (0,4):
+   for j in (-1,1):
+    tube(pt(t,4.94,.39*j,z+.04),pt(t,4.56,.39*j,z+1.06),.094,grey)
+    tube(pt(t,4.96,.38*j,z+.07),pt(t,4.55,-.38*j,z+1.05),.042,steel)
+# Service collars and cryogenic conduits around the central power core
+for z,r in [(-2.7,1.32),(-.48,1.27),(-6.48,.74)]:
+ disk(z,r,.24,dark)
+ disk(z+.121,r+.028,.056,steel)
+ for i in range(24):
+  t=i*tau/24
+  fan(t,r-.025,r+.03,z-.052,.088,.101,glass if i%4 else lamp)
+for i in range(10):
+ t=i*tau/10
+ tube(pt(t,.985,0,-2.62),pt(t,.985,0,1.23),.059,glass if i%2 else gold)
+ for z in (-2.23,-1.98,-1.49,-1.24,-.93):
+  box(t,1.041,0,z,.091,.178,.081,steel)
+
 # Keep materials separate for editing.
 for m,(v,f) in parts.items():
  data=b.data.meshes.new(m.name);data.from_pydata(v,[],f);data.update()
@@ -413,7 +498,7 @@ for m,(v,f) in parts.items():
 cam=link(b.data.objects.new('Orbital camera',b.data.cameras.new('Ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=24
 cam.location=(0,-26,15);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,size,col in [((-8,-7,14),3740,4,(1,.933,.841)),((8,5,8),2800,4,(.63,.819,1)),((4,-9,-3),946,4,(.7,.795,1)),((-6,1,-9),570,4,(1,.865,.718))]:
+for pos,power,size,col in [((10,-4,12),4700,3,(1,.94,.82)),((-7,5,6),4060,4,(.49,.72,1)),((-6,-10,2),655,6,(.62,.76,1)),((5,-3,-9),621,4,(1,.67,.38))]:
  o=link(b.data.objects.new('Softbox',b.data.lights.new('Sunlight','AREA')))
  o.location=pos;o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
  o.data.energy=power;o.data.size=size;o.data.color=col

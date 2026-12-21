@@ -1,6 +1,6 @@
-import {spawn} from './flight.js?v=3';
-import {protectedAt} from './station.js?v=4';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=6';
+import {spawn} from './flight.js?v=4';
+import {protectedAt} from './station.js?v=5';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=7';
 
 const range=470, cooldown=.65;
 function pilotState(){

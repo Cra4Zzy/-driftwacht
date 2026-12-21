@@ -9,8 +9,8 @@ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const e=encounter(random),pilot=spawn();
 const minDistance=station.radius+16*unit;
-assert.equal(clearPath({x:station.x-300,y:station.y+2599},station.x+300,station.y+2599),false);
-assert.equal(clearPath({x:station.x-300,y:station.y+2601},station.x+300,station.y+2601),true);
+assert.equal(clearPath({x:station.x-300,y:station.y+minDistance-1},station.x+300,station.y+minDistance-1),false);
+assert.equal(clearPath({x:station.x-300,y:station.y+minDistance+1},station.x+300,station.y+minDistance+1),true);
 assert.equal(e.mobs.length,population);
 // Stationary camera at 02:56–02:57.5, about 90 px in a 445 px high playfield.
 assert.ok(Math.abs(npcSpeed*1.5*445/viewHeight-90)<10);

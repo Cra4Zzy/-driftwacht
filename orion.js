@@ -1,10 +1,10 @@
-import {createField,createOreView,tickField,cargo} from './ore.js?v=2';
-import {createStation,protectedAt} from './station.js?v=4';
-import {createStreuner} from './streuner.js?v=15';
-import {readout} from './encounter.js?v=14';
-import {createHUD} from './hud.js?v=9';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=3';
+import {createStation,protectedAt} from './station.js?v=5';
+import {createStreuner} from './streuner.js?v=16';
+import {readout} from './encounter.js?v=15';
+import {createHUD} from './hud.js?v=10';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
-import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=3';
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=4';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
