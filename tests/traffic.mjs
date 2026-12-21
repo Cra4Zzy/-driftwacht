@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {encounter,step,selectTarget,toggleAttack,readout} from '../encounter.js';
 import {clearPath,npcSpeed,population,respawnDelay} from '../traffic.js';
 import {station} from '../station.js';
-import {spawn,width,height,unit} from '../flight.js';
+import {spawn,width,height,unit,viewHeight} from '../flight.js';
 
 let seed=1909;
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -12,7 +12,8 @@ const minDistance=station.radius+16*unit;
 assert.equal(clearPath({x:station.x-300,y:station.y+2599},station.x+300,station.y+2599),false);
 assert.equal(clearPath({x:station.x-300,y:station.y+2601},station.x+300,station.y+2601),true);
 assert.equal(e.mobs.length,population);
-assert.equal(npcSpeed,270);
+// Stationary camera at 02:56–02:57.5, about 90 px in a 445 px high playfield.
+assert.ok(Math.abs(npcSpeed*1.5*445/viewHeight-90)<10);
 const snapshot=e.mobs.map(m=>({...m}));
 function distribution(){
  const cells=new Set();
@@ -86,7 +87,7 @@ function fly(mode){
   for(const m of world.mobs){
    if(mode==='fire'&&m===first)continue;
    assert.equal(m.following,false);
-   assert.equal(m.x,14800+(m.id%2?300:-300)+(i+1)*npcSpeed/60);
+   assert.ok(Math.abs(m.x-(14800+(m.id%2?300:-300)+(i+1)*npcSpeed/60))<1e-7);
   }
   if(mode==='fire'&&i===60){
    assert.ok(first.following);

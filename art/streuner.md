@@ -10,7 +10,7 @@ Auf A-01 verteilen sich zu Flugbeginn 120 Streuner. Fliege in eine beliebige Ric
 
 Die drei Spielbilder bestimmen die kompakte Silhouette, die helle Panzerung, den blauen Schub, den Namen und die Zielmarkierung. Die Modellaufnahme und die große Farbansicht ergänzen verdeckte Teile. Die spätere offizielle [NPC-FAQ](https://board-de.darkorbit.com/threads/faq-npc-daten-mit-bildern.2812/) nennt 800 Trefferpunkte, 400 Schild, 10–20 Schaden und die Abschusswerte. Die [Steuerungs-FAQ](https://board-de.darkorbit.com/threads/faq-steuerung-und-angriff.2731/) beschreibt die Zielwahl und den Laser als umschaltbaren Angriff. Die Quellen belegen keine exakten Renderparameter von 2009. Der Code ist eine eigene Umsetzung.
 
-Die [englische NPC-Tabelle](https://board-en.darkorbit.com/threads/npc-standard-aliens.1005/) nennt Tempo 270. Die deutsche FAQ beschreibt friedliche Streuner, die Spielern folgen. Die Anzahl von 120 und die Entfernungen sind Einstellungen für Driftwacht. Eine feste Anzahl für die Startkarte von 2009 ist nicht belegt.
+Die [englische NPC-Tabelle](https://board-en.darkorbit.com/threads/npc-standard-aliens.1005/) nennt Tempo 270. Für A-01 gilt eine eigene Umrechnung anhand des sichtbaren Flugs. In Teil 2 der Aufnahme bei 02:56–02:57,5 bewegt sich der linke Streuner bei ruhender Kamera rund 90 Pixel über ein etwa 445 Pixel hohes Spielfeld. Bei 650 Einheiten Sichthöhe und Standardzoom verwenden wir deshalb 96 Einheiten pro Sekunde für freien Flug und Kampf. Das ist eine visuelle Annäherung. Die deutsche FAQ beschreibt friedliche Streuner, die Spielern folgen. Die Anzahl von 120 und die Entfernungen sind Einstellungen für Driftwacht. Eine feste Anzahl für die Startkarte von 2009 ist nicht belegt.
 
 ## Verhalten auf A-01
 

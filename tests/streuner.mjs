@@ -78,7 +78,7 @@ assert.equal(npc.select(190,325),false);
 const e=encounter(),p={...spawn(),...near},m=e.mobs[0];
 Object.assign(m,{x:p.x+300,y:p.y,goal:{x:p.x-1500,y:p.y}});
 assert.equal(toggleAttack(e,p),'Zuerst ein Ziel wählen');
-for(let i=0;i<50;i++)step(e,p,.05);
+for(let i=0;i<80;i++)step(e,p,.05);
 assert.equal(e.pilotShield,1000);
 assert.equal(m.following,false);
 assert.ok(m.x<p.x);
@@ -121,7 +121,7 @@ for(const fps of [30,60,90,120,144]){
   const [_,left,top]=draws.at(-1);
   assert.ok(Math.abs(left+40-450+pilot.x-enemy.x)<1e-7);
   assert.ok(Math.abs(top+40-325+pilot.y-enemy.y)<1e-7);
-  assert.ok(last-enemy.x>200/fps);
+  assert.ok(Math.abs(last-enemy.x-96/fps)<1e-7);
   last=enemy.x;
  }
 }

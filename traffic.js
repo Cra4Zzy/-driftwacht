@@ -2,7 +2,7 @@ import {width,height,unit} from './flight.js?v=3';
 import {station} from './station.js?v=4';
 
 // The population and detection distances are A-01 tuning values.
-export const population=120, npcSpeed=270, respawnDelay=6;
+export const population=120, npcSpeed=96, respawnDelay=6;
 const margin=75, exclusion=station.radius+16*unit, tau=2*Math.PI;
 const distance2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
 function insideMap(x,y){
