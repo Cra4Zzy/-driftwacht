@@ -6,7 +6,7 @@ Mars, Erde oder Venus anklicken, um das Funksignal zu starten oder zu stoppen. D
 
 ## 02 · Orion Frontier
 
-Klick oder Tippen setzt ein festes Ziel. Gedrückt halten aktualisiert nach 150 ms fortlaufend das Ziel. Beim Loslassen fliegt der Pilot zum letzten Ziel weiter. Mausrad zoomt von 75 bis 150 %, 0 setzt den Zoom zurück. K blendet Position und Maßstab ein. Ein roter Rand markiert die Sektorgrenze. Das erste Schiff folgt als eigener Arbeitsschritt.
+Klick oder Tippen setzt ein festes Ziel. Gedrückt halten aktualisiert nach 150 ms fortlaufend das Ziel. Beim Loslassen fliegt der Pilot zum letzten Ziel weiter. Mausrad zoomt von 75 bis 150 %, 0 setzt den Zoom zurück. K blendet Position und Maßstab ein. Ein roter Rand markiert die Sektorgrenze.
 
 ### Referenz und Abstimmung
 
@@ -16,3 +16,9 @@ Klick oder Tippen setzt ein festes Ziel. Gedrückt halten aktualisiert nach 150 
 - flight.js enthält Maßstab, Richtung und Bewegung. orion.js zeichnet den Hintergrund aus assets/orion und die drei Sternschichten. Die Blickrichtung des Piloten wird in Radiant ab rechts im Uhrzeigersinn gemessen. Die Archive in assets/classic und assets/backgrounds bleiben erhalten.
 
 Test mit Node 24 über `node tests/flight.mjs`. Der frühere Spielstand liegt im Branch archiv/v0.9.19-vor-neustart.
+
+## 03 · Goliath
+
+Das Modell ist anhand der bereitgestellten klassischen Spielbilder neu aufgebaut. Alle Fraktionen fliegen in A-01 vorerst dasselbe Schiff. Die Flugwerte bleiben unverändert.
+
+Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/render.sh` ausführen. Die Kamera blickt aus (0, −6, 9) orthografisch auf das Modell. 64 Ansichten mit fester Beleuchtung werden in einem transparenten WebP mit 8 × 8 Feldern zusammengefasst. Feld 0 zeigt nach oben. ship.js gleicht die perspektivische Verkürzung bei der Richtungswahl aus und zeichnet den Schub am Düsenende. Tests über `node tests/ship.mjs`.

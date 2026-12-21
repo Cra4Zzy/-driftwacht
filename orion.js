@@ -1,8 +1,12 @@
+import {drawShip} from "./ship.js?v=1";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
 const sky=new Image();
+const atlas=new Image();
+atlas.onload=()=>{if(!sector.hidden)paint()};
+atlas.src="assets/ships/goliath.webp";
 sector.append(canvas);
 let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
 const scale=()=>h/viewHeight*zoom;
@@ -63,6 +67,7 @@ function paint(){
   ctx.strokeStyle='#a1def5';ctx.lineWidth=1;
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
+ drawShip(ctx,atlas,pilot,w/2,h/2,Math.min(s,w/285*zoom));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
   ctx.fillText('A-01   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',18,28);
@@ -115,7 +120,7 @@ sector.onkeydown=e=>{
  paint();
 };
 export function openOrion(home){
- pilot=spawn();zoom=1;diagnostics=false;
+ pilot=spawn();pilot.heading=Math.PI/2;zoom=1;diagnostics=false;
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';
  resize();sector.focus();
