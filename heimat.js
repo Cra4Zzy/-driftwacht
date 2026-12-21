@@ -1,5 +1,5 @@
 import {menu,radio} from "./musik.js?v=2";
-import {openOrion} from './orion.js?v=1';
+import {openOrion,closeOrion} from './orion.js?v=2';
 
 const worlds = {
  mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],
@@ -80,7 +80,7 @@ window.addEventListener('keydown',e=>{
  if(leaving)return;
  if(e.key==='Escape'){
   stop();
-  byId('orion').hidden=true;
+  closeOrion();
   choice.hidden=false;
   menu(true);
   buttons.find(b=>b.dataset.planet===selected).focus({preventScroll:true});

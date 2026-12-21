@@ -1,59 +1,125 @@
-// A-01 · Orion Frontier. Original sector limits and two star layers.
-const sector = document.getElementById('orion');
-const backdrop = document.createElement('div');
-backdrop.id = 'himmel';
-const width = 2100, height = 1300;
-let x = 0, z = 0, drag = null;
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
-function starSheet(size,count){
- const sheet=document.createElement('canvas');
- sheet.width=sheet.height=size;
- const context=sheet.getContext('2d');
+const sector=document.getElementById('orion');
+const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+const sky=new Image();
+sector.append(canvas);
+let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
+const scale=()=>h/viewHeight*zoom;
+function resize(){
+ if(sector.hidden)return;
+ w=sector.clientWidth;h=sector.clientHeight;
+ dpr=Math.min(devicePixelRatio,2);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ paint();
+}
+new ResizeObserver(resize).observe(sector);
+sky.onload=()=>{if(!sector.hidden)paint()};
+function stars(seed,count,size,depth){
+ const tile=document.createElement('canvas');
+ tile.width=tile.height=1024;
+ const c=tile.getContext('2d');
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  for(let i=0;i<count;i++){
-  const radius=.28+Math.random()**5*.96;
-  context.fillStyle=i%5===0?'#ffe9c2':'#cfedff';
-  context.globalAlpha=.25+Math.random()*.61;
-  context.beginPath();
-  context.arc(Math.random()*size,Math.random()*size,radius,0,Math.PI*2);
-  context.fill();
+  const r=(.35+rand()**5)*size;
+  const x=rand()*1012+6,y=rand()*1012+6;
+  c.fillStyle=i%8?'#d8ecff':'#ffe0b6';
+  c.globalAlpha=.35+rand()*.65;
+  if(r>1.3){c.shadowColor='#88c3ff';c.shadowBlur=4}
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+  c.shadowBlur=0;
  }
- const plane=document.createElement('div');
- plane.className='starSheet';
- plane.style.backgroundImage='url('+sheet.toDataURL()+')';
- backdrop.append(plane);
- return plane;
+ return {pattern:ctx.createPattern(tile,'repeat'),depth};
 }
-const distantStars=starSheet(719,144),nearStars=starSheet(503,45);
-function drift(x,z){
- distantStars.style.backgroundPosition=(-x*.27)+'px '+(z*.27)+'px';
- nearStars.style.backgroundPosition=(-x*1.1)+'px '+(z*1.1)+'px';
+const layers=[stars(12,169,1.15,.18),stars(81,52,1.44,.55),stars(23,21,1.6,1)];
+function paint(){
+ const s=scale(),x=pilot.x,y=pilot.y;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#020408';ctx.fillRect(0,0,w,h);
+ if(sky.naturalWidth){
+  const k=Math.max(w/sky.naturalWidth,h/sky.naturalHeight)*(1.21+.14*(zoom-1));
+  const bw=k*sky.naturalWidth,bh=k*sky.naturalHeight;
+  const focus=w<h?.81:.5;
+  ctx.drawImage(sky,(w-bw)*(focus+(x/width-.5)*.36),(h-bh)*y/height,bw,bh);
+ }
+ ctx.save();
+ ctx.translate(w/2,h/2);
+ ctx.scale(s,s);
+ for(const {pattern,depth} of layers){
+  pattern.setTransform(new DOMMatrix([.5,0,0,.5,-x*depth,-y*depth]));
+  ctx.fillStyle=pattern;
+  ctx.fillRect(-w/(2*s),-h/(2*s),w/s,h/s);
+ }
+ // Delimit the flight area without detaching the camera from the pilot.
+ ctx.translate(-x,-y);
+ ctx.beginPath();ctx.rect(-w/s,-h/s,width+2*w/s,height+2*h/s);
+ ctx.rect(0,0,width,height);
+ ctx.fillStyle='rgba(125,24,12,.27)';ctx.fill('evenodd');
+ ctx.lineWidth=1/s;ctx.strokeStyle='#df785c';ctx.setLineDash([8,6]);
+ ctx.strokeRect(0,0,width,height);
+ ctx.restore();
+ if(pilot.goal){
+  const a=w/2+(pilot.goal.x-x)*s,b=h/2+(pilot.goal.y-y)*s;
+  ctx.strokeStyle='#a1def5';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
+ }
+ if(diagnostics){
+  ctx.fillStyle='#cff';ctx.font='14px monospace';
+  ctx.fillText('A-01   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',18,28);
+ }
 }
-
-export function openOrion(home) {
-  if (!backdrop.isConnected) sector.append(backdrop);
-  sector.dataset.home = home;
-  sector.hidden = false;
-  sector.focus();
-  x = z = 0;
-  drag = null;
-  pan();
+function steer(){
+ aim(pilot,pointer.x-w/2,pointer.y-h/2,scale());
 }
-function pan() {
-  backdrop.style.transform = 'translate(' + (-x / width * 5) + '%, ' + (z / height * 5) + '%) scale(1.06)';
-  drift(x,z);
+function tick(now){
+ const dt=Math.max(0,Math.min(.1,(now-last)/1000));
+ last=now;
+ if(pointer && now-pointer.start>=150)steer();
+ advance(pilot,dt);paint();
+ frame=pointer||pilot.goal?requestAnimationFrame(tick):0;
 }
-sector.onpointerdown = e => {
-  if (!e.isPrimary || e.button !== 0) return;
-  sector.setPointerCapture(e.pointerId);
-  drag = {id:e.pointerId,x:e.clientX,z:e.clientY};
+function wake(){
+ if(frame)return;
+ last=performance.now();frame=requestAnimationFrame(tick);
+}
+sector.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||pointer)return;
+ sector.setPointerCapture(e.pointerId);
+ pointer={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
+ steer();wake();
 };
-sector.onpointermove = e => {
-  if (!drag || drag.id !== e.pointerId) return;
-  const scale = 124 / sector.clientHeight;
-  x = Math.max(-width/2, Math.min(width/2, x + (drag.x - e.clientX)*scale));
-  z = Math.max(-height/2, Math.min(height/2, z + (e.clientY - drag.z)*scale));
-  drag.x = e.clientX;
-  drag.z = e.clientY;
-  pan();
+sector.onpointermove=e=>{
+ if(pointer?.id!==e.pointerId)return;
+ pointer.x=e.clientX;pointer.y=e.clientY;
+ steer();
 };
-sector.onlostpointercapture = () => { drag = null; };
+sector.onpointerup=e=>{if(pointer?.id===e.pointerId)pointer=null};
+function halt(){
+ cancelAnimationFrame(frame);frame=0;pointer=null;
+ if(pilot)pilot.goal=null;
+ if(!sector.hidden)paint();
+}
+sector.onlostpointercapture=e=>{if(pointer?.id===e.pointerId)halt()};
+sector.onpointercancel=halt;
+window.addEventListener('blur',halt);
+sector.onwheel=e=>{
+ if(e.ctrlKey||!e.deltaY)return;
+ e.preventDefault();
+ zoom=Math.min(1.5,Math.max(.75,zoom*Math.pow(1.1,-Math.sign(e.deltaY))));
+ paint();
+};
+sector.onkeydown=e=>{
+ if(e.key==='0')zoom=1;
+ else if(e.key.toLowerCase()==='k')diagnostics=!diagnostics;
+ else return;
+ paint();
+};
+export function openOrion(home){
+ pilot=spawn();zoom=1;diagnostics=false;
+ sector.dataset.home=home;sector.hidden=false;
+ if(!sky.src)sky.src='assets/orion/a01.png';
+ resize();sector.focus();
+}
+export function closeOrion(){
+ sector.hidden=true;halt();
+}

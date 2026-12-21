@@ -1,18 +1,18 @@
-# Driftwacht · Neustart
+# Driftwacht
 
-## Schritt 1 – Heimat wählen
+## 01 · Heimat wählen
 
-Der Startbildschirm zeigt Mars, Erde und Venus. Die Auswahl wechselt den Text und beendet eine laufende Ansage. Nur der Bestätigungsknopf öffnet die Welt. Die Fraktion bleibt bis zum Neuladen im Arbeitsspeicher. Escape führt zur Auswahl zurück.
+Mars, Erde oder Venus anklicken, um das Funksignal zu starten oder zu stoppen. Der Bestätigungsknopf öffnet A-01 für alle drei Fraktionen. Escape beendet den Flug und führt zur Auswahl zurück.
 
-## Erste Welt
+## 02 · Orion Frontier
 
-Orion Frontier (A-01) behält die Ausdehnung von 2.100 × 1.300 Einheiten und den Sternenhimmel mit zwei Tiefenebenen. Die Kamera lässt sich mit gedrückter Maustaste bewegen. Alle drei Fraktionen starten vorläufig in diesem leeren Sektor.
+Klick oder Tippen setzt ein festes Ziel. Gedrückt halten aktualisiert nach 150 ms fortlaufend das Ziel. Beim Loslassen fliegt der Pilot zum letzten Ziel weiter. Mausrad zoomt von 75 bis 150 %, 0 setzt den Zoom zurück. K blendet Position und Maßstab ein. Ein roter Rand markiert die Sektorgrenze. Das erste Schiff folgt als eigener Arbeitsschritt.
 
-## Bestand
+### Referenz und Abstimmung
 
-- index.html, heimat.css und heimat.js bilden den Einstieg.
-- orion.js enthält ausschließlich die erste Welt.
-- assets/classic enthält das Auswahlbild, die drei Ansagen und den Hintergrundatlas. Orion verwendet das erste Feld der zweiten Reihe.
-- assets/backgrounds bewahrt drei weitere Hintergrunddateien getrennt auf. Die Seite lädt sie nicht.
+- [Community-FAQ](https://w.atwiki.jp/ndarkorbit/pages/22.html) beschreibt normale Karten von 0/0 oben links bis 210/130 unten rechts. Die [deutsche FAQ zur Steuerung](https://board-de.darkorbit.com/threads/faq-steuerung-und-angriff.2731/) beschreibt Klick und Halten. Beides sind spätere Quellen. Eine exakte Kalibrierung für 2009 ist offen.
+- Aus den Spielaufnahmen abgeleitet sind eine flache, achsenparallele Ansicht und ein mittiger Flugpunkt. Die Kamera blickt senkrecht auf die Flugfläche. Der sichtbare Winkel des künftigen Schiffs lässt sich beim Rendern separat bestimmen.
+- Driftwacht setzt pro Rastereinheit 100 Welteinheiten an. Start 105/65, Tempo 320 Welteinheiten/s, Sichtfeld bei 100 % vertikal 650 Einheiten, horizontal nach Seitenverhältnis. Bei 820 × 650 entspricht ein CSS-Pixel einer Welteinheit. Zoom, Randstopp und Tiefenstaffelung sind eigene Entscheidungen.
+- flight.js enthält Maßstab, Richtung und Bewegung. orion.js zeichnet den Hintergrund aus assets/orion und die drei Sternschichten. Die Blickrichtung des Piloten wird in Radiant ab rechts im Uhrzeigersinn gemessen. Die Archive in assets/classic und assets/backgrounds bleiben erhalten.
 
-Der frühere Stand liegt im Branch archiv/v0.9.19-vor-neustart. Vorhandene Browser-Spielstände bleiben unangetastet. Weitere Spielsysteme sind bis zur Abnahme der Fraktionswahl zurückgestellt.
+Test mit Node 24 über `node tests/flight.mjs`. Der frühere Spielstand liegt im Branch archiv/v0.9.19-vor-neustart.
