@@ -1,4 +1,4 @@
-import {drawShip,loadShip,shipPixels} from "./ship.js?v=2";
+import {drawShip,loadShip,shipPixels} from "./ship.js?v=3";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
 const sector=document.getElementById('orion');

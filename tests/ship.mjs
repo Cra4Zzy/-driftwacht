@@ -1,4 +1,4 @@
-import {pose,sourceRect,shipPixels,drawShip} from '../ship.js';
+import {pose,nozzle,sourceRect,shipPixels,drawShip} from '../ship.js';
 import assert from 'node:assert/strict';
 const frames=new Set();
 for(let i=0;i<3600;i++){
@@ -41,3 +41,16 @@ for(const [w,h] of [[500,430],[820,650],[1363,936],[1920,1080],[3840,2160],[390,
 }
 assert.equal(shipPixels(500,430,1,1),120);
 assert.equal(shipPixels(1920,1080,1.5,2),720);
+
+// Undo the camera projection. Both jets must be equidistant from the spine
+// and behind the pilot throughout a turn.
+for(const frame of frames){
+ const angle=frame*Math.PI/32, p=9/Math.hypot(6,9);
+ const dx=Math.sin(angle),dy=-Math.cos(angle)*p;
+ for(const side of [-1,1]){
+  const [x,y]=nozzle(dx,dy,side);
+  const flatY=(y+.54*6/Math.hypot(6,9))/p;
+  assert.ok(Math.abs(x*dx+flatY*dy/p+5.23)<1e-8);
+  assert.ok(Math.abs(flatY*dx-x*dy/p-.32*side)<1e-8);
+ }
+}
