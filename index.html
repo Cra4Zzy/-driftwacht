@@ -2,36 +2,59 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03070b">
   <title>Driftwacht · Wähle deine Heimat</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="heimat.css?v=1">
-  <script type="module" src="heimat.js?v=1"></script>
+  <link rel="preload" as="image" href="assets/heimat/piloten.png">
+  <link rel="stylesheet" href="heimat.css?v=2">
+  <script type="module" src="heimat.js?v=2"></script>
 </head>
 <body>
-  <main id="wahl">
-    <div class="panorama">
-      <h1>Wähle deine Heimat</h1>
-      <nav aria-label="Heimatwelten">
-        <button data-planet="mars" aria-pressed="false" aria-label="Mars"><span>Mars</span></button>
-        <button data-planet="erde" aria-pressed="true" aria-label="Erde"><span>Erde</span></button>
-        <button data-planet="venus" aria-pressed="false" aria-label="Venus"><span>Venus</span></button>
-      </nav>
-    </div>
-    <section class="funk" aria-label="Fraktionswahl">
-      <div aria-live="polite">
-        <h2 id="titel">Orbitalkommando // Erde</h2>
-        <p id="text">Von der Erde aus wacht die Flotte über die alten Sprungrouten. Ihr Auftrag ist der Schutz der Heimat.</p>
-      </div>
-      <div class="sender">
-        <button id="play"><span aria-hidden="true">▶</span> Funksignal abspielen</button>
-        <progress value="0" max="1" aria-label="Wiedergabe"></progress>
-        <output id="dauer">0:21</output>
-      </div>
-      <button id="beitritt">Erde wählen</button>
-    </section>
-  </main>
-  <main id="orion" tabindex="-1" aria-label="Orion Frontier" hidden></main>
+ <main id="wahl" data-home="erde">
+  <header>
+   <div class="brand"><svg viewBox="0 0 52 42" aria-hidden="true"><path fill="currentColor" d="M1 34 22 5h9L10 34zm15 0L37 5h6c13 6 8 26-5 29H28l5-7h4c6-2 9-9 5-13L27 34Z"/></svg>Driftwacht</div>
+   <h1>Wähle deine Heimat</h1>
+   <div class="tools">
+    <button id="motion" aria-pressed="false" aria-label="Bewegung pausieren" title="Bewegung pausieren">
+     <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/><path d="M6 4v16l13-8Z"/></svg>
+    </button>
+    <button id="full" aria-label="Vollbild" title="Vollbild">
+     <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+    </button>
+   </div>
+  </header>
+  <nav aria-label="Heimatwelten">
+   <button class="home" data-planet="mars" aria-pressed="false" aria-label="Mars">
+    <span class="scene"><span class="portrait"></span></span>
+    <span class="caption">
+     <svg viewBox="0 0 80 54" aria-hidden="true"><path d="M40 1 77 48H62L40 19 18 48H3Zm0 25 15 22H25Z"/><path d="M4 23h10L4 36zm72 0H66l10 13z"/></svg>
+     <strong>Mars</strong><small>Rote Werft</small>
+    </span>
+   </button>
+   <button class="home" data-planet="erde" aria-pressed="true" aria-label="Erde">
+    <span class="scene"><span class="portrait"></span></span>
+    <span class="caption">
+     <svg viewBox="0 0 80 54" aria-hidden="true"><path d="M40 0 55 38 40 29 25 38ZM1 9l26 7-3 7-17-5Zm78 0-26 7 3 7 17-5ZM11 24l12 4-3 7-5-3Zm58 0-12 4 3 7 5-3ZM40 34l11 7-11 12-11-12z"/></svg>
+     <strong>Erde</strong><small>Orbitalkommando</small>
+    </span>
+   </button>
+   <button class="home" data-planet="venus" aria-pressed="false" aria-label="Venus">
+    <span class="scene"><span class="portrait"></span></span>
+    <span class="caption">
+     <svg viewBox="0 0 80 54" aria-hidden="true"><path d="M40 53C34 28 7 31 5 1c7 12 32 10 35 38C43 11 68 13 75 1 73 31 46 28 40 53ZM40 1l8 11-8 13-8-13Z"/></svg>
+     <strong>Venus</strong><small>Wolkenkonsortium</small>
+    </span>
+   </button>
+  </nav>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <section id="decision" aria-label="Fraktion bestätigen">
+   <p id="text" aria-live="polite"></p>
+   <button id="play"><span class="icon" aria-hidden="true"></span><span id="label">Funksignal</span><span id="wave" aria-hidden="true"></span><span id="dauer"></span></button>
+   <button id="beitritt"><span>Erde wählen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 8 8-8 8m7-16 8 8-8 8"/></svg></button>
+  </section>
   <noscript>Bitte aktiviere JavaScript für die Fraktionswahl.</noscript>
+ </main>
+ <main id="orion" tabindex="-1" aria-label="Orion Frontier" hidden></main>
 </body>
 </html>
