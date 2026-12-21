@@ -124,3 +124,6 @@ nav{display:flex;height:100%}
  font-weight:600;
  font-display:swap;
 }
+#orion .hud > button[data-action="navigate"]{
+ z-index:1;cursor:crosshair;background:transparent;box-shadow:none
+}

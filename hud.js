@@ -1,4 +1,5 @@
-import {drawDeck,layout,initialState} from './deck.js?v=2';
+import {createMinimap} from './minimap.js?v=1';
+import {drawDeck,layout,initialState} from './deck.js?v=3';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -23,13 +24,14 @@ export function activate(state,id,label,compact){
 const names={previous:'Voriger Kanal',next:'Nächster Kanal',set:'Chat-Transparenz umschalten',
  hide:'Chat minimieren',close:'Chat schließen',dismiss:'Hilfe schließen',
  config1:'Konfiguration 1',config2:'Konfiguration 2'};
-export function createHUD(sector,sky){
+export function createHUD(sector,sky,flyTo){
  const root=document.createElement('div'),surface=document.createElement('canvas');
  const ctx=surface.getContext('2d'),sheet=new Image();
  root.className='hud';
  surface.setAttribute('aria-hidden','true');
  root.append(surface);sector.append(root);
- let current,state,exit,timer,home;
+ const navigation=createMinimap(root,flyTo);
+ let current,state,exit,timer,home,density;
  const controls=new Map();
  function refresh(){
   if(!state||!current)return;
@@ -54,6 +56,7 @@ export function createHUD(sector,sky){
    if(!el.parentNode)root.append(el);
   }
   for(const [key,el] of controls)if(!visible.has(key))el.remove();
+  navigation.bind(regions,controls.get('navigate'),density);
  }
  function run(id,label){
   if(id==='logout')return exit();
@@ -67,6 +70,7 @@ export function createHUD(sector,sky){
  }
  root.onclick=e=>{
   const id=e.target.dataset.action;
+  if(id==='navigate')return navigation.select(e);
   if(id)run(id,e.target.getAttribute('aria-label'));
  };
  sheet.onload=refresh;
@@ -74,6 +78,7 @@ export function createHUD(sector,sky){
  document.fonts?.load('600 14px "Chakra Petch"').then(refresh,refresh);
  sky.addEventListener('load',refresh);
  return {
+  track:navigation.update,
   open(planet,onExit){
    home=planet;exit=onExit;
    if(!sheet.src)sheet.src='assets/hud/deck.webp?v=1';
@@ -83,7 +88,7 @@ export function createHUD(sector,sky){
    const next=layout(w,h);
    if(!state)state=initialState(home,next.compact);
    else if(next.compact!==current.compact)state.chat=state.map=state.mission=!next.compact;
-   current=next;
+   current=next;density=dpr;
    surface.width=Math.round(w*dpr);surface.height=Math.round(h*dpr);
    ctx.setTransform(dpr,0,0,dpr,0,0);
    refresh();
@@ -97,6 +102,7 @@ export function createHUD(sector,sky){
   },
   close(){
    clearTimeout(timer);
+   navigation.close();
    current=state=exit=null;
    surface.width=surface.height=1;
   }

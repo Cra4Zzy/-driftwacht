@@ -1,4 +1,4 @@
-import {createHUD} from './hud.js?v=2';
+import {createHUD} from './hud.js?v=3';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
@@ -7,7 +7,7 @@ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha
 const sky=new Image();
 const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
-const hud=createHUD(sector,sky);
+const hud=createHUD(sector,sky,flyTo);
 let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
 const scale=()=>h/viewHeight*zoom;
 function resize(){
@@ -70,10 +70,17 @@ function paint(){
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
  drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
+ hud.track(pilot);
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
   ctx.fillText('A-01   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',12,hud.diagnosticsY);
  }
+}
+function flyTo(target){
+ // One goal and one flight loop for both navigation modes.
+ pointer=null;
+ pilot.goal=target;
+ wake();
 }
 function steer(){
  aim(pilot,pointer.x-w/2,pointer.y-h/2,scale());

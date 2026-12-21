@@ -17,7 +17,7 @@ export function initialState(home,compact) {
  return {home,channel:0,config:1,chat:!compact,map:!compact,mission:!compact,
   resources:false,help:false,message:'',dim:false,
   values:{experience:0,level:0,honor:0,credits:0,iridium:0,cargo:0,
-   shield:0,hull:0,laser:0,rockets:0,progress:0,total:0,x:0,y:0}};
+   shield:0,hull:0,laser:0,rockets:0,progress:0,total:0}};
 }
 const ink='#eef4f7',hint='#aebec9',gold='#ffd46c',blue='#9aeaff';
 const channels={erde:'Erde',mars:'Mars',venus:'Venus'};
@@ -263,14 +263,10 @@ export function drawDeck(c,sheet,sky,L,state){
   let seed=127;
   const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
   for(let i=0;i<140;i++)fill(ax+aw*rand(),ay+ah*rand(),rs,rs,'#c7e9ff91');
-  const cx=ax+aw*.5,cy=ay+ah*.5;
-  fill(ax,cy,aw,1,'#c0d0da8a');fill(cx,ay,1,ah,'#c0d0da8a');
-  c.beginPath();c.arc(cx,cy,5*rs,0,Math.PI*2);c.fillStyle='#09141b';c.fill();
-  c.strokeStyle=blue;c.lineWidth=1.6*rs;c.stroke();
+  hit('navigate','Flugziel auf der Minimap wählen',ax,ay,aw,ah);
   type('KONFIGURATION',rx+159*rs,ry+14*rs,Math.max(11,15*rs),ink,'center',145*rs);
   for(let i=1;i<=2;i++)tab('config'+i,String(i),rx+(212+i*26)*rs,ry+1*rs,26*rs,23*rs,state.config===i,ink,Math.max(11,14*rs));
   box(rx+80*rs,ry,158*rs,24*rs);
-  type('KARTE  A-01  /  POS '+v.x+'/'+v.y,rx+157*rs,ry+37*rs,Math.max(11,16*rs),ink,'center',249*rs);
   hit('foldMap','Karte minimieren',rx+22*rs,ry+24*rs,270*rs,25*rs);
  }
  if(compact||!state.chat)tab('chat','Chat',0,compact?mobileY:h-34,compact?mwTab:111,34,state.chat,ink,14);
@@ -288,9 +284,9 @@ export function drawDeck(c,sheet,sky,L,state){
   fill(0,0,w,h,'#0008');box(0,0,w,h);metal(dx,dy,dw,dh,true);
   type('FLUGSTEUERUNG',dx+19,dy+26,17,blue);
   tab('dismiss','×',dx+dw-42,dy+6,36,35,undefined,ink,23);
-  const lines=[['Klick / Tippen','Flugziel setzen'],['Halten','Richtung ändern'],['Mausrad / 0','Zoom / zurücksetzen'],['K','Position und Zoom'],['Esc','Fenster schließen / zurück']];
+  const lines=[['Klick / Tippen','Flugziel setzen'],['Halten','Richtung ändern'],['Minimap','Ziel automatisch anfliegen'],['Mausrad / 0','Zoom / zurücksetzen'],['K','Position und Zoom'],['Esc','Fenster schließen / zurück']];
   lines.forEach(([a,b],i)=>{
-   const y=dy+dh*(.265+i*.128);
+   const y=dy+dh*(.238+i*.109);
    type(a,dx+18,y,15,ink,'left',dw*.35);
    type(b,dx+dw-18,y,15,ink,'right',dw*.55,400);
   });
