@@ -5,7 +5,7 @@ from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene
 S.render.engine='CYCLES'
-S.cycles.samples=int(os.getenv('SAMPLES','25'))
+S.cycles.samples=int(os.getenv('SAMPLES','32'))
 S.cycles.max_bounces=1
 S.cycles.use_light_tree=True
 S.cycles.sample_clamp_indirect=1.5
@@ -72,15 +72,27 @@ def mesh(rows,m):
  f.append(tuple(range(k,k+n)))
 def pt(t,x,y,z):return (x*cos(t)-y*sin(t),x*sin(t)+y*cos(t),z)
 def box(t,x,y,z,l,w,h,m):
+ # Rounded footprints on the large panels and bay sills.
+ if min(l,w)>.24 and max(l,w)>.49:
+  radius=min(l,w)*.29
+  path=[]
+  for i,(u,v) in enumerate([(1,1),(-1,1),(-1,-1),(1,-1)]):
+   for j in range(7):
+    a=pi*.5*(i+j/6)
+    path.append((u*(l/2-radius)+radius*cos(a),v*(w/2-radius)+radius*sin(a)))
+  mesh([[pt(t,x+u,y+v,z+k*h/2) for u,v in path] for k in (-1,1)],m)
+  return
  mesh([[pt(t,x+i*l/2,y+j*w/2,z+k*h/2) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]] for k in (-1,1)],m)
 def tube(p,q,r,m,n=10):
  u=(Vector(q)-Vector(p)).normalized();v=u.orthogonal().normalized();w=u.cross(v)
  mesh([[Vector(c)+r*(cos(i*tau/n)*v+sin(i*tau/n)*w) for i in range(n)] for c in (p,q)],m)
 def lathe(profile,m,n=96,t=0,x=0,y=0):
+ if n==96:n=224
  mesh([[pt(t,x+r*cos(i*tau/n),y+r*sin(i*tau/n),z) for i in range(n)] for z,r in profile],m)
 def disk(z,r,h,m,n=96,t=0,x=0,y=0):
  lathe([(z-h/2,r),(z+h/2,r)],m,n,t,x,y)
 def fan(t,r,R,z,h,a,m,dz=0,n=5):
+ n=max(n,int(a*R*17))
  mesh([[(rad*cos(u),rad*sin(u),z+off+k) for rad,off in [(r,0),(R,dz),(R,dz+h),(r,h)]] for k in [0] for u in [t-a+2*a*i/n for i in range(n+1)]],m)
 def window(t,r,z,w,h,m):box(t,r,0,z,.025,w,h,m)
 # Stepped observation rotunda and annular dry docks.
@@ -409,25 +421,25 @@ slate=metal('Titanium-blue',(.09,.125,.159),.66,.47)
 ochre=metal('Service ochre',(.72,.283,.048),.3,.46)
 glass=metal('Docking slit',(.065,.32,.56),0,.3,4)
 def tower(t,r,y,z,h,w):
- for side in (-1,1):
-  mesh([[pt(t,r+u*width,y+side*offset+v*.061,z+d*h) for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]] for d,offset,width in [(0,w*.81,w*.62),(.22,w*.63,w*.53),(.71,w*.443,w*.32)]],steel)
-  tube(pt(t,r+w*.485,side*w*.36+y,z+.24*h),pt(t,r+w*.485,side*w*.36+y,z+.79*h),.021,gold)
-  for j in range(4):box(t,r+side*w*.54,y,z+h*(.38+.086*j),.052,w*.51,.034,lamp if j==2 else steel)
- disk(z+h*1.078,w*.26,.08,steel,24,t,r,y)
- disk(z+h*1.11,w*.17,.09,rim,24,t,r,y)
- tube(pt(t,r,y,z+h),pt(t,r,y,z+h*1.44),.017,dark)
- for u,v,d,m in [(0,.25,1.3,steel),(.21,.56,1,dark),(.47,.1,1.07,rim),(.73,.18,1.25,slate),(.87,.1,1.32,black),(.95,.055,1.39,grey)]:
-  box(t,r,y,z+h*(u+v/2),w*d,w*d*.84,h*v,m)
- for sign in (-1,1):
-  box(t,r+sign*w*.46,y,z+h*.5,.084,w*.93,h*.59,grey)
-  for j in range(5):
-   box(t,r+sign*w*.664,y+(j-2)*w*.19,z+h*.923,.017,w*.135,h*.036,lamp if j%3 else glass)
-   box(t,r+(j-2)*w*.23,y+sign*w*.56,z+h*.923,w*.186,.019,h*.036,lamp)
-  for j in range(7):
-   box(t,r+w*.21*sign,y-w*.425,z+h*(.31+j*.056),w*.22,.025,h*.019,lamp if j%3 else black)
-  box(t,r+sign*w*.26,y,z+h*1.04,w*.28,w*.6,h*.084,steel)
-  tube(pt(t,r+sign*w*.26,y,z+h),pt(t,r+sign*w*.26,y,z+h*(1.21+sign*.09)),.018,rim)
- disk(z+h*1.315,.034,.057,red,12,t,r+w*.26,y)
+ # Bell-shaped pressure shell and a continuous glazed observation gallery.
+ def turn(profile,m):
+  lathe([(z+dz*h,rad*w) for dz,rad in profile],m,72,t,r,y)
+ turn([(0,.88),(.035,.89),(.09,.81),(.17,.655),(.26,.556),(.37,.49),(.59,.412),(.68,.417),(.735,.48),(.80,.68),(.84,.72)],steel)
+ for dz,rad in [(.075,.86),(.235,.607),(.28,.569),(.651,.456),(.7,.47),(.815,.72)]:
+  disk(z+h*dz,w*rad,.035,grey,72,t,r,y)
+ turn([(.819,.68),(.86,.76),(.94,.76),(.954,.722)],black)
+ for j in range(32):
+  a=j*tau/32
+  tube(pt(t,r+w*.759*cos(a),y+w*.759*sin(a),z+h*.871),pt(t,r+w*.759*cos(a),y+w*.759*sin(a),z+h*.926),w*.047,glass if j%8==0 else lamp if j%4 else steel)
+  if j%4==0:
+   for lo,hi,rl,rh in [(.12,.32,.78,.54),(.32,.68,.54,.442),(.68,.798,.442,.68)]:
+    tube(pt(t,r+w*rl*cos(a),y+w*rl*sin(a),z+h*lo),pt(t,r+w*rh*cos(a),y+w*rh*sin(a),z+h*hi),w*.056,grey)
+ turn([(.939,.76),(.95,.83),(.97,.836),(.99,.78),(1.024,.57),(1.04,.36),(1.05,.14)],white)
+ for dz,rad,mat in [(.844,.768,rim),(.848,.782,gold),(1.034,.456,steel),(1.062,.236,grey),(1.091,.139,black)]:
+  disk(z+h*dz,w*rad,.039,mat,72,t,r,y)
+ tube(pt(t,r,y,z+h),pt(t,r,y,z+h*1.28),.018,rim)
+ tube(pt(t,r,y,z+h*1.055),pt(t,r+w*.26,y,z+h*1.295),.012,steel)
+ disk(z+h*1.315,.034,.057,red,16,t,r+w*.26,y)
 for t,r,z,h,w in [(2.8,3.98,5.95,2.88,.63),(2.54,4,5.94,1.59,.48),(.34,4.14,5.95,1.84,.57),(1.54,3.47,6,2.36,.42),(-2.885,5.67,1.85,.94,.46),(-.61,8.48,1.82,.85,.39)]:
  tower(t,r,0,z,h,w)
 # Two projecting cargo aprons. Recessed doors, warning bars and landing strips.
@@ -488,17 +500,42 @@ for i in range(10):
  for z in (-2.23,-1.98,-1.49,-1.24,-.93):
   box(t,1.041,0,z,.091,.178,.081,steel)
 
+# Rolled deck edges with recessed brass seams.
+def hoop(radius,z,thick,m):
+ rows=[]
+ for j in range(321):
+  a=tau*j/320
+  rows.append([pt(a,radius+thick*cos(i*tau/16),0,z-thick*sin(i*tau/16)) for i in range(16)])
+ mesh(rows,m)
+for tier in range(3):
+ z=3.12+1.33*tier
+ r=5.13-.046*tier
+ hoop(r+.042,z+.045,.082,grey)
+ hoop(r+.104,z+.062,.024,rim)
+ hoop(r+.041,z-.214,.058,steel)
+ hoop(r+.081,z-.19,.015,gold)
+hoop(3.21,6.78,.086,steel)
+hoop(3.26,6.8,.026,rim)
+lathe([(8.1,.795),(8.16,.781),(8.23,.73),(8.313,.61),(8.38,.46),(8.417,.28),(8.43,.075)],grey)
+hoop(.775,8.125,.029,rim)
+lathe([(-9.57,1.79),(-9.53,2.18),(-9.46,2.357),(-9.38,2.426),(-9.345,2.426)],steel)
+hoop(2.414,-9.327,.067,grey)
+hoop(2.408,-9.413,.033,gold)
+for a in (-2.885,-.61):
+ for side in (-1,1):
+  for z0,z1,r,m in [(1.31,1.39,.043,grey),(1.862,1.79,.037,rim)]:
+   tube(pt(a,3.98,.735*side,z0),pt(a,9.87,.51*side,z1),r,m,20)
 # Keep materials separate for editing.
 for m,(v,f) in parts.items():
  data=b.data.meshes.new(m.name);data.from_pydata(v,[],f);data.update()
  o=link(b.data.objects.new(m.name,data));data.materials.append(m)
  if m not in (lamp,red,ice,black):
-  mod=o.modifiers.new('Machined edges','BEVEL');mod.width=.012;mod.segments=2;mod.limit_method='ANGLE';mod.angle_limit=.62
+  mod=o.modifiers.new('Machined edges','BEVEL');mod.width=.022;mod.segments=3;mod.limit_method='ANGLE';mod.angle_limit=.62
   mod.harden_normals=True
 cam=link(b.data.objects.new('Orbital camera',b.data.cameras.new('Ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=24
 cam.location=(0,-26,15);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,size,col in [((10,-4,12),4700,3,(1,.94,.82)),((-7,5,6),4060,4,(.49,.72,1)),((-6,-10,2),655,6,(.62,.76,1)),((5,-3,-9),621,4,(1,.67,.38))]:
+for pos,power,size,col in [((10,-4,12),4450,6,(1,.94,.82)),((-7,5,6),3280,6,(.49,.72,1)),((-6,-10,2),1060,8,(.62,.76,1)),((5,-3,-9),621,4,(1,.67,.38))]:
  o=link(b.data.objects.new('Softbox',b.data.lights.new('Sunlight','AREA')))
  o.location=pos;o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
  o.data.energy=power;o.data.size=size;o.data.color=col
