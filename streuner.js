@@ -1,5 +1,6 @@
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,route} from './encounter.js?v=8';
+import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=9';
+import {respawnDelay} from './traffic.js?v=1';
 
 function exhaust(c,x,y,u,{dx,dy},t){
  const length=Math.hypot(dx,dy);
@@ -35,9 +36,9 @@ function shot(c,a,x,y,X,Y,k,enemy){
  }
  c.restore();
 }
-export function createStreuner(){
- const preview=new Image(),pages=[],blend=createMixer();
- let e=encounter(),hit;
+export function createStreuner(random=Math.random){
+ const preview=new Image(),pages=[],hits=[],mixers=new Map();
+ let world=encounter(random);
  function load(){
   if(preview.src)return;
   preview.src='assets/npc/streuner.webp?v=4';
@@ -48,37 +49,13 @@ export function createStreuner(){
    page.decode().then(()=>{pages[group]=page},()=>{});
   }
  }
- return {
-  get state(){return e},
-  tick(pilot,dt){return step(e,pilot,dt)},
-  attack(pilot){return toggleAttack(e,pilot)},
-  target(){
-   if(hit&&e.hp)e.selected=true;
-  },
-  select(x,y){
-   if(!hit||!e.hp||Math.hypot(x-hit.x,y-hit.y)>hit.radius)return false;
-   e.selected=true;return true;
-  },
-  clear(){e.selected=e.attacking=false},
-  draw(c,{pilot,w,h,dpr,zoom,scale}){
-   hit=null;
-   const size=npcPixels(w,h,zoom,dpr),k=size/(80*dpr);
-   const x=w/2+(e.x-pilot.x)*scale,y=h/2+(e.y-pilot.y)*scale;
-   // Start decoding on approach, leaving bandwidth for the station on launch.
-   const gapX=Math.abs(pilot.x-route.x)-route.rx-(w/2+size/dpr)/scale;
-   const gapY=Math.abs(pilot.y-route.y)-route.ry-(h/2+size/dpr)/scale;
-   if(gapX<800&&gapY<800)load();
-   if(gapX>0||gapY>0){
-    e.selected=e.attacking=false;
-    return e.respawn>0||!!(e.pulse&&!e.pulse.landed);
-   }
-   if(x<-size/dpr||y<-size/dpr||x>w+size/dpr||y>h+size/dpr)return true;
+ function drawOne(c,e,blend,x,y,w,h,dpr,size,k){
    const pose=npcPose(e.visualHeading);
    const image=blend(pose,size,pages,preview);
    if(e.hp&&image){
-    hit={x,y,radius:Math.max(22,34*k)};
+    if(x>=0&&x<=w&&y>=0&&y<=h)hits.push({x,y,m:e,radius:Math.max(22,34*k),distance:(x-w/2)**2+(y-h/2)**2});
     c.save();
-    if(e.selected){
+    if(e===world.selected){
      c.strokeStyle='#ed4747b8';c.lineWidth=1.2*k;c.setLineDash([6*k,6*k]);
      c.beginPath();c.arc(x,y,43*k,0,2*Math.PI);c.stroke();c.setLineDash([]);
      for(const [offset,value,color] of [[-52,e.hp/800,'#6ada40'],[-47,e.shield/400,'#3288e8']]){
@@ -86,7 +63,7 @@ export function createStreuner(){
       c.fillStyle=color;c.fillRect(x-20*k,y+offset*k,40*k*value,3*k);
      }
     }
-    if(!e.attacking)exhaust(c,x,y,size/dpr/14,pose,e.time);
+    if(e.moving&&!(world.attacking&&e===world.selected))exhaust(c,x,y,size/dpr/14,pose,e.time);
     c.save();c.resetTransform();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     c.drawImage(image,x*dpr-size/2,y*dpr-size/2,size,size);
     c.restore();
@@ -95,16 +72,55 @@ export function createStreuner(){
     c.strokeStyle='#000';c.fillStyle='#ed2d27';
     const name='–=[ Streuner ]=–',baseline=y+45*k;
     c.strokeText(name,x,baseline);c.fillText(name,x,baseline);c.restore();
-   }else if(!e.hp&&e.respawn>5.5){
-    const t=(6-e.respawn)*2,r=(10+45*t)*k;
+   }else if(!e.hp&&e.respawn>respawnDelay-.5){
+    const t=(respawnDelay-e.respawn)*2,r=(10+45*t)*k;
     c.save();c.globalAlpha=1-t;
     const g=c.createRadialGradient(x,y,0,x,y,r);
     g.addColorStop(0,'white');g.addColorStop(.4,'#ffb545');g.addColorStop(1,'#fb360000');
     c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
    }
    shot(c,e.pulse,w/2,h/2,x,y,k,false);shot(c,e.reply,x,y,w/2,h/2,k,true);
-   return true;
+ }
+ return {
+  get state(){return world},
+  tick(pilot,dt){return step(world,pilot,dt)},
+  attack(pilot){return toggleAttack(world,pilot)},
+  target(){
+   const visible=hits.filter(hit=>hit.m.hp).sort((a,b)=>a.distance-b.distance);
+   if(!visible.length)return;
+   const index=visible.findIndex(hit=>hit.m===world.selected);
+   selectTarget(world,visible[(index+1)%visible.length].m);
   },
-  close(){e=encounter();hit=null}
+  select(x,y){
+   let best,nearest=Infinity;
+   for(const hit of hits){
+    const d=(x-hit.x)**2+(y-hit.y)**2;
+    if(hit.m.hp&&d<=hit.radius**2&&d<nearest){best=hit.m;nearest=d}
+   }
+   if(!best)return false;
+   selectTarget(world,best);return true;
+  },
+  clear(){selectTarget(world,null)},
+  draw(c,{pilot,w,h,dpr,zoom,scale}){
+   hits.length=0;
+   const size=npcPixels(w,h,zoom,dpr),k=size/(80*dpr);
+   const pad=size/dpr;
+   let visible=false;
+   for(const m of world.mobs){
+    const x=w/2+(m.x-pilot.x)*scale,y=h/2+(m.y-pilot.y)*scale;
+    const gap=Math.max(-x,x-w,-y,y-h)-pad;
+    if(gap>0||(!m.hp&&m.respawn<=respawnDelay-1)){
+     if(gap<800*scale)load();
+     mixers.delete(m);
+     continue;
+    }
+    load();visible=true;
+    // Atlases are shared. Only visible NPCs retain their interpolation buffers.
+    if(!mixers.has(m))mixers.set(m,createMixer());
+    drawOne(c,m,mixers.get(m),x,y,w,h,dpr,size,k);
+   }
+   return visible;
+  },
+  close(){world=encounter(random);mixers.clear();hits.length=0}
  };
 }

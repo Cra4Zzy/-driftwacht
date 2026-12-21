@@ -8,7 +8,7 @@ Alle Fraktionen starten auf A-01. Das Zentrum der Station liegt bei (9545, 6476)
 
 Die kreisrunde Schutzzone hat einen Radius von 1000 Welteinheiten einschließlich der Grenze. Sie sperrt den Laser und stoppt einen laufenden Kampf beim Einflug. Der gelbe Ring auf der Minimap bildet die Grenze im Maßstab der Karte ab. Ein Klick auf das gelbe Quadrat führt zur Stationsmitte. Handel ist noch nicht angebunden.
 
-Der Streuner erscheint östlich der Station bei (12145, 6476), 16 Kartenkästchen außerhalb der Schutzzone. Seine gesamte Patrouille hält diesen Mindestabstand von 1600 Welteinheiten ein. Die Mitte des Kurses liegt auf der Minimap bei 123/65.
+[Streuner](streuner.md) bewegen sich über die ganze A-01. Alle Flugstrecken, auch beim Folgen und nach einem Respawn, halten mindestens 1600 Welteinheiten Abstand zur Schutzgrenze. Das entspricht einem Abstand von mindestens 2600 Einheiten zur Stationsmitte.
 
 Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/station.sh` aufrufen. Optional vor dem Aufruf BLEND_OUT auf einen absoluten Ausgabepfad setzen. Die Station wird mit 5632 Pixeln Kantenlänge berechnet. Für die Karte werden zwei transparente WebP-Dateien mit 1536 und 4096 Pixeln erzeugt. Die hochauflösende Version wird nachgeladen, wenn die Projektion mehr als 1536 Gerätepixel erfordert. Die Geometrie umfasst Wartungsluken und Radarantennen, Schleusentore und die Kennzeichnung der Andockarme. Die Positionslichter liegen auf einer eigenen Ebene unter den Schiffen.
 

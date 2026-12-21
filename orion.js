@@ -1,6 +1,6 @@
 import {createStation,protectedAt} from './station.js?v=4';
-import {createStreuner} from './streuner.js?v=9';
-import {readout} from './encounter.js?v=8';
+import {createStreuner} from './streuner.js?v=10';
+import {readout} from './encounter.js?v=9';
 import {createHUD} from './hud.js?v=8';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=3';
@@ -79,7 +79,7 @@ function drawBackground(s,x,y){
 }
 // When only the NPC moves, reuse the static starfield at native density.
 const backdrop=document.createElement('canvas');
-let cached=false;
+let cached=false,animated=false;
 function paint(idle=false){
  const s=scale(),x=pilot.x,y=pilot.y;
  if(idle&&cached){
@@ -98,7 +98,7 @@ function paint(idle=false){
  }
  const visibleStation=port.beacons(ctx,pilot,w,h,s,performance.now());
  const visibleCourse=npc.draw(ctx,{pilot,w,h,dpr,zoom,scale:s})||visibleStation;
- if(visibleCourse)wake();
+ animated=visibleCourse;
  if(pilot.goal){
   const a=w/2+(pilot.goal.x-x)*s,b=h/2+(pilot.goal.y-y)*s;
   ctx.strokeStyle='#a1def5';ctx.lineWidth=1;
@@ -123,6 +123,9 @@ function steer(){
 }
 function tick(now){
  const idle=!npc.state.attacking&&!pointer&&!pilot.goal;
+ // Keep roaming and respawn timers alive even when the viewport is empty.
+ // In empty space, run the simulation at 10 Hz instead of repainting every frame.
+ if(idle&&!animated&&now-last<99){frame=requestAnimationFrame(tick);return}
  const dt=Math.max(0,Math.min(.1,(now-last)/1000));
  last=now;
  if(pointer && now-pointer.start>=150)steer();
@@ -130,8 +133,8 @@ function tick(now){
  const active=npc.state.attacking;
  const message=npc.tick(pilot,dt);
  if(active||message)syncCombat(message);
- const visibleCourse=paint(idle);
- frame=pointer||pilot.goal||visibleCourse?requestAnimationFrame(tick):0;
+ paint(idle);
+ frame=requestAnimationFrame(tick);
 }
 function wake(){
  if(frame)return;
@@ -140,7 +143,7 @@ function wake(){
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||pointer)return;
  sector.focus({preventScroll:true});
- if(npc.select(e.clientX,e.clientY)){paint();return}
+ if(npc.select(e.clientX,e.clientY)){syncCombat();paint();return}
  canvas.setPointerCapture(e.pointerId);
  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
  steer();wake();
@@ -154,7 +157,7 @@ canvas.onpointerup=e=>{if(pointer?.id===e.pointerId)pointer=null};
 function halt(){
  cancelAnimationFrame(frame);frame=0;pointer=null;
  if(pilot)pilot.goal=null;
- if(!sector.hidden)paint();
+ if(!sector.hidden){paint();wake()}
 }
 canvas.onlostpointercapture=e=>{if(pointer?.id===e.pointerId)halt()};
 canvas.onpointercancel=halt;
@@ -170,7 +173,7 @@ sector.onkeydown=e=>{
  if(e.key==='Escape'&&npc.state.selected){
   e.stopPropagation();npc.clear();syncCombat();paint();return;
  }
- if(e.key.toLowerCase()==='t'&&!e.ctrlKey&&!e.metaKey){npc.target();paint();return}
+ if(e.key.toLowerCase()==='t'&&!e.ctrlKey&&!e.metaKey){npc.target();syncCombat();paint();return}
  if(e.key==='Control'&&!e.repeat&&npc.state.selected){fire();return}
  if(e.key==='0')zoom=1;
  else if(e.key.toLowerCase()==='k')diagnostics=!diagnostics;
@@ -182,7 +185,7 @@ export function openOrion(home,exit){
  hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';
- resize();syncCombat();sector.focus();
+ resize();syncCombat();sector.focus();wake();
 }
 export function closeOrion(){
  sector.hidden=true;halt();npc.close();hud.close();cached=false;backdrop.width=backdrop.height=1;

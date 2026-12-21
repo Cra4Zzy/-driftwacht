@@ -4,13 +4,21 @@
 
 ![Streuner aus drei Richtungen](streuner.png?v=4)
 
-Der Streuner patrouilliert östlich der Startstation. Zum Angriff zuerst nach rechts aus der Schutzzone fliegen. Ein Klick auf das Schiff oder T wählt das Ziel. Der rote Ring, die grüne Hülle und der blaue Schild erscheinen zusammen. Laserangriff und Strg schalten das Feuer ein und aus. Esc löst zuerst die Auswahl. Ohne Ziel geht es mit Esc zurück zur Fraktionswahl.
+Auf A-01 verteilen sich zu Flugbeginn 144 Streuner. Fliege in eine beliebige Richtung aus der Schutzzone heraus. Die ersten 16 Kartenkästchen hinter der Grenze bleiben frei. Klicke ein Schiff an oder wähle mit T zunächst den nächsten sichtbaren Gegner. Erneutes Drücken wechselt das Ziel. Der rote Ring, die grüne Hülle und der blaue Schild erscheinen zusammen. Laserangriff und Strg schalten das Feuer ein und aus. Esc löst zuerst die Auswahl. Ohne Ziel geht es mit Esc zurück zur Fraktionswahl.
 
 ## Belege und Grenzen
 
 Die drei Spielbilder bestimmen die kompakte Silhouette, die helle Panzerung, den blauen Schub, den Namen und die Zielmarkierung. Die Modellaufnahme und die große Farbansicht ergänzen verdeckte Teile. Die spätere offizielle [NPC-FAQ](https://board-de.darkorbit.com/threads/faq-npc-daten-mit-bildern.2812/) nennt 800 Trefferpunkte, 400 Schild, 10–20 Schaden und die Abschusswerte. Die [Steuerungs-FAQ](https://board-de.darkorbit.com/threads/faq-steuerung-und-angriff.2731/) beschreibt die Zielwahl und den Laser als umschaltbaren Angriff. Die Quellen belegen keine exakten Renderparameter von 2009. Der Code ist eine eigene Umsetzung.
 
-Für den aktuellen Flug gelten 60 Laserschaden pro Treffer, 0,65 Sekunden Abstand, 470 Einheiten Reichweite, 50 Prozent Schildanteil bis zur Entleerung und sechs Sekunden bis zum neuen Streuner. Flugroute und Werte des K2 im Kampf sind vorläufig. Der Streuner reagiert auf Beschuss. Credits, Erfahrung, Ehre und Iridium zählen bis zum Verlassen des Flugs. Es gibt noch keine dauerhafte Speicherung, Frachtbox oder Raketenfunktion.
+Die [englische NPC-Tabelle](https://board-en.darkorbit.com/threads/npc-standard-aliens.1005/) nennt Tempo 270. Die deutsche FAQ beschreibt friedliche Streuner, die Spielern folgen. Die Anzahl von 144 und die Entfernungen sind Einstellungen für Driftwacht. Eine feste Anzahl für die Startkarte von 2009 ist nicht belegt.
+
+## Verhalten auf A-01
+
+Die Streuner suchen sich unabhängig voneinander neue Flugziele. In der Nähe des Piloten können bis zu acht gleichzeitig folgen. Unbeschossene Begleiter ziehen nach 10 bis 24 Sekunden selbstständig weiter. Der kürzeste Abstand der gesamten Strecke zum Zentrum der Station darf 2600 Welteinheiten nie unterschreiten. Auch außerhalb des Bildschirms läuft die Simulation weiter. Die Schiffe teilen sich die Bilddateien. Nur die sichtbaren Schiffe benötigen eigene Zeichenpuffer.
+
+Jeder Abschuss löst genau einen Respawn nach sechs Sekunden aus. Die Ersatzposition liegt mindestens 1300 Einheiten vom Piloten entfernt. Ein Wechsel des Ziels beendet den Angriff. Schon abgefeuerte Laserschüsse treffen weiterhin ihr ursprüngliches Ziel.
+
+Für den aktuellen Flug gelten 60 Laserschaden pro Treffer, 0,65 Sekunden Abstand, 470 Einheiten Reichweite, 50 Prozent Schildanteil bis zur Entleerung und sechs Sekunden bis zum neuen Streuner. Die Kampfwerte des K2 sind vorläufig. Der Streuner reagiert auf Beschuss. Credits, Erfahrung, Ehre und Iridium zählen bis zum Verlassen des Flugs. Es gibt noch keine dauerhafte Speicherung, Frachtbox oder Raketenfunktion.
 
 ## Größe und historische Einordnung
 
@@ -22,8 +30,8 @@ Bei 650 Pixeln Fensterhöhe, ausreichender Breite und Standardzoom hat der K2 ei
 
 ## Flug und Renderverfahren
 
-Der Streuner hat 146.898 Mesh-Dreiecke im Blender-Modell, zusätzlich Bézier-Leitungen. Die Kamerawinkel sind in 128 Schritten zu 2,8125 Grad gerendert. Der Client interpoliert die beiden benachbarten Ansichten mit vormultipliziertem Alpha in einem transparenten Puffer. Er führt die Düse kontinuierlich mit und behält Nachkommastellen der Schiffsposition bis zur Anzeige. Die Drehung bei Zielwechsel läuft über den kürzesten Winkel. Die Flugzeit wird bei jedem Animationsbild aktualisiert. Der unbewegte Hintergrund kann wiederverwendet werden.
+Der Streuner hat 146.898 Mesh-Dreiecke im Blender-Modell, zusätzlich Bézier-Leitungen. Die Kamerawinkel sind in 128 Schritten zu 2,8125 Grad gerendert. Der Client interpoliert die beiden benachbarten Ansichten mit vormultipliziertem Alpha in einem transparenten Puffer. Er führt die Düse kontinuierlich mit und behält Nachkommastellen der Schiffsposition bis zur Anzeige. Die Drehung bei Zielwechsel läuft über den kürzesten Winkel. Im leeren, ruhenden Sichtfeld genügt eine Aktualisierung etwa alle 100 Millisekunden. Der unbewegte Hintergrund kann wiederverwendet werden.
 
 Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/streuner.sh` aufrufen. Optional BLEND_OUT auf den absoluten Zielpfad einer neuen .blend-Datei setzen. Cycles berechnet 512 × 512 Pixel mit 16 Samples. Vier HD-Dateien enthalten je 32 Ansichten, die kompakte Version alle 128 mit je 160 × 160 Pixeln. Das neue HD-Format bleibt größer als die maximale Anzeige von 276 Gerätepixeln.
 
-`node tests/streuner.mjs` prüft Flug, Darstellung und Kampf mit simulierten Bildraten von 30 bis 144 Hz. `node tests/ship.mjs` prüft den unveränderten K2.
+`node tests/traffic.mjs` prüft die Verteilung, Abstände und zeitversetzten Respawns. `node tests/streuner.mjs` prüft Flug, Darstellung und Kampf mit simulierten Bildraten von 30 bis 144 Hz. `node tests/ship.mjs` prüft den unveränderten K2.
