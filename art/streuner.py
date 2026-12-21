@@ -7,7 +7,7 @@ args=sys.argv[sys.argv.index('--')+1:]
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene
 S.render.engine='CYCLES'
-S.cycles.samples=int(os.getenv("SAMPLES",18))
+S.cycles.samples=int(os.getenv("SAMPLES",16))
 S.render.use_persistent_data=True
 S.cycles.max_bounces=1
 S.cycles.diffuse_bounces=0
@@ -15,9 +15,9 @@ S.cycles.glossy_bounces=1
 S.cycles.use_denoising=False
 S.render.film_transparent=True
 S.render.resolution_percentage=100
-S.render.resolution_x=S.render.resolution_y=int(os.getenv("SIZE",864))
+S.render.resolution_x=S.render.resolution_y=int(os.getenv("SIZE",512))
 S.view_settings.view_transform='Standard'
-S.view_settings.exposure=-.48
+S.view_settings.exposure=-.41
 S.world=b.data.worlds.new('space')
 S.world.color=(.105,.103,.108)
 def link(o):
@@ -56,7 +56,7 @@ steel=mat('Steel',(.169,.171,.19),.73,.34)
 alu=mat('Alloy',(.51,.505,.556),.71,.265)
 rim=mat('Polished edge',(.66,.66,.69),.83,.19)
 gold=mat('Fittings',(.42,.33,.15),.62,.31)
-glass=mat('Glass',(.012,.012,.014),.61,.28)
+glass=mat('Glass',(.012,.012,.014),.54,.315)
 light=mat('Navigation light',(1,.955,.81),light=2)
 parts={}
 def solid(rows,material,caps=True):
@@ -91,8 +91,8 @@ ship.rotation_euler.z=pi/2
 ship.location.y=0
 red=mat('Oxide red',(.105,.005,.01),.7,.218)
 wine=mat('Lacquered piping',(.078,.005,.01),.74,.22)
-sand=mat('Titanium olive',(.328,.302,.233),.61,.345)
-edge=mat('Buffed lips',(.407,.385,.318),.72,.27)
+sand=mat('Titanium olive',(.371,.348,.262),.64,.302)
+edge=mat('Buffed lips',(.561,.542,.457),.74,.255)
 void=mat('Intake',(.006,.006,.008),.32,.56)
 hot=mat('Throat',(.19,.012,.004),light=.42)
 def section(x,w,h,z,n=32,p=.73):
@@ -103,7 +103,7 @@ def body(rows,m,p=.73):
 def skin(rows,a,c,m):
  solid([section(*row)[a:c+1] for row in rows],m,False)
 def ring(a,c,y,z,r,m,end=None):
- rod(a,c,y,z,r,m,r if end is None else end,n=64)
+ rod(a,c,y,z,r,m,r if end is None else end,n=96)
 # Loft the two decks independently. Dimensions in approximately intake radii.
 def loft(keys,m,p=.78,panels=None):
  rows=[]
@@ -185,6 +185,31 @@ for s in [-1,1]:
      rod(d+x,d+x+.06,y+1.14*cos(t),z+1.14*sin(t),.037,steel,n=12)
    band(.65,.89,1.14,edge if j%3 else sand,.25)
    band(-1.14,-.83,1.128,edge if j%4 else steel,.251)
+  # Radial armour shoes, inset service ports, fasteners and ribbed thrust cap.
+  for j in range(16):
+   t=2*pi*j/16
+   def sector(a,b,r,depth,arc,material):
+    rows=[]
+    for i,rr in [(a,r),(a+.025,r+depth),(b-.025,r+depth),(b,r)]:
+     points=[(x+i,y+rr*cos(t+d),z+rr*sin(t+d)) for d in np.linspace(-arc,arc,7)]
+     points += [(x+i,y+(r-.04)*cos(t+d),z+(r-.04)*sin(t+d)) for d in np.linspace(arc,-arc,7)]
+     rows.append(points)
+    solid(rows,material)
+   sector(-1.22,-.92,1.108,.066,.175,edge if j%3 else steel)
+   sector(.63,.98,1.128,.074,.178,edge if j%4 else sand)
+   sector(-.24,.49,1.112,.045,.171,sand if j%4 else olive)
+   sector(-.18,.39,1.153,.016,.119,olive if j%4==0 else edge)
+   for i in [-1.06,.806]:
+    pipe((x+i,y+1.15*cos(t),z+1.15*sin(t)),(x+i,y+1.226*cos(t),z+1.226*sin(t)),.055,iron,12)
+   rod(x-1.6,x-1.49,y+.69*cos(t),z+.69*sin(t),.056,edge,n=16)
+   rod(x+1.17,x+1.21,y+1.069*cos(t),z+1.069*sin(t),.039,alu,n=12)
+  for i in range(3):
+   ring(x-1.5+.067*i,x-1.47+.067*i,y,z,.926+.042*i,edge)
+  for i in (-1,1):
+   a=x+i*.81
+   block(a,y,z+1.18,.32,.54,.105,steel)
+   block(a,y,z+1.236,.25,.461,.062,edge)
+   block(a,y,z+1.276,.08,.29,.035,iron)
   for j in range(5):
    block(x-.61+.25*j,y,z+1.126,.196,.48,.065,edge if j in [1,4] else drab)
    block(x-.61+.25*j,y,z+1.163,.111,.405,.022,sand)
@@ -215,6 +240,31 @@ for s in [-1,1]:
  for j in range(5):
   block(-1.63+j*.16,s*.51,1.637,.084,.32,.115,iron)
 block(-2.69,0,2.21,.74,.52,.112,red)
+# Recessed spine, dorsal fairing and access hatches above the two pressure lines.
+for s in (-1,1):
+ hose([(-2.41,.55*s,1.52),(-1.39,.69*s,1.72),(-.21,.70*s,1.718),(.91,.67*s,1.56),(1.72,.52*s,1.23),(2.14,.36*s,.79)],.05,edge)
+ hose([(-2.21,1.11*s,1.18),(-1.27,1.26*s,1.33),(.62,1.26*s,1.22),(1.52,1.13*s,.95)],.062,iron)
+ for i in range(10):
+  x=-1.73+.328*i
+  y=s*(.914-.077*max(0,x))
+  h=1.61-.112*x*x-.064*x
+  block(x,y,h,.30,.40,.122,edge if i in (0,4,8) else sand)
+  if i in (2,3,6,7):
+   for j in range(3):
+    block(x-.087+j*.087,y,h+.068,.047,.30,.038,iron)
+  else:
+   block(x,y,h+.067,.22,.33,.041,olive)
+   block(x,y,h+.095,.158,.24,.02,sand)
+ for i in range(6):
+  block(-2.48, s*(.97+i*.213),2.06-.04*i,.30,.132,.107,steel)
+ for a in (-1.71,1.39):
+  pipe((a,1.23*s,.4),(a,2.69*s,.79 if a<0 else -.28),.18,steel,24)
+  pipe((a,1.58*s,.51 if a<0 else .24),(a,1.74*s,.565 if a<0 else .165),.227,edge,24)
+for x,z,w in [(-1.12,1.74,.61),(.47,1.692,.595),(1.36,1.425,.49)]:
+ hose([(x,-w,z-.076),(x,0,z+.023),(x,w,z-.076)],.032,steel)
+for j in range(8):
+ t=pi*j/4
+ rod(-3.64,-3.19,.56*cos(t),1.07+.56*sin(t),.057,steel,n=24)
 for m,(verts,faces) in parts.items():
  data=b.data.meshes.new(m.name)
  # Shorten the nose beyond the front housings for the in-flight silhouette.
@@ -230,7 +280,7 @@ print('Mesh triangles',sum(len(o.evaluated_get(deps).data.loop_triangles) for o 
 cam=link(b.data.objects.new('camera',b.data.cameras.new('ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=14
 cam.location=(0,-sqrt(39.16),7.8);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,size,col in [((-5,3,8),1000,1.6,(1,.968,.905)),((1,-7,4),195,2,(1,.978,.966)),((3,7,2),345,1.5,(1,.97,.925)),((0,-2,8),350,1.65,(1,1,1))]:
+for pos,power,size,col in [((-5,3,8),1160,2.4,(1,.968,.905)),((1,-7,4),195,2,(1,.978,.966)),((3,7,2),345,1.5,(1,.97,.925)),((0,-2,8),350,1.65,(1,1,1))]:
  l=link(b.data.objects.new('softbox',b.data.lights.new('key','AREA')))
  l.location=pos;l.rotation_euler=(-l.location).to_track_quat('-Z','Y').to_euler()
  l.data.energy=power;l.data.size=size;l.data.color=col
@@ -238,7 +288,7 @@ if os.getenv('BLEND_OUT'):
  root.rotation_euler.z=-2*pi*37/64
  S.render.filepath='//Streuner.png'
  b.ops.wm.save_as_mainfile(filepath=os.environ['BLEND_OUT'],compress=True)
-for i in list(map(int,args[1:])) or range(64):
- root.rotation_euler.z=-2*pi*i/64
- S.render.filepath=os.path.join(os.path.abspath(args[0]),'%02d.png'%i)
+for i in list(map(int,args[1:])) or range(128):
+ root.rotation_euler.z=-2*pi*i/128
+ S.render.filepath=os.path.join(os.path.abspath(args[0]),'%03d.png'%i)
  b.ops.render.render(write_still=True)

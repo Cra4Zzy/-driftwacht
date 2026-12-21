@@ -18,44 +18,44 @@ button:hover,button[aria-pressed=true]{color:#e7be88;border-color:#e7be88}
 nav{justify-content:center}h1{font-size:22px;margin:0;font-weight:500}
 @media(max-width:520px){button{padding:9px}header,footer{padding:14px 0}}
 </style>
-<header><strong>DRIFTWACHT</strong><a href="../?v=3">Auf A-01 ansehen ↗</a></header>
+<header><strong>DRIFTWACHT</strong><a href="../">Auf A-01 ansehen ↗</a></header>
 <main><canvas aria-label="Streuner in der gewählten Flugrichtung"></canvas></main>
 <footer>
 <div class="line"><h1>Streuner</h1><output></output></div>
-<input type="range" min="0" max="63" value="37" aria-label="Flugrichtung">
-<nav><button data-frame="32">Front</button><button data-frame="48">Seite</button><button data-frame="0">Heck</button><button id="size" aria-pressed="false">Spielgröße</button><button id="spin" aria-pressed="false">Drehen</button></nav>
+<input type="range" min="0" max="127" value="74" aria-label="Flugrichtung">
+<nav><button data-frame="64">Front</button><button data-frame="96">Seite</button><button data-frame="0">Heck</button><button id="size" aria-pressed="false">Spielgröße</button><button id="spin" aria-pressed="false">Drehen</button></nav>
 </footer>
 <script type="module">
-import {sourceRect,shipPixels} from '../ship.js?v=5';
+import {npcRect,npcPixels} from '../streuner-frames.js?v=4';
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const range=$('input'),spin=$('#spin'),size=$('#size'),pages=[];
 let timer,drag;
 function draw(){
- const frame=+range.value,group=frame>>4;
+ const frame=+range.value,group=frame>>5;
  const container=$('main'),dpr=devicePixelRatio;
- const pixels=size.ariaPressed==='true'?Math.round(.57*shipPixels(innerWidth,innerHeight,1,dpr)):Math.min(768,Math.round(dpr*Math.min(container.clientWidth,container.clientHeight)*1.13));
+ const pixels=size.ariaPressed==='true'?npcPixels(innerWidth,innerHeight,1,dpr):Math.min(512,Math.round(dpr*Math.min(container.clientWidth,container.clientHeight)*1.13));
  canvas.width=canvas.height=pixels;
  canvas.style.width=canvas.style.height=pixels/dpr+'px';
  const image=pages[group]||preview;
- $('output').textContent='Bild '+String(frame+1).padStart(2,'0')+' / 64   ·   '+(pages[group]?'HD':'Lädt …');
+ $('output').textContent='Bild '+String(frame+1).padStart(2,'0')+' / 128   ·   '+(pages[group]?'HD':'Lädt …');
  if(image.naturalWidth){
   ctx.imageSmoothingQuality='high';
-  ctx.drawImage(image,...sourceRect(frame,!!pages[group]),0,0,pixels,pixels);
+  ctx.drawImage(image,...npcRect(frame,!!pages[group]),0,0,pixels,pixels);
  }
 }
 const preview=new Image();
-preview.onload=draw;preview.src='../assets/npc/streuner.webp?v=3';
+preview.onload=draw;preview.src='../assets/npc/streuner.webp?v=4';
 for(const g of [2,3,0,1]){
  const image=new Image();
- image.src='../assets/npc/streuner-hd-'+g+'.webp?v=3';
+ image.src='../assets/npc/streuner-hd-'+g+'.webp?v=4';
  image.decode().then(()=>{pages[g]=image;draw()},()=>{$('output').textContent='HD-Bild konnte nicht geladen werden'});
 }
 function stop(){clearInterval(timer);timer=null;spin.ariaPressed='false';spin.textContent='Drehen'}
-function show(i){range.value=(i%64+64)%64;draw()}
+function show(i){range.value=(i%128+128)%128;draw()}
 spin.onclick=()=>{
  if(timer)return stop();
  spin.ariaPressed='true';spin.textContent='Pause';
- timer=setInterval(()=>show(+range.value+1),105);
+ timer=setInterval(()=>show(+range.value+1),52);
 };
 size.onclick=()=>{size.ariaPressed=String(size.ariaPressed!=='true');draw()};
 range.oninput=()=>{stop();draw()};

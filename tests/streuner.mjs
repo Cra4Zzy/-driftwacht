@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {patrol,encounter,toggleAttack,step,readout} from '../encounter.js';
-import {npcPose,createStreuner} from '../streuner.js';
-import {sourceRect} from '../ship.js';
+import {createStreuner} from '../streuner.js';
+import {npcPose,npcPixels,npcRect} from '../streuner-frames.js';
 import {spawn} from '../flight.js';
 const frames=new Set();
 for(let i=0;i<2800;i++){
@@ -9,29 +9,37 @@ for(let i=0;i<2800;i++){
  const {frame,dx,dy}=npcPose(a.heading);
  frames.add(frame);
  const distance=Math.hypot(b.x-a.x,b.y-a.y);
- assert.ok(((b.x-a.x)*dx+(b.y-a.y)*dy)/distance/Math.hypot(dx,dy)>Math.cos(3.7*Math.PI/180));
+ assert.ok(((b.x-a.x)*dx+(b.y-a.y)*dy)/distance/Math.hypot(dx,dy)>Math.cos(.02*Math.PI/180));
  for(const hd of [true,false]){
-  const [x,y,w,h]=sourceRect(frame,hd);
-  assert.ok(Math.max(x+w,y+h)<=(hd?3072:2048));
+  const [x,y,w,h]=npcRect(frame,hd);
+  assert.ok(x+w<=(hd?4096:2560)&&y+h<=(hd?2048:1280));
  }
 }
-assert.equal(frames.size,64);
+assert.equal(frames.size,128);
 assert.ok(Math.hypot(patrol(28).x-patrol(0).x,patrol(28).y-patrol(0).y)<1e-8);
-assert.deepEqual([0,1,2,3].map(i=>npcPose(i*Math.PI/2).frame),[16,32,48,0]);
+assert.deepEqual([0,1,2,3].map(i=>npcPose(i*Math.PI/2).frame),[32,64,96,0]);
 globalThis.Image=class {naturalWidth=2048;async decode(){}};
 const npc=createStreuner(),pilot=spawn(),view={pilot,w:900,h:650,zoom:1,dpr:1,scale:1};
-const draws=[],names=[];
+const draws=[],names=[],tiles=[];
+globalThis.document={createElement(){
+ const canvas={};
+ canvas.getContext=()=>({canvas,clearRect(){},drawImage(source,...args){
+  if(source.src)tiles.push(args);
+ }});
+ return canvas;
+}};
 const ctx=new Proxy({
+ createRadialGradient(){return {addColorStop(){}}},
  createLinearGradient(){return {addColorStop(){}}},
  drawImage(img,...args){draws.push([img.src,...args])},
  fillText(t){names.push(t)}
 },{get:(target,key)=>target[key]||(()=>{})});
 assert.equal(npc.draw(ctx,view),true);
-assert.equal(draws[0][3],256);
+assert.equal(tiles[0][2],160);
 await Promise.resolve();
 assert.equal(npc.draw(ctx,view),true);
-assert.equal(draws[1][3],768);
-assert.equal(draws[1][7],127);
+assert.equal(tiles.at(-1)[2],512);
+assert.equal(draws[1][3],80);
 assert.match(names[0],/Streuner/);
 assert.equal(npc.select(0,0),false);
 assert.equal(npc.select(450+npc.state.x-pilot.x,325+npc.state.y-pilot.y),true);
@@ -71,3 +79,33 @@ toggleAttack(e,p);
 p.x=0;
 assert.match(step(e,p,.01),/Reichweite/);
 assert.equal(e.attacking,false);
+
+// Subpixel movement must advance on each display refresh, regardless of frequency.
+for(const fps of [30,60,90,120,144]){
+ const unit=createStreuner(),pilot=spawn();
+ let last=patrol(0);
+ for(let i=1;i<=fps*3;i++){
+  unit.tick(pilot,1/fps);
+  unit.draw(ctx,{...view,pilot});
+  const [_,left,top]=draws.at(-1),expected=patrol(i/fps);
+  assert.ok(Math.abs(left+40-450+pilot.x-expected.x)<1e-7);
+  assert.ok(Math.abs(top+40-325+pilot.y-expected.y)<1e-7);
+  assert.ok(Math.hypot(expected.x-last.x,expected.y-last.y)>33/fps);
+  last=expected;
+ }
+}
+for(const angle of [1e-7,-1e-7]){
+ const pose=npcPose(-Math.PI/2+angle);
+ assert.ok(pose.frame===0||pose.next===0);
+}
+assert.equal(npcPixels(1916,944,1.5,1),138);
+const ship=encounter(),target=spawn();
+ship.selected=true;
+toggleAttack(ship,target);
+let old=ship.visualHeading;
+for(let i=0;i<60;i++){
+ step(ship,target,1/60);
+ assert.ok(Math.abs(old-ship.visualHeading)<=7/60+1e-8);
+ old=ship.visualHeading;
+}
+assert.ok(Math.cos(ship.visualHeading-ship.heading)>.999);

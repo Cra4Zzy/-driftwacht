@@ -8,7 +8,7 @@ export function patrol(seconds){
 }
 
 export function encounter(){
- return {time:0,...patrol(0),hp:800,shield:400,selected:false,attacking:false,
+ return {time:0,visualHeading:patrol(0).heading,...patrol(0),hp:800,shield:400,selected:false,attacking:false,
   cooldown:0,counter:0,respawn:0,pulse:null,reply:null,kills:0,
   pilotShield:1000,pilotHull:2000,ammo:1000};
 }
@@ -30,6 +30,16 @@ export function toggleAttack(e,p){
 
 // Times in seconds. The encounter belongs to the current flight.
 export function step(e,p,dt,random=Math.random){
+ const alive=e.hp>0;
+ const message=advanceEncounter(e,p,dt,random);
+ // Turn by the shortest arc, including at the wrap and on target acquisition.
+ const delta=e.heading-e.visualHeading;
+ const arc=Math.atan2(Math.sin(delta),Math.cos(delta));
+ const limit=dt*7;
+ e.visualHeading=alive?e.visualHeading+Math.max(-limit,Math.min(limit,arc)):e.heading;
+ return message;
+}
+function advanceEncounter(e,p,dt,random){
  e.cooldown=Math.max(0,e.cooldown-dt);
  e.counter=Math.max(0,e.counter-dt);
  for(const key of ['pulse','reply']){

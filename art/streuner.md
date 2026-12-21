@@ -2,7 +2,7 @@
 
 [Fliegen](https://cra4zzy.github.io/-driftwacht/) · [Drehen und in Spielgröße prüfen](streuner.html)
 
-![Streuner aus drei Richtungen](streuner.png?v=3)
+![Streuner aus drei Richtungen](streuner.png?v=4)
 
 Der Streuner ist nach der Fraktionswahl automatisch bei 105/65 unterwegs. Ein Klick auf das Schiff oder T wählt das Ziel. Der rote Ring, die grüne Hülle und der blaue Schild erscheinen zusammen. Laserangriff und Strg schalten das Feuer ein und aus. Esc löst zuerst die Auswahl. Ohne Ziel geht es mit Esc zurück zur Fraktionswahl.
 
@@ -12,10 +12,18 @@ Die drei Spielbilder bestimmen die kompakte Silhouette, die helle Panzerung, den
 
 Für den aktuellen Flug gelten 60 Laserschaden pro Treffer, 0,65 Sekunden Abstand, 470 Einheiten Reichweite, 50 Prozent Schildanteil bis zur Entleerung und sechs Sekunden bis zum neuen Streuner. Flugroute und Werte des K2 im Kampf sind vorläufig. Der Streuner reagiert auf Beschuss. Credits, Erfahrung, Ehre und Iridium zählen bis zum Verlassen des Flugs. Es gibt noch keine dauerhafte Speicherung, Frachtbox oder Raketenfunktion.
 
-## Darstellung
+## Größe und historische Einordnung
 
-Orthografische Kamera mit Projektionsfaktor 0,78 und etwa 51,3° über der Flugfläche. Die Funktion npcPose korrigiert die Flugrichtung vor der Auswahl einer der 64 Ansichten. Die Düse sitzt bei −3,62 / 0 / 1,07 im Modell. Der K2 behält seine eigene Projektion. Bei 650 Pixeln Fensterhöhe, ausreichender Breite und Standardzoom ist das Bildfeld 127 Pixel breit, der Zielring hat 122 Pixel Durchmesser. Der sichtbare Umriss variiert mit der Richtung.
+Bei Sekunde 7 der Aufnahme vom 21. Dezember um 15.54 Uhr waren die sichtbaren Schiffe etwa 174 und 245 Pixel breit. Das einzelne Bild zeigt zwei unterschiedliche Ausrichtungen bei vergrößerter Ansicht. Es ist kein allgemeiner Skalierungsfaktor.
 
-Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/streuner.sh` aufrufen. Optional BLEND_OUT auf den absoluten Zielpfad einer neuen .blend-Datei setzen. Cycles berechnet 864 × 864 Pixel mit 18 Samples. Die HD-Bilder sind 768 × 768 Pixel groß, die kompakte Variante 256 × 256 Pixel.
+Die offiziellen [Ankündigungen zum Grafikwechsel](https://board-en.darkorbit.com/threads/news-on-the-new-3d-graphics-engine-update-public-testing-tuesday-16-june-2015.102258/) dokumentieren für 2015 die bis dahin vorhandene 2D-Darstellung und den neuen optionalen 3D-Modus. Weder dort noch im [Eintrag zum Streuner](https://board-de.darkorbit.com/threads/faq-npc-daten-mit-bildern.2812/) ist die Produktionsgeometrie oder das Größenverhältnis zum Goliath K2 von 2009 dokumentiert. Die hier verwendeten Werte sind Driftwacht-Einstellungen.
 
-`node tests/streuner.mjs` prüft Flug, Darstellung und Kampf. `node tests/ship.mjs` prüft den K2 unabhängig davon.
+Bei 650 Pixeln Fensterhöhe, ausreichender Breite und Standardzoom hat der K2 ein Bildfeld von 222 Pixeln. Das Sichtmaß der 64 Richtungen beträgt im Mittel etwa 171 Pixel Breite. Der Streuner erhält 36 Prozent des K2-Bildfelds, also 80 Pixel gegenüber zuvor 127. Für den Vergleich werden die transparenten Ränder bei 25 Prozent Alpha abgeschnitten. Zielring und Name sind davon unabhängig. Die Kamera des Streuners bleibt bei einer orthografischen Projektion mit dem Faktor 0,78.
+
+## Flug und Renderverfahren
+
+Der Streuner hat 146.898 Mesh-Dreiecke im Blender-Modell, zusätzlich Bézier-Leitungen. Die Kamerawinkel sind in 128 Schritten zu 2,8125 Grad gerendert. Der Client interpoliert die beiden benachbarten Ansichten mit vormultipliziertem Alpha in einem transparenten Puffer. Er führt die Düse kontinuierlich mit und behält Nachkommastellen der Schiffsposition bis zur Anzeige. Die Drehung bei Zielwechsel läuft über den kürzesten Winkel. Die Flugzeit wird bei jedem Animationsbild aktualisiert. Der unbewegte Hintergrund kann wiederverwendet werden.
+
+Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/streuner.sh` aufrufen. Optional BLEND_OUT auf den absoluten Zielpfad einer neuen .blend-Datei setzen. Cycles berechnet 512 × 512 Pixel mit 16 Samples. Vier HD-Dateien enthalten je 32 Ansichten, die kompakte Version alle 128 mit je 160 × 160 Pixeln. Das neue HD-Format bleibt größer als die maximale Anzeige von 276 Gerätepixeln.
+
+`node tests/streuner.mjs` prüft Flug, Darstellung und Kampf mit simulierten Bildraten von 30 bis 144 Hz. `node tests/ship.mjs` prüft den unveränderten K2.

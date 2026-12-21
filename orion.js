@@ -1,5 +1,5 @@
-import {createStreuner} from './streuner.js?v=3';
-import {readout} from './encounter.js?v=3';
+import {createStreuner} from './streuner.js?v=4';
+import {readout} from './encounter.js?v=4';
 import {createHUD} from './hud.js?v=4';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
@@ -48,8 +48,7 @@ function stars(seed,count,size,depth){
  return {pattern:ctx.createPattern(tile,'repeat'),depth};
 }
 const layers=[stars(12,169,1.15,.18),stars(81,52,1.44,.55),stars(23,21,1.6,1)];
-function paint(idle=false){
- const s=scale(),x=pilot.x,y=pilot.y;
+function drawBackground(s,x,y){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.fillStyle='#020408';ctx.fillRect(0,0,w,h);
  if(sky.naturalWidth){
@@ -74,6 +73,26 @@ function paint(idle=false){
  ctx.lineWidth=1/s;ctx.strokeStyle='#df785c';ctx.setLineDash([8,6]);
  ctx.strokeRect(0,0,width,height);
  ctx.restore();
+}
+// When only the NPC moves, reuse the static starfield at native density.
+const backdrop=document.createElement('canvas');
+let cached=false;
+function paint(idle=false){
+ const s=scale(),x=pilot.x,y=pilot.y;
+ if(idle&&cached){
+  ctx.resetTransform();ctx.drawImage(backdrop,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ }else{
+  drawBackground(s,x,y);
+  cached=false;
+  if(!pointer&&!pilot.goal){
+   if(backdrop.width!==canvas.width||backdrop.height!==canvas.height){
+    backdrop.width=canvas.width;backdrop.height=canvas.height;
+   }
+   backdrop.getContext('2d',{alpha:false}).drawImage(canvas,0,0);
+   cached=true;
+  }
+ }
  const visibleCourse=npc.draw(ctx,{pilot,w,h,dpr,zoom,scale:s});
  if(visibleCourse)wake();
  if(pilot.goal){
@@ -98,15 +117,8 @@ function flyTo(target){
 function steer(){
  aim(pilot,pointer.x-w/2,pointer.y-h/2,scale());
 }
-let lastIdle=-Infinity;
 function tick(now){
  const idle=!npc.state.attacking&&!pointer&&!pilot.goal;
- if(idle&&now-lastIdle<32){
-  last=now;
-  frame=requestAnimationFrame(tick);
-  return;
- }
- if(idle)lastIdle=now;
  const dt=Math.max(0,Math.min(.1,(now-last)/1000));
  last=now;
  if(pointer && now-pointer.start>=150)steer();
@@ -169,5 +181,5 @@ export function openOrion(home,exit){
  resize();syncCombat();sector.focus();
 }
 export function closeOrion(){
- sector.hidden=true;halt();npc.close();hud.close();
+ sector.hidden=true;halt();npc.close();hud.close();cached=false;backdrop.width=backdrop.height=1;
 }

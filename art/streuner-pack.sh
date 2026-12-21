@@ -5,11 +5,11 @@ src=$1
 group=$2
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-start=$((16*group))
+start=$((32*group))
 i=$start
-while [ "$i" -lt "$((start+16))" ]; do
- name=$(printf '%02d.png' "$i")
- convert "$src/$name" -filter Lanczos -resize 768x768 -channel RGB -unsharp 0x1+0.65+0.025 +channel "$tmp/$name"
+while [ "$i" -lt "$((start+32))" ]; do
+ name=$(printf '%03d.png' "$i")
+ convert "$src/$name" -filter Lanczos -resize 512x512 -channel RGB -unsharp 0x1+0.65+0.025 +channel "$tmp/$name"
  i=$((i+1))
 done
-montage "$tmp"/*.png -background none -tile 4x4 -geometry +0+0 -quality 94 "assets/npc/streuner-hd-$group.webp"
+montage "$tmp"/*.png -background none -tile 8x4 -geometry +0+0 -quality 93 "assets/npc/streuner-hd-$group.webp"
