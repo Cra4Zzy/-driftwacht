@@ -1,4 +1,4 @@
-const lifetime=120, duration=.6, range=80, amount=10;
+const lifetime=120, duration=.6, range=88, amount=10;
 export const createLoot=()=>({boxes:[],target:null,elapsed:0});
 export function dropLoot(loot,before,mobs){
  for(const m of mobs){
@@ -8,11 +8,11 @@ export function dropLoot(loot,before,mobs){
 export function fits(field){
  return field.limit-field.hold[0]-field.hold[1]>=2*amount;
 }
-export function approach(loot,box,p){
- const dx=p.x-box.x,dy=p.y-box.y;
- const k=range/Math.max(range,Math.hypot(dx,dy));
+// Screen north is negative world Y. The intake stays above the cargo.
+const intakeY=box=>Math.max(0,box.y-range);
+export function approach(loot,box){
  loot.target=box;loot.elapsed=0;
- return {x:box.x+dx*k,y:box.y+dy*k};
+ return {x:box.x,y:intakeY(box)};
 }
 export function tickLoot(loot,field,p,dt){
  for(let i=loot.boxes.length-1;i>=0;i--){
@@ -22,7 +22,7 @@ export function tickLoot(loot,field,p,dt){
  }
  const b=loot.target;
  if(!b||p.goal)return false;
- if(Math.hypot(p.x-b.x,p.y-b.y)>range+.01||!fits(field)){
+ if(Math.hypot(p.x-b.x,p.y-intakeY(b))>.01||!fits(field)){
   loot.target=null;return false;
  }
  loot.elapsed+=dt;
@@ -35,27 +35,37 @@ export function tickLoot(loot,field,p,dt){
 
 export function createLootView(){
  const pods=new Image(),dust=new Image(),hits=[];
- pods.src='assets/loot/crate.webp?v=2';
+ pods.src='assets/loot/crate.webp?v=3';
  dust.src='assets/loot/tractor.webp?v=2';
  function drawDrop(c,b,x,y,s,opacity){
   c.save();
   c.translate(x,y);c.scale(s,s);
   const frame=Math.floor(b.age*30)%120;
-  const radius=32+1.4*Math.sin(b.age*7);
+  const radius=33+1.6*Math.sin(b.age*5);
   const core=c.createRadialGradient(0,0,0,0,0,radius);
-  core.addColorStop(0,'#fff78c');
-  core.addColorStop(.18,'#ffde47');
-  core.addColorStop(.4,'#ff9416ee');
-  core.addColorStop(.61,'#ef5d0c66');
-  core.addColorStop(.82,'#e84b001b');
+  core.addColorStop(0,'#ffec80');
+  core.addColorStop(.24,'#ffae22da');
+  core.addColorStop(.45,'#ff7b1170');
+  core.addColorStop(.74,'#fa570819');
   core.addColorStop(1,'#e84b0000');
   c.globalAlpha=opacity;
-  c.fillStyle=core;c.fillRect(-34,-34,68,68);
+  c.fillStyle=core;c.fillRect(-36,-36,72,72);
   if(pods.naturalWidth){
-   c.drawImage(pods,frame%12*160,Math.floor(frame/12)*160,160,160,-34,-34,68,68);
-   // Warm spill across the inner faces of the rotating pods.
-   c.globalCompositeOperation='lighter';c.globalAlpha=.31*opacity;
-   c.fillRect(-34,-34,68,68);
+   c.imageSmoothingQuality='high';
+   c.drawImage(pods,frame%12*224,Math.floor(frame/12)*224,224,224,-36,-36,72,72);
+   c.globalCompositeOperation='lighter';c.globalAlpha=.24*opacity;
+   c.fillRect(-36,-36,72,72);
+   // Short glints on the rotating facets, like the ore glints.
+   const phase=b.age*Math.PI/2;
+   const flash=Math.max(0,Math.cos(phase*3))**20;
+   if(flash>.01){
+    c.globalAlpha=flash*opacity;
+    c.translate(6*Math.cos(phase),-5);
+    const g=c.createRadialGradient(0,0,0,0,0,9);
+    g.addColorStop(0,'#fff');g.addColorStop(1,'#ffdfaa00');
+    c.fillStyle=g;
+    c.fillRect(-9,-.55,18,1.1);c.fillRect(-.55,-9,1.1,18);
+   }
   }
   c.restore();
  }
@@ -81,12 +91,12 @@ export function createLootView(){
    const b=loot.target;
    if(!b||p.goal)return false;
    const t=loot.elapsed/duration,n=Math.min(31,Math.floor(t*32));
-   const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);
+   const d=b.y-p.y;
    // The cargo dissolves in place. Only the motes travel to the hull.
    if(dust.naturalWidth){
-    c.save();c.translate(w/2,h/2);c.rotate(Math.atan2(dy,dx));
+    c.save();c.translate(w/2,h/2);c.rotate(Math.PI/2);
     c.scale(s,s);c.globalCompositeOperation='lighter';
-    const stretch=Math.max(.35,d/range);
+    const stretch=d/80;
     c.drawImage(dust,n%4*384,Math.floor(n/4)*192,384,192,d-122*stretch,-48,192*stretch,96);
     c.restore();
    }

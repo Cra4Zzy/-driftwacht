@@ -1,4 +1,4 @@
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=2';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=3';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=3';
 import {createStation,protectedAt} from './station.js?v=5';
 import {createStreuner} from './streuner.js?v=16';
@@ -160,7 +160,7 @@ canvas.onpointerdown=e=>{
   if(!fits(field)){syncCombat('20 freie Plätze benötigt','LADERAUM');return}
   if(loot.target!==box){
    pointer=null;field.target=null;
-   pilot.goal=approach(loot,box,pilot);wake();
+   pilot.goal=approach(loot,box);wake();
   }
   return;
  }
