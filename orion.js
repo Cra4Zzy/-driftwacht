@@ -1,7 +1,7 @@
-import {createStation,protectedAt} from './station.js?v=1';
-import {createStreuner} from './streuner.js?v=6';
-import {readout} from './encounter.js?v=5';
-import {createHUD} from './hud.js?v=5';
+import {createStation,protectedAt} from './station.js?v=2';
+import {createStreuner} from './streuner.js?v=7';
+import {readout} from './encounter.js?v=6';
+import {createHUD} from './hud.js?v=6';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 

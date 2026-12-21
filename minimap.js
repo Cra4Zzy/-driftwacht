@@ -1,4 +1,4 @@
-import {station} from './station.js?v=1';
+import {station} from './station.js?v=2';
 import {width,height,unit,clamp} from './flight.js?v=1';
 
 // The map spans the whole sector. Neither flight zoom nor pixel density enters

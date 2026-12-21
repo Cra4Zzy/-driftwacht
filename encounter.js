@@ -1,6 +1,6 @@
 import {width,height} from './flight.js?v=1';
 
-import {protectedAt} from './station.js?v=1';
+import {protectedAt} from './station.js?v=2';
 export const route={x:width/2+290,y:height/2,rx:165,ry:154};
 const range=470, cooldown=.65;
 export function patrol(seconds){
