@@ -1,3 +1,4 @@
+import {menu,radio} from "./musik.js?v=1";
 import {openOrion} from './orion.js?v=1';
 
 const worlds = {
@@ -21,6 +22,7 @@ const bars=Array.from({length:39},(_,i)=>{
 function stop(){
  sound?.pause();
  sound=null;
+ radio(false);
  play.classList.remove('playing');
  label.textContent='Funksignal';
  play.setAttribute('aria-label','Funksignal abspielen');
@@ -42,6 +44,7 @@ for(const b of buttons)b.onclick=()=>{if(selected!==b.dataset.planet)select(b.da
 play.onclick=async()=>{
  if(sound)return stop();
  const track=sound=new Audio('assets/classic/'+selected+'.mp3');
+ radio(true);
  play.classList.add('playing');
  play.setAttribute('aria-label','Funksignal stoppen');
  label.textContent='Stopp';
@@ -79,6 +82,7 @@ document.addEventListener('fullscreenchange',()=>{
 join.onclick=async()=>{
  if(leaving)return;
  leaving=true;
+ menu(false);
  stop();
  choice.inert=true;
  if(!paused)await choice.animate([{opacity:1},{opacity:0}],{duration:320}).finished;
@@ -93,6 +97,7 @@ window.addEventListener('keydown',e=>{
   stop();
   byId('orion').hidden=true;
   choice.hidden=false;
+  menu(true);
   buttons.find(b=>b.dataset.planet===selected).focus({preventScroll:true});
   return;
  }

@@ -119,3 +119,6 @@ nav{display:flex;height:100%}
  #beitritt{min-height:32px}
  #decision{top:72%;bottom:2%}
 }
+#music[aria-pressed=true]{color:var(--tone)}
+#music[aria-pressed=true] .off,#music[aria-pressed=false] .on{display:none}
+@media(max-width:370px){.brand{font-size:12px}.tools{gap:4px}.tools button{width:32px}}
