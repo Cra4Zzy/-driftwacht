@@ -1,12 +1,14 @@
-import {width,height} from './flight.js?v=1';
+import {spawn,unit} from './flight.js?v=2';
+import {protectedAt,station} from './station.js?v=3';
 
-import {protectedAt} from './station.js?v=2';
-export const route={x:width/2+290,y:height/2,rx:165,ry:154};
+// Start at the western tangent of the patrol, two map units beyond the safe radius.
+const rx=165;
+export const route=Object.freeze({x:station.x+station.radius+2*unit+rx,y:station.y,rx,ry:154});
 const range=470, cooldown=.65;
 export function patrol(seconds){
- const t=seconds*2*Math.PI/28+Math.PI*.73;
- return {x:route.x+route.rx*Math.cos(t),y:route.y-route.ry*Math.sin(t),
-         heading:Math.atan2(-route.ry*Math.cos(t),-route.rx*Math.sin(t))};
+ const t=seconds*2*Math.PI/28;
+ return {x:route.x-route.rx*Math.cos(t),y:route.y+route.ry*Math.sin(t),
+         heading:Math.atan2(route.ry*Math.cos(t),route.rx*Math.sin(t))};
 }
 
 export function encounter(){
@@ -85,7 +87,7 @@ function advanceEncounter(e,p,dt,random){
   e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
   e.reply={age:0,damage};e.counter=1;
   if(!e.pilotHull){
-   Object.assign(e,encounter());p.x=width/2;p.y=height/2;p.goal=null;
+   Object.assign(e,encounter());Object.assign(p,spawn());
    return 'Schiff wiederhergestellt';
   }
  }

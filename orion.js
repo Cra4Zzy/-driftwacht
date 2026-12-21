@@ -1,9 +1,9 @@
-import {createStation,protectedAt} from './station.js?v=2';
-import {createStreuner} from './streuner.js?v=7';
-import {readout} from './encounter.js?v=6';
-import {createHUD} from './hud.js?v=6';
+import {createStation,protectedAt} from './station.js?v=3';
+import {createStreuner} from './streuner.js?v=8';
+import {readout} from './encounter.js?v=7';
+import {createHUD} from './hud.js?v=7';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
-import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=2';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
@@ -178,7 +178,7 @@ sector.onkeydown=e=>{
  paint();
 };
 export function openOrion(home,exit){
- pilot=spawn();pilot.heading=Math.PI/2;zoom=1;diagnostics=false;
+ pilot=spawn();zoom=1;diagnostics=false;
  hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';

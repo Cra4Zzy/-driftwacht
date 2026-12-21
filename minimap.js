@@ -1,5 +1,5 @@
-import {station} from './station.js?v=2';
-import {width,height,unit,clamp} from './flight.js?v=1';
+import {station} from './station.js?v=3';
+import {width,height,unit,clamp} from './flight.js?v=2';
 
 // The map spans the whole sector. Neither flight zoom nor pixel density enters
 // the conversion between a click in CSS pixels and an absolute destination.
@@ -53,9 +53,12 @@ export function createMinimap(root,flyTo){
   c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.moveTo(x,0);c.lineTo(x,h);
   c.lineWidth=1;c.strokeStyle='#aff0ff9c';c.stroke();
   const base=project(station,w,h);
-  c.beginPath();c.arc(base.x,base.y,7,0,Math.PI*2);
+  // Project the same world circle on maps whose aspect ratio varies by device.
+  c.beginPath();c.ellipse(base.x,base.y,station.radius*w/width,station.radius*h/height,0,0,Math.PI*2);
+  c.fillStyle='#ffbe541a';c.fill();
   c.strokeStyle='#171209';c.lineWidth=4;c.stroke();
   c.strokeStyle='#ffbe54';c.lineWidth=1.5;c.stroke();
+  c.fillStyle='#ffbe54';c.fillRect(base.x-1.6,base.y-1.6,3.2,3.2);
   if(pilot.goal){
    const goal=project(pilot.goal,w,h);
    c.beginPath();c.moveTo(x,y);c.lineTo(goal.x,goal.y);
@@ -99,7 +102,7 @@ export function createMinimap(root,flyTo){
   cursor=null;
   const base=project(station,area.width,area.height);
   const dest=project(target,area.width,area.height);
-  if(!keyboard&&Math.hypot(base.x-dest.x,base.y-dest.y)<8){
+  if(!keyboard&&Math.hypot(base.x-dest.x,base.y-dest.y)<3.5){
    flyTo({x:station.x,y:station.y});
   }else flyTo(target);
   draw();

@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import {placement,protectedAt,station,createStation} from '../station.js';
-import {spawn} from '../flight.js';
+import {spawn,unit} from '../flight.js';
 import {patrol,step,encounter,toggleAttack} from '../encounter.js';
 import {project} from '../minimap.js';
 const p=spawn();
+assert.deepEqual(station,{x:9545,y:6476,size:1754,radius:1000});
+assert.deepEqual([p.x,p.y],[9000,6680]);
+for(const sx of [-1,1])for(const sy of [-1,1]){
+ const inside=(dx,dy)=>protectedAt({x:station.x+sx*dx,y:station.y+sy*dy});
+ assert.ok(inside(1000,0)&&inside(0,1000)&&inside(600,800));
+ assert.ok(!inside(1001,0)&&!inside(0,1001)&&!inside(601,800)&&!inside(800,800));
+}
 assert.equal(protectedAt(p),true);
 assert.equal(protectedAt(station),true);
 for(const s of [.75,1,1.5,2.1]){
@@ -12,11 +19,19 @@ for(const s of [.75,1,1.5,2.1]){
  assert.equal(a.visible,true);
  assert.equal(placement({x:0,y:0},1280,720,s).visible,false);
 }
-assert.ok(project(station,250,130).x<project(p,250,130).x);
-for(let i=0;i<2800;i++)assert.equal(protectedAt(patrol(i/100)),false);
+const base=project(station,250,130),start=project(p,250,130);
+assert.ok(start.x<base.x&&start.y>base.y);
+const clearance=m=>Math.hypot(m.x-station.x,m.y-station.y)-station.radius;
+for(let i=0;i<2800;i++)assert.ok(clearance(patrol(i/100))>=2*unit);
+const mob=encounter();
+assert.equal(clearance(mob),2*unit);
+Object.assign(mob,{hp:0,respawn:.05,...patrol(14)});
+step(mob,p,.05);
+assert.equal(mob.hp,800);
+assert.equal(clearance(mob),2*unit);
 const e=encounter();e.selected=true;
 assert.match(toggleAttack(e,p),/Schutzzone/);
-const outside={...p,x:p.x+100};
+const outside={...p,x:station.x+station.radius+50,y:station.y};
 assert.equal(toggleAttack(e,outside),'Laser aktiv');
 step(e,outside,.05);
 assert.ok(e.pulse);
@@ -25,6 +40,10 @@ assert.equal(e.attacking,false);
 assert.equal(e.pulse,null);
 assert.equal(e.shield,400);
 assert.equal(e.pilotShield,1000);
+const duel=encounter(),victim={...outside,goal:{x:1,y:2}};
+Object.assign(duel,{pilotShield:0,pilotHull:1,attacking:true,counter:0});
+step(duel,victim,.05,()=>0);
+assert.deepEqual(victim,spawn());
 const sources=[],drawn=[];
 globalThis.Image=class {constructor(){sources.push(this)}};
 const port=createStation(()=>{});

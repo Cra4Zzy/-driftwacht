@@ -1,9 +1,7 @@
-import {width,height} from './flight.js?v=1';
-
-// Fixed in sector coordinates. All three starting factions use the same A-01.
-export const station=Object.freeze({x:width/2-465,y:height/2-24,size:850,rx:510,ry:360});
+// Fixed world coordinates in A-01. The image includes transparent padding.
+export const station=Object.freeze({x:9545,y:6476,size:1754,radius:1000});
 export function protectedAt(p){
- return ((p.x-station.x)/station.rx)**2+((p.y-station.y)/station.ry)**2<=1;
+ return Math.hypot(p.x-station.x,p.y-station.y)<=station.radius;
 }
 export function placement(p,w,h,s){
  const size=station.size*s;

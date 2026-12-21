@@ -3,6 +3,8 @@ import {patrol,encounter,toggleAttack,step,readout} from '../encounter.js';
 import {createStreuner} from '../streuner.js';
 import {createMixer,npcPose,npcPixels,npcRect} from '../streuner-frames.js';
 import {spawn} from '../flight.js';
+import {station} from '../station.js';
+const near={x:station.x+station.radius-40,y:station.y};
 const frames=new Set();
 for(let i=0;i<2800;i++){
  const a=patrol(i/100),b=patrol(i/100+.001);
@@ -34,6 +36,9 @@ const ctx=new Proxy({
  drawImage(img,...args){draws.push([img.src,...args])},
  fillText(t){names.push(t)}
 },{get:(target,key)=>target[key]||(()=>{})});
+assert.equal(npc.draw(ctx,view),false);
+assert.equal(draws.length,0);
+Object.assign(pilot,near);
 assert.equal(npc.draw(ctx,view),true);
 assert.equal(tiles[0][2],160);
 await Promise.resolve();
@@ -57,7 +62,7 @@ assert.equal(npc.draw(ctx,view),false);
 assert.equal(draws.length,2);
 npc.close();
 const e=encounter(),p=spawn();
-p.x+=100;
+Object.assign(p,{x:near.x+100,y:near.y});
 assert.equal(toggleAttack(e,p),'Zuerst ein Ziel wählen');
 for(let i=0;i<100;i++)step(e,p,.05);
 assert.equal(e.pilotShield,1000);
@@ -85,7 +90,7 @@ assert.equal(e.attacking,false);
 
 // Subpixel movement must advance on each display refresh, regardless of frequency.
 for(const fps of [30,60,90,120,144]){
- const unit=createStreuner(),pilot=spawn();
+ const unit=createStreuner(),pilot={...spawn(),...near};
  let last=patrol(0);
  for(let i=1;i<=fps*3;i++){
   unit.tick(pilot,1/fps);
@@ -103,7 +108,7 @@ for(const angle of [1e-7,-1e-7]){
 }
 assert.equal(npcPixels(1916,944,1.5,1),138);
 const ship=encounter(),target=spawn();
-target.x+=100;
+Object.assign(target,{x:near.x+100,y:near.y});
 ship.selected=true;
 toggleAttack(ship,target);
 let old=ship.visualHeading;

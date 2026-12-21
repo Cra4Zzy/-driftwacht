@@ -1,5 +1,5 @@
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,route} from './encounter.js?v=6';
+import {encounter,step,toggleAttack,route} from './encounter.js?v=7';
 
 function exhaust(c,x,y,u,{dx,dy},t){
  const length=Math.hypot(dx,dy);
