@@ -1,0 +1,102 @@
+import {drawDeck,layout,initialState} from './deck.js?v=1';
+
+// Control changes stay local to the cockpit until gameplay is connected.
+export function activate(state,id,label,compact){
+ state.message='';
+ if(['chat','map','mission','mode'].includes(id)){
+  const panel=id==='mode'?'mission':id;
+  if(id==='mode')state.resources=!state.resources;
+  state[panel]=id==='mode'||!state[panel];
+  if(compact&&state[panel]){
+   for(const p of ['chat','map','mission'])if(p!==panel)state[p]=false;
+  }
+ }else if(id==='help'||id==='dismiss')state.help=id==='help';
+ else if(id==='foldMap')state.map=false;
+ else if(id==='hide'||id==='close')state.chat=false;
+ else if(id==='set')state.dim=!state.dim;
+ else if(id==='previous'||id==='next')state.channel=(state.channel+(id==='next'?1:2))%3;
+ else if(id.startsWith('ch'))state.channel=Number(id.slice(-1));
+ else if(id.startsWith('config'))state.config=Number(id.slice(-1));
+ else if(id.startsWith('weapon')||id.startsWith('slot'))state.message=label;
+}
+
+const names={previous:'Voriger Kanal',next:'Nächster Kanal',set:'Chat-Transparenz umschalten',
+ hide:'Chat minimieren',close:'Chat schließen',dismiss:'Hilfe schließen',
+ config1:'Konfiguration 1',config2:'Konfiguration 2'};
+export function createHUD(sector,sky){
+ const root=document.createElement('div'),surface=document.createElement('canvas');
+ const ctx=surface.getContext('2d'),sheet=new Image();
+ root.className='hud';
+ surface.setAttribute('aria-hidden','true');
+ root.append(surface);sector.append(root);
+ let current,state,exit,timer,home;
+ const controls=new Map();
+ function refresh(){
+  if(!state||!current)return;
+  const regions=drawDeck(ctx,sheet,sky,current,state);
+  // Preserve focus and pointer targets across image loads and redraws.
+  let index=0;
+  const visible=new Set();
+  for(const {id,label,left,y,width,height,pressed} of regions){
+   const key=id||'block'+index++;
+   visible.add(key);
+   let el=controls.get(key);
+   if(!el){
+    el=document.createElement(id?'button':'div');
+    if(id){el.type='button';el.dataset.action=id}
+    controls.set(key,el);
+   }
+   Object.assign(el.style,{left:left+'px',top:y+'px',width:width+'px',height:height+'px'});
+   if(id){
+    el.setAttribute('aria-label',names[id]||label);
+    if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));
+   }
+   if(!el.parentNode)root.append(el);
+  }
+  for(const [key,el] of controls)if(!visible.has(key))el.remove();
+ }
+ function run(id,label){
+  if(id==='logout')return exit();
+  clearTimeout(timer);
+  activate(state,id,label,current.compact);
+  refresh();
+  if(id==='help')controls.get('dismiss').focus({preventScroll:true});
+  if(id==='dismiss')controls.get('help').focus({preventScroll:true});
+  if(document.activeElement===document.body)sector.focus({preventScroll:true});
+  if(state.message)timer=setTimeout(()=>{state.message='';refresh()},1350);
+ }
+ root.onclick=e=>{
+  const id=e.target.dataset.action;
+  if(id)run(id,e.target.getAttribute('aria-label'));
+ };
+ sheet.onload=refresh;
+ sky.addEventListener('load',refresh);
+ return {
+  open(planet,onExit){
+   home=planet;exit=onExit;
+   if(!sheet.src)sheet.src='assets/hud/deck.webp?v=1';
+  },
+  resize(w,h,dpr){
+   if(!w||!h)return;
+   const next=layout(w,h);
+   if(!state)state=initialState(home,next.compact);
+   else if(next.compact!==current.compact)state.chat=state.map=state.mission=!next.compact;
+   current=next;
+   surface.width=Math.round(w*dpr);surface.height=Math.round(h*dpr);
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   refresh();
+  },
+  get diagnosticsY(){return current?current.top+(current.narrow?51:22):28},
+  keydown(e){
+   if(!state?.help)return false;
+   if(e.key==='Escape'){e.stopPropagation();run('dismiss')}
+   if(e.key==='Tab'){e.preventDefault();controls.get('dismiss').focus()}
+   return true;
+  },
+  close(){
+   clearTimeout(timer);
+   current=state=exit=null;
+   surface.width=surface.height=1;
+  }
+ };
+}

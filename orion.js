@@ -1,3 +1,4 @@
+import {createHUD} from './hud.js?v=1';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
 
@@ -6,6 +7,7 @@ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha
 const sky=new Image();
 const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
+const hud=createHUD(sector,sky);
 let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
 const scale=()=>h/viewHeight*zoom;
 function resize(){
@@ -14,6 +16,7 @@ function resize(){
  const maxDensity=Math.max(2,Math.min(3,Math.sqrt(6000000/(w*h))));
  dpr=Math.min(devicePixelRatio,maxDensity);
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ hud.resize(w,h,dpr);
  paint();
 }
 new ResizeObserver(resize).observe(sector);
@@ -69,7 +72,7 @@ function paint(){
  drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
-  ctx.fillText('A-01   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',18,28);
+  ctx.fillText('A-01   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',12,hud.diagnosticsY);
  }
 }
 function steer(){
@@ -86,44 +89,47 @@ function wake(){
  if(frame)return;
  last=performance.now();frame=requestAnimationFrame(tick);
 }
-sector.onpointerdown=e=>{
+canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||pointer)return;
- sector.setPointerCapture(e.pointerId);
+ sector.focus({preventScroll:true});
+ canvas.setPointerCapture(e.pointerId);
  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
  steer();wake();
 };
-sector.onpointermove=e=>{
+canvas.onpointermove=e=>{
  if(pointer?.id!==e.pointerId)return;
  pointer.x=e.clientX;pointer.y=e.clientY;
  steer();
 };
-sector.onpointerup=e=>{if(pointer?.id===e.pointerId)pointer=null};
+canvas.onpointerup=e=>{if(pointer?.id===e.pointerId)pointer=null};
 function halt(){
  cancelAnimationFrame(frame);frame=0;pointer=null;
  if(pilot)pilot.goal=null;
  if(!sector.hidden)paint();
 }
-sector.onlostpointercapture=e=>{if(pointer?.id===e.pointerId)halt()};
-sector.onpointercancel=halt;
+canvas.onlostpointercapture=e=>{if(pointer?.id===e.pointerId)halt()};
+canvas.onpointercancel=halt;
 window.addEventListener('blur',halt);
-sector.onwheel=e=>{
+canvas.onwheel=e=>{
  if(e.ctrlKey||!e.deltaY)return;
  e.preventDefault();
  zoom=Math.min(1.5,Math.max(.75,zoom*Math.pow(1.1,-Math.sign(e.deltaY))));
  paint();
 };
 sector.onkeydown=e=>{
+ if(hud.keydown(e))return;
  if(e.key==='0')zoom=1;
  else if(e.key.toLowerCase()==='k')diagnostics=!diagnostics;
  else return;
  paint();
 };
-export function openOrion(home){
+export function openOrion(home,exit){
  pilot=spawn();pilot.heading=Math.PI/2;zoom=1;diagnostics=false;
+ hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';
  resize();sector.focus();
 }
 export function closeOrion(){
- sector.hidden=true;halt();
+ sector.hidden=true;halt();hud.close();
 }

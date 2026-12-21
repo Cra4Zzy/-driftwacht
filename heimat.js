@@ -1,5 +1,5 @@
 import {menu,radio} from "./musik.js?v=2";
-import {openOrion,closeOrion} from './orion.js?v=7';
+import {openOrion,closeOrion} from './orion.js?v=8';
 
 const worlds = {
  mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],
@@ -73,19 +73,20 @@ join.onclick=async()=>{
  if(!paused)await choice.animate([{opacity:1},{opacity:0}],{duration:320}).finished;
  choice.hidden=true;
  choice.inert=false;
- openOrion(selected);
+ openOrion(selected,returnToMenu);
  leaving=false;
 };
+function returnToMenu(){
+ if(leaving)return;
+ stop();
+ closeOrion();
+ choice.hidden=false;
+ menu(true);
+ buttons.find(b=>b.dataset.planet===selected).focus({preventScroll:true});
+}
 window.addEventListener('keydown',e=>{
  if(leaving)return;
- if(e.key==='Escape'){
-  stop();
-  closeOrion();
-  choice.hidden=false;
-  menu(true);
-  buttons.find(b=>b.dataset.planet===selected).focus({preventScroll:true});
-  return;
- }
+ if(e.key==='Escape')return returnToMenu();
  if(choice.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();
  const index=buttons.findIndex(b=>b.dataset.planet===selected);
