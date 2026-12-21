@@ -1,4 +1,4 @@
-import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=4';
+import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
 import {width,height} from './flight.js?v=1';
 import {encounter,step,toggleAttack} from './encounter.js?v=4';
 

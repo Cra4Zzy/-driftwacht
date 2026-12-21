@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {patrol,encounter,toggleAttack,step,readout} from '../encounter.js';
 import {createStreuner} from '../streuner.js';
-import {npcPose,npcPixels,npcRect} from '../streuner-frames.js';
+import {createMixer,npcPose,npcPixels,npcRect} from '../streuner-frames.js';
 import {spawn} from '../flight.js';
 const frames=new Set();
 for(let i=0;i<2800;i++){
@@ -18,7 +18,7 @@ for(let i=0;i<2800;i++){
 assert.equal(frames.size,128);
 assert.ok(Math.hypot(patrol(28).x-patrol(0).x,patrol(28).y-patrol(0).y)<1e-8);
 assert.deepEqual([0,1,2,3].map(i=>npcPose(i*Math.PI/2).frame),[32,64,96,0]);
-globalThis.Image=class {naturalWidth=2048;async decode(){}};
+globalThis.Image=class {complete=true;naturalWidth=2560;async decode(){}};
 const npc=createStreuner(),pilot=spawn(),view={pilot,w:900,h:650,zoom:1,dpr:1,scale:1};
 const draws=[],names=[],tiles=[];
 globalThis.document={createElement(){
@@ -109,3 +109,7 @@ for(let i=0;i<60;i++){
  old=ship.visualHeading;
 }
 assert.ok(Math.cos(ship.visualHeading-ship.heading)>.999);
+
+const cold=createMixer();
+assert.equal(cold(npcPose(0),92,[],{complete:false,naturalWidth:2560}),null);
+assert.equal(cold(npcPose(0),92,[],{complete:true,naturalWidth:0}),null);

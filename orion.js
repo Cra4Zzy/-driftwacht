@@ -1,4 +1,4 @@
-import {createStreuner} from './streuner.js?v=4';
+import {createStreuner} from './streuner.js?v=5';
 import {readout} from './encounter.js?v=4';
 import {createHUD} from './hud.js?v=4';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";

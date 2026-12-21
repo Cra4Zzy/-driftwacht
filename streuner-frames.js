@@ -44,13 +44,15 @@ export function createMixer(){
   const {frame,next,weight}=pose;
   const a=pages[frame>>5],b=pages[next>>5];
   const hd=!!(a&&b);
-  if(!hd&&!preview.naturalWidth&&!a)return null;
+  // naturalWidth is available before all WebP pixels are decoded.
+  const ready=preview.complete&&preview.naturalWidth>0;
+  if(!hd&&!ready&&!a)return null;
   const size=Math.min(512,pixels*2);
   if(!mix||mix.canvas.width!==size){mix=surface(size);previous=null}
-  const useA=hd||!preview.naturalWidth?a:preview;
-  const useB=hd?b:preview.naturalWidth?preview:useA;
-  if(previous?.index===frame+weight&&previous.source===useA)return mix.canvas;
-  previous={index:frame+weight,source:useA};
+  const useA=hd||!ready?a:preview;
+  const useB=hd?b:ready?preview:useA;
+  if(previous?.index===frame+weight&&previous.source===useA&&previous.second===useB)return mix.canvas;
+  previous={index:frame+weight,source:useA,second:useB};
   mix.clearRect(0,0,size,size);
   mix.globalCompositeOperation='lighter';
   mix.globalAlpha=1-weight;
