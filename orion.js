@@ -1,3 +1,4 @@
+import {createStreuner} from './streuner.js?v=1';
 import {createHUD} from './hud.js?v=3';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=1';
@@ -7,6 +8,7 @@ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha
 const sky=new Image();
 const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
+const npc=new URLSearchParams(location.search).get('npc')==='1'?createStreuner(sector):null;
 const hud=createHUD(sector,sky,flyTo);
 let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
 const scale=()=>h/viewHeight*zoom;
@@ -70,6 +72,7 @@ function paint(){
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
  drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
+ npc?.update({pilot,w,h,dpr,zoom,scale:s});
  hud.track(pilot);
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
@@ -138,5 +141,5 @@ export function openOrion(home,exit){
  resize();sector.focus();
 }
 export function closeOrion(){
- sector.hidden=true;halt();hud.close();
+ sector.hidden=true;halt();npc?.close();hud.close();
 }
