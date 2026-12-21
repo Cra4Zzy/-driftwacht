@@ -1,3 +1,4 @@
+import {createWake,shot} from './effects.js?v=1';
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
 import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=16';
 import {respawnDelay} from './traffic.js?v=7';
@@ -18,29 +19,10 @@ function exhaust(c,x,y,u,{dx,dy},t){
  }
  c.restore();
 }
-function shot(c,a,x,y,X,Y,k,enemy){
- if(!a)return;
- const t=Math.min(1,a.age/.16);
- c.save();
- if(t<1){
-  const angle=Math.atan2(Y-y,X-x);
-  const offset=a.miss?(enemy?85:55)*k:0;
-  const dx=X-x-Math.sin(angle)*offset,dy=Y-y+Math.cos(angle)*offset;
-  c.translate(x+dx*t,y+dy*t);c.rotate(Math.atan2(dy,dx));c.scale(k,k);
-  c.shadowBlur=10;c.shadowColor=c.strokeStyle=enemy?'#68ceff':'#ff1717';
-  c.lineWidth=4;c.beginPath();c.moveTo(-25,0);c.lineTo(25,0);c.stroke();
-  c.lineWidth=1.3;c.strokeStyle=enemy?'white':'#ff9983';c.stroke();
- }else{
-  c.globalAlpha=Math.min(1,(1-a.age)*2);
-  c.textAlign='center';c.font='bold '+Math.round((enemy?16:23)*k)+'px Arial';
-  c.shadowColor='#000';c.shadowBlur=4;c.fillStyle='#ff3535';
-  c.fillText(a.miss?'MISS':a.damage,X,Y-(75+44*a.age)*k);
- }
- c.restore();
-}
 export function createStreuner(random=Math.random){
  const preview=new Image(),pages=[],hits=[],mixers=new Map();
  let world=encounter(random);
+ const wakes=new Map(),shots=[];
  function load(){
   if(preview.src)return;
   preview.src='assets/npc/streuner.webp?v=4';
@@ -81,7 +63,7 @@ export function createStreuner(random=Math.random){
     g.addColorStop(0,'white');g.addColorStop(.4,'#ffb545');g.addColorStop(1,'#fb360000');
     c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
    }
-   shot(c,e.pulse,w/2,h/2,x,y,k,false);shot(c,e.reply,x,y,w/2,h/2,k,true);
+   if(e.pulse||e.reply)shots.push({e,x,y,k});
  }
  return {
   get state(){return world},
@@ -104,7 +86,7 @@ export function createStreuner(random=Math.random){
   },
   clear(){selectTarget(world,null)},
   draw(c,{pilot,w,h,dpr,zoom,scale}){
-   hits.length=0;
+   hits.length=0;shots.length=0;
    const size=npcPixels(w,h,zoom,dpr),k=size/(80*dpr);
    const pad=size/dpr;
    let visible=false;
@@ -113,16 +95,28 @@ export function createStreuner(random=Math.random){
     const gap=Math.max(-x,x-w,-y,y-h)-pad;
     if(gap>0||(!m.hp&&m.respawn<=respawnDelay-1)){
      if(gap<800*scale)load();
-     mixers.delete(m);
+     mixers.delete(m);wakes.delete(m);
      continue;
     }
     load();visible=true;
     // Atlases are shared. Only visible NPCs retain their interpolation buffers.
     if(!mixers.has(m))mixers.set(m,createMixer());
+    if(m.hp){
+     if(!wakes.has(m))wakes.set(m,createWake());
+     const {dx,dy}=npcPose(m.visualHeading);
+     const thrust=m.moving&&!(world.attacking&&m===world.selected);
+     wakes.get(m)(c,m,pilot,w,h,scale,size/dpr/14,-dx*5.2,-dy*5.2-1.07*Math.sqrt(1-projection**2),m.time,thrust);
+    }else wakes.delete(m);
     drawOne(c,m,mixers.get(m),x,y,w,h,dpr,size,k);
    }
    return visible;
   },
-  close(){world=encounter(random);mixers.clear();hits.length=0}
+  drawShots(c,w,h){
+   for(const {e,x,y,k} of shots){
+    shot(c,e.pulse,w/2,h/2,x,y,k,false);
+    shot(c,e.reply,x,y,w/2,h/2,k,true);
+   }
+  },
+  close(){world=encounter(random);wakes.clear();shots.length=0;mixers.clear();hits.length=0}
  };
 }
