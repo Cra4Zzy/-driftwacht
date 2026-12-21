@@ -76,11 +76,12 @@ npc.close();
 assert.equal(npc.select(190,325),false);
 
 const e=encounter(),p={...spawn(),...near},m=e.mobs[0];
-Object.assign(m,{x:p.x+300,y:p.y});
+Object.assign(m,{x:p.x+300,y:p.y,goal:{x:p.x-1500,y:p.y}});
 assert.equal(toggleAttack(e,p),'Zuerst ein Ziel wählen');
-for(let i=0;i<100;i++)step(e,p,.05);
+for(let i=0;i<50;i++)step(e,p,.05);
 assert.equal(e.pilotShield,1000);
-assert.ok(m.following);
+assert.equal(m.following,false);
+assert.ok(m.x<p.x);
 selectTarget(e,m);
 assert.equal(toggleAttack(e,p),'Laser aktiv');
 for(let i=0;i<10;i++)step(e,p,.05,()=>.9999);
@@ -112,7 +113,7 @@ for(const fps of [30,60,90,120,144]){
  const unit=createStreuner(),pilot={...spawn(),...near};
  const enemy=unit.state.mobs[0];
  unit.state.mobs=[enemy];
- Object.assign(enemy,{x:pilot.x+410,y:pilot.y});
+ Object.assign(enemy,{x:pilot.x+410,y:pilot.y,goal:{x:pilot.x-500,y:pilot.y}});
  let last=enemy.x;
  for(let i=1;i<=fps/2;i++){
   unit.tick(pilot,1/fps);

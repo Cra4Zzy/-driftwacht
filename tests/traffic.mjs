@@ -28,7 +28,7 @@ for(let i=1;i<=3000;i++){
  pilot.x=station.x+Math.cos(angle)*(2350+800*Math.sin(i*.02));
  pilot.y=station.y+Math.sin(angle)*(2350+800*Math.sin(i*.02));
  step(e,pilot,.1);
- let followers=0;
+
  for(const m of e.mobs){
   assert.ok(m.x>=0&&m.x<=width&&m.y>=0&&m.y<=height);
   assert.ok(distance(m,station)>=minDistance);
@@ -36,7 +36,7 @@ for(let i=1;i<=3000;i++){
   assert.ok(distance(old,m)<=npcSpeed*.1+1e-7);
   assert.ok(clearPath(old,m.x,m.y));
   old.x=m.x;old.y=m.y;
-  if(m.following)assert.ok(++followers<=2);
+  assert.equal(m.following,false);
  }
 }
 distribution();
@@ -67,36 +67,55 @@ assert.equal(e.kills,2);
 assert.ok([a,b].every(m=>m.hp===800&&m.shield===400&&distance(m,station)>=minDistance));
 console.log('Population, free flight, buffer, following and staggered respawns OK');
 
-// Followers resume independent courses even while the player remains stationary.
-const wander=encounter(random),traveler=wander.mobs[0];
-wander.mobs=[traveler];
-Object.assign(traveler,{x:pilot.x+350,y:pilot.y});
-step(wander,pilot,.1);
-assert.ok(traveler.following);
-for(let i=0;i<250&&traveler.following;i++)step(wander,pilot,.1);
-assert.ok(!traveler.following&&traveler.goal);
-assert.equal(wander.pilotShield,1000);
-
-// A crowd of nearby ships must not form a ring. Distant ships keep roaming.
-const crowd=encounter(random);
-crowd.mobs.length=9;
-for(const m of crowd.mobs){
- const angle=m.id*Math.PI/4,r=m.id===8?800:350;
- Object.assign(m,{x:pilot.x+r*Math.cos(angle),y:pilot.y+r*Math.sin(angle),goal:null});
+// Four nearby ships keep their own routes through two pilot turns.
+function fly(mode){
+ const world=encounter(random),p={x:14800,y:5600};
+ world.mobs.length=4;
+ for(const [i,m] of world.mobs.entries()){
+  const x=p.x+(i%2?300:-300),y=p.y+(i<2?150:-150);
+  Object.assign(m,{x,y,goal:{x:x+2000,y}});
+ }
+ const first=world.mobs[0];
+ if(mode!=='pass')selectTarget(world,first);
+ if(mode==='fire')toggleAttack(world,p);
+ for(let i=0;i<360;i++){
+  if(i>=120&&i<240)p.y+=3;
+  if(i>=240)p.x+=3;
+  step(world,p,1/60,()=>0);
+  if(i===2&&mode==='fire')selectTarget(world,world.mobs[1]);
+  for(const m of world.mobs){
+   if(mode==='fire'&&m===first)continue;
+   assert.equal(m.following,false);
+   assert.equal(m.x,14800+(m.id%2?300:-300)+(i+1)*npcSpeed/60);
+  }
+  if(mode==='fire'&&i===60){
+   assert.ok(first.following);
+   assert.equal(world.pilotShield,990);
+  }
+ }
+ assert.equal(first.following,false);
+ assert.equal(first.provoked,false);
+ assert.equal(world.ammo,mode==='fire'?999:1000);
 }
-step(crowd,pilot,.05);
-assert.equal(crowd.mobs.filter(m=>m.following).length,2);
-assert.equal(crowd.mobs[8].following,false);
-const first=crowd.mobs[0];
-selectTarget(crowd,first);
-assert.equal(toggleAttack(crowd,pilot),'Laser aktiv');
-step(crowd,pilot,.05);
-selectTarget(crowd,crowd.mobs[4]);
-for(let i=0;i<12;i++)step(crowd,pilot,.05,()=>0);
-assert.equal(crowd.pilotShield,990);
-assert.equal(crowd.mobs.filter(m=>m.provoked).length,1);
-pilot.x-=1100;
-step(crowd,pilot,.05);
-assert.equal(first.provoked,false);
-assert.equal(first.following,false);
-assert.equal(crowd.ammo,999);
+for(const mode of ['pass','select','fire'])fly(mode);
+console.log('Independent flybys, targeting, retaliation and disengagement OK');
+
+// A combat pass must not cut across the station buffer or follow into safety.
+for(const reason of ['safe','range','buffer']){
+ const world=encounter(random),m=world.mobs[0];
+ world.mobs=[m];
+ const p={x:station.x+minDistance+(reason==='buffer'?-100:400),y:station.y};
+ Object.assign(m,{x:p.x+250,y:p.y,goal:{x:p.x+600,y:p.y}});
+ selectTarget(world,m);
+ assert.equal(toggleAttack(world,p),'Laser aktiv');
+ step(world,p,.01);
+ step(world,p,.01);
+ assert.equal(m.following,reason!=='buffer');
+ assert.ok(distance(m,station)>=minDistance);
+ if(reason==='safe')Object.assign(p,spawn());
+ if(reason==='range')p.x+=1500;
+ step(world,p,.05);
+ assert.equal(m.following,false);
+ assert.equal(m.pass,null);
+ assert.equal(world.attacking,reason==='buffer');
+}

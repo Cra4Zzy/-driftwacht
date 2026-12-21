@@ -35,7 +35,7 @@ function place(m,others,pilot,random){
    .find(p=>!pilot||(distance2(p,pilot)>1300**2&&distance2(p,m)>900**2));
  }
  Object.assign(m,best,{hp:800,shield:400,respawn:0,pulse:null,reply:null,counter:0,
-  time:random()*10,provoked:false,following:false,followUntil:0,roamUntil:0,moving:true,heading:random()*tau});
+  time:random()*10,provoked:false,following:false,pass:null,disengageAt:0,moving:true,heading:random()*tau});
  course(m,random);
  m.visualHeading=m.heading;
 }
@@ -48,7 +48,7 @@ function course(m,random){
   const a=angle+i*2.39996323;
   const dx=Math.cos(a),dy=Math.sin(a);
   // Allow shorter legs up to a boundary so the rim and corners stay populated.
- const leg=i<12?distance:240;
+  const leg=i<12?distance:240;
   const x=m.x+leg*dx,y=m.y+leg*dy;
   if(clearPath(m,x,y)){
    m.goal={x,y};m.heading=a;return;
@@ -67,29 +67,18 @@ export function populate(random){
  return mobs;
 }
 
-// A passing pilot can attract two curious ships. Keep their approach bearings
-// independent and leave room for ships already following from that direction.
-function follow(m,p,e){
- const d2=distance2(m,p);
- if(m.provoked&&d2>900**2)m.provoked=false;
- if(!m.provoked){
-  if(m.time<m.roamUntil||d2>(m.following?660:420)**2)return null;
-  if(m.following&&m.time>=m.followUntil)return null;
+// Commit to a world-space pass. A pilot turning mid-pass cannot tow the NPC.
+export const retaliationTime=4;
+function combatPass(m,p,random){
+ const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);
+ const ux=d?dx/d:Math.cos(m.heading),uy=d?dy/d:Math.sin(m.heading);
+ const offset=(random()<.5?-1:1)*(90+random()*80);
+ for(const side of [offset,-offset,0]){
+  const x=p.x+260*ux-side*uy,y=p.y+260*uy+side*ux;
+  if(clearPath(m,x,y))return {x,y};
  }
- if(!m.following){
-  const a=Math.atan2(m.y-p.y,m.x-p.x),r=180+e.random()*80;
-  const dx=r*Math.cos(a),dy=r*Math.sin(a);
-  if(!m.provoked){
-   let count=0;
-   for(const n of e.mobs){
-    if(!n.hp||!n.following)continue;
-    if(++count>=2||(dx-n.dx)**2+(dy-n.dy)**2<145**2)return null;
-   }
-  }
-  m.dx=dx;m.dy=dy;m.followUntil=m.time+6+e.random()*5;
- }
- const x=p.x+m.dx,y=p.y+m.dy;
- return clearPath(m,x,y)?{x,y}:null;
+ // At a boundary, turn back at the pilot if there is a clear approach.
+ return d>100&&clearPath(m,p.x,p.y)?{x:p.x,y:p.y}:null;
 }
 
 function move(m,x,y,dt){
@@ -110,19 +99,22 @@ export function roam(m,e,p,dt){
   return;
  }
  m.time+=dt;
- const s=follow(m,p,e);
- if(s){
-  m.following=true;m.goal=null;
-  if(move(m,s.x,s.y,dt)){m.heading=Math.atan2(-m.dy,-m.dx);m.moving=false}
+ if(m.provoked&&(m.time>=m.disengageAt||distance2(m,p)>900**2))m.provoked=false;
+ if(m.provoked){
+  m.pass??=combatPass(m,p,e.random);
+  if(!m.pass)m.provoked=false;
+ }
+ if(m.following&&!m.provoked)m.heading=Math.atan2(m.y-p.y,m.x-p.x);
+ m.following=m.provoked;
+ if(m.provoked){
+  m.goal=null;
+  if(move(m,m.pass.x,m.pass.y,dt))m.pass=null;
+  m.heading=Math.atan2(p.y-m.y,p.x-m.x);
  }else{
-  if(m.following){
-   m.following=false;m.roamUntil=m.time+12+e.random()*8;
-   m.heading=Math.atan2(m.y-p.y,m.x-p.x);
-  }
+  m.pass=null;
   if(!m.goal)course(m,e.random);
   if(m.goal&&move(m,m.goal.x,m.goal.y,dt))m.goal=null;
  }
- if(m.provoked)m.heading=Math.atan2(p.y-m.y,p.x-m.x);
  const delta=m.heading-m.visualHeading;
  const arc=Math.atan2(Math.sin(delta),Math.cos(delta));
  m.visualHeading+=Math.max(-7*dt,Math.min(7*dt,arc));

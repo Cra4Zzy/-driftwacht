@@ -14,7 +14,7 @@ Die [englische NPC-Tabelle](https://board-en.darkorbit.com/threads/npc-standard-
 
 ## Verhalten auf A-01
 
-Die Streuner suchen sich unabhängig voneinander neue Flugziele. Friedliche Streuner bemerken den Piloten innerhalb von 420 Welteinheiten. Höchstens zwei folgen aus ihrer Anflugrichtung für 6 bis 11 Sekunden. Ab 660 Einheiten Abstand lösen sie sich. Andere Schiffe können vorbeifliegen. Wer auf einen Streuner feuert, muss auch nach einem Zielwechsel mit Gegenfeuer rechnen. Bei mehr als 900 Einheiten Abstand oder beim Eintritt in die Schutzzone endet die Verfolgung. Die Schiffe teilen sich die Bilddateien. Nur die sichtbaren Schiffe benötigen eigene Zeichenpuffer.
+Die Streuner suchen sich unabhängig voneinander neue Flugziele. Vorbeiflug und Zielwahl beeinflussen ihren Kurs nicht. Es gibt keine feste Grenze für gleichzeitig sichtbare Streuner. Erst ein abgefeuerter Laser löst beim beschossenen Schiff Gegenfeuer und einen Anflug aus. Es fliegt an einem festen Punkt vorbei und plant danach den nächsten Anflug. Vier Sekunden nach dem letzten Schuss, bei über 900 Einheiten Abstand oder beim Eintritt in die Schutzzone endet die Verfolgung. Diese Werte dienen der Abstimmung für Driftwacht. Die Schiffe teilen sich die Bilddateien. Nur die sichtbaren Schiffe benötigen eigene Zeichenpuffer.
 
 Jeder Abschuss löst genau einen Respawn nach sechs Sekunden aus. Die Ersatzposition liegt mindestens 1300 Einheiten vom Piloten entfernt. Ein Wechsel des Ziels beendet den Angriff. Schon abgefeuerte Laserschüsse treffen weiterhin ihr ursprüngliches Ziel.
 

@@ -1,6 +1,6 @@
 import {spawn} from './flight.js?v=3';
 import {protectedAt} from './station.js?v=4';
-import {populate,roam,respawnDelay} from './traffic.js?v=2';
+import {populate,roam,respawnDelay,retaliationTime} from './traffic.js?v=3';
 
 const range=470, cooldown=.65;
 function pilotState(){
@@ -65,7 +65,7 @@ export function step(e,p,dt,random=Math.random){
    m.reply={age:0,damage};m.counter=1;
    if(!e.pilotHull){
     Object.assign(e,pilotState());Object.assign(p,spawn());
-    for(const n of e.mobs){n.pulse=n.reply=null;n.provoked=false}
+    for(const n of e.mobs){n.pulse=n.reply=null;n.pass=null;n.following=n.provoked=false}
     return 'Schiff wiederhergestellt';
    }
   }
@@ -83,6 +83,7 @@ export function step(e,p,dt,random=Math.random){
  if(!e.cooldown){
   e.cooldown=cooldown;e.ammo--;
   m.pulse={age:0,damage:60};
+  m.disengageAt=m.time+retaliationTime;
   if(!m.provoked){m.provoked=true;m.counter=.4}
   if(!e.ammo){e.attacking=false;return 'Laser leer'}
  }
