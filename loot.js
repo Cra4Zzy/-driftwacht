@@ -1,4 +1,4 @@
-const lifetime=120, duration=.8, range=96, amount=10;
+const lifetime=120, duration=.6, range=80, amount=10;
 export const createLoot=()=>({boxes:[],target:null,elapsed:0});
 export function dropLoot(loot,before,mobs){
  for(const m of mobs){
@@ -34,24 +34,46 @@ export function tickLoot(loot,field,p,dt){
 }
 
 export function createLootView(){
- const crate=new Image(),beam=new Image(),hits=[];
- crate.src='assets/loot/crate.webp';beam.src='assets/loot/tractor.webp';
- function drawBox(c,b,x,y,size){
-  const n=Math.floor(b.age*24)%120;
-  if(crate.naturalWidth)c.drawImage(crate,n%12*160,Math.floor(n/12)*160,160,160,x-size/2,y-size/2,size,size);
-  else {c.fillStyle='#ffae52';c.fillRect(x-size/4,y-size/4,size/2,size/2)}
+ const pods=new Image(),dust=new Image(),hits=[];
+ pods.src='assets/loot/crate.webp?v=2';
+ dust.src='assets/loot/tractor.webp?v=2';
+ function drawDrop(c,b,x,y,s,opacity){
+  c.save();
+  c.translate(x,y);c.scale(s,s);
+  const frame=Math.floor(b.age*30)%120;
+  const radius=32+1.4*Math.sin(b.age*7);
+  const core=c.createRadialGradient(0,0,0,0,0,radius);
+  core.addColorStop(0,'#fff78c');
+  core.addColorStop(.18,'#ffde47');
+  core.addColorStop(.4,'#ff9416ee');
+  core.addColorStop(.61,'#ef5d0c66');
+  core.addColorStop(.82,'#e84b001b');
+  core.addColorStop(1,'#e84b0000');
+  c.globalAlpha=opacity;
+  c.fillStyle=core;c.fillRect(-34,-34,68,68);
+  if(pods.naturalWidth){
+   c.drawImage(pods,frame%12*160,Math.floor(frame/12)*160,160,160,-34,-34,68,68);
+   // Warm spill across the inner faces of the rotating pods.
+   c.globalCompositeOperation='lighter';c.globalAlpha=.31*opacity;
+   c.fillRect(-34,-34,68,68);
+  }
+  c.restore();
  }
  return {
   at(x,y){return hits.find(h=>Math.hypot(x-h.x,y-h.y)<=h.r)?.box},
   draw(c,loot,p,w,h,s){
    hits.length=0;
    for(const box of loot.boxes){
-    if(box===loot.target&&!p.goal)continue;
     const x=w/2+(box.x-p.x)*s,y=h/2+(box.y-p.y)*s;
-    const r=Math.max(16,19*s);
+    const r=Math.max(16,28*s);
     if(x<-r||y<-r||x>w+r||y>h+r)continue;
+    if(box===loot.target&&!p.goal){
+     const opacity=1-loot.elapsed/(duration*.56);
+     if(opacity>0)drawDrop(c,box,x,y,s,opacity);
+     continue;
+    }
     hits.push({x,y,r,box});
-    drawBox(c,box,x,y,36*s);
+    drawDrop(c,box,x,y,s,1);
    }
    return hits.length>0;
   },
@@ -60,16 +82,15 @@ export function createLootView(){
    if(!b||p.goal)return false;
    const t=loot.elapsed/duration,n=Math.min(31,Math.floor(t*32));
    const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);
-   const pull=Math.min(1,Math.max(0,(t-.22)/.58))**2;
-   c.save();c.translate(w/2,h/2);c.scale(s,s);
-   if(beam.naturalWidth){
-    c.save();c.rotate(Math.atan2(dy,dx));c.scale(Math.max(.35,d/range),1);
-    c.globalCompositeOperation='lighter';
-    c.drawImage(beam,n%4*384,Math.floor(n/4)*192,384,192,-42,-48,192,96);
+   // The cargo dissolves in place. Only the motes travel to the hull.
+   if(dust.naturalWidth){
+    c.save();c.translate(w/2,h/2);c.rotate(Math.atan2(dy,dx));
+    c.scale(s,s);c.globalCompositeOperation='lighter';
+    const stretch=Math.max(.35,d/range);
+    c.drawImage(dust,n%4*384,Math.floor(n/4)*192,384,192,d-122*stretch,-48,192*stretch,96);
     c.restore();
    }
-   if(pull<1)drawBox(c,b,dx*(1-pull),dy*(1-pull),36*(1-pull));
-   c.restore();return true;
+   return true;
   }
  };
 }

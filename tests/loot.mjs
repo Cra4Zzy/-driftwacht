@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createLoot,dropLoot,approach,fits,tickLoot} from '../loot.js';
+import {createLootView,createLoot,dropLoot,approach,fits,tickLoot} from '../loot.js';
 import {encounter,step,readout} from '../encounter.js';
 import {snapshot} from '../sector-audio.js';
 import {advance} from '../flight.js';
@@ -29,7 +29,7 @@ assert.equal(tickLoot(loot,field,p,1),false);
 p.goal=approach(loot,b,p);
 advance(p,2);
 assert.equal(p.goal,null);
-assert.equal(tickLoot(loot,field,p,.79),false);
+assert.equal(tickLoot(loot,field,p,.59),false);
 assert.deepEqual(field.hold,[0,0]);
 field.hold=[1490,10];
 assert.equal(fits(field),false);
@@ -41,7 +41,7 @@ field.hold=[1480,0];
 assert.ok(fits(field));
 p.goal=approach(loot,b,p);
 advance(p,.1);
-for(let i=0;i<48;i++)assert.equal(tickLoot(loot,field,p,1/60),i===47);
+for(let i=0;i<36;i++)assert.equal(tickLoot(loot,field,p,1/60),i===35);
 assert.equal(tickLoot(loot,field,p,1),false);
 assert.deepEqual(field.hold,[1490,10]);
 assert.equal(loot.boxes.length,0);
@@ -49,3 +49,27 @@ dropLoot(loot,before,e.mobs);
 tickLoot(loot,field,p,120);
 assert.equal(loot.boxes.length,0);
 console.log('Drop, rewards, rerouting, cargo limits, single pickup and expiry OK');
+
+// The pods stay at the drop point while fading, then only dust remains.
+globalThis.Image=class {naturalWidth=1536};
+const view=createLootView(),images=[],positions=[];
+const noop=()=>{};
+const ctx={save:noop,restore:noop,rotate:noop,scale:noop,fillRect:noop,
+ translate:(x,y)=>positions.push([x,y]),drawImage:image=>images.push(image.src),
+ createRadialGradient:()=>({addColorStop:noop})};
+const box={x:80,y:0,age:1};
+const drops={boxes:[box],target:null,elapsed:0};
+const ship={x:0,y:0};
+view.draw(ctx,drops,ship,800,600,1);
+assert.equal(view.at(480,300),box);
+drops.target=box;
+for(const elapsed of [.15,.45]){
+ drops.elapsed=elapsed;
+ images.length=0;positions.length=0;
+ view.draw(ctx,drops,ship,800,600,1);
+ assert.equal(view.at(480,300),undefined);
+ assert.ok(view.capture(ctx,drops,ship,800,600,1));
+ assert.equal(images.length,elapsed===.15?2:1);
+ if(elapsed===.15)assert.deepEqual(positions[0],[480,300]);
+ assert.match(images.at(-1),/tractor/);
+}

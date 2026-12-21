@@ -1,4 +1,4 @@
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=1';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=2';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=3';
 import {createStation,protectedAt} from './station.js?v=5';
 import {createStreuner} from './streuner.js?v=16';

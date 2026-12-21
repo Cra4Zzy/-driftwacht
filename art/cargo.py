@@ -26,59 +26,56 @@ def finish(name,color,metal=.6,light=0):
  return m
 steel=finish('titanium',(.48,.54,.59))
 dark=finish('graphite',(.045,.054,.072))
-amber=finish('enamel',(.87,.21,.019),.33)
-lamp=finish('beacon',(1,.29,.025),0,7)
-b.ops.object.empty_add()
-root=b.context.object
-def panel(x,y,z,a,d,h,m,r=.025):
- b.ops.mesh.primitive_cube_add(size=1,location=(x,y,z))
+# Four separate tumbling pods, lit from their common centre.
+pods=[]
+for i in range(4):
+ b.ops.object.empty_add()
+ pod=b.context.object
+ pods.append(pod)
+ def part(size,position,mat,bevel):
+  b.ops.mesh.primitive_cube_add(size=1,location=position)
+  o=b.context.object
+  o.parent=pod
+  o.dimensions=size
+  b.ops.object.transform_apply(location=False,rotation=False,scale=True)
+  o.data.materials.append(mat)
+  edge=o.modifiers.new('chamfer','BEVEL')
+  edge.width=bevel
+  edge.segments=2
+  o.modifiers.new('normals','WEIGHTED_NORMAL')
+ part((.48,.48,.48),(0,0,0),steel,.105)
+ for axis in range(3):
+  for sign in (-1,1):
+   for half,width,mat in [(.239,.24,dark),(.25,.19,steel),(.26,.12,dark)]:
+    size=[width]*3
+    size[axis]=.024
+    pos=[0]*3
+    pos[axis]=sign*half
+    part(size,pos,mat,.011)
+b.ops.object.light_add(type='POINT')
+l=b.context.object.data
+l.energy=96
+l.color=(1,.38,.07)
+l.shadow_soft_size=.42
+for pos,power,tint in [((-3,-4,6),780,(1,.92,.82)),((1,4,3),470,(.78,.85,1))]:
+ b.ops.object.light_add(type='AREA',location=pos)
  o=b.context.object
- o.parent=root
- o.dimensions=(a,d,h)
- b.ops.object.transform_apply(location=False,rotation=False,scale=True)
- o.data.materials.append(m)
- bevel=o.modifiers.new('edge','BEVEL')
- bevel.width=r
- bevel.segments=3
- o.modifiers.new('normals','WEIGHTED_NORMAL')
-panel(0,0,0,2.1,1.52,1.42,dark,.19)
-for i in [-1,1]:
- panel(0,0,.68*i,1.45,1.32,.16,amber,.07)
- panel(0,0,.765*i,.67,.87,.04,dark)
- for k in range(-2,3):panel(0,k*.15,.795*i,.52,.064,.03,steel)
- panel(0,.745*i,0,1.48,.13,.92,amber,.065)
- panel(0,.81*i,0,1.23,.06,.42,dark)
- panel(0,.849*i,0,.65,.025,.095,lamp)
- panel(1.038*i,0,0,.12,1.23,1.07,steel,.06)
- panel(1.1*i,0,0,.06,1.03,.86,dark)
- for k in range(-2,3):panel(1.14*i,0,k*.138,.035,.76,.063,amber if k else lamp)
- for j in [-1,1]:
-  panel(.79*i,.753*j,0,.25,.23,1.32,steel,.06)
-  panel(.79*i,.87*j,0,.13,.02,.65,dark)
-  panel(.79*i,0,.735*j,.25,1.54,.18,steel,.035)
-  for k in [-1,1]:
-   panel(.857*i,.65*j,.614*k,.44,.47,.42,dark,.085)
-   panel(.87*i,.697*j,.663*k,.45,.4,.36,steel,.065)
-   panel(.87*i,.907*j,.663*k,.24,.025,.089,lamp)
-def look(pos):
- o=b.context.object
- o.location=pos
  o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,tint in [((-3,-4,6),680,(1,.91,.75)),((1,4,3),950,(.54,.77,1)),((4,-3,1),170,(.84,.92,1))]:
- b.ops.object.light_add(type='AREA')
- look(pos)
- l=b.context.object.data
- l.energy=power
- l.size=3
- l.color=tint
-b.ops.object.camera_add()
-look((4,-7,4))
+ o.data.energy=power
+ o.data.size=4
+ o.data.color=tint
+b.ops.object.camera_add(location=(0,-7,4))
 s.camera=b.context.object
+s.camera.rotation_euler=(-s.camera.location).to_track_quat('-Z','Y').to_euler()
 s.camera.data.type='ORTHO'
 s.camera.data.ortho_scale=3.5
 s.frame_end=120
 for f in range(1,122):
  t=math.tau*(f-1)/120
- root.rotation_euler=(.29*math.sin(t),.19*math.cos(2*t),t)
- root.keyframe_insert('rotation_euler',frame=f)
+ for i,pod in enumerate(pods):
+  a=t+i*math.pi/2
+  pod.location=(math.cos(a),math.sin(a),.44*(-1)**i+.16*math.cos(2*t+i))
+  pod.rotation_euler=(a,t*2+i,t-i)
+  pod.keyframe_insert('location',frame=f)
+  pod.keyframe_insert('rotation_euler',frame=f)
 b.ops.render.render(animation=True)
