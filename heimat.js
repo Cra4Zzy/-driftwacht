@@ -1,64 +1,49 @@
-import {menu,radio} from "./musik.js?v=1";
+import {menu,radio} from "./musik.js?v=2";
 import {openOrion} from './orion.js?v=1';
 
 const worlds = {
- mars: ['Mars',24,'Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],
- erde: ['Erde',21,'Wir halten die Sprungrouten offen und schützen die Heimat der Menschheit.'],
- venus: ['Venus',20,'Über den Wolken der Venus empfangen wir ein Signal aus einem unbekannten Sektor.']
+ mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],
+ erde: ['Erde','Wir halten die Sprungrouten offen und schützen die Heimat der Menschheit.'],
+ venus: ['Venus','Über den Wolken der Venus empfangen wir ein Signal aus einem unbekannten Sektor.']
 };
 const byId=id=>document.getElementById(id);
 const choice=byId('wahl'), buttons=[...document.querySelectorAll('.home')];
-const play=byId('play'), time=byId('dauer'), label=byId('label'), wave=byId('wave');
 const decision=byId('decision'), join=byId('beitritt');
 let selected='erde', sound=null, leaving=false;
-const seconds=n=>'0:'+String(Math.ceil(n)).padStart(2,'0');
-const bars=Array.from({length:39},(_,i)=>{
- const bar=document.createElement('i');
- bar.style.height=15+75*Math.abs(Math.sin(i*1.71)*Math.sin(i*.22+.4))+'%';
- bar.style.animationDelay=-i*.13+'s';
- wave.append(bar);
- return bar;
-});
 function stop(){
- sound?.pause();
+ const previous=sound;
  sound=null;
- radio(false);
- play.classList.remove('playing');
- label.textContent='Funksignal';
- play.setAttribute('aria-label','Funksignal abspielen');
- time.textContent=seconds(worlds[selected][1]);
- bars.forEach(b=>b.classList.remove('heard'));
+ if(previous){
+  previous.pause();
+  radio(false);
+ }
 }
 function select(key){
  selected=key;
  stop();
  choice.dataset.home=key;
  decision.dataset.group=buttons.find(b=>b.dataset.planet===key).querySelector('small').textContent;
- const [name,,description]=worlds[key];
+ const [name,description]=worlds[key];
  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.planet===key));
  byId('text').textContent=description;
  join.querySelector('span').textContent=name+' wählen';
  if(!paused)decision.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:380,easing:'ease-out'});
 }
-for(const b of buttons)b.onclick=()=>{if(selected!==b.dataset.planet)select(b.dataset.planet)};
-play.onclick=async()=>{
- if(sound)return stop();
- const track=sound=new Audio('assets/classic/'+selected+'.mp3');
+async function toggleSignal(key){
+ if(leaving||choice.hidden)return;
+ if(selected!==key)select(key);
+ else if(sound)return stop();
+ const track=sound=new Audio('assets/classic/'+key+'.mp3');
+ const finish=()=>{if(track===sound)stop()};
+ track.onended=finish;
+ track.onerror=finish;
  radio(true);
- play.classList.add('playing');
- play.setAttribute('aria-label','Funksignal stoppen');
- label.textContent='Stopp';
- track.ontimeupdate=()=>{
-  if(sound!==track||!Number.isFinite(track.duration)||!track.duration)return;
-  bars.forEach((b,i)=>b.classList.toggle('heard',i<track.currentTime/track.duration*bars.length));
-  time.textContent=seconds(track.duration-track.currentTime);
- };
- track.onended=()=>{if(track===sound)stop()};
- try{await track.play()}catch{
-  if(track!==sound)return;
-  stop();label.textContent='Erneut versuchen';
- }
-};
+ try{await track.play()}catch{finish()}
+}
+for(const button of buttons){
+ button.onclick=()=>toggleSignal(button.dataset.planet);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 
 const motion=byId('motion'), full=byId('full');
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
