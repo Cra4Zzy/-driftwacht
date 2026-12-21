@@ -17,15 +17,15 @@ Klick oder Tippen setzt ein festes Ziel. Gedrückt halten aktualisiert nach 150 
 
 Test mit Node 24 über `node tests/flight.mjs`. Der frühere Spielstand liegt im Branch archiv/v0.9.19-vor-neustart.
 
-## 03 · Goliath K2
+## 03 · Goliath K2 im Stil von 2009
 
-![Drei Ansichten des K2](art/k2.png)
+![K2 in drei Flugrichtungen](art/k2.png)
 
-Basis ist das bereitgestellte Modell Goliath_Detailed_Merged.stl mit 1.468.406 Dreiecken. Die STL bleibt außerhalb des Repositorys. Der Import verwendet die unveränderte Geometrie, richtet den Bug nach oben aus und glättet die Flächennormalen. Die silberne Lackierung, Cockpitverglasung, Beleuchtung und der Schub sind für Driftwacht ergänzt. Alle drei Fraktionen verwenden vorerst den K2 mit gleichen Flugwerten.
+Die Vorlage ist das bereitgestellte Modell Goliath_Detailed_Merged.stl mit 1.468.406 Dreiecken. Das Renderprogramm passt die Form der Flügel, des Bugs, des Hecks und der Mittelkanone an das historische Spielbild an. Es ergänzt die vier Geschützläufe, die Antriebe, die segmentierte Panzerung und die olivgraue Lackierung. Die ursprüngliche STL bleibt unverändert außerhalb des Repositorys. Alle drei Fraktionen verwenden dasselbe Schiff mit unveränderten Flugwerten.
 
-### Rendern
+### Rendern und prüfen
 
-Blender 4.3 und ImageMagick aus dem Projektverzeichnis aufrufen.
+Blender 4.3 mit NumPy, ImageMagick und Node 24 verwenden. Aus dem Projektverzeichnis ausführen.
 
 ```sh
 GOLIATH_STL=/absoluter/Pfad/Goliath_Detailed_Merged.stl sh art/render.sh
@@ -33,8 +33,10 @@ node tests/flight.mjs
 node tests/ship.mjs
 ```
 
-Die orthografische Kamera steht bei (0, −6, 9) und erfasst ein Quadrat der Breite 16. Die 64 Ansichten mit fester Beleuchtung werden in 832 × 832 Pixeln gerendert. Vier WebP-Dateien mit jeweils 16 Feldern speichern die HD-Ansichten in 768 × 768 Pixeln. Das kompakte 8 × 8-WebP dient während des Ladens oder bei Netzfehlern als Vorschau. Feld 0 zeigt nach oben. ship.js gleicht die Verkürzung bei der Richtungswahl aus, projiziert beide Düsenmittelpunkte auf die Flugfläche und zeichnet den Schub hinter dem Heck.
+Die orthografische Kamera steht bei (0, −√51, 7). Eine Drehung umfasst 64 Ansichten mit fester Beleuchtung. Feld 0 zeigt nach oben, Feld 16 nach rechts. Cycles rendert je 864 × 864 Pixel mit 18 Samples. Vier WebP-Dateien enthalten je 16 Felder à 768 × 768 Pixel. Eine kompakte Vorschau mit 64 Feldern à 256 × 256 Pixel übernimmt während des Ladens oder bei Netzfehlern. Bei Änderungen die Versionsparameter der Bilddateien und der importierenden Skripte gemeinsam aktualisieren.
 
-### Größe
+### Größe und Projektion
 
-Das Bildfeld ist bei 500 × 430 und 100 % Zoom 120 × 120 Pixel groß, mit transparentem Rand. Die Silhouette hängt von der Blickrichtung ab. Die Grenzen von 240 CSS-Pixeln bei 100 % und 360 bei 150 % sind eine Abstimmung für Driftwacht. Die Renderwerte des Clients von 2009 sind nicht verifiziert. Die HD-Ansicht wird auf ganze Gerätepixel ausgerichtet und höchstens in ihrer nativen Auflösung gezeichnet.
+Das Vergleichsbild zeigt ein seitlich fliegendes Schiff von rund 188 × 96 Pixeln auf einer etwa 650 Pixel hohen Spielfläche. Dafür verwendet Driftwacht bei 100 % Zoom ein Bildfeld von 222 × 222 Pixeln mit transparentem Rand. Die Breite des Bildfelds ist auf 256 CSS-Pixel bei 100 % und 384 bei 150 % begrenzt. Die Größe richtet sich auch nach der Fensterbreite und der Pixeldichte.
+
+Der Faktor 0,7 verkürzt die Längsachse beim Flug nach oben oder unten. Die Richtungswahl und die Projektion der zwei Triebwerke verwenden denselben Faktor. Die Einstellungen sind aus der Vorlage abgeleitet. Originaltexturen und die vollständige historische Bildfolge lagen für den Vergleich nicht vor.

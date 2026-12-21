@@ -8,4 +8,4 @@ for frame in "$src"/*.png; do
 done
 test "$(ls "$tmp"/*.png | wc -l)" -eq 64
 montage "$tmp"/*.png -background none -tile 8x8 -geometry +0+0 -quality 94 assets/ships/goliath.webp
-montage "$src/22.png" "$src/32.png" "$src/41.png" -background '#05080c' -tile 3x1 -geometry 460x460+0+0 art/k2.png
+montage "$src/16.png" "$src/32.png" "$src/37.png" -background '#05080c' -tile 3x1 -geometry 460x460+0+0 art/k2.png

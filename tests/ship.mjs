@@ -5,7 +5,7 @@ for(let i=0;i<3600;i++){
  const a=i*Math.PI/1800;
  const {frame,dx,dy}=pose(a);
  const error=Math.acos(Math.min(1,(Math.cos(a)*dx+Math.sin(a)*dy)/Math.hypot(dx,dy)));
- assert.ok(error<Math.PI/50);
+ assert.ok(error<Math.atan(Math.tan(Math.PI/64)/.7)+1e-8);
  frames.add(frame);
 }
 assert.equal(frames.size,64);
@@ -21,7 +21,7 @@ for(const hd of [true,false]){
   const dim=hd?3072:2048;
   assert.ok(x>=0&&y>=0&&x+w<=dim&&y+h<=dim);
   seen.add([group,x,y].join(','));
-  const pilot={heading:Math.atan2(-Math.cos(frame*Math.PI/32)*9/Math.hypot(6,9),Math.sin(frame*Math.PI/32))};
+  const pilot={heading:Math.atan2(-Math.cos(frame*Math.PI/32)*.7,Math.sin(frame*Math.PI/32))};
   const ctx={canvas:{width:1363,height:936},save(){},restore(){},resetTransform(){},
    drawImage(image,...coords){
     assert.equal(image,hd?pages[group]:preview);
@@ -39,18 +39,19 @@ for(const [w,h] of [[500,430],[820,650],[1363,936],[1920,1080],[3840,2160],[390,
   }
  }
 }
-assert.equal(shipPixels(500,430,1,1),120);
-assert.equal(shipPixels(1920,1080,1.5,2),720);
+assert.equal(shipPixels(820,650,1,1),222);
+assert.equal(shipPixels(500,430,1,1),147);
+assert.equal(shipPixels(1920,1080,1.5,2),768);
 
 // Undo the camera projection. Both jets must be equidistant from the spine
 // and behind the pilot throughout a turn.
 for(const frame of frames){
- const angle=frame*Math.PI/32, p=9/Math.hypot(6,9);
+ const angle=frame*Math.PI/32, p=.7;
  const dx=Math.sin(angle),dy=-Math.cos(angle)*p;
  for(const side of [-1,1]){
   const [x,y]=nozzle(dx,dy,side);
-  const flatY=(y+.54*6/Math.hypot(6,9))/p;
-  assert.ok(Math.abs(x*dx+flatY*dy/p+5.23)<1e-8);
-  assert.ok(Math.abs(flatY*dx-x*dy/p-.32*side)<1e-8);
+  const flatY=(y+.53*Math.sqrt(.51))/p;
+  assert.ok(Math.abs(x*dx+flatY*dy/p+6.0586)<1e-8);
+  assert.ok(Math.abs(flatY*dx-x*dy/p-.34*side)<1e-8);
  }
 }
