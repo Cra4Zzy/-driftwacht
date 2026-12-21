@@ -139,7 +139,7 @@ for i in range(32):
  box(t,2.746,0,2.542,.112,.434,.295,steel)
  box(t,2.82,0,2.542,.061,.353,.176,black)
  box(t,2.86,0,2.574,.01,.314,.048,lamp if i%3 else ice)
-for z,r in [(6.11,2.63),(7.25,1.84),(-9.43,2.13),(-8.66,1.57)]:
+for z,r in [(6.11,2.63),(7.25,1.84)]:
  lathe([(z-.14,r*.66),(z+.21,r*.79),(z+.49,r*.39)],steel)
  disk(z+.44,r*.56,.09,rim)
  for i in range(12):
@@ -172,138 +172,103 @@ for i in range(8):
  t=i*tau/8
  tube(pt(t,.57,0,8.14),pt(t,.57,0,8.48+.22*(i%3)),.026,steel)
 disk(8.58,.08,.51,rim,20);disk(8.87,.063,.078,red,16)
-# Suspension frame around a long spindle.
-lathe([(-8.97,.2),(-7.33,.351),(-6.54,.34),(-6.16,.7),(-3.76,1.114),(-3.49,.78),(-.32,.624),(1.78,.892)],grey)
-for j in range(27):
- z=-7.74+j*.35
- r=.382 if z<-6.37 else .76+(z+6.37)*.17 if z<-3.52 else .782 if z<.5 else .93
- disk(z,r,.048 if j%4 else .105,steel if j%4 else dark,56)
-for i in range(8):
- t=tau*i/8
- fan(t,.89,1.68,1.41,.295,.25,white,.466)
- for j in range(4):
-  z=-6.22+j*.616
-  r=.732+j*.11
-  box(t,r,0,z+.299,.154,.463+j*.045,.589,white if j%3 else ivory)
-  box(t,r+.09,0,z+.23,.045,.276,.194,grey)
-  box(t,r+.12,0,z+.23,.02,.189,.04,ice if j==3 else dark)
- tube(pt(t,.827,0,-3.39),pt(t,.827,0,1.34),.07,dark)
- tube(pt(t,.859,0,-3.35),pt(t,.859,0,1.31),.039,ice if i%2 else gold)
-for i in range(4):
- t=i*pi/2+.24
- for side in (-1,1):
-  tube(pt(t,1.69,side*.18,1.93),pt(t,1.54,side*.18,-2.61),.086,steel)
-  tube(pt(t,1.54,side*.18,-2.61),pt(t,.84,side*.18,-5.27),.091,rim)
- mesh([[pt(t,r+u*w,v*.27,z) for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]] for z,r,w in [(-5.4,.81,.053),(-3.25,1.48,.143),(-1.85,1.63,.163),(1.27,1.78,.115),(1.69,2.38,.16),(2.01,2.4,.18)]],white)
- for j in range(9):box(t,1.858,0,.864-j*.24,.08,.282,.112,dark)
-lathe([(-10.46,.063),(-9.94,.34),(-9.51,.94),(-8.85,.88),(-7.96,.266)],dark)
-disk(-10.38,.104,.133,ice)
-# Two long docking arms and two foreshortened aft service gantries.
+# Elliptical sections swept along the dock, with individual armour courses.
+def sweep(t,path,m,n=32):
+ mesh([[pt(t,x,y+w*cos(j*tau/n),z+h*sin(j*tau/n)) for j in range(n)] for x,y,z,w,h in path],m)
+def samples(a,b,n):
+ return [a+(b-a)*j/n for j in range(n+1)]
 for i,(t,R) in enumerate([(-2.885,11.46),(-.61,11.37),(.84,8.65),(2.14,8.68)]):
- z=1.57
- mesh([[pt(t,x,u*w,z+v*h) for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]] for x,w,h in [(1,.54,.32),(3.65,.71,.33),(4,.621,.27),(R-1.6,.404,.205),(R,.125,.065)]],dark)
- for side in (-1,1):
-  if i>1:continue
-  for j in range(2):
-   tube(pt(t,2,.52*side,z+.224-j*.426),pt(t,R-.08,.11*side,z+.052-j*.115),.067,rim)
-  tube(pt(t,3.26,.548*side,z),pt(t,5.75,2.53*side,z-.123),.088,grey)
-  tube(pt(t,5.75,2.53*side,z-.123),pt(t,R-.5,3.03*side,z-.09),.046,rim)
-  for a in range(7 if R>10 else 4):
-   box(t,5.85+a*.6,side*(2.53+.5*(.1+.6*a)/(R-6.25)),z-.112,.097,.083,.216,steel)
-  box(t,R-.53,3.03*side,z-.09,.122,.122,.12,red)
- for j in range(16):
-  x=2.44+(R-2.44)*j/16
-  u=j/16
-  box(t,x,0,z+.26-.063*u,(R-2.44)/16-.025,1.07-.69*u,.15,white if j%4 else grey)
-  box(t,x,0,z+.347-.063*u,.263,.3-.13*u,.044,steel)
-  for side in [-1,1]:
-   box(t,x,side*(.56-.30*u),z+.025,.30,.07,.092,lamp if j%3 else ice)
-   if j%4==0:
-    box(t,x,side*(.53-.28*u),z+.036,.143,.144,.647,grey)
-    box(t,x,side*(.53-.28*u),z+.342,.142,.144,.065,rust)
- for x in (4.38,6.54,8.22):
-  if i>1:continue
-  tube(pt(t,x,-1.47,z-.2),pt(t,x,1.47,z-.2),.083,steel)
+ def section(x):
+  u=(x-2)/(R-2)
+  return 1.57-.29*sin(pi*u)**2, .095+.96*max(0,1-u)**.55+.18*sin(3*pi*u)**2
+ def shell(x,k=1):
+  z,w=section(x)
+  return x,0,z,w*k,w*.706*k
+ sweep(t,[shell(x) for x in samples(1.6,R,112)],dark)
+ if i>1:continue
+ for j in range(13):
+  x=2.2+j*(R-2.32)/13
+  d=(R-2.32)/13
+  sweep(t,[shell(x+d*u,k) for u,k in [(0,1.008),(.09,1.069),(.27,1.09),(.53,1.095),(.78,1.086),(.91,1.05),(.955,1.01)]],grey if j%4 else steel,48)
+  sweep(t,[shell(x+d*u,1.075) for u in (.08,.12)],gold if j%3==0 else rim)
   for s in (-1,1):
-   box(t,x,s*1.41,z-.182,.45,.21,.157,white)
-   box(t,x,s*1.44,z-.077,.23,.17,.047,ice)
- box(t,R-.07,0,z,.159,.198,.155,red)
- for side in (-1,1):
-  tube(pt(t,1.7,0,.19),pt(t,4.41,side*.41,z-.27),.134,steel)
-# Recessed docking galleries along both edges. Each bay has a separate
-# pressure door, lintel and guide lamps. Carry the plumbing past the piers.
- if i<2:
+   for j2 in range(4):
+    a=x+d*(.22+.154*j2)
+    z,w=section(a)
+    windowX=1.09*w*s
+    box(t,a,windowX,z,.076,.038,.061,ice if j%4 else lamp)
+ for s in (-1,1):
+  # Swept outer booms with a double conduit and ring clamps.
+  def rail(u,k=1,lift=0):
+   x=3.12+(R-3.65)*u
+   v=.34+2.69*(1-max(0,1-u)**3.6)
+   w=.047+.36*(1-u)**3+.055*sin(pi*u)**2
+   return x,s*v,1.48-.24*sin(pi*u)+lift,w*k,w*k*.84
+  sweep(t,[rail(u) for u in samples(0,1,92)],steel)
+  for dz,m in [(.063,gold),(-.046,rim)]:
+   sweep(t,[rail(u,.32,dz) for u in samples(.08,.99,64)],m)
+  for j in range(10):
+   u=.16+j*.089
+   sweep(t,[rail(u+du,k) for du,k in [(0,1),(.005,1.53),(.014,1.53),(.018,1)]],grey)
+   X,Y,Z,_,_=rail(u)
+   disk(Z+.105,.038,.055,lamp if j%3 else ice,12,t,X,Y)
+  sweep(t,[rail(u,1.6) for u in (.988,1)],red)
+  # Long curved shoulder fairing and recessed window strip.
+  def wing(u,k=1,dz=0):
+   x=3.1+7.86*u
+   z,w=section(x)
+   return x,s*(w*.73+.63*sin(pi*u)**2),z+.11*sin(tau*u)+dz,(.04+.33*sin(pi*u)**.7)*k,(.045+.32*sin(pi*u)**.8)*k
+  sweep(t,[wing(u) for u in samples(0,1,84)],white)
+  for j in range(16):
+   start=.105+j*.05
+   sweep(t,[wing(u,1.036) for u in samples(start,start+.033,4)],steel if j%4 else rust)
+  for dz,m in [(.015,black),(.035,ice)]:
+   path=[]
+   for u in samples(.08,.94,76):
+    x,y,z,w,h=wing(u)
+    path.append((x,y+s*w,z+dz,.032,.073 if m==black else .018))
+   sweep(t,path,m,12)
+  for x in (4.72,6.12,8.41,9.43):
+   z,w=section(x)
+   tube(pt(t,x,0,z),pt(t,x,s*1.35,z),.106,steel)
+   disk(z,.256,.153,dark,48,t,x,s*1.343)
+   disk(z+.07,.23,.041,lamp,48,t,x,s*1.343)
+   lathe([(z+.091,.24),(z+.14,.215),(z+.19,.11),(z+.198,.056)],grey,48,t,x,s*1.343)
+ sweep(t,[(R-.14,0,1.57,.14,.133),(R-.07,0,1.57,.124,.12),(R,0,1.57,.053,.055)],red)
+ # Enamel registry on an oval pressure blister.
+ for j in range(9):
+  x=4.53+j*.686
+  z,w=section(x)
+  disk(z+w*.754,.178,.068,black,32,t,x)
+  disk(z+w*.79,.157,.028,rim,32,t,x)
+  disk(z+w*.808,.114,.021,steel,28,t,x)
   for s in (-1,1):
-   for j in range(10):
-    x=4.37+j*.575
-    y=.624-.038*(x-4)
-    h=.26-.009*(x-4)
-    box(t,x,s*(y+.017),z,.557,.115,h*2,steel)
-    box(t,x,s*(y+.079),z,.498,.054,h*1.7,black)
-    box(t,x,s*(y+.126),z+h*.83,.557,.124,.044,rim)
-    box(t,x,s*(y+.124),z-h*.85,.552,.11,.056,grey)
-    box(t,x-.247,s*(y+.12),z,.041,.087,h*1.77,grey)
-    if j%3!=1:
-     for k in (-1,1):
-      box(t,x+k*.101,s*(y+.11),z-.036,.18,.034,.169,dark)
-      box(t,x+k*.101,s*(y+.131),z-.043,.134,.023,.101,steel)
-      box(t,x+k*.176,s*(y+.164),z+.025,.018,.036,.14,lamp)
-     box(t,x,s*(y+.139),z+.139,.289,.034,.027,ice)
-    else:
-     for k in range(-4,5):
-      box(t,x+k*.045,s*(y+.114),z-.012,.019,.073,.24,steel)
-     box(t,x,s*(y+.147),z+.133,.393,.05,.04,rust)
-    for k in (-1,1):
-     box(t,x+k*.122,s*(y+.039),z+h+.015,.188,.161,.048,white if j%3 else grey)
-    box(t,x,s*(y+.08),z-h-.042,.211,.144,.075,dark)
-   for k in [0,1]:
-    tube(pt(t,3.98,s*(.684+.06*k),z-.32),pt(t,9.91,s*(.462+.06*k),z-.262),.028,gold if k else steel)
-   for j in range(4):
-    x=6.17+j*.98
-    y=2.53+.5*(x-5.75)/(R-6.25)
-    tube(pt(t,x,s*y,z-.1),pt(t,x+.79,s*(y+.075),z-.1),.061,dark)
-    tube(pt(t,x,s*y,z-.036),pt(t,x+.79,s*(y+.075),z-.036),.014,gold)
-    box(t,x+.02,s*y,z-.101,.131,.162,.148,white)
-    box(t,x+.02,s*y,z-.018,.073,.103,.03,ice if j%2 else lamp)
-   for j,x in enumerate((4.38,6.54,8.22)):
-    # Guide rails with sliding clamps and red end stops.
-    for k in (-1,1):
-     tube(pt(t,x+k*.126,s*.54,z-.197),pt(t,x+k*.126,s*1.39,z-.197),.029,rim)
-     box(t,x+k*.18,s*1.392,z-.069,.074,.265,.089,rust)
-    box(t,x,s*1.392,z-.268,.406,.20,.064,dark)
-    box(t,x,s*1.505,z-.19,.304,.032,.069,black)
-    for k in (-1,0,1):
-     box(t,x+k*.09,s*1.533,z-.19,.06,.025,.04,lamp)
-   tube(pt(t,9.78,s*.30,z-.12),pt(t,R-.16,s*.135,z-.022),.041,rim)
-   for k in range(6):
-    x=9.95+k*.21
-    box(t,x,s*(.33-.026*k),z,.107,.079,.253-.019*k,white if k%3 else rust)
-  for j in range(4,16):
-   x=2.44+(R-2.44)*j/16
-   level=z+.38-.063*j/16
-   box(t,x,0,level,.31,.26-.075*j/16,.039,black)
-   for k in range(-2,3):
-    box(t,x+k*.054,0,level+.026,.026,.172-.053*j/16,.038,steel)
-   for s in (-1,1):
-    box(t,x,s*(.405-.25*j/16),level-.039,.467,.055,.032,rust if j%4==0 else grey)
-    if j%2==0:
-     box(t,x-.179,s*(.404-.25*j/16),level-.015,.067,.042,.024,lamp)
-  # Long, readable station markings on the camera-facing side.
-  s=1 if i==0 else -1
-  x=7.21
-  box(t,x,s*.692,z,1.58,.116,.53,dark)
-  box(t,x,s*.756,z,1.48,.027,.421,black)
-  for k in (-1,1):
-   box(t,x,s*.756,z+.242*k,1.604,.075,.04,rim)
-   box(t,x+k*.749,s*.773,z,.086,.041,.422,rust)
-   box(t,x+k*.637,s*.786,z,.028,.034,.288,lamp)
-  label=b.data.curves.new('Port marking','FONT')
-  label.body='A-01';label.align_x='CENTER';label.align_y='CENTER'
-  label.size=.448;label.space_character=1.09;label.extrude=.004
-  label.materials.append(paint)
-  sign=link(b.data.objects.new('A-01',label))
-  sign.location=pt(t,x,s*.775,z)
-  sign.rotation_euler=(pi/2,0,t+(pi if s==1 else 0))
+   for k in range(5):
+    u=x-.21+k*.093
+    v,r=section(u)
+    box(t,u,s*r*.56,v+r*.657,.048,.215,.048,dark)
+   for k in range(3):
+    u=x-.16+k*.14
+    v,r=section(u)
+    box(t,u,s*r*.869,v+r*.473,.089,.059,.046,lamp if j%3 else ice)
+ for s in (-1,1):
+  for f,m in [(.29,gold),(.37,rim)]:
+   path=[]
+   for u in samples(3.83,10.96,110):
+    v,r=section(u)
+    path.append((u,s*r*f,v+r*(.78-.36*f*f),.024,.025))
+   sweep(t,path,m,12)
+ s=1 if i==0 else -1
+ x=7.21
+ for y,w,h,m in [(1.57,.16,.399,rim),(1.605,.16,.352,black)]:
+  sweep(t,[(x+.991*sin(u),s*y,1.28,w*cos(u),h*cos(u)) for u in samples(-1.56,1.56,48)],m)
+ label=b.data.curves.new('Port marking','FONT')
+ label.body='A-01';label.align_x='CENTER';label.align_y='CENTER'
+ label.size=.409;label.space_character=1.09;label.extrude=.004
+ label.materials.append(paint)
+ sign=link(b.data.objects.new('A-01',label))
+ sign.location=pt(t,x,s*1.779,1.28)
+ sign.rotation_euler=(pi/2,0,t+(pi if s==1 else 0))
 # Repeated airlocks, heat exchangers and maintenance access on the three rings.
 for tier in range(3):
  z=3.12+1.33*tier
@@ -353,38 +318,6 @@ for tier in range(3):
   if i%5==1:
    for j in range(3):
     box(t,3.976+j*.143,0,z+.243-j*.011,.076,.141,.032,ivory)
-# Shielded power trunk, umbilicals and collars down the spindle.
-for i in range(8):
- t=tau*i/8
- for side in (-1,1):
-  tube(pt(t,.814,.182*side,-3.36),pt(t,.814,.182*side,1.365),.034,gold if side==1 else grey)
- for j in range(6):
-  z=1.12-.747*j
-  box(t,.862,0,z,.132,.529,.105,dark)
-  box(t,.934,0,z,.031,.424,.057,grey)
-  box(t,.962,0,z,.026,.165,.029,ice if i%2 else lamp)
- for j in range(4):
-  z=-6.22+j*.616
-  r=.732+j*.11
-  for k in range(4):
-   box(t,r+.09,-.126+k*.081,z+.46,.056,.046,.133,steel)
-  for side in (-1,1):
-   box(t,r+.089,side*.186,z+.228,.06,.023,.306,rust if j==2 else steel)
-for i in range(4):
- t=i*pi/2+.24
- for j in range(9):
-  z=.864-j*.24
-  x=1.935-.034*j
-  box(t,x,0,z,.094,.36,.19,grey)
-  box(t,x+.049,0,z,.024,.292,.118,black)
-  box(t,x+.064,0,z+.019,.015,.218,.029,lamp if j%4==0 else steel)
- for s in (-1,1):
-  for j in range(5):
-   z=.93-j*.718
-   box(t,1.79-.026*j,s*.264,z,.24,.13,.106,grey)
-  tube(pt(t,1.79,s*.277,1.23),pt(t,1.63,s*.277,-2.564),.031,gold)
- for j in range(4):
-  box(t,1.745,0,-1.45-j*.194,.086,.382,.103,rust if j%2 else grey)
 # Small navigation dishes between the command-deck buttresses.
 for i in range(4):
  t=i*pi/2+.319
@@ -396,15 +329,6 @@ for i in range(4):
   a=j*tau/3
   tube(pt(t,x+.276*cos(a),.276*sin(a),7.8),pt(t,x,0,8.016),.012,steel)
  disk(8.019,.044,.086,gold,12,t,x)
-# Nose cap and lock collars on the lower service pylons.
-for i in range(4):
- t=i*pi/2+.24
- for j in range(5):
-  z=-2.83-j*.415
-  x=1.547 if j==0 else 1.601-(j-.5)*.136
-  box(t,x,0,z,.215,.408,.207,dark)
-  box(t,x+.112,0,z+.04,.063,.366,.123,steel if j!=1 else rust)
-  box(t,x+.144,0,z+.056,.027,.257,.027,ivory if j else lamp)
 for i in range(16):
  t=tau*i/16
  box(t,.693,0,8.162,.166,.024,.094,steel)
@@ -412,10 +336,6 @@ for i in range(16):
  if i%2==0:
   disk(8.42,.043,.125,grey,12,t,.57)
   disk(8.486+.22*((i//2)%3),.021,.038,lamp,10,t,.57)
-for i in range(12):
- t=tau*i/12
- box(t,2.314,0,-9.25,.07,.29,.12,dark)
- box(t,2.358,0,-9.226,.04,.172,.051,lamp if i%2 else grey)
 # Weathered decks, recessed bays, and pressure-lit control towers.
 slate=metal('Titanium-blue',(.09,.125,.159),.66,.47)
 ochre=metal('Service ochre',(.72,.283,.048),.3,.46)
@@ -487,19 +407,6 @@ for i in range(20):
    for j in (-1,1):
     tube(pt(t,4.94,.39*j,z+.04),pt(t,4.56,.39*j,z+1.06),.094,grey)
     tube(pt(t,4.96,.38*j,z+.07),pt(t,4.55,-.38*j,z+1.05),.042,steel)
-# Service collars and cryogenic conduits around the central power core
-for z,r in [(-2.7,1.32),(-.48,1.27),(-6.48,.74)]:
- disk(z,r,.24,dark)
- disk(z+.121,r+.028,.056,steel)
- for i in range(24):
-  t=i*tau/24
-  fan(t,r-.025,r+.03,z-.052,.088,.101,glass if i%4 else lamp)
-for i in range(10):
- t=i*tau/10
- tube(pt(t,.985,0,-2.62),pt(t,.985,0,1.23),.059,glass if i%2 else gold)
- for z in (-2.23,-1.98,-1.49,-1.24,-.93):
-  box(t,1.041,0,z,.091,.178,.081,steel)
-
 # Rolled deck edges with recessed brass seams.
 def hoop(radius,z,thick,m):
  rows=[]
@@ -518,14 +425,55 @@ hoop(3.21,6.78,.086,steel)
 hoop(3.26,6.8,.026,rim)
 lathe([(8.1,.795),(8.16,.781),(8.23,.73),(8.313,.61),(8.38,.46),(8.417,.28),(8.43,.075)],grey)
 hoop(.775,8.125,.029,rim)
-lathe([(-9.57,1.79),(-9.53,2.18),(-9.46,2.357),(-9.38,2.426),(-9.345,2.426)],steel)
-hoop(2.414,-9.327,.067,grey)
-hoop(2.408,-9.413,.033,gold)
-for a in (-2.885,-.61):
- for side in (-1,1):
-  for z0,z1,r,m in [(1.31,1.39,.043,grey),(1.862,1.79,.037,rim)]:
-   tube(pt(a,3.98,.735*side,z0),pt(a,9.87,.51*side,z1),r,m,20)
+# Lenticular terminal, waist and ribbed reactor.
+lathe([(-10.41,.08),(-10.28,.315),(-10.08,.495),(-9.92,.86),(-9.78,1.51),(-9.61,1.986),(-9.44,2.185),(-9.28,2.192),(-9.125,2.04),(-8.99,1.751),(-8.83,1.28),(-8.68,.78),(-8.36,.51),(-8.19,.47),(-7.3,.46),(-6.86,.52),(-6.51,.68),(-6.18,1.05),(-5.83,1.32),(-5.45,1.445),(-5.05,1.42),(-4.67,1.265),(-4.16,.948),(-3.79,.815),(-3.26,.742),(.54,.86),(1.16,1.29),(1.86,2.41)],steel)
+disk(-10.395,.118,.098,ice)
+for z,r in [(-9.44,2.187),(-8.31,.53),(-7.45,.535),(-6.45,.78),(-5.526,1.48),(-4.866,1.39),(-3.57,.89),(-2.3,.92),(-1.1,.974),(.25,1.02)]:
+ disk(z,r+.035,.18,black)
+ hoop(r,z+.102,.071,grey)
+ hoop(r,z-.101,.043,gold)
+ for j in range(40):
+  fan(j*tau/40,r+.02,r+.051,z-.036,.072,.062,glass if j%5 else lamp)
+for j in range(32):
+ a=j*tau/32
+ fan(a,.83,1.69,-8.71,.077,.089,grey if j%4 else slate,-.26)
+ fan(a,1.69,2.115,-8.97,.077,.089,grey,-.231)
+ fan(a,1.24,1.96,-8.767,.025,.023,gold if j%4==0 else dark,-.29)
+ fan(a,1.38,1.48,-5.382,.317,.085,grey if j%4 else slate)
+ window(a,1.489,-5.2,.132,.068,ice if j%3 else lamp)
+ tube(pt(a,.686,0,-3.52),pt(a,.837,0,.47),.038,gold if j%4 else glass)
+for i in range(6):
+ # Curved open ribs with recessed spines, flowing onto the lower bulb.
+ def rib(u,k=1,dy=0):
+  a=i*tau/6+.19+.33*sin(u*pi)
+  r=.635+1.655*sin(pi*u)**.8+1.96*u**6
+  w=.056+.172*sin(pi*u)**.6
+  z=-6.66+8.61*u
+  return [pt(a,r+w*k*cos(tau*j/24),dy+w*k*1.28*sin(tau*j/24),z) for j in range(24)]
+ mesh([rib(u) for u in samples(0,1,96)],grey)
+ for j in range(13):
+  u=.105+j*.064
+  mesh([rib(u+v,k) for v,k in [(0,1),(.003,1.1),(.012,1.1),(.014,1)]],steel)
+  if j%3==0:mesh([rib(u+v,1.115) for v in (.005,.008)],lamp)
+ for s in (-1,1):
+  mesh([rib(u,.154,s*.28*sin(pi*u)) for u in samples(.05,.96,80)],gold if s<0 else rim)
 # Keep materials separate for editing.
+ for s in (-1,1):
+  for k in range(72):
+   def trace(u):
+    a=i*tau/6+.19+.33*sin(u*pi)
+    r=.635+1.655*sin(pi*u)**.8+1.96*u**6
+    w=.056+.172*sin(pi*u)**.6
+    return pt(a,r+.88*w,s*.69*w,-6.66+8.61*u)
+   tube(trace(.12+k*.011),trace(.12+(k+1)*.011),.022,gold if s==1 else ice if k%6<2 else dark)
+for j in range(24):
+ a=tau*j/24
+ disk(-8.823,.099,.085,dark,20,a,1.495)
+ disk(-8.778,.073,.028,grey,20,a,1.495)
+ fan(a,1.82,2.033,-9.075,.029,.092,grey,-.109)
+ fan(a,1.91,2.01,-9.103,.026,.067,glass if j%3 else lamp,-.057)
+hoop(1.128,-8.715,.041,rim)
+hoop(1.765,-8.972,.046,gold)
 for m,(v,f) in parts.items():
  data=b.data.meshes.new(m.name);data.from_pydata(v,[],f);data.update()
  o=link(b.data.objects.new(m.name,data));data.materials.append(m)
