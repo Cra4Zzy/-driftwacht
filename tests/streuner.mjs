@@ -80,7 +80,7 @@ Object.assign(m,{x:p.x+300,y:p.y});
 assert.equal(toggleAttack(e,p),'Zuerst ein Ziel wählen');
 for(let i=0;i<100;i++)step(e,p,.05);
 assert.equal(e.pilotShield,1000);
-assert.ok(m.slot>=0);
+assert.ok(m.following);
 selectTarget(e,m);
 assert.equal(toggleAttack(e,p),'Laser aktiv');
 for(let i=0;i<10;i++)step(e,p,.05,()=>.9999);

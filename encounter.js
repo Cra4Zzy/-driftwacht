@@ -1,6 +1,6 @@
 import {spawn} from './flight.js?v=3';
 import {protectedAt} from './station.js?v=4';
-import {populate,roam,respawnDelay} from './traffic.js?v=1';
+import {populate,roam,respawnDelay} from './traffic.js?v=2';
 
 const range=470, cooldown=.65;
 function pilotState(){
@@ -42,7 +42,7 @@ function impacts(m,dt){
  const absorb=Math.min(m.shield,shot.damage*.5);
  m.shield-=absorb;m.hp=Math.max(0,m.hp-shot.damage+absorb);
  if(m.hp)return false;
- m.respawn=respawnDelay;m.slot=-1;m.reply=null;
+ m.respawn=respawnDelay;m.following=m.provoked=false;m.reply=null;
  return true;
 }
 export function step(e,p,dt,random=Math.random){
@@ -51,13 +51,24 @@ export function step(e,p,dt,random=Math.random){
  e.cooldown=Math.max(0,e.cooldown-dt);
  let message;
  for(const m of e.mobs){
-  if(safe)m.pulse=m.reply=null;
+  if(safe){m.pulse=m.reply=null;m.provoked=false}
   m.counter=Math.max(0,m.counter-dt);
   if(impacts(m,dt)){
    if(e.selected===m)selectTarget(e,null);
    e.kills++;
    message='+400 EP   +400 Credits   +2 Ehre   +1 Iridium';
   }else roam(m,e,p,dt);
+  // Retaliation belongs to the ship that was fired on, even after deselection.
+  if(m.provoked&&!m.counter&&Math.hypot(m.x-p.x,m.y-p.y)<=range){
+   const damage=10+Math.floor(random()*11),absorb=Math.min(damage,e.pilotShield);
+   e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
+   m.reply={age:0,damage};m.counter=1;
+   if(!e.pilotHull){
+    Object.assign(e,pilotState());Object.assign(p,spawn());
+    for(const n of e.mobs){n.pulse=n.reply=null;n.provoked=false}
+    return 'Schiff wiederhergestellt';
+   }
+  }
  }
  const m=e.selected;
  if(!m)return message;
@@ -74,16 +85,6 @@ export function step(e,p,dt,random=Math.random){
   m.pulse={age:0,damage:60};
   if(!m.provoked){m.provoked=true;m.counter=.4}
   if(!e.ammo){e.attacking=false;return 'Laser leer'}
- }
- if(m.provoked&&!m.counter){
-  const damage=10+Math.floor(random()*11),absorb=Math.min(damage,e.pilotShield);
-  e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
-  m.reply={age:0,damage};m.counter=1;
-  if(!e.pilotHull){
-   Object.assign(e,pilotState());Object.assign(p,spawn());
-   for(const n of e.mobs)n.pulse=n.reply=null;
-   return 'Schiff wiederhergestellt';
-  }
  }
  return message;
 }

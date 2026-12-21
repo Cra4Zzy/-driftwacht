@@ -1,6 +1,6 @@
 import {createStation,protectedAt} from './station.js?v=4';
-import {createStreuner} from './streuner.js?v=10';
-import {readout} from './encounter.js?v=9';
+import {createStreuner} from './streuner.js?v=11';
+import {readout} from './encounter.js?v=10';
 import {createHUD} from './hud.js?v=8';
 import {drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=3';
@@ -130,9 +130,9 @@ function tick(now){
  last=now;
  if(pointer && now-pointer.start>=150)steer();
  advance(pilot,dt);
- const active=npc.state.attacking;
+ const {attacking, pilotShield, pilotHull}=npc.state;
  const message=npc.tick(pilot,dt);
- if(active||message)syncCombat(message);
+ if(attacking||message||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)syncCombat(message);
  paint(idle);
  frame=requestAnimationFrame(tick);
 }

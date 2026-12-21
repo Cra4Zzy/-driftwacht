@@ -4,17 +4,17 @@
 
 ![Streuner aus drei Richtungen](streuner.png?v=4)
 
-Auf A-01 verteilen sich zu Flugbeginn 144 Streuner. Fliege in eine beliebige Richtung aus der Schutzzone heraus. Die ersten 16 Kartenkästchen hinter der Grenze bleiben frei. Klicke ein Schiff an oder wähle mit T zunächst den nächsten sichtbaren Gegner. Erneutes Drücken wechselt das Ziel. Der rote Ring, die grüne Hülle und der blaue Schild erscheinen zusammen. Laserangriff und Strg schalten das Feuer ein und aus. Esc löst zuerst die Auswahl. Ohne Ziel geht es mit Esc zurück zur Fraktionswahl.
+Auf A-01 verteilen sich zu Flugbeginn 120 Streuner. Fliege in eine beliebige Richtung aus der Schutzzone heraus. Die ersten 16 Kartenkästchen hinter der Grenze bleiben frei. Klicke ein Schiff an oder wähle mit T zunächst den nächsten sichtbaren Gegner. Erneutes Drücken wechselt das Ziel. Der rote Ring, die grüne Hülle und der blaue Schild erscheinen zusammen. Laserangriff und Strg schalten das Feuer ein und aus. Esc löst zuerst die Auswahl. Ohne Ziel geht es mit Esc zurück zur Fraktionswahl.
 
 ## Belege und Grenzen
 
 Die drei Spielbilder bestimmen die kompakte Silhouette, die helle Panzerung, den blauen Schub, den Namen und die Zielmarkierung. Die Modellaufnahme und die große Farbansicht ergänzen verdeckte Teile. Die spätere offizielle [NPC-FAQ](https://board-de.darkorbit.com/threads/faq-npc-daten-mit-bildern.2812/) nennt 800 Trefferpunkte, 400 Schild, 10–20 Schaden und die Abschusswerte. Die [Steuerungs-FAQ](https://board-de.darkorbit.com/threads/faq-steuerung-und-angriff.2731/) beschreibt die Zielwahl und den Laser als umschaltbaren Angriff. Die Quellen belegen keine exakten Renderparameter von 2009. Der Code ist eine eigene Umsetzung.
 
-Die [englische NPC-Tabelle](https://board-en.darkorbit.com/threads/npc-standard-aliens.1005/) nennt Tempo 270. Die deutsche FAQ beschreibt friedliche Streuner, die Spielern folgen. Die Anzahl von 144 und die Entfernungen sind Einstellungen für Driftwacht. Eine feste Anzahl für die Startkarte von 2009 ist nicht belegt.
+Die [englische NPC-Tabelle](https://board-en.darkorbit.com/threads/npc-standard-aliens.1005/) nennt Tempo 270. Die deutsche FAQ beschreibt friedliche Streuner, die Spielern folgen. Die Anzahl von 120 und die Entfernungen sind Einstellungen für Driftwacht. Eine feste Anzahl für die Startkarte von 2009 ist nicht belegt.
 
 ## Verhalten auf A-01
 
-Die Streuner suchen sich unabhängig voneinander neue Flugziele. In der Nähe des Piloten können bis zu acht gleichzeitig folgen. Unbeschossene Begleiter ziehen nach 10 bis 24 Sekunden selbstständig weiter. Der kürzeste Abstand der gesamten Strecke zum Zentrum der Station darf 2600 Welteinheiten nie unterschreiten. Auch außerhalb des Bildschirms läuft die Simulation weiter. Die Schiffe teilen sich die Bilddateien. Nur die sichtbaren Schiffe benötigen eigene Zeichenpuffer.
+Die Streuner suchen sich unabhängig voneinander neue Flugziele. Friedliche Streuner bemerken den Piloten innerhalb von 420 Welteinheiten. Höchstens zwei folgen aus ihrer Anflugrichtung für 6 bis 11 Sekunden. Ab 660 Einheiten Abstand lösen sie sich. Andere Schiffe können vorbeifliegen. Wer auf einen Streuner feuert, muss auch nach einem Zielwechsel mit Gegenfeuer rechnen. Bei mehr als 900 Einheiten Abstand oder beim Eintritt in die Schutzzone endet die Verfolgung. Die Schiffe teilen sich die Bilddateien. Nur die sichtbaren Schiffe benötigen eigene Zeichenpuffer.
 
 Jeder Abschuss löst genau einen Respawn nach sechs Sekunden aus. Die Ersatzposition liegt mindestens 1300 Einheiten vom Piloten entfernt. Ein Wechsel des Ziels beendet den Angriff. Schon abgefeuerte Laserschüsse treffen weiterhin ihr ursprüngliches Ziel.
 
