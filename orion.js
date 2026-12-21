@@ -1,3 +1,4 @@
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=1';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=3';
 import {createStation,protectedAt} from './station.js?v=5';
 import {createStreuner} from './streuner.js?v=16';
@@ -15,7 +16,8 @@ const atlas=loadShip(()=>{if(!sector.hidden)paint()});
 sector.append(canvas);
 const port=createStation(()=>{if(!sector.hidden)paint()});
 const npc=createStreuner(),ore=createOreView();
-let field;
+let field,loot;
+const boxes=createLootView();
 const audio=createSectorAudio();
 const hud=createHUD(sector,sky,flyTo,fire);
 function syncCombat(message,topic){
@@ -91,14 +93,16 @@ function paint(idle=false){
  }
  const visibleStation=port.beacons(ctx,pilot,w,h,s,performance.now());
  const visibleOre=ore.draw(ctx,field,pilot,w,h,s,performance.now());
+ const visibleLoot=boxes.draw(ctx,loot,pilot,w,h,s);
  const visibleCourse=npc.draw(ctx,{pilot,w,h,dpr,zoom,scale:s})||visibleStation;
- animated=visibleCourse||visibleOre;
+ animated=visibleCourse||visibleOre||visibleLoot;
  if(pilot.goal){
   const a=w/2+(pilot.goal.x-x)*s,b=h/2+(pilot.goal.y-y)*s;
   ctx.strokeStyle='#a1def5';ctx.lineWidth=1;
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
  drawShip(ctx,atlas,pilot,shipPixels(w,h,zoom,dpr));
+ if(boxes.capture(ctx,loot,pilot,w,h,s))animated=true;
  if(ore.particles(ctx,field,pilot,w,h,s))animated=true;
  if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){
@@ -110,10 +114,11 @@ function paint(idle=false){
 function flyTo(target){
  // One goal and one flight loop for both navigation modes.
  pointer=null;
- field.target=null;pilot.goal=target;
+ loot.target=null;field.target=null;pilot.goal=target;
  wake();
 }
 function steer(){
+ loot.target=null;
  aim(pilot,pointer.x-w/2,pointer.y-h/2,scale());
 }
 function tick(now){
@@ -130,11 +135,16 @@ function tick(now){
  const previous=snapshot(npc.state);
  const {attacking, pilotShield, pilotHull}=npc.state;
  const message=npc.tick(pilot,dt);
- if(message==='Schiff wiederhergestellt'){field.target=null;field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
+ dropLoot(loot,previous,npc.state.mobs);
+ if(message==='Schiff wiederhergestellt'){loot.target=null;field.target=null;field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
  else for(const [key,level] of combatSounds(previous,npc.state,pilot))audio.play(key,level);
  const pickup=tickField(field,pilot,dt);
  if(pickup){syncCombat(pickup,'LADERAUM');if(pickup.startsWith('+1 '))audio.play('signal',.36)}
  if(attacking||message||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)syncCombat(message);
+ if(tickLoot(loot,field,pilot,dt)){
+  syncCombat('+10 Prometium   +10 Endurium','LADERAUM');
+  audio.play('signal',.36);
+ }
  paint(idle && pilot.x===px && pilot.y===py);
  frame=requestAnimationFrame(tick);
 }
@@ -145,6 +155,15 @@ function wake(){
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||pointer)return;
  sector.focus({preventScroll:true});
+ const box=boxes.at(e.clientX,e.clientY);
+ if(box){
+  if(!fits(field)){syncCombat('20 freie Plätze benötigt','LADERAUM');return}
+  if(loot.target!==box){
+   pointer=null;field.target=null;
+   pilot.goal=approach(loot,box,pilot);wake();
+  }
+  return;
+ }
  const rock=ore.at(e.clientX,e.clientY);
  if(rock){
   if(cargo(field).cargo>=field.limit){syncCombat('Laderaum voll','LADERAUM');return}
@@ -157,7 +176,7 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
  if(!pointer){
-  canvas.style.cursor=ore.hover(e.clientX,e.clientY)?'pointer':'';
+  canvas.style.cursor=boxes.at(e.clientX,e.clientY)||ore.hover(e.clientX,e.clientY)?'pointer':'';
   return;
  }
  if(pointer.id!==e.pointerId)return;
@@ -171,6 +190,7 @@ function halt(){
  if(pilot)pilot.goal=null;
  audio.movement(0);
  if(field)field.target=null;
+ if(loot)loot.target=null;
  if(!sector.hidden){paint();wake()}
 }
 canvas.onlostpointercapture=e=>{if(pointer?.id===e.pointerId)halt()};
@@ -195,7 +215,7 @@ sector.onkeydown=e=>{
  paint();
 };
 export function openOrion(home,exit){
- field=createField();pilot=spawn();zoom=1;diagnostics=false;
+ loot=createLoot();field=createField();pilot=spawn();zoom=1;diagnostics=false;
  hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/a01.png';
