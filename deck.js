@@ -2,14 +2,15 @@
 // A hit region and its visual are laid out together, independently of flight zoom.
 export function layout(w,h) {
  const narrow=w<730, compact=w<1080||h<560;
- const s=compact?Math.min(1,Math.max(.78,w/1050)):Math.min(w/1406,Math.max(.81,h/875),1.65);
- const top=narrow?(h<510?78:133):compact?88:Math.round(107*s);
- const dock=compact?Math.min(w-8,625,Math.max(390,h*1.25)):525*s;
+ // Cap the HUD independently of the flight zoom. Keep legibility on short displays.
+ const s=compact?Math.min(.88,Math.max(.76,w/1150)):Math.min(w/1720,Math.max(.68,h/1240),1.12);
+ const top=narrow?(h<510?65:108):compact?67:Math.round(107*s);
+ const dock=compact?Math.min(w-8,465,Math.max(365,h*1.04)):525*s;
  const keys=dock/525;
- const tray=compact?Math.max(42,Math.round(keys*60)):74*s;
+ const tray=compact?Math.max(38,Math.round(keys*49)):74*s;
  const side=compact?0:430*s;
  const radar=compact?0:292*s;
- const x=compact?(w-dock)/2:side+(w-side-radar-684*s)/2+150*s;
+ const x=(w-dock)/2;
  return {w,h,s,narrow,compact,top,dock,keys,tray,side,radar,x};
 }
 export function initialState(home,compact) {
@@ -47,6 +48,20 @@ export function drawDeck(c,sheet,sky,L,state){
   c.fillStyle='#000b';c.fillText(String(str),x,y+1,max);
   c.fillStyle=color;c.fillText(String(str),x,y,max);
  }
+ // A little tracking on the engraved labels. Keep digits tight and brighter.
+ function titleText(str,x,y,size,align='left',max=w,color='#cbdeea',spacing=.065){
+  c.font='600 '+size+'px "Chakra Petch", "Arial Narrow", Arial, "Liberation Sans", sans-serif';
+  c.textAlign=align;c.textBaseline='middle';
+  c.letterSpacing=(size*spacing)+'px';
+  const base=Math.round(y);
+  c.fillStyle='#030810';c.fillText(String(str),x,base+1,max);
+  c.fillStyle=color;c.fillText(String(str),x,base,max);
+  c.letterSpacing='0px';
+ }
+ function divider(x,y,height){
+  fill(Math.round(x),y,1,height,'#080e1699');
+  fill(Math.round(x)+1,y,1,height,'#b4d8ec29');
+ }
  function metal(x,y,w,h,on=false){
   fill(x,y,w,h,'#030508');
   gradient(x+1,y+1,w-2,h-2,['#9daeb9','#20303c','#070c11','#53626a']);
@@ -58,16 +73,18 @@ export function drawDeck(c,sheet,sky,L,state){
   hit(id,txt,x,y,width,height,on);
  }
  function fields(labels,values,left,y,width,height,fs){
+  const step=width/labels.length;
   labels.forEach((label,i)=>{
-   const mid=left+width*(i+.5)/labels.length;
-   type(label.toUpperCase(),mid,y+height*.27,fs,ink,'center',width/labels.length-8);
-   type(values[i],mid,y+height*.744,fs+1,ink,'center',width/labels.length-5);
+   const mid=left+step*(i+.5);
+   if(i)divider(mid-step*.5,y+height*.14,height*.72);
+   titleText(label.toUpperCase(),mid,y+height*.245,fs,'center',step-7);
+   titleText(values[i],mid,y+height*.736,fs*1.18,'center',step-5,'#fff',0);
   });
  }
  function meter(i,left,y,width,height,font){
   const [name,key,color]=gauges[i],level=Math.min(100,Math.max(0,v[key]));
   const label=Math.min(width*.41,font*4.65);
-  type(name.toUpperCase(),left+label-5,y+height*.5,font,ink,'right',label-6);
+  titleText(name.toUpperCase(),left+label-6,y+height*.5,font,'right',label-8,'#d7e3eb',.035);
   const a=left+label, span=width-label;
   fill(a,y+1,span,height-2,'#030609');
   gradient(a+1,y+2,span-2,height-4,['#06090c','#121c22','#05080b']);
@@ -78,14 +95,14 @@ export function drawDeck(c,sheet,sky,L,state){
    fill(a+2+unit*k,y+2,unit*.68,1,lit?'#fff':color+'7a');
   }
   fill(a+span/2-font*.74,y+1,font*1.48,height-2,'#080e13c9');
-  type(level,a+span/2,y+height/2+.2,font*.86,color,'center',span);
+  titleText(level,a+span/2,y+height/2,font*.96,'center',span,color,0);
  }
  function session(left,y,width,height,fs){
-  type('?  HILFE',left+width*.24,y+height/2,fs,blue,'center',width*.43);
+  titleText('?  HILFE',left+width*.24,y+height/2,fs,'center',width*.43,blue);
   const px=left+width*.525,py=y+height/2;
   c.beginPath();c.moveTo(px,py-fs*.38);c.lineTo(px+fs*.59,py);
   c.lineTo(px,py+fs*.38);c.closePath();c.strokeStyle=gold;c.lineWidth=1.2;c.stroke();
-  type('LOGOUT',left+width*.799,py,fs,gold,'center',width*.397);
+  titleText('LOGOUT',left+width*.79,py,fs,'center',width*.385,gold,.04);
   hit('help','Hilfe',left,y,width*.48,height,state.help);
   hit('logout','Logout',left+width*.48,y,width*.52,height);
  }
@@ -101,55 +118,56 @@ export function drawDeck(c,sheet,sky,L,state){
    const next=m+(to-from)*s+extra;
    slice(from,0,to-from,107,Math.round(m),0,Math.round(next)-Math.round(m),top);m=next;
   }
-  const fs=Math.max(14,17.6*s);
+  const fs=Math.max(12,17*s),cell=(302*s+a)/2,origin=423*s;
+  divider(origin+cell,top*.235,top*.51);
   info.forEach((name,i)=>{
-   const y=top*(.237+i*.169);
-   type(name.toUpperCase(),429*s,y,fs);
-   type(String(stats[i]).toUpperCase(),719*s+a,y,fs,ink,'right');
+   const y=top*(i<2 ? .357 : .655),start=origin+cell*(i%2),pad=Math.min(cell*.065,18*s);
+   titleText(name.toUpperCase(),start+pad,y,fs,'left',cell*.65);
+   titleText(stats[i],start+cell-pad,y,fs*1.24,'right',cell*.27,'#f8fcff',0);
   });
   fields(money,creds,818*s+a,12*s,337*s+b,39*s,fs);
-  session(w-233*s,12*s,201*s,40*s,fs);
+  session(w-233*s,12*s,201*s,40*s,fs*1.04);
   const well=791*s+a,span=w-45*s-well;
   fill(well,top*.623,span,top*.342,'#171a1d');
-  for(let i=0;i<4;i++)meter(i,well+(i>1?span*.5:0),top*(.623+(i%2)*.173),span*.495,top*.174,16*s);
+  for(let i=0;i<4;i++)meter(i,well+(i>1?span*.5:0),top*(.623+(i%2)*.173),span*.495,top*.174,Math.max(11,15.8*s));
  }else{
   const small=narrow&&h<510;
-  const brand=narrow?Math.min(w*.44,185):Math.min(226,w*.236);
-  const bh=narrow?small?35:44:55;
+  const brand=narrow?Math.min(w*.44,148):Math.min(174,w*.209);
+  const bh=narrow?small?31:36:44;
   gradient(0,0,w,top,['#465765','#19242e','#090e14']);
   slice(0,0,410,107,0,0,brand,bh);
   const end=narrow?w-brand:Math.max(146,w*.194);
   const right=w-end;
   slice(1161,0,225,59,right,0,end,bh);
-  session(right+6,0,end-10,bh,Math.min(15,Math.max(12,end/12.5)));
+  session(right+6,0,end-10,bh,Math.min(14,Math.max(12,end/13)));
   if(!narrow){
    const half=(right-brand)*.50;
    metal(brand,0,half,bh);
    info.forEach((name,i)=>{
-    const l=brand+(i%2)*half*.5,cy=i<2?15:39;
-    type(name.toUpperCase(),l+7,cy,13,ink,'left',half*.5-(i===3?46:27));
-    type(stats[i],l+half*.5-7,cy,14,ink,'right',40);
+    const l=brand+(i%2)*half*.5,cy=i<2?12:32;
+    titleText(name.toUpperCase(),l+7,cy,12,'left',half*.5-25);
+    titleText(stats[i],l+half*.5-7,cy,14,'right',24,ink,0);
    });
    metal(brand+half,0,right-brand-half,bh);
-   fields(money,creds,brand+half,5,right-brand-half,bh-10,13);
+   fields(money,creds,brand+half,5,right-brand-half,bh-10,12);
   }else if(!small){
-   metal(0,bh,w,43);
-   fields(['Erfahrung','Level','Ehre',...money],[...stats.slice(0,3),...creds],0,bh+3,w,37,11.8);
+   metal(0,bh,w,34);
+   fields(['Erfahrung','Level','Ehre',...money],[...stats.slice(0,3),...creds],0,bh+2,w,30,11);
   }
-  const gy=narrow?small?35:87:55;
+  const gy=narrow?small?31:70:44;
   for(let i=0;i<4;i++){
    const j=[0,2,1,3][i];
    const columns=narrow?2:4,hh=(top-gy)/(narrow?2:1);
-   meter(j,(i%columns)*w/columns+1,gy+Math.floor(i/columns)*hh+1,w/columns-4,hh-2,narrow?12:13);
+   meter(j,(i%columns)*w/columns+1,gy+Math.floor(i/columns)*hh+1,w/columns-4,hh-2,narrow?11:12);
   }
  }
  // The objective tray starts empty. No scene objects or scripted objectives.
- const mw=compact?Math.min(w*.61,298):406*s,mh=compact?30:34*s;
+ const mw=compact?Math.min(w*.56,250):406*s,mh=compact?27:34*s;
  const mx=w-mw,rows=state.mission?3:1;
  slice(0,110,406,34*rows,mx,top,mw,mh*rows);
  box(mx,top,mw,mh*rows);
- const title=state.resources?'Rohstoffe':'Aufträge',fs=compact?13:16.5*s;
- type(title.toUpperCase()+'   ›',mx+12,top+mh/2,fs);
+ const title=state.resources?'Rohstoffe':'Aufträge',fs=compact?12:Math.max(12,16.5*s);
+ titleText(title.toUpperCase()+'   ›',mx+12,top+mh/2,fs*1.05,'left',mw-76,ink);
  type('●',w-mh*1.98,top+mh/2,fs,ink,'center');
  type(state.mission?'»':'«',w-mh*.65,top+mh/2,fs*1.39,ink,'center');
  hit('mode',title+' wechseln',mx,top,mw-mh*1.45,mh);
@@ -162,16 +180,22 @@ export function drawDeck(c,sheet,sky,L,state){
  // Dock. Areas outside its outline pass pointer input to the flight surface.
  const baseY=h-tray,kY=baseY-52*keys;
  if(!compact){
-  const anchor=x-150*s;
-  const pad=anchor-side;
-  slice(432,298,684,74,anchor,baseY,684*s,tray);
-  slice(432,373,149,43,anchor,baseY-43*s,149*s,43*s);
-  if(pad>.1){
-   slice(434,298,11,74,side-1,baseY,pad+2,tray);
-   slice(434,390,11,26,side-1,baseY-26*s,pad+2,26*s);
-   slice(1083,298,24,74,w-radar-pad-1,baseY,pad+2,tray);
+  // A low rail connects the side panels without blocking the space above it.
+  const rail=Math.round(12*s),cap=75*s;
+  slice(639,298,180,11,side,h-rail,w-side-radar,rail);
+  box(side,h-rail,w-side-radar,rail);
+  slice(507,298,600,74,x-cap,baseY,600*s,tray);
+  slice(507,373,74,43,x-cap,baseY-43*s,74*s,43*s);
+  c.save();c.translate(x+dock,0);c.scale(-1,1);
+  slice(507,298,75,74,-cap,baseY,cap,tray);
+  slice(507,373,74,43,-cap,baseY-43*s,74*s,43*s);
+  c.restore();
+  box(x-cap,baseY,dock+2*cap,tray);
+  for(let i=0;i<4;i++){
+   const depth=(4-i)*10.75*s;
+   box(x-cap+i*cap/4,baseY-depth,cap/4,depth);
+   box(x+dock+(3-i)*cap/4,baseY-depth,cap/4,depth);
   }
-  box(side,baseY,w-side-radar,tray);box(side,baseY-28*s,x-side,28*s);
  }else{
   slice(637,298,438,74,0,baseY,w,tray);
   box(0,baseY,w,tray);
@@ -188,21 +212,21 @@ export function drawDeck(c,sheet,sky,L,state){
    const rw=Math.min(span-4,tray*.82);
    slice(960,210,60,52,left+(span-rw)/2,baseY+tray*.13,rw,tray*.7);
   }else {
-   type(name,left+span/2,baseY+tray*.401,compact?12:13.6*s,ink,'center',span-4,500);
-   type('0',left+span/2,baseY+tray*.682,compact?11:12.5*s,hint,'center',span-4);
+   type(name,left+span/2,baseY+tray*.401,compact?12:Math.max(11,13.6*s),ink,'center',span-4,500);
+   type('0',left+span/2,baseY+tray*.682,compact?11:Math.max(10,12.5*s),hint,'center',span-4);
   }
   hit('slot'+i,name,left,baseY+tray*.09,span,tray*.82);
  });
  const mobileY=kY-(narrow?Math.max(35,34*keys):0),mwTab=narrow?Math.min(94,w*.25):Math.min(120,(w-dock)/2-2);
  const chatW=compact?Math.min(402,w):side;
- const chatH=compact?Math.min(h*.39,239,Math.max(90,mobileY-top-33)):Math.min(264*s,h*.272);
+ const chatH=compact?Math.min(h*.36,202,Math.max(90,mobileY-top-33)):Math.min(244*s,h*.225);
  const chatY=compact?mobileY-chatH:h-chatH;
  if(state.chat){
   const cw=chatW,ch=chatH,cy=chatY,th=Math.max(25,27*s),foot=Math.min(ch*.24,Math.max(34,45*s));
   box(0,cy,cw,ch);c.save();c.globalAlpha=state.dim ? .69 : 1;
   slice(0,216,430,264,0,cy,cw,ch);
   gradient(8,cy+th,cw-16,ch-th-foot,['#141b20','#202930','#11181e']);
-  const f=Math.min(16*s,cw*.04);
+  const f=Math.max(12,Math.min(16*s,cw*.04));
   const tabs=['Global',channels[state.home],'Clan'];
   let pos=4;
   for(const [id,title,ratio,index] of [['previous','‹',.077],['ch0',tabs[0],.21,0],['ch1',tabs[1],.18,1],['ch2',tabs[2],.176,2],['next','»',.09],['set','SET',.122],['hide','−',.069],['close','×',.069]]){
@@ -243,10 +267,10 @@ export function drawDeck(c,sheet,sky,L,state){
   fill(ax,cy,aw,1,'#c0d0da8a');fill(cx,ay,1,ah,'#c0d0da8a');
   c.beginPath();c.arc(cx,cy,5*rs,0,Math.PI*2);c.fillStyle='#09141b';c.fill();
   c.strokeStyle=blue;c.lineWidth=1.6*rs;c.stroke();
-  type('KONFIGURATION',rx+159*rs,ry+14*rs,15*rs,ink,'center',145*rs);
-  for(let i=1;i<=2;i++)tab('config'+i,String(i),rx+(212+i*26)*rs,ry+1*rs,26*rs,23*rs,state.config===i,ink,14*rs);
+  type('KONFIGURATION',rx+159*rs,ry+14*rs,Math.max(11,15*rs),ink,'center',145*rs);
+  for(let i=1;i<=2;i++)tab('config'+i,String(i),rx+(212+i*26)*rs,ry+1*rs,26*rs,23*rs,state.config===i,ink,Math.max(11,14*rs));
   box(rx+80*rs,ry,158*rs,24*rs);
-  type('KARTE  A-01  /  POS '+v.x+'/'+v.y,rx+157*rs,ry+37*rs,16*rs,ink,'center',249*rs);
+  type('KARTE  A-01  /  POS '+v.x+'/'+v.y,rx+157*rs,ry+37*rs,Math.max(11,16*rs),ink,'center',249*rs);
   hit('foldMap','Karte minimieren',rx+22*rs,ry+24*rs,270*rs,25*rs);
  }
  if(compact||!state.chat)tab('chat','Chat',0,compact?mobileY:h-34,compact?mwTab:111,34,state.chat,ink,14);

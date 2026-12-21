@@ -7,8 +7,8 @@ const noop=()=>{},ctx=new Proxy({
 },{get:(target,key)=>target[key]??noop});
 const sheet={naturalWidth:1412},sky={naturalWidth:100,naturalHeight:100};
 const sizes=[[320,568],[375,667],[390,844],[414,896],[568,320],[640,360],[720,400],
- [730,390],[844,390],[932,430],[768,1024],[820,650],[1024,768],[1080,560],
- [1280,720],[1366,768],[1406,1119],[1536,864],[1920,1080],[2560,1440],[3440,1440],[3840,2160]];
+ [730,390],[844,390],[932,430],[768,1024],[820,650],[1024,768],[1080,560],[1080,1200],
+ [1280,720],[1366,768],[1406,1119],[1536,864],[1916,932],[1920,1080],[2560,1440],[3440,1440],[3840,2160]];
 for(const [w,h] of sizes){
  const L=layout(w,h),state=initialState('erde',L.compact);
  const zero=()=>assert.ok(Object.values(state.values).every(v=>v===0));
@@ -51,3 +51,16 @@ for(const [w,h] of sizes){
  click('help');click('dismiss');
 }
 console.log('HUD layout, control bounds, pilot clearance and zero values OK across '+sizes.length+' viewports');
+
+// Wide desktop reference. Both gaps beside the action bar must accept flight input.
+const wide=layout(1916,932);
+assert.ok(wide.top<=82&&wide.side<=330&&wide.radar<=225&&wide.dock<=410);
+assert.ok(Math.abs(wide.x+wide.dock/2-wide.w/2)<.01);
+const regions=drawDeck(ctx,sheet,sky,wide,initialState('erde',false));
+const covered=(x,y)=>regions.some(r=>r.left<=x&&x<r.left+r.width&&r.y<=y&&y<r.y+r.height);
+for(const x of [515,1470]){
+ assert.equal(covered(x,wide.h-35),false);
+ assert.equal(covered(x,wide.h-2),true);
+}
+assert.equal(covered(500,100),false);
+assert.equal(covered(500,50),true);

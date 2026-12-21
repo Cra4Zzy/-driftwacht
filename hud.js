@@ -1,4 +1,4 @@
-import {drawDeck,layout,initialState} from './deck.js?v=1';
+import {drawDeck,layout,initialState} from './deck.js?v=2';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -70,6 +70,8 @@ export function createHUD(sector,sky){
   if(id)run(id,e.target.getAttribute('aria-label'));
  };
  sheet.onload=refresh;
+ // Canvas text needs a redraw when the local cockpit font becomes available.
+ document.fonts?.load('600 14px "Chakra Petch"').then(refresh,refresh);
  sky.addEventListener('load',refresh);
  return {
   open(planet,onExit){
