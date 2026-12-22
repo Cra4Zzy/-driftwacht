@@ -59,8 +59,8 @@ for(const kind of [0,1]){
   const pilot={x:rock.x+dx,y:rock.y+dy,goal:approach(field,rock)};
   advance(pilot,3);
   assert.equal(pilot.x,rock.x);
-  assert.equal(pilot.y,rock.y-88);
-  tickField(field,pilot,.59);
+  assert.equal(pilot.y,rock.y-124);
+  tickField(field,pilot,.99);
   assert.equal(cargo(field).cargo,0);
   assert.equal(rock.delay,0);
   pilot.goal={x:0,y:0};
@@ -69,7 +69,7 @@ for(const kind of [0,1]){
   assert.equal(cargo(field).cargo,0);
   pilot.goal=approach(field,rock);
   advance(pilot,.1);
-  for(let i=0;i<36;i++)tickField(field,pilot,1/60);
+  for(let i=0;i<60;i++)tickField(field,pilot,1/60);
   assert.equal(field.hold[kind],1);
   assert.ok(rock.delay>0);
   tickField(field,pilot,1);

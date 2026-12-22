@@ -1,5 +1,13 @@
 # Driftwacht
 
+## Gestaltung und Qualität im Spiel
+
+Für weitere Arbeiten an Driftwacht dienen Goliath K2, Streuner und die Station Meridian mit überarbeitetem Reaktorkiel als visueller Maßstab. Prüfe neue Grafik im Spielmaßstab neben diesen Objekten, besonders in Full HD und 4K sowie bei 75, 100 und 150 Prozent Zoom. Prüfe auch die Übergänge zwischen den Auflösungsstufen. Für Nahaufnahmen müssen Materialkanten, Fugen und Lichtquellen als eigene Details erkennbar bleiben.
+
+- Perspektive, Maßstab und Beleuchtung an der vorhandenen Flugansicht ausrichten. Dunkles Metall, gerichtete Reflexe und sparsame Lichtakzente erhalten die Lesbarkeit vor dem Sternenfeld.
+- Bewegte Effekte am jeweiligen Bauteil verankern. Verdeckung durch den Rumpf, Drehrichtung, Kamerazoom und Pixeldichte berücksichtigen. Übergänge in Bewegung und aus mehreren Flugrichtungen prüfen.
+- Simulation und Animation nach verstrichener Zeit steuern. Bei neuen Effekten auch Abbruch, reduzierte Bewegung und unterschiedliche Bildraten testen. Änderungen an Spielwerten und Platzierung dokumentieren.
+
 ## 01 · Heimat wählen
 
 Mars, Erde oder Venus anklicken, um das Funksignal zu starten oder zu stoppen. Der Bestätigungsknopf öffnet A-01 für alle drei Fraktionen. Escape beendet den Flug und führt zur Auswahl zurück.
@@ -7,6 +15,12 @@ Mars, Erde oder Venus anklicken, um das Funksignal zu starten oder zu stoppen. D
 ## 02 · Orion Frontier
 
 Klick oder Tippen setzt ein festes Ziel. Gedrückt halten aktualisiert nach 150 ms fortlaufend das Ziel. Beim Loslassen fliegt der Pilot zum letzten Ziel weiter. Mausrad zoomt von 75 bis 150 %, 0 setzt den Zoom zurück. K blendet Position und Maßstab ein. Ein roter Rand markiert die Sektorgrenze.
+
+### Traktorstrahl
+
+Erz oder NPC-Fracht anklicken. Das Schiff hält bis zu 124 Welteinheiten oberhalb des Fundes. Das Material steigt innerhalb einer Sekunde zur Unterseite des Schiffs auf und verschwindet hinter der Hülle. Ein neuer Kurs bricht den Vorgang ab. Der Laderaum erhält erst nach erfolgreichem Einzug eine Einheit Erz oder je zehn Einheiten Prometium und Endurium aus einem NPC-Drop.
+
+Die Bewegung beider Fundtypen und die Dauer sind in `tractor.js` definiert. `orion.js` zeichnet den Strahl und die Fracht vor dem Schiff, damit der Rumpf beides verdeckt. Die Tests laufen mit `node --test tests/*.mjs`.
 
 ### Referenz und Abstimmung
 

@@ -15,7 +15,7 @@ globalThis.cancelAnimationFrame=noop;
 const {openOrion,closeOrion}=await import('../orion.js');
 openOrion('erde',noop);
 let t=performance.now();
-for(const [x,y] of [[560,325],[150,281],[800,553]]){
+for(const [x,y] of [[560,325],[150,281],[800,589]]){
  canvas.onpointerdown({pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y});
  canvas.onpointerup({pointerId:1});
  for(let i=0;i<80;i++)frame(t+=50);

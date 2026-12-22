@@ -1,4 +1,5 @@
-const lifetime=120, duration=.6, range=88, amount=10;
+import {captureSeconds} from './tractor.js?v=1';
+const lifetime=120, range=124, amount=10;
 export const createLoot=()=>({boxes:[],target:null,elapsed:0});
 export function dropLoot(loot,before,mobs){
  for(const m of mobs){
@@ -15,9 +16,6 @@ export function approach(state,item){
  state.destination={x:item.x,y:intakeY(item)};
  return state.destination;
 }
-export function opacity(state){
- return Math.max(0,1-state.elapsed/(duration*.56));
-}
 export function collect(state,p,dt){
  const item=state.target;
  if(!item)return false;
@@ -29,7 +27,7 @@ export function collect(state,p,dt){
   state.target=null;return false;
  }
  state.elapsed+=dt;
- if(state.elapsed+1e-9<duration)return false;
+ if(state.elapsed+1e-9<captureSeconds)return false;
  state.target=null;
  return true;
 }
@@ -48,9 +46,8 @@ export function tickLoot(loot,field,p,dt){
 }
 
 export function createLootView(){
- const pods=new Image(),dust=new Image(),hits=[];
+ const pods=new Image(),hits=[];
  pods.src='assets/loot/crate.webp?v=3';
- dust.src='assets/loot/tractor.webp?v=2';
  function drawDrop(c,b,x,y,s,opacity){
   c.save();
   c.translate(x,y);c.scale(s,s);
@@ -91,30 +88,12 @@ export function createLootView(){
     const x=w/2+(box.x-p.x)*s,y=h/2+(box.y-p.y)*s;
     const r=Math.max(16,28*s);
     if(x<-r||y<-r||x>w+r||y>h+r)continue;
-    if(box===loot.target&&!p.goal){
-     const alpha=opacity(loot);
-     if(alpha>0)drawDrop(c,box,x,y,s,alpha);
-     continue;
-    }
+    if(box===loot.target&&!p.goal)continue;
     hits.push({x,y,r,box});
     drawDrop(c,box,x,y,s,1);
    }
    return hits.length>0;
   },
-  capture(c,loot,p,w,h,s){
-   const b=loot.target;
-   if(!b||p.goal)return false;
-   const t=loot.elapsed/duration,n=Math.min(31,Math.floor(t*32));
-   const d=b.y-p.y;
-   // The cargo dissolves in place. Only the motes travel to the hull.
-   if(dust.naturalWidth){
-    c.save();c.translate(w/2,h/2);c.rotate(Math.PI/2);
-    c.scale(s,s);c.globalCompositeOperation='lighter';
-    const stretch=d/80;
-    c.drawImage(dust,n%4*384,Math.floor(n/4)*192,384,192,d-122*stretch,-48,192*stretch,96);
-    c.restore();
-   }
-   return true;
-  }
+  carried(c,b,s,alpha){drawDrop(c,b,0,0,1,alpha)}
  };
 }

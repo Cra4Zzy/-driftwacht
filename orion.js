@@ -1,6 +1,7 @@
+import {drawTractor} from './tractor.js?v=1';
 import {createWake} from './effects.js?v=1';
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=4';
-import {createField,createOreView,tickField,cargo} from './ore.js?v=6';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
 import {createStreuner} from './streuner.js?v=20';
 import {readout} from './encounter.js?v=18';
@@ -103,12 +104,13 @@ function paint(idle=false){
   ctx.beginPath();ctx.arc(a,b,9,0,Math.PI*2);ctx.stroke();
  }
  const pixels=shipPixels(w,h,zoom,dpr);
- const {dx,dy}=pose(pilot.heading);
+ const orientation=pose(pilot.heading),{dx,dy}=orientation;
  const [nx,ny]=nozzle(dx,dy,0);
  if(trail(ctx,pilot,pilot,w,h,s,pixels/dpr/16,nx-1.6*dx,ny-1.6*dy,performance.now()/1000,!!pilot.goal))animated=true;
+ if(drawTractor(ctx,field.target?field:loot,pilot,w,h,s,pixels/dpr,orientation,
+    field.target?ore:boxes,performance.now(),reduceMotion?.matches))animated=true;
  drawShip(ctx,atlas,pilot,pixels);
  npc.drawShots(ctx,w,h);
- if(boxes.capture(ctx,field.target?field:loot,pilot,w,h,s))animated=true;
  if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';

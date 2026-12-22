@@ -1,4 +1,4 @@
-import {collect,opacity} from './loot.js?v=4';
+import {collect} from './loot.js?v=5';
 import {width,height} from './flight.js?v=7';
 import {station} from './station.js?v=7';
 
@@ -93,6 +93,20 @@ export function createOreView(){
   mix.globalAlpha=opacity;
   mix.drawImage(atlas,index%12*128,Math.floor(index/12)*128,128,128,0,0,128,128);
  }
+ function rock(ctx,r,size,alpha,now){
+    const {base,frame,next,weight}=oreFrame(r,now);
+    mix.clearRect(0,0,128,128);
+    mix.globalCompositeOperation='lighter';
+    view(base+frame,1-weight);view(base+next,weight);
+    ctx.save();
+    ctx.globalAlpha=alpha;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(tile,-size/2,-size/2,size,size);
+    const angle=(frame+weight)*Math.PI/24;
+    shine(ctx,-.08*size,.19*size,.45*size,r.kind,alpha*(.46+.19*Math.sin(angle*2)),false);
+    const flash=Math.max(0,Math.cos(angle-(r.variant+1)*1.1))**28;
+    if(flash>.01)shine(ctx,.16*size,-.18*size,.32*size,r.kind,alpha*flash,true);
+    ctx.restore();
+ }
  const hits=[];
  let mouse;
  function at(x,y){
@@ -105,6 +119,9 @@ export function createOreView(){
  }
  return {
   at,
+  carried(c,r,s,alpha,now){
+   if(atlas.naturalWidth)rock(c,r,Math.max(27/s,39),alpha,now);
+  },
   hover(x,y){mouse={x,y};return !!at(x,y)},
   draw(ctx,f,p,w,h,s,now){
    const hovered=mouse&&at(mouse.x,mouse.y);
@@ -115,23 +132,10 @@ export function createOreView(){
     const x=w/2+(r.x-p.x)*s,y=h/2+(r.y-p.y)*s;
     const size=Math.max(27,s*39);
     if(x<-size||x>w+size||y<-size||y>h+size)continue;
-    const capturing=f.target===r&&!p.goal;
-    const alpha=capturing?opacity(f):1;
-    if(!alpha)continue;
-    if(!capturing)hits.push({x,y,r,radius:Math.max(20,size*.48)});
-    const {base,frame,next,weight}=oreFrame(r,now);
-    mix.clearRect(0,0,128,128);
-    mix.globalCompositeOperation='lighter';
-    view(base+frame,1-weight);view(base+next,weight);
-    ctx.save();ctx.translate(x,y);
-    ctx.globalAlpha=alpha;ctx.imageSmoothingQuality='high';
-    ctx.drawImage(tile,-size/2,-size/2,size,size);
-    const angle=(frame+weight)*Math.PI/24;
-    shine(ctx,-.08*size,.19*size,.45*size,r.kind,alpha*(.46+.19*Math.sin(angle*2)),false);
-    const flash=Math.max(0,Math.cos(angle-(r.variant+1)*1.1))**28;
-    if(flash>.01)shine(ctx,.16*size,-.18*size,.32*size,r.kind,alpha*flash,true);
-    ctx.restore();
-    if(!capturing&&(hovered===r||f.target===r)){
+    if(f.target===r&&!p.goal)continue;
+    hits.push({x,y,r,radius:Math.max(20,size*.48)});
+    ctx.save();ctx.translate(x,y);rock(ctx,r,size,1,now);ctx.restore();
+    if(hovered===r||f.target===r){
      ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.lineWidth=3;
      ctx.strokeStyle='#000';ctx.fillStyle=r.kind?'#b9edff':'#ffb38b';
      ctx.strokeText(names[r.kind],x,y-size*.5-5);ctx.fillText(names[r.kind],x,y-size*.5-5);
