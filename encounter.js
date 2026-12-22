@@ -1,4 +1,4 @@
-import {createGear,stats,credits,k2,support} from './equipment.js?v=3';
+import {createGear,stats,credits,k2,support} from './equipment.js?v=4';
 import {spawn} from './flight.js?v=7';
 import {protectedAt} from './station.js?v=7';
 import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=9';
@@ -98,7 +98,7 @@ export function step(e,p,dt,random=Math.random){
   const load=stats(e.gear);
   if(!load.cost||e.ammo<load.cost){e.attacking=false;return 'Laser nicht bereit'}
   e.cooldown=cooldown;e.ammo-=load.cost;
-  m.pulse={...laser(load.damage,random),color:load.color,slots:[...load.slots]};
+  m.pulse={...laser(load.damage,random),heading:p.heading,color:load.color,slots:[...load.slots]};
   m.disengageAt=m.time+retaliationTime;
   if(!m.provoked){m.provoked=true;m.counter=.4}
   if(e.ammo<load.cost){e.attacking=false;return 'Munition nachladen'}

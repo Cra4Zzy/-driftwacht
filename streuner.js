@@ -1,6 +1,7 @@
-import {createWake,shot} from './effects.js?v=2';
+import {mounts} from './fittings.js?v=3';
+import {createWake,shot} from './effects.js?v=3';
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=21';
+import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=22';
 import {respawnDelay} from './traffic.js?v=9';
 
 function exhaust(c,x,y,u,{dx,dy},t){
@@ -133,9 +134,12 @@ export function createStreuner(random=Math.random){
    }
    return visible;
   },
-  drawShots(c,w,h){
+  drawShots(c,w,h,pixels){
    for(const {e,x,y,k} of shots){
-    shot(c,e.pulse,w/2,h/2,x,y,k,false);
+    if(e.pulse){
+     const tips=mounts(e.pulse.slots.length,e.pulse.heading).map(m=>[m.tipX*pixels/16,m.tipY*pixels/16]);
+     shot(c,e.pulse,w/2,h/2,x,y,k,false,tips);
+    }
     shot(c,e.reply,x,y,w/2,h/2,k,true);
    }
   },

@@ -1,14 +1,14 @@
-import {loadGear,saveGear,k2,testing,switchSet,stats} from './equipment.js?v=3';
+import {loadGear,saveGear,k2,testing,switchSet,stats} from './equipment.js?v=4';
 export {atlas};
-import {fittings} from './fittings.js?v=2';
+import {fittings} from './fittings.js?v=3';
 import {drawSky,resetSkyTexture} from './sky.js?v=2';
 import {drawTractor} from './tractor.js?v=1';
-import {createWake} from './effects.js?v=2';
+import {createWake} from './effects.js?v=3';
 import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
-import {createStreuner} from './streuner.js?v=24';
-import {readout} from './encounter.js?v=21';
+import {createStreuner} from './streuner.js?v=25';
+import {readout} from './encounter.js?v=22';
 import {createHUD} from './hud.js?v=16';
 import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=6";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=9';
@@ -35,13 +35,13 @@ function equipment(id){
   if(!protectedAt(pilot)){syncCombat('Hangar nur in der Schutzzone','A-01');return}
   leaveFlight();return;
  }
- if(!id.startsWith('config')){syncCombat('Keine Lasermunition','Ausrüstung');return}
+ if(!id.startsWith('config')){syncCombat('LCB-10 · '+npc.state.ammo+' Schuss','Ausrüstung');return}
  switchSet(npc.state,Number(id.slice(-1))-1);
  syncCombat('Konfiguration '+(g.active+1)+' · Tempo '+stats(g).speed,'Ausrüstung');
  save();paint();
 }
 function syncCombat(message,topic){
- hud.updateCombat({...readout(npc.state),...cargo(field),config:npc.state.gear.active+1,ammo:npc.state.ammo,roundName:'LASER'},npc.state.attacking,message,topic);
+ hud.updateCombat({...readout(npc.state),...cargo(field),config:npc.state.gear.active+1,ammo:npc.state.ammo,roundName:'LCB-10'},npc.state.attacking,message,topic);
 }
 function fire(){
  syncCombat(npc.attack(pilot));
@@ -130,7 +130,7 @@ function paint(idle=false){
     field.target?ore:boxes,performance.now(),reduceMotion?.matches))animated=true;
  drawShip(ctx,atlas,pilot,pixels,throttle);
  fittings(ctx,npc.state.gear,pilot.heading,pixels);
- npc.drawShots(ctx,w,h);
+ npc.drawShots(ctx,w,h,pixels/dpr);
  if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';

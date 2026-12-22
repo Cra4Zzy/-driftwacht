@@ -123,3 +123,16 @@
 #hangar .fitline,#hangar .feedback{padding:0 5px;text-align:center;font-size:11px;line-height:18px;color:#ffd782}
 #hangar .feedback{color:#c6e7f7;text-transform:none;font-size:10px}
 @media(max-width:719px){#hangar .configs button{min-width:0;padding:2px;font-size:10px;text-align:center}#hangar .configs button:before{display:none}#hangar .configs [data-do=empty]{min-width:0}}
+#hangar .socket.lf1 i{width:100%;height:100%;margin:0;border:0;border-radius:0;transform:none;background:url(assets/hangar/lf1.webp) center 45%/110% 155%}
+#hangar .weapons .scanner{background:#242c34 url(assets/hangar/lf1-front.webp) center/contain no-repeat}
+#hangar .weapons .goods img{width:100%;box-shadow:0 0 0 1px #ffdb85,0 0 6px #fc903e99}
+#hangar .weapons .shelf{display:flex;flex-direction:column;font-size:12px}
+#hangar .weapons .plate{display:grid;align-content:center;gap:7px;padding:4px;font-size:13px}
+#hangar .weapons button{min-width:0;width:100%;text-align:center;padding:6px 4px;color:#ffdf91;flex:none}
+#hangar .weapons button:disabled{filter:grayscale(1);cursor:default}
+#hangar .receipt{font-size:11px}
+@media(max-width:719px){
+ #hangar .weapons{grid-template-columns:34% 1fr;grid-template-rows:auto auto}
+ #hangar .weapons .goods{grid-template-columns:1fr}
+ #hangar .weapons .goods span{display:none}
+}

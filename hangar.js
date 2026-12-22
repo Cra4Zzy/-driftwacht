@@ -1,4 +1,5 @@
-import {k2,stats,credits,saveGear,move,available,switchSet,clearSet} from './equipment.js?v=3';
+import {fittings} from './fittings.js?v=3';
+import {k2,lf1,buyLF1,stats,credits,saveGear,move,available,switchSet,clearSet} from './equipment.js?v=4';
 import {drawShip} from './ship.js?v=6';
 
 const sections=['Übersicht','Ausrüstung','Schiffe','Drohnen','Waffen','Munition','Generatoren','Extras','Booster'];
@@ -12,7 +13,7 @@ function cell(key,i,item,store=false){
  const address=store?(item?'store:'+item.id:'store'):key+':'+i;
  const name=item?item.name+' · '+item.label:(groups[key]||'Drohne')+' · Platz '+(i+1)+' frei';
  return '<button class="socket '+(item?.type||'')+'" data-slot="'+address+'" draggable="'+!!item+'" title="'+name+'" aria-label="'+(store?'Lager · ':'')+name+'">'+
- (item?'<i></i><small>'+({engine:'+10',shield:'10K',repair:'REP'})[item.type]+'</small>':'')+'</button>';
+ (item?'<i></i><small>'+({lf1:'LF-1',engine:'+10',shield:'10K',repair:'REP'})[item.type]+'</small>':'')+'</button>';
 }
 function grid(key,slots,cols,store=false){
  return '<section class="rack"><h3>'+groups[key]+'</h3><div class="cells" style="--cols:'+cols+'">'+
@@ -49,6 +50,21 @@ function overview(e,hold,home){
  '<dl>'+data.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+(typeof value==='number'?number(value):value)+'</dd></div>').join('')+'</dl>'+
  '<div class="rotate">'+control('prev','‹')+control('next','›')+'</div></div>';
 }
+function weapons(e){
+ const stock=available(e.gear).filter(item=>item.type==='lf1').length;
+ const affordable=credits(e)>=lf1.price;
+ return `<div class="catalog weapons">
+  <div class="shelf"><div><b>Laser</b></div>
+   <div class="goods"><img src="assets/hangar/lf1.webp" alt="LF-1">${'<span></span>'.repeat(5)}</div>
+   ${control('page1','Zum Lager · '+stock+' frei')}
+  </div>
+  <div class="scanner" role="img" aria-label="LF-1 Frontansicht"></div>
+  <div class="plate"><b>LF-1 · ${lf1.damage} Schaden pro Schuss</b>
+   <button data-do="buy" ${affordable?'':'disabled'}>Kaufen · ${number(lf1.price)} Credits</button>
+   <div role="status" class="receipt">${affordable?'Einbau unter Ausrüstung':'Zu wenig Credits'}</div>
+  </div>
+ </div>`;
+}
 function emptyShop(page){
  const columns=page==='Generatoren'?['Antriebe','Schilde']:page==='Munition'?['Raketen','Lasermunition']:[page];
  return '<div class="catalog"><div class="shelf"><div>'+columns.map(c=>'<b>'+c+'</b>').join('')+'</div>'+
@@ -84,6 +100,7 @@ export function createHangar(root,atlas,start,logout){
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
   drawShip(ctx,atlas,{heading},690);
+  fittings(ctx,session.state.gear,heading,690);
  }
  atlas.preview.addEventListener('load',preview);
  function render(){
@@ -101,6 +118,7 @@ export function createHangar(root,atlas,start,logout){
   else if(page===0||page===2||page===-1)panel.innerHTML=overview(e,hold,home);
   else if(page===-2)panel.innerHTML='<div class="manual"><h2>Flugsteuerung</h2><p>START öffnet die Karte A-01.</p><p>Klick oder Tippen · Fliegen und Erze sammeln</p><p>C · Konfiguration wechseln</p><p>H · In der Schutzzone zum Hangar</p><p>Esc · Zurück</p></div>';
   else if(page<0)panel.innerHTML='<div class="manual"><h2>'+main[-page-10]+'</h2><p>Dieser Bereich ist noch nicht verfügbar.</p>'+control('main1','Zum Hangar')+'</div>';
+  else if(page===4)panel.innerHTML=weapons(e);
   else panel.innerHTML=emptyShop(sections[page]);
   preview();
  }
@@ -164,6 +182,10 @@ export function createHangar(root,atlas,start,logout){
   if(!button||!session)return;
   if(button.dataset.slot)return tap(button);
   const action=button.dataset.do;
+  if(action==='buy'&&page===4){
+   const receipt=buyLF1(session.state,session.home);
+   render();panel.querySelector('.receipt').textContent=receipt;return;
+  }
   if(action==='empty'){clearSet(session.state);return changed('Aktive Konfiguration geleert')}
   if(action==='logout')return logout();
   if(action==='start')return start();
@@ -185,6 +207,8 @@ export function createHangar(root,atlas,start,logout){
  return {
   show(key,model){
    session={...model,home:key};home={erde:'Erde',mars:'Mars',venus:'Venus'}[key];
+   // No ammunition shop yet. Ensure even a full K2 can fire after docking.
+   if(session.state.ammo<k2.lasers){session.state.ammo=1000;saveGear(session.state,key)}
    page=1;drones=false;heading=-Math.PI/8;
    root.hidden=false;resize();render();root.scrollTop=0;root.focus({preventScroll:true});
   },

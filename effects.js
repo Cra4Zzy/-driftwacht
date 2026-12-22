@@ -39,7 +39,7 @@ function light(c,x,y,rx,ry,color,opacity){
  c.restore();
 }
 
-export function shot(c,a,x,y,X,Y,k,enemy){
+export function shot(c,a,x,y,X,Y,k,enemy,tips=[[0,0]]){
  if(!a)return;
  const t=a.age/.16,color=enemy?'#be7aff':'#ff2525';
  const [glow,core]=enemy?['#368bff','#8deaff']:a.color==='blue'?['#164fff','#74dfff']:
@@ -49,21 +49,14 @@ export function shot(c,a,x,y,X,Y,k,enemy){
   const angle=Math.atan2(Y-y,X-x);
   const offset=a.miss?(enemy?85:55)*k:0;
   const dx=X-x-Math.sin(angle)*offset,dy=Y-y+Math.cos(angle)*offset;
-  const distance=Math.hypot(dx,dy)/k;
-  c.translate(x,y);c.rotate(Math.atan2(dy,dx));c.scale(k,k);
   c.globalCompositeOperation='lighter';
-  const count=a.slots?.length||1;
-  for(let i=0;i<count;i++){
-   const tier=a.slots?.[i]||0;
-   const lane=i?Math.ceil(i/2)*(i%2?1:-1):0;
-   const muzzle=Math.min(enemy?23:i?33:60,distance*.36);
+  for(const [ox,oy] of tips){
+   const distance=Math.hypot(dx-ox,dy-oy)/k;
+   const muzzle=enemy?Math.min(23,distance*.36):0;
    const length=Math.min(32,(distance-muzzle)*.28);
    const head=muzzle+(distance-muzzle)*t;
-   const width=(1+.2*tier)/Math.pow(count,.32);
-   const lateral=lane*Math.min(11,39/Math.max(1,Math.ceil((count-1)/2)));
-   c.save();c.translate(0,lateral);
-   c.rotate(Math.atan2(-lateral,Math.max(1,distance)));
-   c.scale(1,width);
+   c.save();c.translate(x+ox,y+oy);c.rotate(Math.atan2(dy-oy,dx-ox));
+   c.scale(k,k*(enemy?1:.56));
    if(t<.38)light(c,muzzle,0,14,9,core,.7*(1-t/.38));
    for(const echo of [1,0]){
     const at=head-echo*length*1.94;
