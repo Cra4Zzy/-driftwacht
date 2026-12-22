@@ -49,7 +49,7 @@ assert.deepEqual(victim,spawn());
 const sources=[],drawn=[];
 globalThis.Image=class {constructor(){sources.push(this)}};
 const port=createStation(()=>{});
-const ctx={save(){},restore(){},drawImage(img){drawn.push(img)}};
+const ctx={translate(){},scale(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillRect(){},save(){},restore(){},drawImage(img){drawn.push(img)}};
 port.paint(ctx,p,1280,720,1);
 assert.equal(sources.length,2);
 assert.match(sources[0].src,/meridian-1536/);
@@ -94,3 +94,26 @@ assert.equal(hd.toString('ascii',8,16),'WEBPVP8X');
 assert.ok(hd[20]&0x10);
 assert.equal(hd.readUIntLE(24,3)+1,4096);
 assert.equal(hd.readUIntLE(27,3)+1,2731);
+
+for(const [width,height,density] of [[1920,1080,1],[1920,1080,2],[3840,2160,1]]){
+ const large=createStation(()=>{});
+ let strokes=0;
+ const draw=()=>large.paint({...ctx,stroke(){strokes++}},station,width,height,height/650,density);
+ const old=sources.length;
+ draw();
+ assert.equal(sources.length,old+2);
+ const high=sources.at(-1);
+ assert.match(high.src,/meridian-6144/);
+ const file=readFileSync(new URL('../'+high.src.split('?')[0],import.meta.url));
+ assert.ok(file[20]&0x10);
+ assert.equal(file.readUIntLE(24,3)+1,6144);
+ assert.equal(file.readUIntLE(27,3)+1,4096);
+ high.naturalWidth=6144;high.onload();draw();
+ assert.equal(drawn.at(-1),high);
+ assert.ok(strokes>0);
+ assert.equal(sources.length,old+2);
+}
+const fallback=createStation(()=>{});
+fallback.paint(ctx,station,3840,2160,2160/650);
+sources.at(-1).onerror();
+assert.match(sources.at(-1).src,/meridian-4096/);
