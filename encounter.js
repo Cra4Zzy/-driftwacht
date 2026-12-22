@@ -1,6 +1,6 @@
-import {spawn} from './flight.js?v=4';
-import {protectedAt} from './station.js?v=5';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=7';
+import {spawn} from './flight.js?v=6';
+import {protectedAt} from './station.js?v=6';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=8';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;

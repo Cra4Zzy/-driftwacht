@@ -1,7 +1,7 @@
 import {createWake,shot} from './effects.js?v=1';
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=16';
-import {respawnDelay} from './traffic.js?v=7';
+import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=17';
+import {respawnDelay} from './traffic.js?v=8';
 
 function exhaust(c,x,y,u,{dx,dy},t){
  const length=Math.hypot(dx,dy);

@@ -5,7 +5,7 @@ import {step,encounter,toggleAttack,selectTarget} from '../encounter.js';
 import {project} from '../minimap.js';
 const p=spawn();
 assert.deepEqual(station,{x:9545,y:6476,size:1754,radius:1300});
-assert.deepEqual([p.x,p.y],[9000,6680]);
+assert.deepEqual([p.x,p.y],[9000,6956]);
 for(const sx of [-1,1])for(const sy of [-1,1]){
  const inside=(dx,dy)=>protectedAt({x:station.x+sx*dx,y:station.y+sy*dy});
  assert.ok(inside(1300,0)&&inside(0,1300)&&inside(500,1200)&&inside(800,800));

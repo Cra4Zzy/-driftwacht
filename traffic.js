@@ -1,5 +1,5 @@
-import {width,height,unit} from './flight.js?v=4';
-import {station} from './station.js?v=5';
+import {width,height,unit} from './flight.js?v=6';
+import {station} from './station.js?v=6';
 
 // The population and detection distances are A-01 tuning values.
 export const population=120, npcSpeed=96, respawnDelay=6;

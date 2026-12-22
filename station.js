@@ -9,24 +9,20 @@ export function placement(p,w,h,s){
  return {x,y,size,visible:x+size>0&&x<w&&y+size>0&&y<h};
 }
 
-// Project the actual antenna tips and mast from the orthographic Blender camera.
-const lights=[[.5,.18]];
-for(const [angle,r] of [[-2.885,11.46],[-.61,11.37]]){
- for(const side of [-1,0,1]){
-  const u=r-(side?.53:.07),v=side*3.03,z=1.57-(side?.09:0);
-  const x=u*Math.cos(angle)-v*Math.sin(angle),y=u*Math.sin(angle)+v*Math.cos(angle);
-  lights.push([.5+x/24,.5-(y*15+z*26)/Math.hypot(26,15)/24]);
- }
-}
-// Match Blender's orthographic projection for the approach strips and tower tips.
+// Coordinates match the 24-unit orthographic camera in art/station.py.
 function projectLight(t,u,v,z){
  const x=u*Math.cos(t)-v*Math.sin(t),y=u*Math.sin(t)+v*Math.cos(t);
- return [.5+x/24,.5-(y*15+z*26)/Math.hypot(26,15)/24];
+ return [.5+x/24,.5-(y*13.8+z*26)/Math.hypot(26,13.8)/24];
 }
-const strips=[-1.34,-2.36].map(t=>Array.from({length:6},(_,j)=>
- [-1,1].map(side=>projectLight(t,5.03+j*.21,side*.59,4.537))));
-for(const [t,u,z,h,w] of [[2.8,3.98,5.95,2.88,.63],[2.54,4,5.94,1.59,.48],[.34,4.14,5.95,1.84,.57],[1.54,3.47,6,2.36,.42],[-2.885,5.67,1.85,.94,.46],[-.61,8.48,1.82,.85,.39]]){
- lights.push(projectLight(t,u+w*.26,0,z+h*1.315));
+const lights=[projectLight(0,0,.4,7.66)];
+const strips=[];
+for(const side of [-1,1]){
+ for(const i of [1,5,9,14]){
+  lights.push(projectLight(Math.PI/2+side*(i+.5)*.13,9.19,0,i===1?2.83:2.35));
+ }
+ for(const z of [-.97,.97])lights.push(projectLight(Math.PI/2+side*2.6,9.76,0,z));
+ strips.push(Array.from({length:8},(_,j)=>[-1,1].map(edge=>
+  projectLight(-side*.55,side*6.04+edge*1.568,1.81-2.433+j*.32,-.883))));
 }
 export function createStation(refresh){
  let texture,preview=false,hd=false;
@@ -37,7 +33,7 @@ export function createStation(refresh){
   img.onload=()=>{
    if(!texture||texture.naturalWidth<size){texture=img;refresh()}
   };
-  img.src='assets/orion/station-'+size+'.webp?v=3';
+  img.src='assets/orion/station-'+size+'.webp?v=4';
  }
  return {
   paint(ctx,p,w,h,s,dpr=1){
@@ -65,9 +61,9 @@ export function createStation(refresh){
     ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);
    }
    for(const [bay,strip] of strips.entries()){
-    const phase=(time/240+bay*4)%10;
+    const phase=(time/190+bay*5)%12;
     for(const [j,pair] of strip.entries()){
-     const brightness=Math.max(0,1-Math.abs(phase-(6-j))*.76);
+     const brightness=Math.max(0,1-Math.abs(phase-(j+1))*.76);
      if(!brightness)continue;
      ctx.globalAlpha=brightness*.74;
      for(const [a,b] of pair){
