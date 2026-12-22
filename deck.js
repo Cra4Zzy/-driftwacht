@@ -181,7 +181,7 @@ export function drawDeck(c,sheet,sky,L,state){
     type(n||0,w-15,y,fs,ink,'right');
    });
   }else{
-  type('Keine aktiven Aufträge',mx+12,top+mh*1.5,fs,ink,'left',mw-20,400);
+  type(v.job||'Keine aktiven Aufträge',mx+12,top+mh*1.5,fs,ink,'left',mw-20,400);
   type('Fortschritt',mx+12,top+mh*2.5,fs,hint,'left',mw-70,400);
   type(v.progress+' / '+v.total,w-15,top+mh*2.5,fs,ink,'right');
   }

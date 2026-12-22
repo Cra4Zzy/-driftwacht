@@ -1,192 +1,714 @@
-/* Reference coordinates are in the 869 × 670 equipment console. */
-#hangar{position:fixed;inset:0;display:grid;place-items:safe center;overflow:auto;outline:none;
- background:radial-gradient(ellipse at 50% 42%,#18202a,#030507 67%,black);font:600 12px 'Chakra Petch',Arial,sans-serif;color:#eee;text-transform:uppercase}
-#hangar nav{padding:0;align-items:stretch;justify-content:normal}
-#hangar .chassis{width:869px;height:670px;position:relative;user-select:none;background:black}
-#hangar .bridge{position:relative;height:230px;background:url(assets/hangar/bridge-hd.webp) center/100% 100%}
-#hangar .emblem{position:absolute;top:0;height:128px}
-#hangar .account,#hangar .plate{background:linear-gradient(104deg,#fff1bc,#e4ab67 30%,#bb8342 58%,#ffdc97 88%,#dfb174);color:#4d2e0c;text-shadow:0 1px #fff5;box-shadow:inset 0 0 7px #562e14}
-#hangar .account{position:absolute;left:403px;top:28px;width:358px;height:37px;display:grid;grid-template-rows:repeat(3,1fr);grid-template-columns:39% 40% 21%;grid-auto-flow:column;font-size:10px;line-height:11px;padding:2px 0}
-#hangar .account span{display:flex;justify-content:space-between;padding:0 8px;border-right:1px solid #663a1d66}
-#hangar .account span:last-child{grid-row:1/4;display:grid;place-items:center;line-height:13px;border:0}
-#hangar .account b{font-variant-numeric:tabular-nums}
-#hangar .account span:last-child b{font-size:15px}
-#hangar .bridge button{color:transparent;border-radius:1px}
-#hangar .bridge button:hover,#hangar .bridge button[aria-pressed=true]{box-shadow:inset 0 0 9px #76eaff,inset 0 0 0 1px #c5f5ff; background:#b9efff20}
-#hangar .bridge button:focus-visible{outline-color:#a04d00}
-#hangar .bridge nav{position:absolute;left:357px;top:82px;height:71px;width:468px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
-#hangar [data-do=logout],#hangar [data-do=forum],#hangar [data-do=start]{position:absolute;right:44px;top:27px;width:52px;height:23px}
-#hangar [data-do=forum]{top:50px}
-#hangar [data-do=start]{top:177px;height:47px;width:186px}
-#hangar [data-do=start]:hover{background:#ffdf9626;box-shadow:0 0 14px #9dd5ff99,inset 0 0 12px #fff}
-#hangar .console{height:440px;background:url(assets/hangar/console.webp) top left no-repeat;position:relative}
-#hangar .console:before{content:'';position:absolute;left:48px;top:21px;width:133px;height:321px;background:linear-gradient(90deg,#090b0f66,#0000 40%,#0004),linear-gradient(155deg,#363c40,#15171a 58%,#24272b);box-shadow:inset 0 0 10px #07090c;border-radius:4px}
-#hangar .console nav{position:absolute;left:49px;top:22px;display:grid;grid-auto-rows:30px;gap:6.1px;width:130px;height:auto}
-#hangar .console nav button{border-radius:4px;background:linear-gradient(#0f1215,#393f45 48%,#23272b 82%,#14161a);border:1px solid #06090a;box-shadow:inset 0 0 5px #07090e,0 1px 1px #999;
- font-size:11px;letter-spacing:.28px;text-shadow:0 0 5px #c0dcff,0 1px 2px #000;position:relative}
-#hangar .console nav button:before{content:'';position:absolute;width:2px;height:2px;left:7px;top:10px;background:#ffe7a3;box-shadow:4px 0 #ffe7a3,0 4px #ffe7a3,4px 4px #ffe7a3,2px 2px 7px 3px #ecab4488}
-#hangar .console nav button:hover,#hangar .console nav button[aria-pressed=true]{background:linear-gradient(90deg,#ffac3377,#2e3031 12%,#393d40 88%,#ffac336e);box-shadow:0 0 8px #f4ae4066,inset 0 0 8px #1e1309;color:white;text-shadow:0 0 5px #ffe2aa}
-#hangar .panel{position:absolute;left:263px;top:25px;width:537px;height:386px;overflow:hidden;
- background:repeating-linear-gradient(135deg,#fff0 0 4px,#0001 5px 8px),linear-gradient(114deg,#414247,#303033);text-shadow:1px 1px #111}
-#hangar .configs,#hangar .subtabs{display:flex;gap:5px;height:18px;background:linear-gradient(#242424 55%,#111 55%);padding-left:1px}
-#hangar .subtabs{height:31px;margin:10px 0 7px;background:none}
-#hangar .panel button{font:600 11px 'Chakra Petch',sans-serif;min-width:130px;position:relative;text-align:left;padding-left:15px;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px);
- border:1px solid #101010;box-shadow:inset 1px 1px #8c9094,inset -1px -1px black;
- color:#ced1d2;text-shadow:0 1px 2px black;background:repeating-linear-gradient(135deg,#ffffff08 0 5px,#0001 5px 9px),linear-gradient(140deg,#484849,#090909 76%)}
-#hangar .subtabs button{padding-left:28px;font-size:13px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
-#hangar .panel button:before{content:'';position:absolute;width:3px;height:3px;top:40%;left:7px;background:#ffdd75;box-shadow:0 0 4px 1px #ffc83e}
-#hangar .subtabs button:before{width:4px;height:4px;left:10px;top:11px;box-shadow:6px 0 #ad9246,0 6px #b38a40,6px 6px #e3c264,3px 3px 10px 3px #f5b40899}
-#hangar .panel button[aria-pressed=true],#hangar .panel button:hover{color:white;text-shadow:0 0 4px #fff9;box-shadow:inset 1px 1px #ede4ca,inset 15px 0 16px -11px #ffd45a,inset -1px -1px #000}
-#hangar .panel button[aria-pressed=true]:before{box-shadow:0 0 7px 4px #ffcf21}
-#hangar .mounted{width:321px;height:320px;box-shadow:inset 1px 2px 4px #151515}
-#hangar .storage{position:absolute;right:0;top:26px;width:209px;height:360px;overflow:auto;scrollbar-width:thin;border:1px solid #151515;box-shadow:inset 1px 1px 3px black;padding-right:13px;background:linear-gradient(90deg,transparent 93%,#18181a 93%,#49494b 96%,#202020 99%)}
-#hangar .storage:after{content:'';position:absolute;right:2px;top:1px;width:9px;height:34px;background:repeating-linear-gradient(#a7a7aa,#79797c 2px);border:1px solid black}
-#hangar .rack{padding:5px 5px 8px;border-bottom:4px solid #aaa9;box-shadow:0 1px #17171877}
-#hangar .rack:last-child{border-bottom:0;box-shadow:none}
-#hangar .storage .rack{height:71px}
-#hangar h3{margin:0 0 4px;font:700 11px/14px Arial,sans-serif;color:#d0d1d2}
-#hangar .cells{display:grid;grid-template-columns:repeat(var(--cols),32px);gap:4px}
-#hangar .cells span{height:32px;background:#16181a url(assets/hangar/socket.webp) 50%/100% 100%}
-#hangar .cells span:hover{outline:1px solid #8ccadb}
-#hangar .mounted .cells{gap:5px 7px}
-#hangar .mounted .rack{padding:8px 6px 12px}
-#hangar .berths{display:grid;grid-template-columns:1fr 1fr;padding:8px;gap:7px}
-#hangar .berths div{display:flex;align-items:center;gap:16px;background:#0d101568;border:1px inset #64666b;padding:12px;color:#acaeb5;height:68px}
-#hangar .berths b{font-size:17px;color:#dedddd}
-#hangar .shipview,#hangar .manual{position:relative;height:100%;isolation:isolate;padding:22px;background:#02050a;box-shadow:inset 0 0 16px black}
-#hangar .shipview:before,#hangar .manual:before{content:'';position:absolute;inset:0;background:url(assets/orion/earth-a01.webp) center/cover;z-index:-1;opacity:.56}
-#hangar .shipname,#hangar .manual h2{font-size:22px;letter-spacing:2px;line-height:1.2}
-#hangar .shipname small{font-size:11px;letter-spacing:4px;display:block;color:#aac6d8}
-#hangar .shipview canvas{position:absolute;right:-6px;top:29px;width:63%;filter:drop-shadow(3px 8px 6px #000)}
-#hangar dl{position:relative;width:198px;font:600 11px 'Chakra Petch',sans-serif}
-#hangar dl div{display:flex;justify-content:space-between;line-height:25px;border-bottom:1px solid #939da088;background:#07080991;padding:0 5px}
-#hangar dd{margin:0;color:#ffcf74}
-#hangar .rotate{position:absolute;bottom:16px;right:15px;display:flex;gap:6px}
-#hangar .rotate button{min-width:38px;text-align:center;padding:0;font-size:20px}
-#hangar .rotate button:before{display:none}
-#hangar .catalog{height:100%;display:grid;grid-template-columns:44% 1fr;grid-template-rows:66% 1fr;gap:14px;padding:8px;background:linear-gradient(130deg,#232527,#08090b 60%,#303336)}
-#hangar .shelf{grid-row:span 2;background:#393d42;border:3px ridge #73767b;padding:5px}
-#hangar .shelf>div{display:grid;text-align:center;grid-auto-flow:column;margin-bottom:8px}
-#hangar .shelf .goods{grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:6px}
-#hangar .goods span{aspect-ratio:1;background:repeating-linear-gradient(135deg,#222326,#2a2b2e 5px);border:1px inset #646769}
-#hangar .scanner{border:6px ridge #727578;background:linear-gradient(#bbc4dd26 1px,transparent 1px) center/24px 24px,linear-gradient(90deg,#bbc4dd26 1px,transparent 1px) center/24px 24px,radial-gradient(#55616e,#21252c);text-align:center;padding-top:10px;letter-spacing:2px;font-size:18px}
-#hangar .plate{border:5px ridge #767676;text-align:center;padding:16px 3px}
-#hangar .manual{font-size:14px;text-transform:none}
-#hangar .manual button{padding:8px 16px}
-@media(max-width:719px){
- #hangar{display:block;background:#080b0f}
- #hangar .chassis{width:100%;height:auto;margin:auto}
- #hangar .bridge{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:linear-gradient(#151b20,#363c40 45%,#111519);border:3px ridge #73777b}
- #hangar .bridge .emblem{position:relative;inset:auto;width:min(150px,43vw);height:53px;clip-path:none;background-size:715px auto;background-position:-53px -1px}
- #hangar .bridge .account{grid-column:span 2;position:static;width:100%;height:44px;font-size:11px;padding:4px 0}
- #hangar .bridge nav{grid-column:span 2;position:static;width:100%;grid-template-columns:repeat(4,1fr);height:68px;gap:3px}
- #hangar .bridge button,#hangar .bridge button:hover,#hangar .bridge button[aria-pressed=true]{color:#10202c;font-size:11px;line-height:1;background:linear-gradient(#b8d7e8,#fff 20%,#85a5bb 80%,#caeeff);border:1px solid #718593}
- #hangar .bridge button[aria-pressed=true]{background:linear-gradient(#eee4c6,#eaa647)}
- #hangar [data-do=forum],#hangar [data-do=logout]{position:static;height:32px;width:100%;grid-row:4}
- #hangar .bridge [data-do=start]{position:static;width:100%;height:50px;grid-column:2;grid-row:1;font-size:22px;letter-spacing:2px}
- #hangar .console:before,#hangar .console nav button:before{display:none}
- #hangar .console{height:auto;padding:6px;background:#1f2429}
- #hangar .console nav{position:static;grid-template-columns:repeat(3,1fr);grid-auto-rows:34px;width:100%;gap:3px;margin:0 0 7px}
- #hangar .console nav button{background:linear-gradient(#151a20,#414549,#181b1e);border:1px solid #656668}
- #hangar .panel{position:relative;inset:auto;height:auto;min-height:320px;width:100%;border:5px ridge #818288}
- #hangar .configs,#hangar .subtabs{height:36px;margin:0 0 5px}
- #hangar .panel button{flex:1}
- #hangar .layout{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start}
- #hangar .mounted{width:min(100%,360px);height:auto}
- #hangar .storage{position:relative;inset:auto;width:100%;height:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));padding:6px;background:#1114;border-top:4px ridge #747678}
- #hangar .storage:after{display:none}
- #hangar .cells,#hangar .mounted .cells{grid-template-columns:repeat(var(--cols),minmax(0,34px));gap:4px}
- #hangar .cells span{height:auto;aspect-ratio:1}
- #hangar .shipview{padding:10px;height:auto}
- #hangar .shipview canvas{position:static;display:block;margin:auto;width:min(78%,290px)}
- #hangar dl{width:100%}
- #hangar .rotate{top:10px;bottom:auto}
- #hangar .catalog{min-height:330px;gap:6px;grid-template-columns:1fr 1fr}
- #hangar .scanner{font-size:12px;letter-spacing:0}
- #hangar .shelf>div{font-size:10px;grid-auto-flow:row}
- #hangar .manual{min-height:330px}
+@font-face {
+  font-family: Plate;
+  src: url(assets/ui/anton.woff2);
 }
-#hangar .configs [data-do=empty]{margin-left:auto;min-width:94px;padding:0 6px;text-align:center}
-#hangar .configs [data-do=empty]:before,#hangar .panel button.socket:before,#hangar .storage:after{display:none}
-#hangar .storage{background:#12141a26;padding-right:2px;scrollbar-color:#949599 #232526}
-#hangar .storage .rack{height:auto;min-height:71px}
-#hangar .mounted .rack{padding:5px 6px 6px}
-#hangar .berths{gap:5px;padding:6px}
-#hangar .berths div{padding:5px;gap:8px;height:60px}
-#hangar .panel button.socket{display:grid;place-items:center;min-width:0;width:100%;height:auto;aspect-ratio:1;padding:0;clip-path:none;border:0;background:#191c20 url(assets/hangar/socket.webp) center/100% 100%;box-shadow:none}
-#hangar .berths .socket{max-width:32px;flex:none}
-#hangar .panel .socket:is(:hover,.aim,.selected){outline:1px solid #ffc96a;outline-offset:-1px;box-shadow:inset 0 0 8px #f4b94888}
-#hangar .panel .socket[draggable=true]{cursor:grab;background:radial-gradient(#99a8af,#31363b);border:1px solid #858991}
-#hangar .socket i{width:77%;height:62%;margin-bottom:5px;background:linear-gradient(#aaa,#27292d 22%,#080d11 35%,#70f7ff 45%,#1199bb 54%,#12161a 63%,#666,#141515);border:1px solid #121619;border-radius:35%;transform:rotate(-22deg);box-shadow:1px 2px 3px #000b}
-#hangar .socket.shield i{transform:rotate(32deg);background:repeating-linear-gradient(#16191c,#62686a 14%,#111 20%,#c2ffb6 27%,#191e22 33%)}
-#hangar .socket.repair i{width:64%;border-radius:50%;background:radial-gradient(#aaa,#333 40%,#aeef66 45%,#333 56%,#999)}
-#hangar .socket small{position:absolute;bottom:0;right:1px;font:700 9px Arial;color:#fff;text-shadow:0 1px 2px black;background:#080b0ec9}
-#hangar .fitline,#hangar .feedback{padding:0 5px;text-align:center;font-size:11px;line-height:18px;color:#ffd782}
-#hangar .feedback{color:#c6e7f7;text-transform:none;font-size:10px}
-@media(max-width:719px){#hangar .configs button{min-width:0;padding:2px;font-size:10px;text-align:center}#hangar .configs button:before{display:none}#hangar .configs [data-do=empty]{min-width:0}}
-#hangar .socket.lf1 i{width:100%;height:100%;margin:0;border:0;border-radius:0;transform:none;background:url(assets/hangar/lf1.webp) center 45%/110% 155%}
-#hangar .shelf{min-height:0;min-width:0;display:flex;flex-direction:column;font-size:11px}
-#hangar .shelf .goods{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b1bfcc #202527;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;grid-auto-rows:max-content;flex:1}
-#hangar .panel .catalog button{min-width:0;text-align:center;padding:6px 2px;color:#ffdf91;flex:none}
-#hangar .panel .catalog button:before{display:none}
-#hangar .panel .goods button{display:grid;align-content:space-between;padding:4px 2px 2px;aspect-ratio:1.12;width:100%;color:#fff;font-size:11px}
-#hangar .panel .goods button[aria-pressed=true]{border-color:#ffdc81;color:#ffe4a8}
-#hangar .goods span{aspect-ratio:1.12}
-#hangar .product,#hangar .vacant{display:block;width:100%;aspect-ratio:136/88;background:url(assets/hangar/catalog.webp) 0 0/400% 700%}
-#hangar .vacant{background:url(assets/hangar/socket.webp) center/100% 100%}
-#hangar .scanner{min-height:0;min-width:0;display:grid;align-content:center;justify-items:center;gap:14px;padding:0;overflow:hidden}
-#hangar .scanner img{width:100%;height:100%;object-fit:contain;min-height:0}
-#hangar .scanner .product{width:min(136px,90%);border:1px solid #8799a6;box-shadow:0 3px 14px #0009}
-#hangar .catalog .plate{display:grid;align-content:center;gap:7px;padding:4px;font-size:13px}
-#hangar .catalog button:disabled{filter:grayscale(1);cursor:default}
-#hangar .receipt{font-size:11px}
-#hangar .supplies span{position:relative}
-#hangar .supplies small{position:absolute;bottom:0;left:0;right:0;text-align:center;background:#101319dd;font-size:10px}
-@media(max-width:719px){
- #hangar .catalog{height:390px;grid-template-columns:42% 1fr;grid-template-rows:60% 1fr}
- #hangar .shelf .goods{grid-template-columns:1fr}
- #hangar .goods span{display:none}
- #hangar .panel .goods button{aspect-ratio:auto}
+@font-face {
+  font-family: Console;
+  src: url(assets/ui/russo-one.woff2);
 }
-#hangar .emblem{display:grid;align-content:center;justify-items:center;filter:none;background:linear-gradient(112deg,#030406,#3e464f 29%,#141820 51%,#343941 70%,black);clip-path:polygon(0 0,100% 0,90% 68%,86% 100%,8% 100%,0 58%);width:316px;left:45px}
-#hangar .emblem span{font:1000 italic 62px/.85 Arial,sans-serif;letter-spacing:-4px;transform:scaleX(1.11);background:linear-gradient(#fbffff,#59616a 47%,#fff 51%,#666f7a);background-clip:text;color:transparent;filter:drop-shadow(1px 3px 1px #000)}
-#hangar .area{position:absolute;left:388px;top:179px;width:102px;height:36px;display:grid;place-content:center;background:linear-gradient(120deg,#ffdf95,#da9e51,#ffe2a6);box-shadow:inset 0 0 6px #643701;color:#563519;font:bold 15px/1 'Chakra Petch',sans-serif;text-align:center;text-shadow:0 1px #fff7}
-#hangar .area small{font-size:9px;margin-bottom:2px}
-@media(min-width:720px){
- #hangar .bridge nav button{position:relative;display:grid;align-items:end;color:#081526;font:bold 10px/16px 'Chakra Petch',sans-serif;text-shadow:0 1px #fff;background:linear-gradient(transparent 75%,#c2e0f2 75%,#a7c8db 94%,#e0f5ff)}
- #hangar .bridge nav button:first-child{font-size:8px}
- #hangar .bridge [data-do=start]:after{content:'Start';position:absolute;inset:5px 3px 4px 61px;display:grid;place-items:center;background:linear-gradient(#d2e7fa,#9fbed5 65%,#c7e6fb);color:white;font:900 27px/1 'Chakra Petch',sans-serif;letter-spacing:2px;text-shadow:0 2px 2px #09111a,1px 0 3px #152b42}
- #hangar .bridge nav button[aria-pressed=true],#hangar .bridge nav button:hover{background:linear-gradient(#a6e2ff26 75%,#ffebc1 75%,#e7b460 96%,white);box-shadow:inset 0 0 7px #fff}
- #hangar .bridge [data-do=forum],#hangar .bridge [data-do=logout]{right:44px;width:51px;height:20px;top:28px;color:#0c1a21;font-size:11px;background:linear-gradient(#d5ecff,#fff 28%,#a2c6de);border:1px solid #576774}
- #hangar .bridge [data-do=forum]{top:50px}
- #hangar .bridge [data-do=start]{width:186px;right:44px;top:175px}
+@font-face {
+  font-family: Readout;
+  src: url(assets/ui/orbitron.woff2);
 }
-#hangar .bulletins,#hangar .market,#hangar .laboratory{height:100%;padding:8px;background:repeating-linear-gradient(130deg,#ffffff06 0 2px,transparent 2px 6px),linear-gradient(110deg,#3b424d,#111316)}
-#hangar .bulletins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#hangar .bulletins section,#hangar .market,#hangar .laboratory aside{border:4px ridge #717a84;background:radial-gradient(ellipse at top,#39414b,#17191e 78%);box-shadow:inset 0 0 10px #000;padding:12px;line-height:1.55}
-#hangar .bulletins h2,#hangar .market h2{margin:0 0 14px;text-align:right;font-size:18px;line-height:1;color:#c4d2e0;letter-spacing:1px;text-shadow:1px 2px #111,0 1px 8px #030913;border-bottom:1px solid #747b83;padding-bottom:7px}
-#hangar .bulletins p,#hangar .market p{margin:10px 0;color:#bcc8d0;text-transform:none}
-#hangar .bulletins button,#hangar .market button{padding:7px 17px}
-#hangar .ledger{display:grid;grid-template-columns:repeat(3,1fr);padding:9px 5px;background:#11161e;border:2px inset #64676a}
-#hangar .market .balance{margin:135px 0 12px;color:#ffdc91}
-#hangar .laboratory{display:grid;grid-template-columns:3fr 1fr;gap:8px}
-#hangar .minerals{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 6px;grid-template-rows:repeat(3,1fr)}
-#hangar .minerals button{min-width:0;grid-column:span 2;display:grid;place-items:center;padding:5px;border:3px ridge #7a7b80;clip-path:none;background:linear-gradient(#292a2f,#0e0e10);font-size:11px}
-#hangar .minerals button:before{display:none}
-#hangar .minerals button:nth-child(4),#hangar .minerals button:nth-child(5){grid-column:span 3}
-#hangar .minerals button:nth-child(6){grid-column:span 4}
-#hangar .minerals i{display:block;width:70px;aspect-ratio:96/90;background:url(assets/hangar/minerals.webp) 0 center/700% 100%;mix-blend-mode:screen}
-#hangar .minerals b{color:#ffdc94}
-#hangar .laboratory aside{text-align:center;font-size:11px;padding:8px}
-#hangar .laboratory aside h3{margin:8px 0;color:white}
-#hangar .laboratory aside p{color:#ffc270}
-@media(max-width:719px){
- #hangar .area{display:none}
- #hangar .bridge .emblem{background:linear-gradient(120deg,#303a45,#12151a)}
- #hangar .emblem span{font-size:26px;letter-spacing:-1px}
- #hangar .bulletins{grid-template-columns:1fr}
- #hangar .laboratory{grid-template-columns:1fr}
- #hangar .minerals i{width:min(70px,17vw)}
- #hangar .minerals button{font-size:9px;padding:2px}
- #hangar .ledger{font-size:9px}
+#hangar {
+  --steel: linear-gradient(#656a70, #191c21 10%, #383e43 53%, #121317 90%, #676c6e);
+  --ice: linear-gradient(#fff 0 10%, #adc7e1 17%, #e0f8ff 53%, #97bfe5 80%, #e3feff 87%, #8fbad8);
+  --amber: linear-gradient(90deg, #ffdfa4, #ffce82 22%, #bb813e 70%, #ffdfa1);
+  --carbon: repeating-linear-gradient(135deg, #fff1 0, transparent 3px 6px), #292a2d;
+  background: black;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: safe center;
+  overflow: auto;
+  font:
+    11px Console,
+    Arial,
+    sans-serif;
+  text-shadow: 1px 1px 2px black;
+  scrollbar-color: #71757b #16171a;
+}
+#hangar button {
+  font: inherit;
+  text-shadow: inherit;
+}
+#hangar button:disabled {
+  cursor: default;
+}
+#hangar button:enabled:hover {
+  filter: brightness(1.22);
+}
+#hangar .shell {
+  width: 860px;
+  height: 667px;
+}
+.bridge,
+.console {
+  position: relative;
+}
+.bridge {
+  height: 227px;
+  background: url(assets/ui/shell.webp) center/100% 100%;
+}
+.badge {
+  position: absolute;
+  left: 62px;
+  top: 0;
+  width: 285px;
+}
+.lcd,
+.description {
+  background: var(--amber);
+  box-shadow:
+    inset 0 2px 6px #21160cee,
+    inset 0 -2px 4px #fff9;
+  text-shadow: none;
+  color: #402608;
+}
+.lcd {
+  position: absolute;
+  left: 414px;
+  top: 33px;
+  width: 345px;
+  height: 35px;
+  display: grid;
+  grid-template-columns: 68px 63px 60px 75px;
+  grid-template-rows: repeat(3, 10px);
+  grid-auto-flow: column;
+  padding: 2px 8px;
+  font: 10px/10px Plate;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.lcd b {
+  font-weight: 400;
+  text-align: right;
+  padding-right: 14px;
+}
+.lcd span:nth-child(-n + 5) {
+  grid-column: 1;
+}
+.lcd b:nth-child(-n + 6) {
+  grid-column: 2;
+}
+.lcd span:nth-child(n + 7) {
+  grid-column: 3;
+}
+.lcd b:nth-child(n + 8) {
+  grid-column: 4;
+}
+.links,
+.mainbar {
+  position: absolute;
+  display: grid;
+  color: #060e17;
+  text-shadow: 0 1px 1px #fff;
+}
+.links {
+  left: 770px;
+  top: 31px;
+  gap: 3px;
+  width: 53px;
+  font: 10px Plate;
+  letter-spacing: 0.6px;
+}
+.links button,
+.mainbar button,
+[data-start] {
+  background: var(--ice);
+  box-shadow:
+    inset 0 0 3px 1px #335777,
+    inset 0 0 6px white,
+    0 1px 3px black;
+}
+.links button {
+  height: 21px;
+}
+.mainbar {
+  top: 88px;
+  left: 313px;
+  width: 510px;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  background: #1a222e;
+  font: 10px Console;
+}
+.mainbar button {
+  height: 71px;
+  position: relative;
+}
+.mainbar svg {
+  width: 49px;
+  height: 49px;
+  margin: auto auto 3px;
+  fill: #030509;
+  stroke: none;
+}
+.mainbar button:first-child svg {
+  transform: rotate(-25deg);
+}
+.mainbar button:after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 12px;
+  right: 12px;
+  height: 4px;
+  background: #1a1d24;
+  border: 1px inset #75828c;
+}
+.mainbar [aria-pressed='true']:after {
+  background: #a9e3fa;
+  box-shadow: 0 0 6px #acdcff;
+}
+.bridge strong {
+  position: absolute;
+  top: 197px;
+  left: 312px;
+  font: 12px Console;
+}
+#hangar [data-start] {
+  position: absolute;
+  right: 37px;
+  top: 175px;
+  width: 180px;
+  height: 44px;
+  text-align: right;
+  padding-right: 10px;
+  font: 26px Console;
+  text-shadow:
+    1px 2px 2px #000,
+    -1px -1px 2px #555;
+  background: linear-gradient(130deg, transparent 65%, #fff5 65% 75%, transparent 75%), var(--ice);
+}
+[data-start] canvas {
+  position: absolute;
+  width: 103px;
+  top: -30px;
+  left: -32px;
+  filter: drop-shadow(2px 3px 2px #000a);
+}
+.console {
+  height: 440px;
+  background: url(assets/hangar/console.webp) center/100% 100%;
+}
+.rail {
+  position: absolute;
+  left: 48px;
+  top: 20px;
+  width: 132px;
+  height: 325px;
+  background: linear-gradient(#47494c, #16181b 38%, #101115);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#hangar .rail button {
+  height: 32px;
+  text-align: left;
+  background: radial-gradient(ellipse, #535960, transparent 80%), var(--steel);
+  box-shadow:
+    inset 1px 2px 5px #000,
+    0 1px 1px #888;
+  border-radius: 4px;
+  padding-left: 9px;
+  font: 11px Plate;
+  letter-spacing: 0.45px;
+}
+.lamps {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  position: relative;
+  vertical-align: middle;
+  top: -3px;
+  margin-right: 13px;
+  background: currentColor;
+  color: #ffd880;
+  box-shadow:
+    5px 0,
+    0 5px,
+    5px 5px;
+  filter: drop-shadow(0 0 3px #ffae00);
+}
+[aria-pressed='true'] .lamps {
+  color: #ffff9f;
+  filter: drop-shadow(2px 2px 3px yellow) drop-shadow(0 0 4px orange);
+}
+.rail button:is(:hover, :focus-visible) .lamps {
+  color: #67eaff;
+  filter: drop-shadow(1px 1px 3px cyan);
+  animation: signal 0.72s steps(2) infinite alternate;
+}
+@keyframes signal {
+  to {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail button:hover .lamps {
+    animation: none;
+  }
+}
+.pane,
+.overview {
+  position: absolute;
+  top: 24px;
+  left: 259px;
+  width: 537px;
+  height: 388px;
+  background: var(--carbon);
+  padding: 8px;
+  overflow: auto;
+  box-shadow: inset 1px 2px 6px black;
+}
+.overview {
+  background:
+    linear-gradient(100deg, #000 6%, transparent 99%),
+    url(assets/orion/earth-a01.webp) center/cover;
+  overflow: hidden;
+}
+.overview h2 {
+  position: absolute;
+  top: 19px;
+  right: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font: 22px Console;
+  margin: 0;
+}
+.overview small {
+  display: block;
+  font: 13px Readout;
+  letter-spacing: 2px;
+}
+.overview canvas {
+  position: absolute;
+  right: -15px;
+  top: 43px;
+  width: 284px;
+}
+.tele {
+  position: absolute;
+  top: 55px;
+  left: 9px;
+  width: 255px;
+}
+#hangar .tele button {
+  width: 43%;
+  text-align: left;
+  padding: 5px;
+  margin-right: 4px;
+  background: linear-gradient(100deg, #000, #173243);
+  clip-path: polygon(0 0, 90% 0, 100% 50%, 100% 100%, 0 100%);
+  border: 1px solid #676343;
+}
+.tele [aria-pressed='true'],
+.tele b,
+.info b {
+  color: #f4d276;
+}
+.tele p {
+  margin: 0;
+  padding: 7px;
+  background: linear-gradient(90deg, #020405e8 28%, #173b4cd9);
+  border-bottom: 1px solid #6d704e;
+  position: relative;
+}
+.tele p:nth-of-type(5) {
+  padding-bottom: 22px;
+}
+.tele p:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 58%;
+  width: 12px;
+  height: 8px;
+  transform: skewX(44deg);
+  border-left: 1px solid #6d704e;
+}
+.tele b,
+.info b {
+  float: right;
+  font-weight: 400;
+}
+.pane button,
+dialog button,
+.description button {
+  background: var(--steel);
+  border: 1px outset #565a60;
+  padding: 4px 10px;
+}
+#hangar :is(.configs, .switch) button {
+  width: 132px;
+  text-align: left;
+  background: repeating-linear-gradient(135deg, #171719 0 4px, #080809 4px 8px);
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+  border-top: 2px solid #a2a3a5;
+  margin-right: 4px;
+  padding: 2px 9px;
+}
+.configs {
+  background: linear-gradient(transparent 46%, #101010 47%);
+}
+.equipment {
+  display: grid;
+  grid-template-columns: 315px 197px;
+  gap: 9px;
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+#hangar .switch button {
+  height: 32px;
+  margin-bottom: 6px;
+}
+.store,
+.racks,
+.quests section {
+  background: var(--carbon);
+  box-shadow: inset 1px 2px 5px #050506;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.store {
+  height: 340px;
+}
+.racks {
+  height: 302px;
+}
+.equipment section {
+  padding: 9px 5px 14px;
+  border-bottom: 5px solid #66666a;
+}
+.sockets {
+  display: grid;
+  grid-template-columns: repeat(8, 33px);
+  gap: 3px;
+  margin-top: 5px;
+}
+.store .sockets {
+  grid-template-columns: repeat(5, 32px);
+}
+#hangar [data-slot] {
+  background: repeating-linear-gradient(135deg, #191a1c 0 2px, #242529 2px 4px);
+  border: 1px solid #86898c;
+  box-shadow: inset 1px 2px 3px black;
+  padding: 0;
+  width: 100%;
+  height: 33px;
+  overflow-wrap: anywhere;
+  font: 8px Console;
+}
+#hangar [data-slot][draggable='true'] {
+  background: radial-gradient(#707880, #292a2d);
+  cursor: grab;
+}
+.drone {
+  display: grid;
+  grid-template-columns: 72px 33px auto;
+  gap: 6px;
+  margin-top: 5px;
+}
+.drone canvas {
+  width: 72px;
+  border: 1px solid grey;
+}
+.shop {
+  position: absolute;
+  left: 233px;
+  top: 2px;
+  width: 610px;
+  height: 410px;
+  background: url(assets/ui/shop.webp) center/cover;
+}
+.products {
+  position: absolute;
+  left: 14px;
+  top: 11px;
+  width: 230px;
+  height: 325px;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  padding: 3px 10px;
+}
+.products button {
+  position: relative;
+  height: 103px;
+  padding-bottom: 80px;
+  background: radial-gradient(#d3d8df66, transparent 72%), var(--carbon);
+  letter-spacing: 0.6px;
+}
+.products button[aria-pressed='true'] {
+  box-shadow: inset 0 0 9px #aeeaff88;
+}
+.products small,
+.targets small {
+  position: absolute;
+  left: 3%;
+  bottom: 3px;
+  width: 94%;
+  background: #0008;
+  padding: 3px;
+  font: 10px Console;
+}
+.scanner {
+  position: absolute;
+  left: 320px;
+  width: 256px;
+  height: 210px;
+  top: 1px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse, #60728a44, #19212d55), linear-gradient(#acdcff25 1px, transparent 1px),
+    linear-gradient(90deg, #acdcff25 1px, transparent 1px), #37414d;
+  background-size:
+    100% 100%,
+    16px 16px,
+    16px 16px;
+  box-shadow: inset 0 0 16px #000;
+}
+.scanner h2 {
+  margin: 7px 0 0;
+  font: 19px Console;
+  text-transform: uppercase;
+}
+.scanner canvas {
+  display: block;
+  margin: auto;
+  width: 151px;
+}
+.description {
+  position: absolute;
+  left: 326px;
+  top: 276px;
+  width: 240px;
+  height: 122px;
+  text-align: center;
+  padding: 11px;
+  font-size: 12px;
+}
+.description button {
+  color: white;
+  width: 115px;
+  text-shadow: 1px 1px black;
+}
+.quests {
+  display: grid;
+  grid-template-columns: 165px auto;
+  gap: 15px;
+  font-size: 13px;
+  padding: 5px;
+}
+.quests video {
+  display: block;
+  width: 100%;
+  height: 100px;
+  border: 5px inset #4c5153;
+  background: repeating-linear-gradient(#182527 0 2px, #101819 2px 4px);
+  margin: 7px 0 12px;
+}
+#hangar .quests [data-job] {
+  width: 100%;
+  height: 34px;
+  text-align: left;
+  font: 11px Console;
+  text-transform: none;
+  padding: 3px;
+}
+.quests section {
+  padding: 10px;
+  margin: 6px 0 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  min-height: 56px;
+}
+.quests section:nth-child(2) {
+  height: 135px;
+}
+.quests [data-accept] {
+  float: right;
+}
+.info {
+  padding: 15px 32px;
+  font-size: 14px;
+}
+.info button {
+  margin-right: 5px;
+}
+.lab {
+  display: grid;
+  grid-template-columns: 385px 124px;
+  gap: 12px;
+  text-align: center;
+}
+.ores {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.ore,
+.lab section,
+.update button,
+.targets button {
+  box-shadow:
+    inset 0 0 6px black,
+    0 0 3px #ddd;
+  background: linear-gradient(120deg, #17191c, #2b2c2e, #090a0d);
+  border: 2px ridge #777;
+  padding: 6px;
+  position: relative;
+  text-transform: uppercase;
+}
+.ore {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
+}
+.ore:nth-child(4),
+.ore:nth-child(5) {
+  grid-column: span 3;
+}
+.ore:nth-child(6) {
+  grid-column: span 4;
+}
+.lab section {
+  height: 118px;
+  margin-bottom: 6px;
+  font-size: 10px;
+  text-transform: none;
+}
+.update,
+.targets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.update > * {
+  height: 105px;
+  padding: 8px;
+}
+.targets button {
+  height: 155px;
+}
+.targets strong {
+  display: block;
+  text-align: right;
+  margin-top: 45px;
+  font-size: 20px;
+}
+.pane footer {
+  text-align: center;
+  margin-top: 16px;
+}
+#hangar .pane button[aria-pressed='true'] {
+  color: #ffdc81;
+}
+#hangar dialog {
+  width: min(450px, 96vw);
+  padding: 0 0 13px;
+  color: white;
+  background: linear-gradient(#202224, #313133 90%, #080809 92%, #a57620 94%, #17191b 96%, #898f96);
+  border: 2px outset #52575b;
+  box-shadow: 0 10px 24px #000;
+  text-align: center;
+  font-size: 14px;
+}
+#hangar dialog.buy {
+  width: min(310px, 96vw);
+}
+#hangar dialog::backdrop {
+  background: #0008;
+}
+.dockTitle {
+  padding: 6px 10px 18px;
+  text-align: left;
+  background: var(--steel);
+  position: relative;
+}
+.dockTitle:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: repeating-linear-gradient(120deg, #090909 0 40px, #9c761c 40px 80px);
+  box-shadow: inset 0 2px 4px #fff5;
+}
+.dockTitle button {
+  float: right;
+  padding: 0;
+  width: 23px;
+}
+#hangar article {
+  padding: 24px 12px;
+  background: radial-gradient(ellipse at 20% 0, #484c51, transparent 50%), #181818;
+  margin: 9px;
+  border: 2px inset #424446;
+  line-height: 1.55;
+}
+.buy article {
+  min-height: 240px;
+}
+#hangar select {
+  display: block;
+  margin: 20px auto 0;
+  color-scheme: light;
+  width: 85%;
+  font: 16px Console;
+}
+.confirm {
+  width: 140px;
+  margin-bottom: 8px;
+}
+.success i {
+  display: inline-block;
+  background: radial-gradient(#95bd00, #235908);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  color: #ffdc48;
+  width: 55px;
+  font: 40px Console;
+  margin-right: 15px;
+  vertical-align: middle;
+}
+#hangar .lcd :nth-child(6n + 1),
+#hangar .lcd :nth-child(6n + 2) {
+  grid-row: 1;
+}
+#hangar .lcd :nth-child(6n + 3),
+#hangar .lcd :nth-child(6n + 4) {
+  grid-row: 2;
+}
+#hangar .lcd :nth-child(6n + 5),
+#hangar .lcd :nth-child(6n + 6) {
+  grid-row: 3;
+}
+#hangar dialog.buy {
+  margin: auto;
+  transform: translateX(clamp(-95px, calc(155px - 50vw), 0px));
+}
+#hangar .scanner {
+  overflow: hidden;
+}
+.scanner:before,
+.scanner:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 44%;
+  box-shadow: 0 0 0 1px #abc4d740;
+  transform: scale(0.7);
+}
+.scanner:after {
+  transform: scale(0.45);
+}
+#hangar .scanner canvas {
+  position: relative;
+  z-index: 1;
 }

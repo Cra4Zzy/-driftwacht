@@ -1,10 +1,11 @@
+import {fresh,restore,factor} from './hangar/profile.js';
 export const k2=Object.freeze({
  name:'Goliath K2',hull:256000,speed:300,cargo:1500,ammo:32000,rockets:1600,
  lasers:15,generators:15,extras:3,drones:8
 });
 export const testing=typeof location!=='undefined'&&new URLSearchParams(location.search).get('test')==='hangar';
 export const lf1=Object.freeze({name:'LF-1',label:'40 Schaden',group:'lasers',damage:40,sprite:0,price:10000});
-const modules={
+export const modules={
  lf1,
  engine:{name:'G3N-7900',label:'Antrieb +10',group:'generators',speed:10},
  shield:{name:'SG3N-B02',label:'Schild +10.000',group:'generators',shield:10000,absorb:.8},
@@ -15,13 +16,18 @@ const sample=['engine','engine','engine','shield','shield','repair'];
 function configuration(bays){
  const set={charge:0};
  for(const key of ['lasers','generators','extras','drones'])set[key]=Array(k2[key]).fill(null);
- bays.forEach((size,i)=>set.drones[i]=Array(size).fill(null));
+ bays.forEach((size,i)=>set.drones[i]=size?Array(size).fill(null):null);
  return set;
 }
 export function createGear(test=false){
  const inventory=(test?sample:[]).map((type,id)=>({id,type,...modules[type]}));
  const bays=test?[1,2]:[];
- return {sets:[configuration(bays),configuration(bays)],active:0,inventory,test};
+ const profile=fresh();
+ if(test){
+  profile.hold=[233,352,304,46,42,14,1];
+  profile.uri=30000;
+ }
+ return {profile,sets:[configuration(bays),configuration(bays)],active:0,inventory,test};
 }
 function rows(set){
  const map={lasers:set.lasers,generators:set.generators,extras:set.extras};
@@ -60,7 +66,7 @@ export function stats(g){
   if(item?.damage)weapons.push(item);
  }
  return {slots:weapons.map(w=>w.sprite),cost:weapons.length,
-  damage:weapons.reduce((sum,w)=>sum+w.damage,0),color:'red',speed,shield};
+  damage:weapons.reduce((sum,w)=>sum+w.damage,0),color:'red',speed:Math.round(speed*factor(g.profile,'speed')),shield:Math.round(shield*factor(g.profile,'shield'))};
 }
 export function support(g){
  const items=Object.values(rows(g.sets[g.active])).flat().filter(Boolean);
@@ -107,7 +113,7 @@ export function clearSet(e){
  for(const row of Object.values(rows(g.sets[g.active])))row.fill(null);
  e.pilotShield=g.sets[g.active].charge=0;
 }
-export function credits(e){return (e.startCredits||0)+e.kills*400-(e.spent||0)}
+export function credits(e){return (e.startCredits||0)+e.kills*400-(e.spent||0)+(e.gear?.profile?.credits||0)}
 export function buyLF1(e,home){
  const stock=e.gear.inventory;
  if(credits(e)<lf1.price)return 'Zu wenig Credits';
@@ -122,29 +128,40 @@ export function buyLF1(e,home){
 }
 const key=(home,test)=>'driftwacht.k2.'+(test?'test.':'v3.')+home;
 export function saveGear(e,home){
+ if(e.storageError)return false;
  try{
   const g=e.gear;
   g.sets[g.active].charge=e.pilotShield;
   const sets=g.sets.map(set=>({charge:set.charge,slots:Object.fromEntries(
    Object.entries(rows(set)).map(([k,row])=>[k,row.map(i=>i?.id??null)]))}));
   localStorage.setItem(key(home,g.test),JSON.stringify({active:g.active,ammo:e.ammo,kills:e.kills,spent:e.spent||0,
+   profile:g.profile,hull:e.pilotHull,bays:g.sets[0].drones.map(b=>b?.length||0),
    inventory:g.inventory.map(i=>i.type),sets}));
   return true;
  }catch{return false}
 }
 export function loadGear(e,home,test=false){
  // Fixed opening balance, never compounded when a profile is reopened.
- Object.assign(e,{gear:createGear(test),startCredits:20000,ammo:1000,kills:0,spent:0,pilotShield:0});
+ Object.assign(e,{storageError:false,gear:createGear(test),pilotHull:k2.hull,startCredits:20000,ammo:1000,kills:0,spent:0,pilotShield:0});
  try{
   const raw=localStorage.getItem(key(home,test));
   const current=raw??(!test?localStorage.getItem('driftwacht.k2.v2.'+home):null);
-  const data=JSON.parse(current??(!test?localStorage.getItem('driftwacht.k2.v1.'+home):null));
+  const serialized=current??(!test?localStorage.getItem('driftwacht.k2.v1.'+home):null);
+  if(serialized==null)return false;
+  e.storageError=true;
+  const data=JSON.parse(serialized);
   if(!data)return false;
+  const profile=restore(data.profile);
   const {kills}=data,spent=current?data.spent:data.gear?.spent;
   if(!Number.isSafeInteger(kills)||kills<0||kills>1e9||
-     !Number.isSafeInteger(spent)||spent<0||spent>kills*400+e.startCredits)return false;
+     !Number.isSafeInteger(spent)||spent<0||spent>kills*400+e.startCredits+profile.credits)return false;
   const g=createGear(test);
+  g.profile=profile;
   if(raw){
+   if(data.bays){
+    if(data.bays.length!==8||!data.bays.every(n=>[0,1,2].includes(n)))return false;
+    g.sets=[configuration(data.bays),configuration(data.bays)];
+   }
    if(!Array.isArray(data.inventory)||data.inventory.length>256||data.sets.length!==2)return false;
    g.inventory=data.inventory.map((type,id)=>{
     if(!Object.hasOwn(modules,type))throw Error('Unknown module');
@@ -161,12 +178,12 @@ export function loadGear(e,home,test=false){
      }
     }
     g.active=i;
-    if(!valid(set)||!Number.isFinite(charge)||charge<0||charge>stats(g).shield)return false;
-    set.charge=charge;
+    if(!valid(set)||!Number.isFinite(charge)||charge<0||charge>Math.round(stats(g).shield*1.2))return false;
+    set.charge=Math.min(charge,stats(g).shield);
    }
   }
   g.active=current&&data.active===1?1:0;
-  const ammo=raw&&Number.isInteger(data.ammo)&&data.ammo>=0&&data.ammo<=k2.ammo?data.ammo:1000;
-  Object.assign(e,{gear:g,kills,spent,ammo,pilotShield:g.sets[g.active].charge});return true;
- }catch{return false}
+  const ammo=raw&&Number.isInteger(data.ammo)&&data.ammo>=0&&data.ammo<=k2.ammo+400?data.ammo:1000;
+  Object.assign(e,{storageError:false,gear:g,kills,spent,ammo,pilotHull:data.hull>0&&data.hull<=k2.hull?Number(data.hull):k2.hull,pilotShield:g.sets[g.active].charge});return true;
+ }catch{e.storageError=true;return false}
 }

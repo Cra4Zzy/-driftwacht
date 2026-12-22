@@ -1,4 +1,4 @@
-import {collect} from './loot.js?v=5';
+import {collect} from './loot.js?v=6';
 import {width,height} from './flight.js?v=7';
 import {station} from './station.js?v=7';
 
@@ -38,7 +38,7 @@ export function createField(random=Math.random,ship='k2'){
  return {rocks,hold,limit:capacity[ship],random,target:null,elapsed:0};
 }
 export function cargo(f){
- return {cargo:f.hold[0]+f.hold[1],limit:f.limit,prometium:f.hold[0],endurium:f.hold[1]};
+ return {cargo:f.hold.slice(0,6).reduce((a,b)=>a+b,0),limit:f.limit,prometium:f.hold[0],endurium:f.hold[1]};
 }
 export function tickField(f,p,dt){
  for(const r of f.rocks){

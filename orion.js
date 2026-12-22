@@ -1,15 +1,16 @@
-import {loadGear,saveGear,k2,testing,switchSet,stats} from './equipment.js?v=4';
+import {loadGear,saveGear,k2,testing,switchSet,stats} from './equipment.js?v=5';
 export {atlas};
 import {fittings} from './fittings.js?v=4';
 import {drawSky,resetSkyTexture} from './sky.js?v=2';
 import {drawTractor} from './tractor.js?v=1';
 import {createWake} from './effects.js?v=3';
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
-import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=6';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=8';
 import {createStation,protectedAt} from './station.js?v=16';
-import {createStreuner} from './streuner.js?v=26';
-import {readout} from './encounter.js?v=22';
-import {createHUD} from './hud.js?v=17';
+import {createStreuner} from './streuner.js?v=27';
+import {advanceJobs,missionHUD,level} from './hangar/profile.js';
+import {readout,rounds} from './encounter.js?v=23';
+import {createHUD} from './hud.js?v=18';
 import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=7";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=9';
 import {createStars} from './stars.js?v=1';
@@ -35,13 +36,13 @@ function equipment(id){
   if(!protectedAt(pilot)){syncCombat('Hangar nur in der Schutzzone','A-01');return}
   leaveFlight();return;
  }
- if(!id.startsWith('config')){syncCombat('LCB-10 · '+npc.state.ammo+' Schuss','Ausrüstung');return}
+ if(!id.startsWith('config')){if(g.profile.sab||g.profile.useSab)g.profile.useSab=!g.profile.useSab;save();syncCombat((g.profile.useSab?'SAB-50':'LCB-10')+' · '+rounds(npc.state)+' Schuss','Ausrüstung');return}
  switchSet(npc.state,Number(id.slice(-1))-1);
  syncCombat('Konfiguration '+(g.active+1)+' · Tempo '+stats(g).speed,'Ausrüstung');
  save();paint();
 }
 function syncCombat(message,topic){
- hud.updateCombat({...readout(npc.state),...cargo(field),config:npc.state.gear.active+1,ammo:npc.state.ammo,roundName:'LCB-10'},npc.state.attacking,message,topic);
+ hud.updateCombat({...readout(npc.state),level:level(npc.state.kills*400+npc.state.gear.profile.xp),...cargo(field),config:npc.state.gear.active+1,...missionHUD(npc.state.gear.profile),ammo:rounds(npc.state),roundName:npc.state.gear.profile.useSab?'SAB-50':'LCB-10'},npc.state.attacking,message,topic);
 }
 function fire(){
  syncCombat(npc.attack(pilot));
@@ -163,18 +164,25 @@ function tick(now){
  audio.movement(throttle);
  const previous=snapshot(npc.state);
  const {attacking, pilotShield, pilotHull}=npc.state;
- const beforeKills=npc.state.kills;
+ const beforeSab=npc.state.gear.profile.sab,beforeHp=npc.state.pilotHull;
  let message=npc.tick(pilot,dt);
- if(beforeKills!==npc.state.kills||previous.ammo!==npc.state.ammo||pilotShield!==npc.state.pilotShield)save();
+
  dropLoot(loot,previous,npc.state.mobs);
+ if(beforeSab>npc.state.gear.profile.sab)audio.play("laser",.46);
  if(message==='Schiff wiederhergestellt'){trail=createWake();loot.target=null;field.target=null;field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
  else for(const [key,level] of combatSounds(previous,npc.state,pilot))audio.play(key,level);
+ const [red,blue]=field.hold;
  const pickup=tickField(field,pilot,dt);
  if(pickup){syncCombat(pickup,'LADERAUM');if(pickup.startsWith('+1 '))audio.play('signal',.36)}
  if(attacking||message||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)syncCombat(message);
  if(tickLoot(loot,field,pilot,dt)){
   syncCombat('+10 Prometium   +10 Endurium','LADERAUM');
   audio.play('signal',.36);
+ }
+ if(field.hold[0]>red)advanceJobs(npc.state,0,field.hold[0]-red);
+ if(field.hold[1]>blue)advanceJobs(npc.state,1,field.hold[1]-blue);
+ if(field.hold[0]!==red||field.hold[1]!==blue||message||beforeSab!==npc.state.gear.profile.sab||previous.ammo!==npc.state.ammo||pilotShield!==npc.state.pilotShield||beforeHp>npc.state.pilotHull){
+  save();syncCombat();
  }
  paint(idle && pilot.x===px && pilot.y===py);
  frame=requestAnimationFrame(tick);
@@ -261,6 +269,7 @@ export function prepareOrion(home){
   trail=createWake();loot=createLoot();field=createField();field.limit=k2.cargo;
   pilot=spawn();zoom=1;diagnostics=false;
   loadGear(npc.state,home,testing);
+  field.hold=npc.state.gear.profile.hold;
   prepared=true;
  }
  return {state:npc.state,hold:cargo(field)};

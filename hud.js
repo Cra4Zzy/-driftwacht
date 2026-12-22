@@ -1,6 +1,6 @@
 import {createChart} from './star-chart.js?v=2';
 import {createMinimap} from './minimap.js?v=9';
-import {drawDeck,layout,initialState} from './deck.js?v=11';
+import {drawDeck,layout,initialState} from './deck.js?v=12';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){

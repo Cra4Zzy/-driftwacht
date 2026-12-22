@@ -7,7 +7,7 @@ export function dropLoot(loot,before,mobs){
  }
 }
 export function fits(field){
- return field.limit-field.hold[0]-field.hold[1]>=2*amount;
+ return field.limit-field.hold.slice(0,6).reduce((a,b)=>a+b,0)>=2*amount;
 }
 // Screen north is negative world Y. The intake stays above the cargo.
 const intakeY=box=>Math.max(0,box.y-range);

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Driftwacht · A-01</title>
+  <link rel="stylesheet" href="heimat.css?v=9" />
+  <main id="orion" tabindex="-1" aria-label="Orion Frontier" hidden></main>
+  <script type="module">
+    import { openOrion, closeOrion } from './orion.js?v=55'
+    import { testing } from './equipment.js?v=5'
+    const home = new URLSearchParams(location.search).get('home')
+    function exit() {
+      closeOrion()
+      if (window.opener && !opener.closed) {
+        opener.focus()
+        window.close()
+      } else location.replace('./')
+    }
+    if (['mars', 'erde', 'venus'].includes(home)) {
+      navigator.locks.request('flight-' + home + testing, { ifAvailable: true }, (lock) => {
+        if (!lock) {
+          document.body.append('Flugfenster bereits geöffnet.')
+          return
+        }
+        openOrion(home, exit)
+        return new Promise((resolve) =>
+          window.addEventListener(
+            'pagehide',
+            () => {
+              closeOrion()
+              resolve()
+            },
+            { once: true },
+          ),
+        )
+      })
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) location.reload()
+      })
+    }
+  </script>
+</html>

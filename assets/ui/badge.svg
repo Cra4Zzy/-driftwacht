@@ -1,0 +1,28 @@
+<svg viewBox="0 0 300 105" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <linearGradient id="metal" x2="0.88" y2=".32">
+  <stop stop-color="#15181d"/><stop offset=".24" stop-color="#464b50"/><stop offset=".4" stop-color="#a9acaf"/><stop offset=".61" stop-color="#404449"/><stop offset=".89" stop-color="#242831"/><stop offset="1" stop-color="#10121b"/>
+ </linearGradient>
+ <linearGradient id="rim" x2=".12" y2="1">
+  <stop stop-color="#161a21"/><stop offset=".33" stop-color="#858b92"/><stop offset=".46" stop-color="#14191e"/><stop offset=".53" stop-color="#07080a"/><stop offset=".86" stop-color="#7b828a"/><stop offset="1" stop-color="#1b2024"/>
+ </linearGradient>
+ <linearGradient id="chrome" x2="1" y2=".09">
+  <stop stop-color="#5a6066"/><stop offset=".14" stop-color="#bec5cb"/><stop offset=".27" stop-color="#fff"/><stop offset=".41" stop-color="#b2b7ba"/><stop offset=".62" stop-color="#60676c"/><stop offset=".85" stop-color="#9298a0"/><stop offset="1" stop-color="#484e56"/>
+ </linearGradient>
+ <g id="letters" fill-rule="evenodd">
+  <path d="M8 0H44Q56 0 56 10V19Q56 31 43 31H8ZM20 7V24H39Q44 24 44 19V12Q44 7 39 7Z"/>
+  <path d="M60 0H99Q108 0 108 9V12Q108 19 96 20L109 31H93L81 20H72V31H60ZM72 7V14H93Q99 14 96 7Z"/>
+  <path d="M113 0H126V31H113ZM131 0H174L171 8H143V13H165L162 20H143V31H131ZM178 0H224L221 8H206V31H193V8H175Z"/>
+  <path d="M1 36H13L16 57L26 36H38L43 57L51 36H63L47 67H34L30 48L20 67H7Z"/>
+  <path d="M52 67L77 36H93L105 67H92L90 61H70L66 67ZM75 54H88L84 43Z"/>
+  <path d="M148 36L145 44H122Q117 44 117 50V54Q117 59 123 59H146L143 67H117Q105 67 105 56V47Q105 36 117 36Z"/>
+  <path d="M151 36H163V48H181V36H193V67H181V56H163V67H151ZM198 36H237L234 44H221V67H209V44H195Z"/>
+ </g>
+</defs>
+<path d="M3 5L44 14H254L296 4L246 80L151 103L42 82Z" fill="url(#rim)" stroke="#07090c" stroke-width="3"/>
+<path d="M12 12L45 18H251L284 11L242 76L150 98L45 78Z" fill="url(#metal)"/>
+<path d="M22 30H276L269 37H26M33 51H264L258 57H37M44 70H249L245 76H47" fill="#14171ddd" stroke="#82898d" stroke-width=".65"/>
+<g transform="translate(48 21) skewX(-14)">
+<use xlink:href="#letters" y="3" stroke="#090a0d" stroke-width="3"/>
+<use xlink:href="#letters" stroke="#eef5ff" stroke-width=".9" fill="url(#chrome)"/>
+</g></svg>
