@@ -39,7 +39,7 @@
   filter: brightness(1.22);
 }
 #hangar .shell {
-  background: url(assets/ui/hull.svg) center/100% 100% no-repeat;
+  background: url(assets/ui/hull.svg?v=13) center/100% 100% no-repeat;
   width: 860px;
   height: 667px;
 }
@@ -76,12 +76,14 @@
   grid-template-rows: repeat(3, 10px);
   grid-auto-flow: column;
   padding: 2px 8px;
-  font: 10px/10px Plate;
+  font:
+    800 11.6px/10px Condensed,
+    Plate;
   letter-spacing: 0.4px;
   text-transform: uppercase;
 }
 .lcd b {
-  font-weight: 400;
+  font-weight: inherit;
   text-align: right;
   padding-right: 14px;
 }
@@ -109,7 +111,9 @@
   top: 31px;
   gap: 3px;
   width: 53px;
-  font: 10px Plate;
+  font:
+    800 12px Condensed,
+    Plate;
   letter-spacing: 0.6px;
 }
 .links button,
@@ -165,7 +169,9 @@
   position: absolute;
   top: 197px;
   left: 312px;
-  font: 12px Console;
+  font:
+    700 13px Display,
+    Console;
 }
 #hangar [data-start] {
   position: absolute;
@@ -175,7 +181,9 @@
   height: 44px;
   text-align: right;
   padding-right: 10px;
-  font: 26px Console;
+  font:
+    700 28px Display,
+    Console;
   text-shadow:
     1px 2px 2px #000,
     -1px -1px 2px #555;
@@ -331,7 +339,7 @@
 .tele b,
 .info b {
   float: right;
-  font-weight: 400;
+  font-weight: inherit;
 }
 .pane button,
 dialog button,
@@ -420,7 +428,7 @@ dialog button,
   top: 2px;
   width: 610px;
   height: 410px;
-  background: url(assets/ui/bay.svg) center/cover;
+  background: url(assets/ui/bay.svg?v=13) center/cover;
 }
 .products {
   position: absolute;
@@ -718,8 +726,10 @@ dialog button,
     radial-gradient(ellipse at 94% 50%, #ffdfa288, transparent 35%),
     linear-gradient(95deg, #ffe6af, #bb7f38 55%, #c69150 78%, #ffdfa4);
   color: #472c11;
-  font: 10px/10px Plate;
-  letter-spacing: 0.7px;
+  font:
+    800 11.6px/10px Condensed,
+    Plate;
+  letter-spacing: 0.38px;
   padding-left: 7px;
   grid-template-columns: 71px 63px 58px 84px;
 }
@@ -727,19 +737,23 @@ dialog button,
   content: ':';
 }
 .mainbar {
-  font: 10.4px Console;
+  font:
+    700 11.5px/1 Display,
+    Console;
   letter-spacing: 0.15px;
 }
 .mainbar button:first-child svg {
-  transform: rotate(-18deg);
+  transform: none;
 }
 .mainbar svg {
-  width: 50px;
+  width: 53px;
   height: 50px;
 }
 #hangar .rail button {
-  font: 10.6px Plate;
-  letter-spacing: 0.85px;
+  font:
+    800 12.2px/1 Condensed,
+    Plate;
+  letter-spacing: 0.35px;
   background:
     radial-gradient(ellipse, #61666c 1%, #3b3e43 40%, transparent 77%),
     linear-gradient(#16171a, #2c2f35 64%, #0b0c0e);
@@ -765,7 +779,9 @@ dialog button,
   padding: 5px 7px;
   border: 0;
   background: linear-gradient(90deg, #030405eb 22%, #091925ec 62%, #1e4156db);
-  font: 11.5px/15px Console;
+  font:
+    700 12px/15px Display,
+    Console;
   color: #dadcdf;
 }
 .tele p:after {
@@ -808,7 +824,9 @@ dialog button,
 #hangar .configs button {
   white-space: nowrap;
   width: 135px;
-  font: 10px/14px Console;
+  font:
+    700 11px/14px Display,
+    Console;
   padding: 1px 5px;
   letter-spacing: 0.05px;
 }
@@ -822,7 +840,9 @@ dialog button,
   color: white;
 }
 #hangar .switch button {
-  font: 11.5px Console;
+  font:
+    700 12px Display,
+    Console;
 }
 .equipment {
   font: 11px Console;
@@ -913,7 +933,9 @@ dialog button,
   line-height: 2;
 }
 #hangar .quests [data-job] {
-  font: 10.5px Console;
+  font:
+    700 11.5px Display,
+    Console;
   background: linear-gradient(#71706c, #34312e 33%, #171719 80%, #060609);
   box-shadow: inset 0 1px #fff5;
 }
@@ -947,7 +969,9 @@ dialog button,
   text-align: right;
 }
 .ore b {
-  font: 12px Console;
+  font:
+    700 13px Display,
+    Console;
 }
 .ores {
   gap: 7px 10px;
@@ -1088,4 +1112,136 @@ dialog button,
 .success i {
   float: left;
   margin-right: 5vh;
+}
+@font-face {
+  font-family: Condensed;
+  font-weight: 800;
+  font-display: swap;
+  src: url(assets/ui/barlow-condensed-800.woff2) format('woff2');
+}
+@font-face {
+  font-family: Display;
+  font-weight: 700;
+  font-display: swap;
+  src: url(assets/ui/play-700.woff2) format('woff2');
+}
+#hangar .mainbar button {
+  background:
+    radial-gradient(ellipse at 50% 36%, #fff9, transparent 58%),
+    linear-gradient(90deg, #54779888, transparent 8% 92%, #45638b99),
+    linear-gradient(#fff 0 11%, #a2bbcc 15%, #f3fcff 43%, #8ab5de 81%, #dbf8ff 85% 92%, #81a8c9);
+  box-shadow:
+    inset 0 1px 2px #fff,
+    0 1px 3px #010811;
+  border: 1px solid #708196;
+  text-shadow: 0 1px 0 #faffff;
+  transition: filter 0.12s;
+}
+#hangar .mainbar button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 -3px 6px #9ae9ff,
+    inset 0 0 4px #436284;
+}
+.mainbar svg {
+  filter: drop-shadow(0 0.65px 0.15px #f4fbff);
+  fill: #000104;
+}
+.mainbar button:after {
+  border-radius: 1px;
+  background: linear-gradient(#11161a, #494c54, #03050b);
+  border: 1px inset #646973;
+}
+.mainbar [aria-pressed='true']:after {
+  background: linear-gradient(#fff, #8bedff, #78b3dc);
+  box-shadow: 0 0 5px #8cd7ff;
+}
+#hangar .mainbar button:enabled:hover {
+  filter: brightness(1.09);
+}
+#hangar .rail button {
+  padding-left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 3px;
+  text-shadow: 0 1px 2px #020507;
+  box-shadow:
+    inset 0 2px 6px #000,
+    inset 0 -2px 4px #0009,
+    0 1px 1px #999,
+    0 -1px 1px #eee2;
+}
+#hangar .rail .lamps {
+  width: 10px;
+  height: 10px;
+  display: block;
+  margin: 0;
+  top: 0;
+  box-shadow: none;
+  background: radial-gradient(circle, #fffbd4 0 11%, currentColor 23%, #ffffff12 48%, transparent 56%) 0
+    0/5px 5px;
+}
+#hangar .rail [aria-pressed='true'] .lamps {
+  filter: drop-shadow(0 0 2px #fe0) drop-shadow(0 0 5px #ffae00);
+}
+#hangar .rail button:is(:hover, :focus-visible) .lamps {
+  filter: drop-shadow(0 0 2px #6ff) drop-shadow(0 0 4px #00d9ff);
+}
+#hangar .lcd b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#hangar .lcd {
+  grid-template-columns: 74px 63px 58px 84px;
+}
+#hangar .description {
+  font:
+    700 12px Display,
+    Console;
+}
+#hangar .description p {
+  font:
+    700 11.75px/1.26 Display,
+    Console;
+  letter-spacing: 0.12px;
+}
+#hangar .scanner h2 {
+  font:
+    700 20px/1.12 Display,
+    Console;
+}
+#hangar .scanner small {
+  font:
+    700 14.5px Display,
+    Console;
+}
+#hangar .scanner b {
+  font:
+    700 14px Display,
+    Console;
+}
+#hangar .products small {
+  font:
+    700 11px/1.24 Display,
+    Console;
+  letter-spacing: 0.18px;
+}
+#hangar .equipment section {
+  font:
+    700 11.6px Display,
+    Console;
+}
+#hangar .products button {
+  background:
+    repeating-linear-gradient(135deg, #fff1, transparent 2px 5px),
+    radial-gradient(ellipse at 45% 51%, #81868c 0, #44494f 55%, #2d3238 90%);
+}
+#hangar .products button:disabled {
+  opacity: 0.66;
+}
+#hangar .products button:enabled:not(:has(small:not(:empty))) small {
+  display: none;
+}
+#hangar [data-start] {
+  letter-spacing: 0.45px;
 }
