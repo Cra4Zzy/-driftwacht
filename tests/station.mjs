@@ -102,11 +102,13 @@ for(const [width,height,density] of [[1920,1080,1],[1920,1080,2],[3840,2160,1]])
  draw();
  const [low,medium,...tiles]=sources.slice(old);
  assert.match(medium.src,/4096/);
+ assert.ok(low.src.endsWith("?v=2")&&medium.src.endsWith("?v=2"));
  medium.naturalWidth=4096;medium.naturalHeight=2731;medium.onload();low.onload();
  draw();
  assert.ok(regions.every(r=>r[0]===medium));
  if(density*height===1080){assert.equal(tiles.length,0);continue}
  assert.equal(tiles.length,6);
+ assert.equal(tiles.filter(t=>t.src.endsWith("tile-11.webp?v=2")).length,1);
  for(const tile of tiles){
   const file=readFileSync(new URL('../'+tile.src,import.meta.url));
   assert.equal(file.readUIntLE(24,3)+1,3072);

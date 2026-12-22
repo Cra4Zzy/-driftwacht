@@ -12,7 +12,7 @@ Die kreisrunde Schutzzone hat einen Radius von 1690 Welteinheiten einschließlic
 
 ## Stationsgrafik
 
-V8 kombiniert sieben neu generierte Teilansichten mit der vorhandenen Silhouette. Die Teilbilder wurden für den Export skaliert und an den Übergängen eingeblendet. Kein nativer 9K-Blender-Render. Die Auslieferung besteht aus 1536 und 4096 Pixel breiten Übersichten sowie sechs Kacheln zu 3072 × 3072 Pixeln (zusammen 9216 × 6144). Oberhalb von 4096 projizierten Gerätepixeln lädt station.js die sichtbaren Kacheln und hält sie für weitere Besuche im Speicher. Bis sie eintreffen, zeigt die Station den passenden Ausschnitt der Übersicht. Die Lichtkoordinaten bleiben im Bezugssystem der ursprünglichen Grafik. art/meridian.cpp gehört zur alten V7.
+V8 kombiniert acht neu generierte Teilansichten mit der vorhandenen Silhouette. Der Reaktorkiel ist in beiden Übersichten und in tile-11.webp enthalten. Die Teilbilder wurden für den Export skaliert und an den Übergängen eingeblendet. Kein nativer 9K-Blender-Render. Die Auslieferung besteht aus 1536 und 4096 Pixel breiten Übersichten sowie sechs Kacheln zu 3072 × 3072 Pixeln (zusammen 9216 × 6144). Oberhalb von 4096 projizierten Gerätepixeln lädt station.js die sichtbaren Kacheln und hält sie für weitere Besuche im Speicher. Bis sie eintreffen, zeigt die Station den passenden Ausschnitt der Übersicht. Die Lichtkoordinaten bleiben im Bezugssystem der ursprünglichen Grafik. art/meridian.cpp gehört zur alten V7.
 
 ## Archiv der Blender-Version V6
 

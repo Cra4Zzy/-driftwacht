@@ -31,7 +31,7 @@ export function createStation(refresh){
   img.fetchPriority=id===1536?'high':'auto';
   img.onload=()=>{images.set(id,img);refresh()};
   img.onerror=()=>{if(id===1536)request(4096)};
-  img.src='assets/orion/v8/'+id+'.webp';
+  img.src='assets/orion/v8/'+id+'.webp'+(typeof id==='number'||id==='tile-11'?'?v=2':'');
   return images.get(id);
  }
  return {
