@@ -26,6 +26,8 @@ def project(t, u, v, z):
     q = world_to_camera_view(scene, scene.camera, p)
     print('Projected light', q.x, 1-q.y)
 
-project(0, 0, .4, 7.66)
+project(0, .59, 2.07, 7.49)
 for side in [-1, 1]:
-    project(-side*.51, side*5.96-1.568*1.209, 2.48-2.433*1.29, -.883)
+    project(-side*.487, side*6.09-1.568*1.25, 2.74-2.433*1.29, -.883)
+    for edge in [-1,1]:
+        project(-side*.487, side*6.09+edge*1.512*1.25, 2.74-.749*1.29, .543)

@@ -1,6 +1,6 @@
-# A-01 · Meridian V4
+# A-01 · Meridian V5
 
-Die offene Ringwerft mit geteilten Auslegern, gebogenen Kielspanten und zwei Lastkränen besitzt zwei beleuchtete Hangars, drei Verbindungsbrücken, einen zentralen Leitstand und einen nach unten verjüngten Reaktorkiel. Die beiden Hallen sind Teil der Grafik. Die Anfluglichter zeigen den Weg zur jeweiligen Einfahrt.
+Die offene Ringwerft mit geteilten Auslegern, gebogenen Kielspanten und zwei Lastkränen besitzt zwei beleuchtete Hangars, drei Verbindungsbrücken, einen zentralen Leitstand und einen nach unten verjüngten Reaktorkiel. Die Funkbrücke sitzt hinter der freien Kommandokuppel. Die beiden Hallen sind Teil der Grafik. Die Anfluglichter zeigen den Weg zur jeweiligen Einfahrt.
 
 ![Station](../assets/orion/station-1536.webp)
 
@@ -16,6 +16,6 @@ Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/station.sh` a
 
 ## Geometrie prüfen
 
-Die in Blender 4.3.2 ausgewertete Szene umfasst 35.517.108 Dreiecke inklusive der instanzierten Baugruppen. Jedes ausgewertete Mesh nur einmal gezählt ergibt 6.715.320 Dreiecke. Die Ringsegmente, Druckschotts, Querfugen und Brückenkupplungen sind als verknüpfte Sammlungen angelegt. Änderungen an einer Quelle wirken sich auf alle zugehörigen Instanzen aus.
+Die in Blender 4.3.2 ausgewertete Szene umfasst 38.010.008 Dreiecke inklusive der instanzierten Baugruppen. Jedes ausgewertete Mesh nur einmal gezählt ergibt 7.180.700 Dreiecke. Die Ringsegmente, Druckschotts, Querfugen, Kabeltrassen und Brückenkupplungen sind als verknüpfte Sammlungen angelegt. Änderungen an einer Quelle wirken sich auf alle zugehörigen Instanzen aus.
 
-Mit `blender -b Driftwacht-A01-Meridian-V4.blend --python-exit-code 1 -P art/check-station.py` werden die Dreiecke der Szene gezählt und die Bildpositionen der Referenzlichter für den Test in `tests/station.mjs` ausgegeben. Im Browser werden nur die vorberechneten WebP-Grafiken und die animierten Lichter verwendet.
+Mit `blender -b Driftwacht-A01-Meridian-V5.blend --python-exit-code 1 -P art/check-station.py` werden die Dreiecke der Szene gezählt und die Bildpositionen der Referenzlichter für den Test in `tests/station.mjs` ausgegeben. Im Browser werden nur die vorberechneten WebP-Grafiken und die animierten Lichter verwendet.

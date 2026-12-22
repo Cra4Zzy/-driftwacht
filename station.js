@@ -17,8 +17,8 @@ function projectLight(t,u,v,z){
  const depth=Math.hypot(-1.33,25.966);
  return [.5+x/24,.5-(y*12.62+z*depth)/Math.hypot(depth,12.62)/24];
 }
-const lights=[projectLight(0,0,.4,7.66)];
-const strips=[];
+const lights=[projectLight(0,.59,2.07,7.49)];
+const strips=[],doorLamps=[];
 for(const side of [-1,1]){
  for(const i of [1,5,9,14]){
   lights.push(projectLight(Math.PI/2+side*(i+.5)*.13,9.19,0,i===1?2.83:2.35));
@@ -27,11 +27,14 @@ for(const side of [-1,1]){
   lights.push(projectLight(Math.PI/2+side*(i+.5)*.13,10.035,0,2.63));
  }
  for(const k of [-1,1]){
-  const arc=k<0 ? .606 : .521;
-  lights.push(projectLight(Math.PI/2+side*(2.21+arc*1.012),10.158,0,k*1.059));
+  const arc=k<0 ? .635 : .487;
+  lights.push(projectLight(Math.PI/2+side*(2.21+arc*1.012),10.103,0,k*1.059));
+ }
+ for(const edge of [-1,1]){
+  doorLamps.push(projectLight(-side*.487,side*6.09+edge*1.512*1.25,2.74-.749*1.29,.543));
  }
  strips.push(Array.from({length:8},(_,j)=>[-1,1].map(edge=>
-  projectLight(-side*.51,side*5.96+edge*1.568*1.209,2.48+(-2.433+j*.32)*1.29,-.883))));
+  projectLight(-side*.487,side*6.09+edge*1.568*1.25,2.74+(-2.433+j*.32)*1.29,-.883))));
 }
 export function createStation(refresh){
  let texture,preview=false,hd=false;
@@ -42,7 +45,7 @@ export function createStation(refresh){
   img.onload=()=>{
    if(!texture||texture.naturalWidth<size){texture=img;refresh()}
   };
-  img.src='assets/orion/station-'+size+'.webp?v=7';
+  img.src='assets/orion/station-'+size+'.webp?v=8';
  }
  return {
   paint(ctx,p,w,h,s,dpr=1){
@@ -67,6 +70,14 @@ export function createStation(refresh){
     ctx.globalAlpha=.16+.84*pulse;
     const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
     g.addColorStop(0,'#fff5ce');g.addColorStop(.21,'#ff4323');g.addColorStop(1,'#ff170000');
+    ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+   }
+   for(const [i,[a,b]] of doorLamps.entries()){
+    const cx=x+a*size,cy=y+b*size,r=26*s;
+    if(cx<-r||cy<-r||cx>w+r||cy>h+r)continue;
+    ctx.globalAlpha=.24+.055*Math.sin(time*.0017+Math.floor(i/2)*Math.PI);
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    g.addColorStop(0,'#a2edff');g.addColorStop(.31,'#4fc4f587');g.addColorStop(1,'#166cbc00');
     ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);
    }
    for(const [bay,strip] of strips.entries()){
