@@ -94,7 +94,7 @@ export function createHangar(root,atlas,start,logout){
    <button data-do="logout">Logout</button><button data-do="forum">Forum</button>
    <nav aria-label="Hauptnavigation">${main.map((name,i)=>control('main'+i,name)).join('')}</nav>
    <div class="area"></div>
-   <button data-do="start">Start</button>
+   <button aria-label="Start" data-do="start">Start</button>
   </div>
   <div class="console">
    <nav aria-label="Bereichsmenü"></nav>
