@@ -9,33 +9,42 @@ export function placement(p,w,h,s){
  return {x,y,size,visible:x+size>0&&x<w&&y+size>0&&y<h};
 }
 
-// Coordinates match the 24-unit orthographic camera in art/station.py.
-function projectLight(t,u,v,z){
- // The camera sits just to starboard of the centreline.
- t+=Math.atan2(-1.33,25.966);
- const x=u*Math.cos(t)-v*Math.sin(t),y=u*Math.sin(t)+v*Math.cos(t);
- const depth=Math.hypot(-1.33,25.966);
- return [.5+x/24,.5-(y*12.62+z*depth)/Math.hypot(depth,12.62)/24];
-}
-const lights=[projectLight(0,.59,2.07,7.49)];
-const strips=[],doorLamps=[];
-for(const side of [-1,1]){
- for(const i of [1,5,9,14]){
-  lights.push(projectLight(Math.PI/2+side*(i+.5)*.13,9.19,0,i===1?2.83:2.35));
- }
- for(const i of [3,7,10,13,16]){
-  lights.push(projectLight(Math.PI/2+side*(i+.5)*.13,10.035,0,2.63));
- }
- for(const k of [-1,1]){
-  const arc=k<0 ? .635 : .487;
-  lights.push(projectLight(Math.PI/2+side*(2.21+arc*1.012),10.103,0,k*1.059));
- }
- for(const edge of [-1,1]){
-  doorLamps.push(projectLight(-side*.487,side*6.09+edge*1.512*1.25,2.74-.749*1.29,.543));
- }
- strips.push(Array.from({length:8},(_,j)=>[-1,1].map(edge=>
-  projectLight(-side*.487,side*6.09+edge*1.568*1.25,2.74+(-2.433+j*.32)*1.29,-.883))));
-}
+// Texture coordinates exported by art/check-station.py from the saved Blender camera.
+const lights=[
+ [0.55107886,0.17679733],
+ [0.5934391,0.25246823],
+ [0.76575482,0.31450504],
+ [0.86942679,0.38573229],
+ [0.86209375,0.48440731],
+ [0.70251578,0.26562184],
+ [0.85885602,0.33058554],
+ [0.91589665,0.3938899],
+ [0.91103756,0.45927471],
+ [0.84500843,0.51692033],
+ [0.64335608,0.70390663],
+ [0.70550692,0.61817855],
+ [0.44527107,0.2450068],
+ [0.26442197,0.28925884],
+ [0.14746237,0.34937555],
+ [0.13485713,0.44778502],
+ [0.3355723,0.24714327],
+ [0.16773926,0.29578221],
+ [0.09853324,0.35272902],
+ [0.09018064,0.41793787],
+ [0.14393592,0.4816156],
+ [0.32169122,0.68770817],
+ [0.26814434,0.5961538]
+];
+const doorLamps=[
+ [0.15447347,0.506046],
+ [0.29325765,0.48067415],
+ [0.70603889,0.50146103],
+ [0.83830863,0.54048264]
+];
+const strips=[
+ [[[0.19237196,0.59455654],[0.33629626,0.56824496]],[[0.18426467,0.58814424],[0.32818899,0.5618327]],[[0.1761574,0.58173198],[0.32008168,0.5554204]],[[0.1680501,0.57531971],[0.31197441,0.54900813]],[[0.15994282,0.56890741],[0.3038671,0.54259586]],[[0.15183552,0.56249514],[0.29575983,0.53618357]],[[0.14372821,0.55608284],[0.28765255,0.5297713]],[[0.13562095,0.54967058],[0.27954522,0.523359]]],
+ [[[0.65236825,0.58416176],[0.78953683,0.62462863]],[[0.66168416,0.57862687],[0.7988528,0.61909375]],[[0.67100012,0.57309201],[0.80816871,0.61355889]],[[0.68031609,0.56755713],[0.81748468,0.608024]],[[0.689632,0.56202224],[0.82680058,0.60248911]],[[0.69894797,0.55648738],[0.83611649,0.59695423]],[[0.70826387,0.55095249],[0.84543252,0.59141937]],[[0.71757984,0.54541761],[0.85474843,0.58588448]]]
+];
 export function createStation(refresh){
  let texture,preview=false,hd=false;
  function load(size){
@@ -45,7 +54,7 @@ export function createStation(refresh){
   img.onload=()=>{
    if(!texture||texture.naturalWidth<size){texture=img;refresh()}
   };
-  img.src='assets/orion/station-'+size+'.webp?v=8';
+  img.src='assets/orion/station-'+size+'.webp?v=9';
  }
  return {
   paint(ctx,p,w,h,s,dpr=1){

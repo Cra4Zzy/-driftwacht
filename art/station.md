@@ -1,4 +1,4 @@
-# A-01 · Meridian V5
+# A-01 · Meridian V6
 
 Die offene Ringwerft mit geteilten Auslegern, gebogenen Kielspanten und zwei Lastkränen besitzt zwei beleuchtete Hangars, drei Verbindungsbrücken, einen zentralen Leitstand und einen nach unten verjüngten Reaktorkiel. Die Funkbrücke sitzt hinter der freien Kommandokuppel. Die beiden Hallen sind Teil der Grafik. Die Anfluglichter zeigen den Weg zur jeweiligen Einfahrt.
 
@@ -10,12 +10,12 @@ Die kreisrunde Schutzzone hat einen Radius von 1690 Welteinheiten einschließlic
 
 [Streuner](streuner.md) bewegen sich über die ganze A-01. Alle Flugstrecken, auch beim Folgen und nach einem Respawn, halten mindestens 1600 Welteinheiten Abstand zur Schutzgrenze. Das entspricht einem Abstand von mindestens 3290 Einheiten zur Stationsmitte.
 
-Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/station.sh` aufrufen. Optional vor dem Aufruf BLEND_OUT auf einen absoluten Ausgabepfad setzen. Die Station wird mit 4608 Pixeln Kantenlänge berechnet. Für die Karte werden zwei transparente WebP-Dateien mit 1536 und 4096 Pixeln erzeugt. Die hochauflösende Version wird nachgeladen, wenn die Projektion mehr als 1536 Gerätepixel erfordert. Die orthografische Kamera befindet sich bei (1,33 | −25,966 | 12,62) mit einer Bildbreite von 24 Einheiten. Bei Änderungen am Modell die Lichtkoordinaten in station.js mit anpassen.
+Mit Blender 4.3 und ImageMagick aus dem Projektverzeichnis `sh art/station.sh` aufrufen. Optional vor dem Aufruf BLEND_OUT auf einen absoluten Ausgabepfad setzen. Die Station wird mit 4608 Pixeln Kantenlänge berechnet. Für die Karte werden zwei transparente WebP-Dateien mit 1536 und 4096 Pixeln erzeugt. Die hochauflösende Version wird nachgeladen, wenn die Projektion mehr als 1536 Gerätepixel erfordert. Die orthografische Kamera befindet sich bei (1,06 | −25,978 | 11,46) mit einer Bildbreite von 24 Einheiten. Nach Änderungen die drei Koordinatenlisten aus der Ausgabe ANCHORS von art/check-station.py in station.js übernehmen.
 
 `node tests/station.mjs`, `node tests/streuner.mjs` und `node tests/ship.mjs` prüfen die Koordinaten, die Schutzzone, den Bildwechsel, den Kampf und die Schiffsprojektion.
 
 ## Geometrie prüfen
 
-Die in Blender 4.3.2 ausgewertete Szene umfasst 38.010.008 Dreiecke inklusive der instanzierten Baugruppen. Jedes ausgewertete Mesh nur einmal gezählt ergibt 7.180.700 Dreiecke. Die Ringsegmente, Druckschotts, Querfugen, Kabeltrassen und Brückenkupplungen sind als verknüpfte Sammlungen angelegt. Änderungen an einer Quelle wirken sich auf alle zugehörigen Instanzen aus.
+Die in Blender 4.3.2 ausgewertete Szene umfasst 38.062.768 Dreiecke inklusive der instanzierten Baugruppen. Jedes ausgewertete Mesh nur einmal gezählt ergibt 7.233.460 Dreiecke. Die Ringsegmente, Druckschotts, Querfugen, Kabeltrassen und Brückenkupplungen sind als verknüpfte Sammlungen angelegt. Änderungen an einer Quelle wirken sich auf alle zugehörigen Instanzen aus.
 
-Mit `blender -b Driftwacht-A01-Meridian-V5.blend --python-exit-code 1 -P art/check-station.py` werden die Dreiecke der Szene gezählt und die Bildpositionen der Referenzlichter für den Test in `tests/station.mjs` ausgegeben. Im Browser werden nur die vorberechneten WebP-Grafiken und die animierten Lichter verwendet.
+Mit `blender -b Driftwacht-A01-Meridian-V6.blend --python-exit-code 1 -P art/check-station.py` werden die Dreiecke der Szene gezählt und die Bildpositionen der Referenzlichter für den Test in `tests/station.mjs` ausgegeben. Im Browser werden nur die vorberechneten WebP-Grafiken und die animierten Lichter verwendet.

@@ -64,15 +64,15 @@ def metal(name,color,met=.67,rough=.32,emit=0):
   L(tex.outputs['Fac'],bump.inputs['Height']);L(bump.outputs[0],p['Normal'])
  return m
 ivory=metal('Porcelain thermal tiles',(.395,.348,.256),.58,.44)
-white=metal('Cool ceramic',(.355,.333,.32),.58,.4)
-grey=metal('Pearl silver',(.32,.288,.27))
+white=metal('Cool ceramic',(.328,.302,.288),.52,.46)
+grey=metal('Pearl silver',(.287,.261,.243))
 steel=metal('Brushed alloy',(.153,.176,.198),.74,.34)
 rim=metal('Polished edges',(.76,.79,.84),.84,.22)
 dark=metal('Gunmetal',(.08,.091,.109))
 black=metal('Undercroft',(.017,.023,.032),.44)
 rust=metal('Dock red',(.61,.122,.016),.49)
 gold=metal('Copper',(.55,.28,.082))
-ice=metal('Arc lamps',(.12,.77,1),0,.4,7.4)
+ice=metal('Arc lamps',(.12,.77,1),0,.4,3.8)
 lamp=metal('Habitat windows',(1,.33,.045),0,.5,1.72)
 red=metal('Obstruction beacon',(1,.032,.006),0,.3,12)
 paint=metal('Dock enamel',(.8,.71,.61),.22,.55,.44)
@@ -100,7 +100,7 @@ def disk(z,r,h,m,n=96,t=0,x=0,y=0):
 def fan(t,r,R,z,h,a,m,dz=0,n=5):
  mesh([[(rad*cos(u),rad*sin(u),z+off+k) for rad,off in [(r,h),(R,dz+h),(R,dz),(r,0)]] for k in [0] for u in [t-a+2*a*i/n for i in range(n+1)]],m)
 # Meridian
-snow=metal('Titanium frost',(.39,.362,.341),.53,.39)
+snow=metal('Titanium frost',(.365,.335,.315),.49,.47)
 navy=metal('Basalt',(.054,.078,.107),.72,.35)
 azure=metal('Ion glass',(.024,.44,.89),0,.3,3.8)
 amber=metal('Safety amber',(.51,.113,.013),.44,.47)
@@ -244,11 +244,11 @@ for side in [-1,1]:
  finish()
 for side in [-1,1]:
  begin('06 | Hangar West' if side<0 else '07 | Hangar Ost')
- t=-side*.487
- x=side*6.09;y=2.74
+ t=-side*.532
+ x=side*6.52;y=2.88
  def B(a,u,z,l,w,h,m):box(t,x+a*1.25,y+u*1.29,z,l*1.25,w*1.29,h,m)
  def P(a,u,z):return pt(t,x+a*1.25,y+u*1.29,z)
- B(0,.12,-1.156,3.98,5.55,.253,steel)
+ B(0,.12,-1.104,3.98,5.55,.157,steel)
  B(0,0,-.99,3.65,5.26,.089,grey)
  B(0,.09,-.93,2.81,5.16,.038,navy)
  B(0,2.48,.21,3.94,.25,2.53,black)
@@ -275,7 +275,7 @@ for side in [-1,1]:
  B(.53,-.35,-.44,.39,.33,.31,ivory)
  B(0,2.32,.19,2.85,.13,1.98,steel)
  for j in range(10):B(0,2.24,-.58+j*.147,2.6,.02,.116,navy)
- for j in range(9):B(-1.64+.41*j,-2.67,-1.13,.14,.054,.062,lamp)
+ for j in range(9):B(-1.64+.41*j,-2.67,-1.097,.094,.054,.032,steel)
  for j in (-1,1):
   o=link(b.data.objects.new('Docklight',b.data.lights.new('Bucht','POINT')))
   o.location=P(.96*j,-.23,.54);o.data.energy=44;o.data.color=(.26,.76,1);o.data.shadow_soft_size=.41
@@ -294,7 +294,7 @@ for side in [-1,1]:
  for j in range(10):B(-1.48+j*.329,-.398,1.42,.21,.03,.08,steel if j%3 else black)
  finish()
 begin('08 | Kennung')
-t=-.759
+t=-.811
 box(t,0,-10.65,.03,3.28,.939,1.41,grey)
 for k in [-1,1]:box(t,0,-11.115,.03+k*.69,3.34,.079,.059,steel)
 sign(t,0,-11.134,.03,'A-01',1.06)
@@ -361,9 +361,9 @@ for side in [-1,1]:
    rows=[]
    for j in range(13):
     f=lo+(hi-lo)*j/12
-    t=pi/2+side*(2.21+(.635 if k<0 else .487)*f)
-    r=8.36+1.47*f**1.35;R=10.82-.435*f**2
-    z=k*(.97+.088*f);h=1-.43*f**3
+    t=pi/2+side*(2.21+(.534 if k<0 else .382)*f)
+    r=8.36+1.525*f**1.26;R=10.82-.435*f**2
+    z=k*(.94+.068*f);h=1-.388*f**3
     rows.append([pt(t,r+(R-r)*u,0,z+v*h) for u,v in [(a,low),(b,low),(b,high),(a,high)][::-side]])
    mesh(rows,m)
   beam(.02,.98,-.38,.38,navy)
@@ -401,7 +401,7 @@ for side in [-1,1]:
 finish()
 begin('13 | Fracht und Verladung')
 for side in [-1,1]:
- t=-side*.487;x=side*6.09;y=2.74
+ t=-side*.532;x=side*6.52;y=2.88
  for j,(a,u,h) in enumerate([(1.43,-2.14,.36),(1.05,-2.11,.29),(1.49,-1.47,.58),(1.52,-.93,.44),(-1.39,.76,.35),(-1.02,1.43,.46)]):
   a*=side
   B(a,u,-.89+h/2,.32,.35,h,steel if j%3 else gold)
@@ -439,7 +439,7 @@ for side in (-1,1):
 finish()
 begin("14 | Hydraulik")
 for side in (-1,1):
- for i in [2,6,9,13,16]:
+ for i in [2,9,16]:
   t=pi/2+side*(i+.5)*.13
   box(t,9.12,0,1.73,1.58,.269,.41,steel)
   box(t,9.19,0,1.96,1.11,.228,.088,navy)
@@ -470,9 +470,9 @@ for side in (-1,1):
  for k in (-1,1):
   for j in range(10):
    f=(j+.5)/10
-   t=pi/2+side*(2.21+(.635 if k<0 else .487)*f)
-   r=8.36+1.47*f**1.35;R=10.82-.435*f**2
-   z=k*(.97+.088*f);h=1-.43*f**3
+   t=pi/2+side*(2.21+(.534 if k<0 else .382)*f)
+   r=8.36+1.525*f**1.26;R=10.82-.435*f**2
+   z=k*(.94+.068*f);h=1-.388*f**3
    box(t,r+(R-r)*.79,0,z+.49*h,.11,.41 if k>0 else .52,.051,steel)
    box(t,r+(R-r)*.79,0,z+.531*h,.052,.23,.041,gold if j%4==0 else black)
    if j<7:
@@ -480,9 +480,6 @@ for side in (-1,1):
     box(t,r+(R-r)*.22,0,z+.607*h,.068,.168,.026,black)
    box(t,R,0,z-.2*h,.061,.32,.053,steel)
    if j%3==0:box(t,R+.031,0,z-.2*h,.021,.081,.037,lamp)
- for j in range(7):
-  x=side*(3.25+j*.51)
-  box(0,x,abs(x)*.39,.99,.43,.57,.07,white)
 finish()
 begin('16 | Panzerung und Revision')
 random.seed(320)
@@ -528,7 +525,7 @@ for side in [-1,1]:
 finish()
 begin('17 | Dockschleusen')
 for side in (-1,1):
- t=-side*.487;x=side*6.09;y=2.74
+ t=-side*.532;x=side*6.52;y=2.88
  for k in (-1,1):
   for m in range(5):
    u=-2.32+.46*m
@@ -589,9 +586,9 @@ begin('19 | Führungsschienen und Schleppwinden')
 for side in (-1,1):
  for k in (-1,1):
   def rail(f,l,h):
-   t=pi/2+side*(2.21+(.635 if k<0 else .487)*f)
-   r=8.36+1.47*f**1.35;R=10.82-.435*f**2
-   return pt(t,r+(R-r)*l,0,k*(.97+.088*f)+h*(1-.43*f**3))
+   t=pi/2+side*(2.21+(.534 if k<0 else .382)*f)
+   r=8.36+1.525*f**1.26;R=10.82-.435*f**2
+   return pt(t,r+(R-r)*l,0,k*(.94+.068*f)+h*(1-.388*f**3))
   for j in range(16):
    f=j/16
    for l,h,r,m in [(.15,.55,.026,rim),(.79,.526,.025,steel),(.98,-.19,.025,grey)]:
@@ -606,8 +603,8 @@ for side in (-1,1):
     tube(rail(f,.25,.535),rail(f+.041,.25,.535),.015,gold)
   for j in range(4):
    f=.09+j*.081
-   t=pi/2+side*(2.21+(.635 if k<0 else .487)*f)
-   actuator(t,10.826-.49*f*f,0,k*(.97+.088*f),.32,.081)
+   t=pi/2+side*(2.21+(.534 if k<0 else .382)*f)
+   actuator(t,10.826-.49*f*f,0,k*(.94+.068*f),.32,.081)
    for l in (-1,1):
     tube(rail(f-.024,.975,.292*l),rail(f+.024,.975,.292*l),.033,grey)
   for f in [.29,.66,.92]:
@@ -650,8 +647,10 @@ for i in range(12):
  for j in range(4):
   box(t,1.112,0,-4.65+j*.139,.21,.177,.083,grey if j else dark)
   box(t,1.229,0,-4.65+j*.139,.029,.12,.052,black)
+finish()
+begin('42 | Torfluter')
 for side in (-1,1):
- t=-side*.487;x=side*6.09;y=2.74
+ t=-side*.532;x=side*6.52;y=2.88
  o=link(b.data.objects.new('Kranfluter',b.data.lights.new('Bucht','AREA')))
  o.location=P(0,-.93,.89);o.rotation_euler=(Vector(P(0,.17,-.87))-o.location).to_track_quat('-Z','Y').to_euler()
  o.data.energy=47;o.data.color=(.55,.87,1);o.data.shape='RECTANGLE';o.data.size=2.37;o.data.size_y=.19
@@ -743,7 +742,7 @@ for t,_,_,_ in sectors:
 finish()
 begin('24 | Hangarkrone')
 for side in [-1,1]:
- t=-side*.487;x=side*6.09;y=2.74
+ t=-side*.532;x=side*6.52;y=2.88
  # Chamfered portal frame, with recessed cross rails.
  for k in [-1,1]:
   for j in range(3):
@@ -831,7 +830,7 @@ for j in range(7):
 module('26 | Habitat', [p for i,p in enumerate(sectors) if i%17 in (0,1,3,4,5,7,8,10,12,16)],10)
 begin('27 | Antrieb der Kranschienen')
 for side in [-1,1]:
- t=-side*.487;x=side*6.09;y=2.74
+ t=-side*.532;x=side*6.52;y=2.88
  for j in [-1,1]:
   B(j*1.41,-.571,.713,.25,.276,.238,dark)
   B(j*1.42,-.726,.711,.189,.062,.141,amber)
@@ -881,8 +880,10 @@ for i in range(16):
  box(t,1.261,0,-4.773,.05,.15,.035,amber)
  box(t,1.081,0,-5.026,.082,.155,.258,dark)
  box(t,1.145,0,-5.026,.056,.116,.169,steel)
+finish()
+begin('43 | Ringstationen')
 for s in [-1,1]:
- for i in (1,5,9,13,16):
+ for i in (5,9,16):
   t=pi/2+s*(i+.48)*.13
   box(t,9.43,0,1.931,1.703,.371,.449,steel)
   box(t,9.42,0,2.159,1.426,.301,.091,grey)
@@ -892,7 +893,7 @@ for s in [-1,1]:
   box(t,8.491,0,1.853,.38,.523,.711,grey)
   box(t,8.277,0,1.834,.068,.386,.522,steel)
   for j in range(5):box(t,8.228,0,1.709+j*.068,.043,.312,.031,black)
- for i in ([3,11,15] if s<0 else [4,9]):
+ for i in ([4,9] if s<0 else [12]):
   t=pi/2+s*(i+.5)*.13
   for j in [-1,1]:
    actuator(t,9.598+.218*j,0,1.96,1.574,.203)
@@ -937,7 +938,7 @@ for z in (-.87,.88):
  box(0,11.013,0,z,.121,.437,.098,grey)
 module('29 | Ringfugen',[(pi/2+i*.13,0,0,0) for i in range(-16,17)],10)
 begin('30 | Frontschürze')
-t=-.759
+t=-.811
 for k in [-1,1]:
  for j in range(5):
   a=-1.34+.67*j
@@ -955,9 +956,9 @@ for side in [-1,1]:
  for k in [-1,1]:
   for j in range(7):
    f=(j+.5)/8
-   t=pi/2+side*(2.21+(.635 if k<0 else .487)*f)
+   t=pi/2+side*(2.21+(.534 if k<0 else .382)*f)
    R=10.82-.435*f*f
-   z=k*(.97+.088*f);h=1-.43*f**3
+   z=k*(.94+.068*f);h=1-.388*f**3
    box(t,R+.022,0,z,.079,.55,.57*h,white if j!=3 else amber)
    box(t,R+.06,0,z+.199*h,.022,.51,.017,steel)
    for a in [-1,1]:
@@ -1005,9 +1006,7 @@ for k in [-1,1]:
 module('32 | Brückenkupplungen',[(t,x,0,.924) for t in (.37,pi-.37,pi/2) for x in (3.347,4.615,5.86,7.131)],10)
 
 # Offset the communications array to free the observation dome.
-for obj in S.objects:
- if obj.name[:2] in ('33','34','35','21'):
-  obj.location=(.59,1.67,-.17)
+
 begin('37 | Funkbrücke')
 for z,r,h,m in [(3.49,.73,.081,steel),(3.568,.609,.117,grey),(3.651,.481,.071,dark),(3.7,.404,.051,white)]:
  disk(z,r,h,m,24)
@@ -1032,7 +1031,7 @@ for i in range(12):
 finish()
 begin('38 | Dockschürzen')
 for side in (-1,1):
- t=-side*.487;x=side*6.09;y=2.74
+ t=-side*.532;x=side*6.52;y=2.88
  for j in (-1,1):
   for m in range(5):
    a=j*(1.231+.092*m)
@@ -1057,7 +1056,7 @@ for side in (-1,1):
   o=link(b.data.objects.new('Schleuse',b.data.lights.new('Bucht','AREA')))
   o.location=P(1.335*j,-.606,.35)
   o.rotation_euler=(Vector(P(.84*j,-1.761,-.91))-o.location).to_track_quat('-Z','Y').to_euler()
-  o.data.shape='RECTANGLE';o.data.size=.162;o.data.size_y=.93;o.data.energy=19;o.data.color=(.32,.82,1)
+  o.data.shape='RECTANGLE';o.data.size=.162;o.data.size_y=.93;o.data.energy=31;o.data.color=(.32,.82,1)
  B(0,-.674,1.294,2.65,.167,.155,steel)
  for m in range(6):
   B(.414*m-1.035,-.746,1.211,.395,.101,.088,dark)
@@ -1083,11 +1082,11 @@ for side in [-1,1]:
  for k in (-1,1):
   for j in range(8):
    f=(j+.5)/8
-   t=pi/2+side*(2.21+(.635 if k<0 else .487)*f)
+   t=pi/2+side*(2.21+(.534 if k<0 else .382)*f)
    R=10.82-.435*f*f
-   r=8.36+1.47*f**1.35
-   h=1-.43*f**3
-   z=k*(.97+.088*f)
+   r=8.36+1.525*f**1.26
+   h=1-.388*f**3
+   z=k*(.94+.068*f)
    box(t,R-.051,0,z+.456*h,.087,.552,.119,steel)
    for u in (-.206,.206):
     disk(z+.529*h,.024,.021,grey,16,t,R-.052,u)
@@ -1096,7 +1095,10 @@ for side in [-1,1]:
     for n in range(5):box(t,r+(R-r)*.54,-.124+n*.062,z+.576*h,(R-r)*.261,.028,.029,dark)
    if j==7:
     for m in (-1,1):box(t,R-.218,m*.14,z+.546*h,.265,.022,.035,amber)
- for i in [1,5,9,13,16]:
+finish()
+begin('44 | Auslegerbeschläge')
+for side in [-1,1]:
+ for i in [5,9,16]:
   t=pi/2+side*(i+.48)*.13
   for j in range(4):
    box(t,8.36+.5*j,0,2.218,.191,.44,.066,steel)
@@ -1106,7 +1108,10 @@ for side in [-1,1]:
    box(t,8.604,.364*m,1.965,.412,.027,.169,steel)
    for n in range(4):box(t,8.464+n*.092,.387*m,1.968,.043,.018,.062,lamp if n==1 else black)
   box(t,8.202,0,1.967,.044,.194,.04,lamp)
- t=-side*.487;x=side*6.09;y=2.74
+finish()
+begin('45 | Hangarblenden')
+for side in [-1,1]:
+ t=-side*.532;x=side*6.52;y=2.88
  for a in [-1,1]:
   for j in range(3):
    u=.231+.476*j
@@ -1140,10 +1145,110 @@ for i in range(12):
   disk(3.017,.026,.419,steel,12,t,1.67)
 finish()
 
+# Set the pressure hull back from the mouth of the drydock.
+for obj in list(S.objects):
+ key=obj.name[:2]
+ if key in ['01','02','10','12','18','25','28','31','36','41']:
+  obj.scale=(.92,.92,.89)
+  obj.location=(0,1.06,.471)
+ elif key in ['33','34','35','21']:
+  obj.scale=(.91,.91,.89)
+  obj.location=(.832,2.894,.28)
+ elif key=='37':
+  obj.scale=(.92,.92,.89)
+  obj.location=(0,1.06,.471)
+ elif key in ['03','20','32']:
+  obj.location.z+=.684
+  obj.location.y+=.825
+ elif key in ['04','05','09','14','16','22','23','26','29','39','43','44']:
+  obj.location.z-=.207
+# Lower the starboard arm slightly in the orthographic view.
+pivot=link(b.data.objects.new('A-01',None))
+for obj in list(S.objects):
+ if obj!=pivot:obj.parent=pivot
+pivot.rotation_euler.y=.037
+# Keep the rear of each rectangular flight deck inside the cylindrical hull.
+for obj in list(S.objects):
+ if obj.type!='MESH':continue
+ key=obj.name[:2]
+ if key in ['06','07','13','17','24','27','38','40','42']:
+  for v in obj.data.vertices:
+   p=v.co
+   if key=='40' and p.y<0:continue
+   radius=sqrt(p.x*p.x+p.y*p.y)
+   if radius>10.72:
+    p.x*=10.72/radius;p.y*=10.72/radius
+# Recess the lower transport deck and extend the reactor suspension.
+for obj in list(S.objects):
+ key=obj.name[:2]
+ if obj.type!='MESH':continue
+ if key=='03':
+  for vertex in obj.data.vertices:
+   if vertex.co.z<0:vertex.co.z-=.73
+ if key in ['02','12','18','25','28','36']:
+  for vertex in obj.data.vertices:
+   p=vertex.co
+   if p.z<-.47:p.z+=.124*(p.z+.47)
+ if key in ['01','25','31','41','10']:
+  for vertex in obj.data.vertices:
+   p=vertex.co
+   if p.z<2.35 and p.z>-.47:p.z+=.156*(2.35-p.z)/2.82
+# A gantry over each entrance follows the curve of the habitat.
+begin('46 | Schottpanzer')
+for side in [-1,1]:
+ t=-side*.532;x=side*6.52;y=2.88
+ for i in range(12):
+  u=(i-5.5)*.298
+  for a,v,z,dz in [(-.765,.407,1.522,.286),(-.356,.65,1.808,-.042)]:
+   mesh([[P(u+j*.145,a+q*v,z+h+q*dz) for j,q in [(-1,0),(1,0),(1,1),(-1,1)]] for h in [-.096,.04]],grey if i%5 else white)
+  B(u,-.782,1.477,.293,.051,.056,dark)
+  for j in [-1,1]:
+   B(u+.085*j,-.805,1.485,.031,.023,.024,gold if i%3==0 else grey)
+ for k in [-1,1]:
+  for j in range(3):
+   a=k*(1.654+.103*j)
+   tube(P(a,-.736,.731),P(a,-.119,1.719),.064,steel,16)
+   tube(P(a,-.119,1.719),P(a,.639,1.677),.064,white,16)
+  B(k*1.654,-.826,.056,.091,.132,1.332,steel)
+  for j in range(7):
+   B(k*1.654,-.903,-.44+j*.161,.123,.051,.061,grey)
+  for j in range(3):
+   B(k*.951,-1.873+.36*j,-.898,.034,.319,.016,ivory)
+  for j in range(6):
+   B(k*1.01,-2.36+.056*j,-.889,.115,.029,.012,gold)
+  for j in range(3):
+   B(k*.756,-.984+.083*j,-.887,.091,.036,.011,white)
+ # Recessed load markings on crane
+ for j in range(14):
+  B(.173*j-1.128,-.61,.709,.109,.024,.021,amber)
+  B(.173*j-1.128,-.61,.573,.109,.024,.021,amber)
+finish()
+begin('47 | Avionik')
+for i in range(12):
+ t=pi*i/6
+ for j in [-1,1]:
+  a=t+j*.227
+  tube(pt(a,2.18,0,1.64),pt(a,3.151,0,.91),.038,grey,16)
+  for m in range(4):
+   u=m*.252
+   tube(pt(a,2.22+u,0,1.611-u*.75),pt(a,2.29+u,0,1.558-u*.75),.057,steel,16)
+  box(t,3.066,j*.32,.689,.096,.44,.121,black)
+  for n in range(5):box(t,3.126,j*.32+.076*n-.151,.688,.039,.037,.039,lamp if random.random()>.43 else grey)
+ if i in (0,5,7,11):
+  box(t,2.113,0,1.875,.613,.535,.428,steel)
+  box(t,2.113,0,2.113,.551,.492,.059,grey)
+  for j in range(5):box(t,2.254-j*.07,0,2.154,.042,.372,.036,navy)
+finish()
+for o in group.objects:
+ o.scale=(.92,.92,.89);o.location=(0,1.06,.471)
+for key in ('46','47'):
+ for o in S.objects:
+  if o.name.startswith(key):o.parent=pivot
+
 cam=link(b.data.objects.new('Orbital camera',b.data.cameras.new('Ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=24
-cam.location=(1.33,-25.966,12.62);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,size,col in [((-15,-3,14),8240,4.6,(1,.70,.47)),((9,8,7),1800,6,(.73,.8,1)),((3,-14,7),1340,9,(.94,.855,.844)),((-6,-3,-9),470,4,(1,.67,.38)),((-8,11,4),3600,3,(1,.73,.52))]:
+cam.location=(1.06,-25.978,11.46);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+for pos,power,size,col in [((-15,-4,12),8440,4.1,(1,.70,.47)),((9,8,7),1160,6,(.69,.75,.98)),((3,-14,7),1200,9,(.98,.872,.818)),((-6,-3,-9),470,4,(1,.67,.38)),((-8,11,4),3600,3,(1,.73,.52))]:
  o=link(b.data.objects.new('Softbox',b.data.lights.new('Sunlight','AREA')))
  o.location=pos;o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
  o.data.energy=power;o.data.size=size;o.data.color=col
