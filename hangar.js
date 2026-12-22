@@ -1,7 +1,7 @@
 import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=5'
 import { catalogue, purchase, isAmmo, maximum } from './hangar-catalog.js?v=2'
 import { mission, capacity, refine, upgrade, ores } from './hangar/profile.js'
-import { chassis, fmt, formula } from './hangar/views.js'
+import { chassis, fmt, formula } from './hangar/views.js?v=11'
 import { previews } from './hangar/preview.js'
 export function createHangar(root, logout) {
   let home, e, s, stop, flight, watch, drag, dialog
@@ -92,7 +92,8 @@ export function createHangar(root, logout) {
         '<p class="total"></p>' +
         (ammo ? quantity(max, true) : ''),
       'Buy now',
-      (n) => transact((v) => purchase(v, it.id, n), it.name + ' bought'),
+      (n) =>
+        transact((v) => purchase(v, it.id, n), '<b>' + s.section + '</b><p>' + it.name + ' bought</p>'),
       'buy',
     )
     const select = dialog.querySelector('select')

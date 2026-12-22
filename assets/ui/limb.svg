@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520">
+<defs>
+<filter id="cloud" color-interpolation-filters="sRGB">
+<feTurbulence baseFrequency=".019 .028" numOctaves="6" seed="38" type="fractalNoise"/>
+<feColorMatrix values="0 0 0 0 .99 0 0 0 0 1 0 0 0 0 1 3.2 0 0 0 -1.26"/>
+</filter>
+<radialGradient id="ocean"><stop stop-color="#081120"/><stop offset=".81" stop-color="#14324c"/><stop offset=".95" stop-color="#5495bd"/><stop offset=".99" stop-color="#b3ecff"/><stop offset="1" stop-color="#fff"/></radialGradient>
+<radialGradient id="shadow" cx=".62" cy=".65" r=".66"><stop stop-color="#020305"/><stop offset=".57" stop-color="#030609" stop-opacity=".94"/><stop offset=".83" stop-color="#10121b" stop-opacity=".4"/><stop offset="1" stop-color="#0b141f" stop-opacity="0"/></radialGradient>
+<radialGradient id="air"><stop offset=".9" stop-color="#c1f5ff"/><stop offset=".93" stop-color="#4086be" stop-opacity=".45"/><stop offset="1" stop-color="#5a88af" stop-opacity="0"/></radialGradient>
+<clipPath id="disc"><circle cx="260" cy="260" r="235"/></clipPath>
+</defs>
+<circle cx="260" cy="260" r="260" fill="url(#air)"/>
+<g clip-path="url(#disc)">
+<circle cx="260" cy="260" r="235" fill="url(#ocean)"/>
+<rect width="520" height="520" filter="url(#cloud)"/>
+<circle cx="260" cy="260" r="235" fill="url(#shadow)"/>
+</g></svg>

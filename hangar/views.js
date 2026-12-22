@@ -15,13 +15,13 @@ export const side = [
   'Booster',
 ]
 const icons = [
-  'M30 2h5v28l16 10v5l-16-5v7l6 4v3H23v-3l6-4v-7l-16 5v-5l17-10z',
-  'M6 4l9 5 19 29-1 6 3 6-7 4-4-7-5-3L6 13zM4 28l7 3 14 19-6 4L5 35zM40 17l-5-10 6-3 5 11 4-11 7 4-7 10 10 1-3 7-11-6-11 6-4-7z',
+  'M29 2H36L39 6H34V26L39 29V33H34V40H43V37H47V44H34V49H44V47H48V53H18V49H29V44H10V39H14V40H29V33H23V28H29V7H25Z M17 33H21V39H17Z',
+  'M6 4Q13 7 19 14L34 33L40 37L43 44L38 44L35 48L29 46L25 39L9 16Z M3 25L9 28L23 45L25 52L22 54L16 51L5 33Z M38 16L32 6Q24 10 24 16Z M42 16L49 6Q57 11 56 16Z M39 21L33 31Q40 35 47 31L41 21Z M37 18A3 3 0 1 1 43 18A3 3 0 1 1 37 18',
   'M4 16L29 5v7h26v9H29v7zM56 42L30 30v7H5v10h25v7z',
   'M36 2l6 4-4 5 2 2-14 17-3-2-4 4-4-3 16-21 2 1zM31 22Q51 33 37 47h9v5H11v-4h14q18-6 2-20zM8 34h17v4H8z',
   'M10 19l9-4 7 12-4 3 9 10 13-9 5 7-5 12-23 4-9-13zM21 13l7-4 8 12-7 5zM30 8l7-4 8 11-7 5zM40 4l6-3 9 12-7 4zM25 31l24-14 4 8-19 12z',
   'M27 4h11v5h15v9H20v6h27l6 6v11l-7 6h-8v6H26v-6H9V37h32v-5H15l-6-6V15l6-6h12z',
-  'M30 5l7 13 14 2-10 10 2 15-13-7-13 7 2-15L9 20l14-2zM3 19l6 7 2 10 8 10 11 4 11-4 8-10 2-10 6-7-2 17-9 12-16 7-16-7-9-12z',
+  'M30 4L36 15L49 17L40 27L42 40L30 33L18 40L20 27L11 17L24 15Z M2 13l5 4 1 6-5-3zM2 23l7 3 2 6-6-2zM5 33l7 1 4 6-7-1zM11 42l7-1 5 5-7 1zM58 13l-5 4-1 6 5-3zM58 23l-7 3-2 6 6-2zM55 33l-7 1-4 6 7-1zM49 42l-7-1-5 5 7 1z M18 50L30 44L42 50L39 54L30 49L21 54Z',
   'M24 7h13v17h17v12H37v17H24V36H7V24h17z',
 ]
 const model = (id) => '<canvas width="640" height="640" data-model="' + id + '"></canvas>'
@@ -130,9 +130,9 @@ function overview(e, s) {
           ['Speed generators', set.generators.filter((i) => i?.speed).length],
           ['Max. speed', a.speed],
           ['Shield generators', set.generators.concat(b.flat()).filter((i) => i?.shield).length],
-          ['Damage distribution', absorb + '/' + (100 - absorb)],
+          ['Damage distribution<br>Shield/hull', absorb + '/' + (100 - absorb)],
         ]
-  rows.push(['Drones', b.length + '/' + k2.drones])
+  rows.push(['Drones · Flax/Iris', b.length + '/' + k2.drones])
   return (
     '<div class="overview"><h2>' +
     k2.name +
@@ -196,7 +196,7 @@ function equipment(e, s) {
               model(d.length === 2 ? 'iris' : 'flax') +
               '<div>' +
               d.map((it, j) => slot('bay' + i + ':' + j, it)).join('') +
-              '</div><div>Level 1<hr>Upgrade 0% / 0%<hr>Drone damage 0%</div></div></section>'
+              '</div><div><span>Level 1</span><span>Upgrade 0% / 0%</span><span>Drone damage 0%</span></div></div></section>'
             : '',
         )
         .join('') || '<section>Drones · 0 / 8</section>'
@@ -226,7 +226,27 @@ function shop(e, s) {
         : '<button disabled></button>',
     ).join('') +
     '</div><div class="scanner">' +
-    (it ? '<h2>' + it.name + '</h2>' + model(it.id) + '<b>' + cost(it) + '</b>' : '') +
+    (it
+      ? '<h2>' +
+        it.name +
+        '</h2><small>' +
+        ({
+          repair: 'Repair bot 1',
+          ammo: 'Low capacity battery',
+          sab: 'Shield leech battery',
+          lf1: 'Laser cannon',
+          engine: 'Speed generator',
+          shield: 'Shield generator',
+          k2: 'Battlecruiser',
+          flax: 'Drone',
+          iris: 'Drone',
+        }[it.id] || '') +
+        '</small>' +
+        model(it.id) +
+        '<b>' +
+        cost(it) +
+        '</b>'
+      : '') +
     '</div><div class="description">' +
     (it
       ? it.name + '<p>' + it.description + '</p>' + (it.price ? '<button data-buy>Buy</button>' : '')
@@ -244,11 +264,26 @@ function quests(p, s) {
     '></video>' +
     jobs
       .map((it, i) =>
-        button('job', i, (p.done.includes(i) ? '✓ ' : p.active[i] ? '◆ ' : '◇ ') + it.name, i === s.job),
+        button(
+          'job',
+          i,
+          '<i aria-hidden="true">' +
+            (p.done.includes(i) ? '✓' : p.active[i] ? '◆' : ['✧', '⌖', '◇'][i]) +
+            '</i>' +
+            it.name,
+          i === s.job,
+        ),
       )
       .join('') +
     '</div><div>Overview<section>' +
+    '<b>' +
     j.name +
+    '</b><br>' +
+    [
+      'Collect red ore, then engage the Streuners.',
+      'Clear the patrol route around the station.',
+      'Collect blue ore in your home sector.',
+    ][s.job] +
     '</section><section>' +
     j.steps
       .map(
@@ -277,6 +312,7 @@ function lab(p, s) {
   const tile = (i) =>
     '<div class="ore">' +
     ores[i] +
+    (recipes[i] ? '<small>' + formula(i) + '</small>' : '') +
     '<b>[' +
     fmt(p.hold[i]) +
     ']</b>' +
@@ -313,7 +349,7 @@ function lab(p, s) {
             (timed
               ? Math.max(0, Math.ceil(((b?.left || 0) - Date.now()) / 60000)) + ' MIN.'
               : (b?.left || 0) + ' PCS.') +
-            '<strong>↓</strong><small>' +
+            '<strong>↧</strong><small>' +
             key +
             '</small></button>'
           )
