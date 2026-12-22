@@ -1,10 +1,11 @@
 /* Reference coordinates are in the 869 × 670 equipment console. */
 #hangar{position:fixed;inset:0;display:grid;place-items:safe center;overflow:auto;outline:none;
  background:radial-gradient(ellipse at 50% 42%,#18202a,#030507 67%,black);font:600 12px 'Chakra Petch',Arial,sans-serif;color:#eee;text-transform:uppercase}
+#hangar nav{padding:0;align-items:stretch;justify-content:normal}
 #hangar .chassis{width:869px;height:670px;position:relative;user-select:none;background:black}
 #hangar .bridge{position:relative;height:230px;background:url(assets/hangar/bridge.webp) center/100% 100%}
 #hangar .emblem{position:absolute;top:0;left:41px;width:355px;height:128px;background:
- linear-gradient(160deg,#ffffff22,transparent 50%),url(assets/hud/deck.webp) -64px -2px/1475px auto no-repeat,#131519;
+ linear-gradient(160deg,#ffffff22,transparent 50%),url(assets/hud/deck.webp) -63px 0/1430px auto no-repeat,#131519;
  clip-path:polygon(0 0,100% 0,100% 59%,87% 62%,82% 100%,48% 100%,8% 79%,0 55%);filter:brightness(1.48)}
 #hangar .account,#hangar .plate{background:linear-gradient(104deg,#fff1bc,#e4ab67 30%,#bb8342 58%,#ffdc97 88%,#dfb174);color:#4d2e0c;text-shadow:0 1px #fff5;box-shadow:inset 0 0 7px #562e14}
 #hangar .account{position:absolute;left:404px;top:29px;width:355px;height:36px;display:grid;grid-template-rows:repeat(3,1fr);grid-template-columns:39% 40% 21%;grid-auto-flow:column;font-size:10px;line-height:11px;padding:2px 0}
@@ -22,11 +23,9 @@
 #hangar [data-do=start]:hover{background:#ffdf9626;box-shadow:0 0 14px #9dd5ff99,inset 0 0 12px #fff}
 #hangar .console{height:440px;background:url(assets/hangar/console.webp) top left no-repeat;position:relative}
 #hangar .console nav{position:absolute;left:49px;top:22px;display:grid;grid-auto-rows:30px;gap:6.1px;width:130px;height:auto}
-#hangar .console nav button{border-radius:3px;background:
- radial-gradient(ellipse at 48% 45%,#485058 0%,#282d32 48%,#15191b 70%,transparent 73%) center/82% 101% no-repeat;
+#hangar .console nav button{border-radius:3px;background:linear-gradient(#1b1e20,#404448 49%,#212327) center/96px 100% no-repeat;
  font-size:11px;letter-spacing:.28px;text-shadow:0 0 5px #c0dcff,0 1px 2px #000;position:relative}
-#hangar .console nav button:before{content:'';position:absolute;inset:3px 21px;background:linear-gradient(#191b1d,#41464a 52%,#202328);z-index:-1}
-#hangar .console nav button:hover,#hangar .console nav button[aria-pressed=true]{background:linear-gradient(90deg,#ffac3377,#2e3031 25%,#393d40 74%,#ffac336e);box-shadow:0 0 8px #f4ae4066,inset 0 0 8px #1e1309;color:white;text-shadow:0 0 5px #ffe2aa}
+#hangar .console nav button:hover,#hangar .console nav button[aria-pressed=true]{background:linear-gradient(90deg,#ffac3377,#2e3031 12%,#393d40 88%,#ffac336e);box-shadow:0 0 8px #f4ae4066,inset 0 0 8px #1e1309;color:white;text-shadow:0 0 5px #ffe2aa}
 #hangar .panel{position:absolute;left:263px;top:25px;width:537px;height:386px;overflow:hidden;
  background:repeating-linear-gradient(135deg,#fff0 0 4px,#0001 5px 8px),linear-gradient(114deg,#414247,#303033);text-shadow:1px 1px #111}
 #hangar .configs,#hangar .subtabs{display:flex;gap:5px;height:18px;background:linear-gradient(#242424 55%,#111 55%);padding-left:1px}
@@ -40,11 +39,11 @@
 #hangar .panel button[aria-pressed=true],#hangar .panel button:hover{color:white;text-shadow:0 0 4px #fff9;box-shadow:inset 1px 1px #ede4ca,inset 15px 0 16px -11px #ffd45a,inset -1px -1px #000}
 #hangar .panel button[aria-pressed=true]:before{box-shadow:0 0 7px 4px #ffcf21}
 #hangar .mounted{width:321px;height:320px;box-shadow:inset 1px 2px 4px #151515}
-#hangar .storage{position:absolute;right:0;top:26px;width:209px;height:360px;overflow:auto;border:1px solid #151515;box-shadow:inset 1px 1px 3px black;padding-right:13px;background:linear-gradient(90deg,transparent 93%,#18181a 93%,#49494b 96%,#202020 99%)}
+#hangar .storage{position:absolute;right:0;top:26px;width:209px;height:360px;overflow:auto;scrollbar-width:thin;border:1px solid #151515;box-shadow:inset 1px 1px 3px black;padding-right:13px;background:linear-gradient(90deg,transparent 93%,#18181a 93%,#49494b 96%,#202020 99%)}
 #hangar .storage:after{content:'';position:absolute;right:2px;top:1px;width:9px;height:34px;background:repeating-linear-gradient(#a7a7aa,#79797c 2px);border:1px solid black}
 #hangar .rack{padding:5px 5px 8px;border-bottom:4px solid #aaa9;box-shadow:0 1px #17171877}
 #hangar .rack:last-child{border-bottom:0;box-shadow:none}
-#hangar .storage .rack{height:72px}
+#hangar .storage .rack{height:71px}
 #hangar h3{margin:0 0 4px;font:700 11px/14px Arial,sans-serif;color:#d0d1d2}
 #hangar .cells{display:grid;grid-template-columns:repeat(var(--cols),32px);gap:4px}
 #hangar .cells span{height:32px;background:#16181a url(assets/hangar/socket.webp) 50%/100% 100%}
@@ -74,14 +73,11 @@
 #hangar .plate{border:5px ridge #767676;text-align:center;padding:16px 3px}
 #hangar .manual{font-size:14px;text-transform:none}
 #hangar .manual button{padding:8px 16px}
-#hangar .console nav button{background:linear-gradient(#1b1e20,#404448 49%,#212327) center/96px 100% no-repeat}
-#hangar .console nav button[aria-pressed=true],#hangar .console nav button:hover{background:linear-gradient(90deg,#ffac3377,#2e3031 12%,#393d40 88%,#ffac336e)}
-#hangar .console nav button:before{display:none}
 @media(max-width:719px){
  #hangar{display:block;background:#080b0f}
  #hangar .chassis{width:100%;height:auto;margin:auto}
  #hangar .bridge{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:linear-gradient(#151b20,#363c40 45%,#111519);border:3px ridge #73777b}
- #hangar .bridge .emblem{position:relative;inset:auto;width:150px;height:53px;clip-path:none;background-size:715px auto;background-position:-53px -1px}
+ #hangar .bridge .emblem{position:relative;inset:auto;width:min(150px,43vw);height:53px;clip-path:none;background-size:715px auto;background-position:-53px -1px}
  #hangar .bridge .account{grid-column:span 2;position:static;width:100%;height:44px;font-size:11px;padding:4px 0}
  #hangar .bridge nav{grid-column:span 2;position:static;width:100%;grid-template-columns:repeat(4,1fr);height:68px;gap:3px}
  #hangar .bridge button,#hangar .bridge button:hover,#hangar .bridge button[aria-pressed=true]{color:#10202c;font-size:11px;line-height:1;background:linear-gradient(#b8d7e8,#fff 20%,#85a5bb 80%,#caeeff);border:1px solid #718593}
