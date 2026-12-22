@@ -1,4 +1,4 @@
-import {k2,stats,credits,saveGear} from './equipment.js?v=2';
+import {k2,stats,credits,saveGear,move,available,switchSet,clearSet} from './equipment.js?v=3';
 import {drawShip} from './ship.js?v=6';
 
 const sections=['Übersicht','Ausrüstung','Schiffe','Drohnen','Waffen','Munition','Generatoren','Extras','Booster'];
@@ -8,26 +8,41 @@ const number=n=>n.toLocaleString('de-DE');
 function control(action,label,active=false){
  return '<button type="button" data-do="'+action+'" aria-pressed="'+active+'">'+label+'</button>';
 }
-function grid(key,slots,cols){
- return '<section class="rack"><h3>'+groups[key]+'</h3><div class="cells" style="--cols:'+cols+'">'+
- slots.map((_,i)=>'<span title="'+groups[key]+' · Platz '+(i+1)+' frei"></span>').join('')+'</div></section>';
+function cell(key,i,item,store=false){
+ const address=store?(item?'store:'+item.id:'store'):key+':'+i;
+ const name=item?item.name+' · '+item.label:(groups[key]||'Drohne')+' · Platz '+(i+1)+' frei';
+ return '<button class="socket '+(item?.type||'')+'" data-slot="'+address+'" draggable="'+!!item+'" title="'+name+'" aria-label="'+(store?'Lager · ':'')+name+'">'+
+ (item?'<i></i><small>'+({engine:'+10',shield:'10K',repair:'REP'})[item.type]+'</small>':'')+'</button>';
 }
-function storage(){
- return '<div class="storage" aria-label="Lager">'+Object.keys(groups).map(key=>grid(key,Array(key==='rockets'?4:5).fill(null),5)).join('')+'</div>';
+function grid(key,slots,cols,store=false){
+ return '<section class="rack"><h3>'+groups[key]+'</h3><div class="cells" style="--cols:'+cols+'">'+
+ slots.map((item,i)=>cell(key,i,item,store)).join('')+'</div></section>';
+}
+function storage(g){
+ const stock=available(g);
+ return '<div class="storage" aria-label="Lager">'+Object.keys(groups).map(key=>{
+  const items=stock.filter(i=>i.group===key);
+  while(items.length<(key==='rockets'?4:5))items.push(null);
+  return grid(key,items,5,true);
+ }).join('')+'</div>';
 }
 function equipment(state,drones){
- const g=state.gear,set=g.sets[g.active];
- const tabs='<div class="configs">'+g.sets.map((_,i)=>control('config'+i,'Konfiguration '+(i+1),g.active===i)).join('')+'</div>'+
+ const g=state.gear,set=g.sets[g.active],fit=stats(g);
+ const tabs='<div class="configs">'+g.sets.map((_,i)=>control('config'+i,'Konfiguration '+(i+1),g.active===i)).join('')+
+ control('empty','Ausbauen')+'</div>'+
  '<div class="subtabs">'+control('ship','Raumschiff',!drones)+control('drones','Drohnen',drones)+'</div>';
  const ship=['lasers','generators','extras'].map(key=>grid(key,set[key],8)).join('');
- const berths='<div class="berths">'+set.drones.map((_,i)=>'<div><b>0'+(i+1)+'</b>Frei</div>').join('')+'</div>';
- return tabs+'<div class="layout"><div class="mounted">'+(drones?berths:ship)+'</div>'+storage()+'</div>';
+ const berths='<div class="berths">'+set.drones.map((bay,i)=>'<div><b>0'+(i+1)+'</b>'+
+ (bay?bay.map((item,j)=>cell('bay'+i,j,item)).join(''):'Frei')+'</div>').join('')+'</div>';
+ const details='<div class="fitline">'+(g.test?'TEST · ':'')+'Tempo '+fit.speed+' · Schild '+number(state.pilotShield)+' / '+number(fit.shield)+'</div>';
+ return tabs+'<div class="layout"><div class="mounted">'+(drones?berths:ship)+details+
+ '<div class="feedback" role="status">Klick zum Ein- oder Ausbau · Ziehen zum Verschieben</div></div>'+storage(g)+'</div>';
 }
 function overview(e,hold,home){
- const fit=stats(e.gear);
+ const fit=stats(e.gear),count=key=>e.gear.sets[e.gear.active][key].filter(Boolean).length;
  const data=[['Hitpoints',e.pilotHull],['Schild',e.pilotShield],['Geschwindigkeit',fit.speed],
- ['Laser',fit.slots.length+' / '+k2.lasers],['Generatoren','0 / '+k2.generators],['Extras','0 / '+k2.extras],
- ['Drohnen','0 / '+k2.drones],['Laderaum',hold.cargo+' / '+number(k2.cargo)],
+ ['Laser',fit.slots.length+' / '+k2.lasers],['Generatoren',count('generators')+' / '+k2.generators],['Extras',count('extras')+' / '+k2.extras],
+ ['Drohnen',count('drones')+' / '+k2.drones],['Laderaum',hold.cargo+' / '+number(k2.cargo)],
  ['Lasermunition',e.ammo+' / '+number(k2.ammo)],['Raketen','0 / '+number(k2.rockets)]];
  return '<div class="shipview"><div class="shipname">'+k2.name+'<small>'+home+' · A-01</small></div>'+
  '<canvas width="680" height="580" aria-label="Goliath K2"></canvas>'+
@@ -72,6 +87,7 @@ export function createHangar(root,atlas,start,logout){
  }
  atlas.preview.addEventListener('load',preview);
  function render(){
+  target=null;dragging=null;
   const {state:e,hold}=session;
   const account=[['Heimat',home],['EP',number(e.kills*400)],['Ehre',number(e.kills*2)],
    ['Schiff','Goliath K2'],['Credits',number(credits(e))],['Uridium',number(e.kills)],['Konfig.',e.gear.active+1]];
@@ -88,10 +104,67 @@ export function createHangar(root,atlas,start,logout){
   else panel.innerHTML=emptyShop(sections[page]);
   preview();
  }
+ let dragging=null,target=null;
+ function message(text){
+  const line=panel.querySelector('.feedback');
+  if(line)line.textContent=text;
+ }
+ function changed(text){
+  const scroll=panel.querySelector('.storage')?.scrollTop||0;
+  render();
+  panel.querySelector('.storage').scrollTop=scroll;
+  message(saveGear(session.state,session.home)?text:'Speichern im Browser fehlgeschlagen');
+ }
+ function place(from,to){
+  const state=session.state;
+  if(!move(state,from,to)){
+   message('Platz ungeeignet oder Modul bereits verbaut');return;
+  }
+  changed(to==='store'?'Modul im Lager':'Ausrüstung aktualisiert');
+ }
+ panel.ondragstart=event=>{
+  dragging=event.target.closest('[data-slot]')?.dataset.slot;
+  if(!dragging)return;
+  event.dataTransfer.setData('text/plain',dragging);
+  event.dataTransfer.effectAllowed='move';
+ };
+ panel.ondragover=event=>{
+  if(!dragging)return;
+  event.preventDefault();
+  panel.querySelector('.aim')?.classList.remove('aim');
+  event.target.closest('[data-slot]')?.classList.add('aim');
+ };
+ panel.ondragend=()=>{dragging=null;panel.querySelector('.aim')?.classList.remove('aim')};
+ panel.ondrop=event=>{
+  if(!dragging)return;
+  event.preventDefault();
+  const addr=event.target.closest('.storage')?'store':event.target.closest('[data-slot]')?.dataset.slot;
+  const from=dragging;panel.ondragend();
+  if(addr&&addr!==from)place(from,addr);
+ };
+ function tap(button){
+  const addr=button.dataset.slot,g=session.state.gear;
+  if(addr==='store'){message('Lagerplatz frei');return}
+  if(!button.draggable){
+   panel.querySelector('.selected')?.classList.remove('selected');
+   target=addr;button.classList.add('selected');
+   message('Jetzt ein passendes Modul wählen');return;
+  }
+  if(target){const to=target;target=null;panel.querySelector('.selected')?.classList.remove('selected');place(addr,to);return}
+  if(!addr.startsWith('store:'))return place(addr,'store');
+  const item=g.inventory[Number(addr.split(':')[1])];
+  if(drones&&item.speed){message('Antriebe gehören ins Raumschiff');return}
+  const dest=[...panel.querySelectorAll('.mounted .socket[draggable=false]')].find(el=>
+   drones||el.dataset.slot.startsWith(item.group+':'));
+  if(dest)place(addr,dest.dataset.slot);
+  else message('Kein passender Platz frei');
+ }
  root.onclick=event=>{
   const button=event.target.closest('button');
   if(!button||!session)return;
+  if(button.dataset.slot)return tap(button);
   const action=button.dataset.do;
+  if(action==='empty'){clearSet(session.state);return changed('Aktive Konfiguration geleert')}
   if(action==='logout')return logout();
   if(action==='start')return start();
   if(action==='prev'||action==='next'){heading+=(action==='prev'?-1:1)*Math.PI/8;preview();return}
@@ -102,8 +175,8 @@ export function createHangar(root,atlas,start,logout){
    page=i===0?-1:i===1?1:i===7?-2:-10-i;drones=false;
   }
   if(action.startsWith('config')){
-   session.state.gear.active=Number(action.slice(-1));
-   saveGear(session.state,session.home);
+   switchSet(session.state,Number(action.slice(-1)));
+   changed('Konfiguration '+(session.state.gear.active+1)+' aktiv');return;
   }
   if(action==='drones'||action==='ship')drones=action==='drones';
   render();

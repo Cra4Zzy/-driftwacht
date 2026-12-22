@@ -1,4 +1,4 @@
-import {loadGear,saveGear,k2} from './equipment.js?v=2';
+import {loadGear,saveGear,k2,testing,switchSet,stats} from './equipment.js?v=3';
 export {atlas};
 import {fittings} from './fittings.js?v=2';
 import {drawSky,resetSkyTexture} from './sky.js?v=2';
@@ -7,11 +7,11 @@ import {createWake} from './effects.js?v=2';
 import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
-import {createStreuner} from './streuner.js?v=23';
-import {readout} from './encounter.js?v=20';
+import {createStreuner} from './streuner.js?v=24';
+import {readout} from './encounter.js?v=21';
 import {createHUD} from './hud.js?v=16';
 import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=6";
-import {spawn,aim,advance,width,height,unit,viewHeight,speed} from './flight.js?v=8';
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=9';
 import {createStars} from './stars.js?v=1';
 import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=2';
 
@@ -36,8 +36,8 @@ function equipment(id){
   leaveFlight();return;
  }
  if(!id.startsWith('config')){syncCombat('Keine Lasermunition','Ausrüstung');return}
- g.active=Number(id.slice(-1))-1;
- syncCombat('Konfiguration '+(g.active+1),'Ausrüstung');
+ switchSet(npc.state,Number(id.slice(-1))-1);
+ syncCombat('Konfiguration '+(g.active+1)+' · Tempo '+stats(g).speed,'Ausrüstung');
  save();paint();
 }
 function syncCombat(message,topic){
@@ -157,14 +157,15 @@ function tick(now){
  last=now;
  if(pointer && now-pointer.start>=150)steer();
  const px=pilot.x,py=pilot.y;
- advance(pilot,dt);
+ const {speed}=stats(npc.state.gear);
+ advance(pilot,dt,speed);
  throttle=dt&&pilot.goal?Math.min(1,Math.hypot(pilot.x-px,pilot.y-py)/(dt*speed)):0;
  audio.movement(throttle);
  const previous=snapshot(npc.state);
  const {attacking, pilotShield, pilotHull}=npc.state;
  const beforeKills=npc.state.kills;
  let message=npc.tick(pilot,dt);
- if(beforeKills!==npc.state.kills||previous.ammo!==npc.state.ammo)save();
+ if(beforeKills!==npc.state.kills||previous.ammo!==npc.state.ammo||pilotShield!==npc.state.pilotShield)save();
  dropLoot(loot,previous,npc.state.mobs);
  if(message==='Schiff wiederhergestellt'){trail=createWake();loot.target=null;field.target=null;field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
  else for(const [key,level] of combatSounds(previous,npc.state,pilot))audio.play(key,level);
@@ -259,7 +260,7 @@ export function prepareOrion(home){
   sector.dataset.home=home;
   trail=createWake();loot=createLoot();field=createField();field.limit=k2.cargo;
   pilot=spawn();zoom=1;diagnostics=false;
-  loadGear(npc.state,home);
+  loadGear(npc.state,home,testing);
   prepared=true;
  }
  return {state:npc.state,hold:cargo(field)};

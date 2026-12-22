@@ -1,6 +1,6 @@
 import {createWake,shot} from './effects.js?v=2';
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=20';
+import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=21';
 import {respawnDelay} from './traffic.js?v=9';
 
 function exhaust(c,x,y,u,{dx,dy},t){

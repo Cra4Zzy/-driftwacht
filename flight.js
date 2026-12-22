@@ -15,17 +15,18 @@ export function aim(p,dx,dy,scale){
 }
 // Integrate cruise and constant deceleration exactly, including the frame
 // that crosses the braking threshold. Arrival is independent of frame rate.
-export function remaining(distance,dt){
- const cruise=Math.max(0,(distance-brakeDistance)/speed);
- if(dt<=cruise)return distance-speed*dt;
+export function remaining(distance,dt,velocity=speed){
+ const brakeDistance=velocity*velocity/(2*braking);
+ const cruise=Math.max(0,(distance-brakeDistance)/velocity);
+ if(dt<=cruise)return distance-velocity*dt;
  const time=Math.max(0,Math.sqrt(2*Math.min(distance,brakeDistance)/braking)-(dt-cruise));
  return braking*time*time/2;
 }
-export function advance(p,dt){
+export function advance(p,dt,velocity=speed){
  if(!p.goal)return;
  const dx=p.goal.x-p.x,dy=p.goal.y-p.y,d=Math.hypot(dx,dy);
  if(d>0)p.heading=Math.atan2(dy,dx);
- const left=remaining(d,Math.max(0,dt));
+ const left=remaining(d,Math.max(0,dt),velocity);
  if(left<.000001){
   p.x=p.goal.x;p.y=p.goal.y;p.goal=null;
  }else{

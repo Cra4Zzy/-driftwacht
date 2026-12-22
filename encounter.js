@@ -1,4 +1,4 @@
-import {createGear,stats,credits,k2} from './equipment.js?v=2';
+import {createGear,stats,credits,k2,support} from './equipment.js?v=3';
 import {spawn} from './flight.js?v=7';
 import {protectedAt} from './station.js?v=7';
 import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=9';
@@ -59,6 +59,8 @@ function impacts(m,dt){
 export function step(e,p,dt,random=Math.random){
  const safe=protectedAt(p);
  if(safe)e.attacking=false;
+ if(!p.goal&&!e.attacking&&e.pilotHull<k2.hull&&!e.mobs.some(m=>m.provoked))
+  e.pilotHull=Math.min(k2.hull,e.pilotHull+support(e.gear).repair*dt/60);
  noticePilot(e,p,dt,safe);
  e.cooldown=Math.max(0,e.cooldown-dt);
  let message;
@@ -73,7 +75,7 @@ export function step(e,p,dt,random=Math.random){
   // Retaliation belongs to the ship that was fired on, even after deselection.
   if(m.provoked&&!m.counter&&Math.hypot(m.x-p.x,m.y-p.y)<=range){
    m.reply=laser(10+Math.floor(random()*11),random);m.counter=1;
-   const damage=m.reply.damage,absorb=Math.min(damage,e.pilotShield);
+   const damage=m.reply.damage,absorb=Math.min(damage*support(e.gear).absorption,e.pilotShield);
    e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
    if(!e.pilotHull){
     Object.assign(e,pilotState(),{kills:e.kills,ammo:e.ammo});Object.assign(p,spawn());
