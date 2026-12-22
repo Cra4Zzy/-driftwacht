@@ -11,11 +11,11 @@ export function placement(p,w,h,s){
 
 // Coordinates match the 24-unit orthographic camera in art/station.py.
 function projectLight(t,u,v,z){
- // The camera sits just to port of the centreline.
- t+=Math.atan2(1.61,25.9501);
+ // The camera sits just to starboard of the centreline.
+ t+=Math.atan2(-1.33,25.966);
  const x=u*Math.cos(t)-v*Math.sin(t),y=u*Math.sin(t)+v*Math.cos(t);
- const depth=Math.hypot(1.61,25.9501);
- return [.5+x/24,.5-(y*11.7+z*depth)/Math.hypot(depth,11.7)/24];
+ const depth=Math.hypot(-1.33,25.966);
+ return [.5+x/24,.5-(y*12.62+z*depth)/Math.hypot(depth,12.62)/24];
 }
 const lights=[projectLight(0,0,.4,7.66)];
 const strips=[];
@@ -27,11 +27,11 @@ for(const side of [-1,1]){
   lights.push(projectLight(Math.PI/2+side*(i+.5)*.13,10.035,0,2.63));
  }
  for(const k of [-1,1]){
-  const arc=k<0 ? .548 : .471;
-  lights.push(projectLight(Math.PI/2+side*(2.21+arc*1.012),10.20,0,k*1.16));
+  const arc=k<0 ? .606 : .521;
+  lights.push(projectLight(Math.PI/2+side*(2.21+arc*1.012),10.158,0,k*1.059));
  }
  strips.push(Array.from({length:8},(_,j)=>[-1,1].map(edge=>
-  projectLight(-side*.55,side*5.86+edge*1.568*1.14,2.81+(-2.433+j*.32)*1.22,-.883))));
+  projectLight(-side*.51,side*5.96+edge*1.568*1.209,2.48+(-2.433+j*.32)*1.29,-.883))));
 }
 export function createStation(refresh){
  let texture,preview=false,hd=false;
@@ -42,7 +42,7 @@ export function createStation(refresh){
   img.onload=()=>{
    if(!texture||texture.naturalWidth<size){texture=img;refresh()}
   };
-  img.src='assets/orion/station-'+size+'.webp?v=6';
+  img.src='assets/orion/station-'+size+'.webp?v=7';
  }
  return {
   paint(ctx,p,w,h,s,dpr=1){

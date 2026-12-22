@@ -16,7 +16,7 @@ S.render.film_transparent=True
 S.render.resolution_percentage=100
 S.render.resolution_x=S.render.resolution_y=int(os.getenv('SIZE','4608'))
 S.world=b.data.worlds.new('Orbital fill')
-S.world.color=(.087,.09,.11)
+S.world.color=(.077,.086,.106)
 S.view_settings.view_transform='AgX'
 S.view_settings.look='AgX - Medium High Contrast'
 S.view_settings.exposure=-.32
@@ -58,16 +58,16 @@ def metal(name,color,met=.67,rough=.32,emit=0):
   L(tex.outputs['Fac'],bump.inputs['Height']);L(bump.outputs[0],p['Normal'])
  return m
 ivory=metal('Porcelain thermal tiles',(.395,.348,.256),.58,.44)
-white=metal('Cool ceramic',(.336,.319,.313),.54,.41)
-grey=metal('Pearl silver',(.285,.261,.248))
+white=metal('Cool ceramic',(.412,.378,.359),.52,.46)
+grey=metal('Pearl silver',(.35,.319,.294))
 steel=metal('Brushed alloy',(.153,.176,.198),.74,.34)
 rim=metal('Polished edges',(.76,.79,.84),.84,.22)
 dark=metal('Gunmetal',(.08,.091,.109))
 black=metal('Undercroft',(.017,.023,.032),.44)
 rust=metal('Dock red',(.61,.122,.016),.49)
 gold=metal('Copper',(.55,.28,.082))
-ice=metal('Arc lamps',(.12,.72,1),0,.4,4.2)
-lamp=metal('Habitat windows',(1,.32,.062),0,.5,1.14)
+ice=metal('Arc lamps',(.11,.77,1),0,.4,6.1)
+lamp=metal('Habitat windows',(1,.33,.045),0,.5,1.72)
 red=metal('Obstruction beacon',(1,.032,.006),0,.3,12)
 paint=metal('Dock enamel',(.8,.71,.61),.22,.55,.44)
 parts={}
@@ -94,10 +94,10 @@ def disk(z,r,h,m,n=96,t=0,x=0,y=0):
 def fan(t,r,R,z,h,a,m,dz=0,n=5):
  mesh([[(rad*cos(u),rad*sin(u),z+off+k) for rad,off in [(r,h),(R,dz+h),(R,dz),(r,0)]] for k in [0] for u in [t-a+2*a*i/n for i in range(n+1)]],m)
 # Meridian
-snow=metal('Titanium frost',(.44,.404,.37),.48,.46)
+snow=metal('Titanium frost',(.478,.451,.411),.46,.46)
 navy=metal('Basalt',(.054,.078,.107),.72,.35)
 azure=metal('Ion glass',(.024,.44,.89),0,.3,3.8)
-amber=metal('Safety amber',(.66,.153,.022),.41,.45)
+amber=metal('Safety amber',(.56,.143,.029),.44,.47)
 group=None
 def begin(name):
  global group
@@ -208,7 +208,7 @@ for side in [-1,1]:
     fan(u,R-.68,R,z+k*.42,.105,.0204,m,-k*.48)
     if i%5==1 or (j==1 and i%6==4):
      fan(u,R-.69,R,z+k*.42+.114,.021,.0206,amber,-k*.48)
-    if k==1 and i%4==0:
+    if k==1 and i in (3,13):
      for l in range(2):
       box(u,r+.6+l*.35,0,z+.61,.3,.31,.025,steel if i%4==0 else m)
    fan(t,r-.04,R+.036,z-.27,.064,.064,grey)
@@ -217,11 +217,6 @@ for side in [-1,1]:
    for j in range(-5,6):
     u=t+.011*j
     fan(u,r-.031,r+.03,z-.095,.081,.004,lamp if random.random()>.3 else dark)
-   if i%4==1:
-    for j in range(8):
-     box(t,R-.35,j*.093-.316,z+.32,.42,.046,.16,steel)
-    box(t,r+.59,0,z+.704,.62,.56,.22,navy)
-    disk(z+.85,.19,.16,grey,18,t,r+.59)
   if i<17:
    fan(t,r+.44,R-.29,-.71,1.42,a,black)
    for j in range(4):
@@ -241,17 +236,15 @@ for side in [-1,1]:
  finish()
 for side in [-1,1]:
  begin('06 | Hangar West' if side<0 else '07 | Hangar Ost')
- t=-side*.55
- x=side*5.86;y=2.81
- def B(a,u,z,l,w,h,m):box(t,x+a*1.14,y+u*1.22,z,l*1.14,w*1.22,h,m)
- def P(a,u,z):return pt(t,x+a*1.14,y+u*1.22,z)
+ t=-side*.51
+ x=side*5.96;y=2.48
+ def B(a,u,z,l,w,h,m):box(t,x+a*1.209,y+u*1.29,z,l*1.209,w*1.29,h,m)
+ def P(a,u,z):return pt(t,x+a*1.209,y+u*1.29,z)
  B(0,.12,-1.17,3.98,5.55,.29,steel)
  B(0,0,-.99,3.65,5.26,.089,grey)
  B(0,.09,-.93,2.81,5.16,.038,navy)
  B(0,2.48,.21,3.94,.25,2.53,black)
  B(0,1.31,1.36,4.14,2.66,.25,steel)
- for j in range(10):
-  B(0,.16+j*.242,1.541,3.97,.23,.162,white if j%4 else grey)
  for k in (-1,1):
   B(1.84*k,1.23,.13,.35,2.68,2.58,dark)
   B(1.86*k,-.079,.07,.45,.37,2.37,grey)
@@ -267,8 +260,8 @@ for side in [-1,1]:
   for j in range(5):B(k*1.35,1.73-.36*j,-.74,.34,.31,.38,grey if j%2 else rust)
   B(k*1.82,-1.32,-1.039,.176,2.61,.192,dark)
   for j in range(3):tube(P(k*.051,-2.32+.25*j,-.898),P(k*.36,-2.5+.25*j,-.898),.043,amber)
- for j in range(5):B(.54*j-1.08,-.32,1.21,.31,.086,.039,ice)
- B(0,-.35,.66,2.89,.216,.135,amber)
+ for j in range(5):B(.54*j-1.08,-.32,1.21,.364,.086,.032,ice)
+ B(0,-.35,.66,2.89,.216,.121,gold)
  for j in range(12):B(-1.32+j*.24,-.47,.66,.038,.05,.12,gold)
  for j in (-1,1):tube(P(.53+j*.133,-.35,.68),P(.53+j*.133,-.35,-.31),.012,rim)
  B(.53,-.35,-.44,.39,.33,.31,ivory)
@@ -277,31 +270,26 @@ for side in [-1,1]:
  for j in range(9):B(-1.64+.41*j,-2.67,-1.13,.14,.054,.062,lamp)
  for j in (-1,1):
   o=link(b.data.objects.new('Docklight',b.data.lights.new('Bucht','POINT')))
-  o.location=P(.96*j,-.23,.54);o.data.energy=64;o.data.color=(.26,.76,1);o.data.shadow_soft_size=.41
+  o.location=P(.96*j,-.23,.54);o.data.energy=46;o.data.color=(.26,.76,1);o.data.shadow_soft_size=.41
  for k in (-1,1):
   for j in range(3):
    B(1.879*k,.36+.824*j,.11,.128,.735,2,grey)
    for n in range(5):B(1.963*k,.36+.824*j,.29*n-.42,.059,.55,.18,navy)
    B(2.01*k,.36+.824*j,.85,.034,.28,.05,lamp)
-  for j in range(5):
-   B(k*1.133,.37+j*.412,1.67,.66,.28,.087,steel)
-   B(k*1.133,.37+j*.412,1.72,.42,.18,.04,dark)
   B(k*1.84,-.27,.03,.18,.23,1.86,steel)
   B(k*1.84,-.393,.03,.087,.015,1.5,amber)
   for j in range(8):B(k*1.85,-.421,.2*j-.66,.119,.052,.09,navy)
   tube(P(1.54*k,-.295,-.78),P(1.54*k,-.295,.873),.022,ice)
   tube(P(1.54*k,-.295,.873),P(1.267*k,-.295,1.15),.026,ice)
-  for j in range(4):B(k*1.22,-1.69+j*.31,-.795,.233,.245,.26,steel if j%2 else grey)
+  
  B(0,-.18,1.42,3.47,.413,.264,navy)
  for j in range(10):B(-1.48+j*.329,-.398,1.42,.21,.03,.08,steel if j%3 else black)
- B(0,.93,1.66,1.25,1.42,.15,grey)
- for j in range(9):B(0,.64+j*.117,1.78,1.04,.063,.149,dark)
  finish()
 begin('08 | Kennung')
-t=-.766
-box(t,0,-10.65,.03,3.28,.61,1.27,grey)
-for k in [-1,1]:box(t,0,-10.98,.03+k*.61,3.32,.089,.059,rim)
-sign(t,0,-10.993,.03,'A-01',.98)
+t=-.759
+box(t,0,-10.65,.03,3.28,.939,1.41,grey)
+for k in [-1,1]:box(t,0,-11.115,.03+k*.69,3.34,.079,.059,steel)
+sign(t,0,-11.134,.03,'A-01',1.06)
 finish()
 begin('09 | Versorgungsleitungen')
 for side in [-1,1]:
@@ -316,11 +304,6 @@ for side in [-1,1]:
      box(t,R-.1,j*.193-.48,.45*k,.22,.102,.107,grey if j else lamp)
     if i%4 in [1,2]:
      fan(t,R-.1,R+.019,k*.38,.073,.056,amber)
-  if i%4==0 or i in [3,15]:
-   for k in (-1,1):
-    for j in range(3):box(t,r+.43+k*.13,j*.165-.17,1.73,.19,.107,.18,steel)
-   box(t,r+.63,0,1.68,.47,.71,.12,dark)
-   for j in range(5):box(t,r+.446+j*.092,0,1.76,.039,.49,.058,rim)
   if i<16:
    a=t+.064
    for z in (-1,1):
@@ -330,15 +313,6 @@ for side in [-1,1]:
     box(a,R-.056,0,0,.37,.31,2.38,grey)
     box(a,R+.143,0,0,.059,.21,1.52,navy)
     for j in range(9):box(a,R+.18,0,-.58+j*.15,.039,.173,.055,steel)
-  if i<12:
-   fan(t,9.52,9.63,1.52,.087,.065,gold)
-   fan(t,9.72,9.89,1.47,.112,.065,steel)
-   if i%5 in [2,3]:
-    fan(t,8.48,9.12,1.593,.034,.064,amber)
-  if i in (0,3,7,10):
-   tube(pt(t,9.82,-.63,1.73),pt(t,9.82,.63,1.73),.22,grey,24)
-   for k in [-.58,-.38,.38,.58]:
-    tube(pt(t,9.82,k-.041,1.73),pt(t,9.82,k+.041,1.73),.239,steel,24)
   if i>=15:
    for j in range(4):
     box(t,r+.143,j*.24-.36,1.42,.25,.13,.134,steel)
@@ -346,12 +320,6 @@ for side in [-1,1]:
    for z in (-1,1):
     fan(t,r-.046,r+.018,z+.211,.041,.065,rim)
     box(t,r-.03,0,z+.19,.12,.15,.077,ice)
- for t in (side*.18+pi/2,side*.95+pi/2):
-  box(t,9.42,0,1.81,.99,.74,.58,steel)
-  box(t,9.42,0,2.15,1.13,.91,.23,navy)
-  box(t,9.42,0,2.29,1.21,.96,.08,grey)
-  for j in range(5):box(t,8.842,.16*j-.32,2.18,.026,.097,.072,lamp)
-  pole(t,9.42,0,2.34,1.09)
 finish()
 begin('10 | Antennen und Wartung')
 for i in range(12):
@@ -383,9 +351,9 @@ for side in [-1,1]:
    rows=[]
    for j in range(13):
     f=lo+(hi-lo)*j/12
-    t=pi/2+side*(2.21+(.548 if k<0 else .471)*f)
-    r=8.36+1.69*f**1.5;R=10.82-.49*f**2
-    z=k*(.97+.19*f);h=1-.62*f**3
+    t=pi/2+side*(2.21+(.606 if k<0 else .521)*f)
+    r=8.36+1.58*f**1.165;R=10.82-.435*f**2
+    z=k*(.97+.088*f);h=1-.43*f**3
     rows.append([pt(t,r+(R-r)*u,0,z+v*h) for u,v in [(a,low),(b,low),(b,high),(a,high)][::-side]])
    mesh(rows,m)
   beam(.02,.98,-.38,.38,navy)
@@ -423,7 +391,7 @@ for side in [-1,1]:
 finish()
 begin('13 | Fracht und Verladung')
 for side in [-1,1]:
- t=-side*.55;x=side*5.86;y=2.81
+ t=-side*.51;x=side*5.96;y=2.48
  for j,(a,u,h) in enumerate([(1.43,-2.14,.36),(1.05,-2.11,.29),(1.49,-1.47,.58),(1.52,-.93,.44),(-1.39,.76,.35),(-1.02,1.43,.46)]):
   a*=side
   B(a,u,-.89+h/2,.32,.35,h,steel if j%3 else gold)
@@ -489,9 +457,9 @@ for side in (-1,1):
  for k in (-1,1):
   for j in range(10):
    f=(j+.5)/10
-   t=pi/2+side*(2.21+(.548 if k<0 else .471)*f)
-   r=8.36+1.69*f**1.5;R=10.82-.49*f**2
-   z=k*(.97+.19*f);h=1-.62*f**3
+   t=pi/2+side*(2.21+(.606 if k<0 else .521)*f)
+   r=8.36+1.58*f**1.165;R=10.82-.435*f**2
+   z=k*(.97+.088*f);h=1-.43*f**3
    box(t,r+(R-r)*.79,0,z+.49*h,.11,.41 if k>0 else .52,.051,steel)
    box(t,r+(R-r)*.79,0,z+.531*h,.052,.23,.041,gold if j%4==0 else black)
    if j<7:
@@ -542,20 +510,12 @@ for side in [-1,1]:
   for j in (-1,1):
    tube(pt(u,10.896,.047*j,-.74),pt(u,10.896,.047*j,.74),.021,gold if i%4==0 else grey)
   for z in (-.57,-.2,.2,.57):box(u,10.91,0,z,.085,.173,.066,grey)
-  if i in (0,8,14):
-   for j in (-1,1):actuator(t,9.65+.195*j,0,1.776,1.15,.161)
-  elif i%3==1:
-   for j in (-1,1):
-    box(t,9.61,.3*j,1.71,1.28,.181,.235,grey)
-    box(t,9.67,.3*j,1.844,.69,.129,.054,navy)
-   for j in range(7):
-    box(t,9.17+j*.152,0,1.739,.065,.51,.084,steel)
   if i in (3,7,10,13,16):
    pole(t,10.035,0,1.67,.96)
 finish()
 begin('17 | Dockschleusen')
 for side in (-1,1):
- t=-side*.55;x=side*5.86;y=2.81
+ t=-side*.51;x=side*5.96;y=2.48
  for k in (-1,1):
   for m in range(5):
    u=-2.32+.46*m
@@ -569,16 +529,8 @@ for side in (-1,1):
    B(k*1.775,-.523,.3*j-.35,.145,.116,.174,grey)
    B(k*1.775,-.592,.3*j-.35,.081,.034,.058,black)
   tube(P(k*1.404,-.374,.89),P(k*1.157,-.374,1.12),.085,steel)
-  for j in range(6):
-   B(k*1.205,.327+j*.367,1.769,.718,.061,.084,grey)
-  for j in range(4):
-   B(k*1.79,-.67+j*.414,1.596,.247,.351,.198,dark)
-   B(k*1.79,-.67+j*.414,1.725,.191,.321,.083,grey)
   for a in (-.12,.12):
    tube(P(k*1.757+a,-.608,-.72),P(k*1.757+a,-.608,.821),.027,gold)
-  for j in range(2):
-   a=k*(.76+j*.36)
-   tube(P(a,-.087,1.547),P(a,2.25,1.645),.046,steel)
   B(k*.69,-2.61,-.94,1.21,.056,.055,steel)
   for j in range(5):B(k*(.35+.214*j),-2.64,-.94,.09,.036,.034,ice)
  for j in range(9):
@@ -624,9 +576,9 @@ begin('19 | Führungsschienen und Schleppwinden')
 for side in (-1,1):
  for k in (-1,1):
   def rail(f,l,h):
-   t=pi/2+side*(2.21+(.548 if k<0 else .471)*f)
-   r=8.36+1.69*f**1.5;R=10.82-.49*f**2
-   return pt(t,r+(R-r)*l,0,k*(.97+.19*f)+h*(1-.62*f**3))
+   t=pi/2+side*(2.21+(.606 if k<0 else .521)*f)
+   r=8.36+1.58*f**1.165;R=10.82-.435*f**2
+   return pt(t,r+(R-r)*l,0,k*(.97+.088*f)+h*(1-.43*f**3))
   for j in range(16):
    f=j/16
    for l,h,r,m in [(.15,.55,.026,rim),(.79,.526,.025,steel),(.98,-.19,.025,grey)]:
@@ -641,8 +593,8 @@ for side in (-1,1):
     tube(rail(f,.25,.535),rail(f+.041,.25,.535),.015,gold)
   for j in range(4):
    f=.09+j*.081
-   t=pi/2+side*(2.21+(.548 if k<0 else .471)*f)
-   actuator(t,10.826-.49*f*f,0,k*(.97+.19*f),.32,.081)
+   t=pi/2+side*(2.21+(.606 if k<0 else .521)*f)
+   actuator(t,10.826-.49*f*f,0,k*(.97+.088*f),.32,.081)
    for l in (-1,1):
     tube(rail(f-.024,.975,.292*l),rail(f+.024,.975,.292*l),.033,grey)
   for f in [.29,.66,.92]:
@@ -682,10 +634,10 @@ for i in range(12):
   box(t,1.112,0,-4.65+j*.139,.21,.177,.083,grey if j else dark)
   box(t,1.229,0,-4.65+j*.139,.029,.12,.052,black)
 for side in (-1,1):
- t=-side*.55;x=side*5.86;y=2.81
+ t=-side*.51;x=side*5.96;y=2.48
  o=link(b.data.objects.new('Kranfluter',b.data.lights.new('Bucht','AREA')))
  o.location=P(0,-.93,.89);o.rotation_euler=(Vector(P(0,.17,-.87))-o.location).to_track_quat('-Z','Y').to_euler()
- o.data.energy=58;o.data.color=(.55,.87,1);o.data.shape='RECTANGLE';o.data.size=2.37;o.data.size_y=.19
+ o.data.energy=65;o.data.color=(.55,.87,1);o.data.shape='RECTANGLE';o.data.size=2.37;o.data.size_y=.19
  for j in range(4):
   B(.53+(j-1.5)*.084,-.536,-.43,.047,.031,.17,grey)
  for j in (-1,1):
@@ -696,10 +648,348 @@ for side in (-1,1):
    B(j*.979,-1.23+l*.119,-.897,.061,.039,.006,gold)
 finish()
 
+# Factory-built ring bays, repeated as linked Blender collections.
+def module(name,placements,segments):
+ global group
+ finish()
+ for o in group.objects:
+  for mod in o.modifiers:
+   mod.width=.0035;mod.segments=segments
+ S.collection.children.unlink(group)
+ source=group
+ begin(name)
+ for t,x,y,z in placements:
+  ob=b.data.objects.new(name,None);group.objects.link(ob)
+  ob.instance_type='COLLECTION';ob.instance_collection=source
+  ob.location=pt(t,x,y,z);ob.rotation_euler.z=t
+  ob.empty_display_size=.065
+def lock(t,x,y,z,r):
+ disk(z,r,.019,steel,16,t,x,y)
+ disk(z+.013,r*.71,.018,dark,6,t,x,y)
+ box(t,x,y,z+.024,r*.87,r*.18,.004,grey)
+sectors=[(pi/2+s*(i+.5)*.13,0,0,0) for s in [-1,1] for i in range(17)]
+begin('22 | Wartungskassette')
+for x,sg in [(8.39,-1),(10.864,1)]:
+ for j in [-1,1]:
+  y=j*.268
+  box(0,x,y,-.035,.175,.479,.992,black)
+  for z in (-.43,.414):
+   box(0,x+sg*.105,y,z,.139,.487,.068,grey)
+   for k in (-1,1):
+    box(0,x+sg*.174,y+k*.192,z,.025,.052,.044,steel)
+  for k in range(6):
+   u=y-.175+k*.069
+   tube((x+.108*sg,u,-.33),(x+.108*sg,u,.285),.024,gold if k==1 else steel,16)
+   for z in (-.264,.206):
+    tube((x+.108*sg,u,z),(x+.108*sg,u,z+.052),.029,dark,16)
+  for z in (-.135,.071):
+   box(0,x+.152*sg,y,z,.061,.434,.119,steel)
+   box(0,x+.19*sg,y,z,.024,.389,.072,black)
+   for k in range(5):
+    box(0,x+.206*sg,y-.15+k*.073,z,.015,.039,.037,lamp if (k==3 or k==1 and j>0) and z>0 else grey)
+ for y in (-.54,0,.54):
+  box(0,x+sg*.121,y,0,.217,.078,1.109,steel)
+  box(0,x+sg*.247,y,0,.059,.046,.74,navy)
+  for z in (-.4,.4):box(0,x+sg*.237,y,z,.119,.105,.118,grey)
+ for z in [-.657,.647]:
+  for j in range(3):
+   u=(j-1)*.39
+   box(0,x+.07*sg,u,z,.231,.377,.154,grey)
+   box(0,x+.193*sg,u,z,.044,.276,.091,dark)
+   for k in range(4):box(0,x+.221*sg,u-.09+.06*k,z,.028,.021,.081,steel)
+for j in (-1,1):
+ for k in range(5):
+  x=8.664+k*.394
+  box(0,x,j*.606,1.57,.344,.074,.071,dark)
+  box(0,x,j*.606,1.603,.283,.06,.025,grey)
+  for a in (-1,1):lock(0,x+a*.104,j*.606,1.621,.022)
+module('22 | Ringsegmente',sectors,10)
+begin('23 | Gekantete Deckschalen')
+for t,_,_,_ in sectors:
+ for r,R,z,dz in [(8.11,8.86,1.173,.546),(8.86,9.43,1.719,-.018),(9.704,10.168,1.71,-.076),(10.17,11.021,1.624,-.634)]:
+  m=random.choice([grey,white,white,snow])
+  fan(t,r,R,z-.082,.121,.0638,m,dz,10)
+  for a in [-1,1]:
+   u=t+.0318*a
+   fan(u,r+.016,R-.015,z+.039,.026,.0312,m,dz,8)
+   for v in [-.024,.024]:
+    disk(z+.071+dz*.17,.018,.009,steel,8,u+v,r+.17*(R-r))
+  if R>11 or r<8.15:
+   fan(t,r,R,z-.09,.073,.064,steel,dz,12)
+   fan(t,r+(R-r)*.79,r+(R-r)*.81,z+.066+dz*.79,.01,.063,steel,dz*.02,10)
+ if any(abs(t-pi/2-a)<.101 for a in [-.39,.39,-1.16,1.16,2.01,-2.01]):
+  for r,R,z,dz in [(8.27,8.584,1.36,.228),(10.32,10.68,1.585,-.268)]:
+   fan(t,r,R,z,.019,.062,amber,dz,12)
+ fan(t,9.42,9.736,1.595,.083,.065,black)
+ for r in (9.489,9.67):fan(t,r,r+.046,1.673,.044,.065,steel)
+ for a in [-.046,.043]:box(t+a,9.571,0,1.735,.283,.095,.063,grey)
+finish()
+begin('24 | Hangarkrone')
+for side in [-1,1]:
+ t=-side*.51;x=side*5.96;y=2.48
+ # Chamfered portal frame, with recessed cross rails.
+ for k in [-1,1]:
+  for j in range(3):
+   tube(P(k*(1.46+j*.106),-.42,.776),P(k*(1.068+j*.106),-.42,1.306),.066,steel if j!=1 else dark,16)
+  for j in range(6):
+   B(k*1.63,-.541,.69-j*.277,.147,.165,.247,grey if j!=2 else dark)
+   B(k*1.63,-.631,.70-j*.277,.081,.037,.136,steel)
+  for j in range(5):
+   B(k*(.49+.262*j),-.41,1.496,.254,.374,.207,grey)
+   B(k*(.49+.262*j),-.613,1.498,.159,.05,.093,black)
+  for j in range(3):
+   a=k*(.43+.447*j)
+   B(a,.91,1.513,.438,2.236,.071,white)
+   B(a,.59,1.561,.37,1.37,.057,grey)
+   B(a,.52,1.606,.33,.911,.067,navy)
+   for n in range(8):B(a,.132+n*.113,1.658,.341,.052,.068,steel)
+  for j in range(8):
+   B(k*1.822,-.423,.51-j*.166,.209,.198,.071,navy)
+  for j in range(2):
+   a=k*(1.52+j*.132)
+   tube(P(a,-.42,1.671),P(a,2.05,1.671),.047,steel,24)
+   for n in range(5):tube(P(a,.432*n,1.671),P(a,.432*n+.055,1.671),.064,grey)
+ B(0,.68,1.513,.54,2.219,.106,grey)
+ B(0,-.496,1.597,3.83,.19,.093,steel)
+ B(0,-.618,1.596,3.81,.062,.047,grey)
+finish()
+begin('25 | Leitstand, vorgelagerte Panzerung')
+# Faceted conning deck with a gap between the pressure hull and the glacis.
+for i in range(12):
+ t=i*pi/6
+ for r,R,z,dz in [(2.186,3.187,1.369,-.795),(1.39,2.035,2.355,-.455),(.698,1.227,3.148,-.327)]:
+  fan(t,r,R,z-.087,.266,.257,steel,dz,1)
+  fan(t,r-.044,r+.173,z+.188,.053,.256,grey,-.109,1)
+  for j in (-1,1):
+   a=t+.123*j
+   fan(a,r+.141,R+.028,z+.048,.124,.119,white if (i+j)%3 else grey,dz+.13,1)
+   if i in (0,5,8,10) and R>3:
+    fan(a,r+.33,R-.153,z+.038,.028,.113,amber,-.397,1)
+   box(t,R*.966,j*R*.123,z+dz+.066,.102,R*.218,.096,grey)
+  box(t,R*.959,0,z+dz-.083,.147,.48*R,.118,black)
+  for j in range(9):
+   box(t,R*.962+.077,(j-4)*.045*R,z+dz-.081,.024,.021*R,.043,lamp if random.random()>.43 else dark)
+  for j in (-1,1):
+   a=t+j*.227
+   tube(pt(a,r+.069,0,z+.199),pt(a,R+.038,0,z+dz+.142),.031,steel,16)
+for j in (-1,1):
+ box(0,j*2.35,.248,.875,1.225,1.53,.954,steel)
+ box(0,j*2.35,.248,1.401,1.072,1.356,.143,grey)
+ for m in range(6):
+  box(0,j*2.41,.138*m-.164,1.531,.59,.109,.115,dark)
+ disk(1.718,.208,.709,steel,16,0,2.481*j,.853)
+ pole(0,2.481*j,.853,2.081,.628)
+for j in range(4):
+ box(0,0,-1.27,-3.11+j*.322,.438,.073,.301,amber if j<3 else grey)
+ for k in (-1,1):
+  box(0,k*.34,-1.27,-2.62,.052,.082,1.65,steel)
+  box(0,k*.416,-1.24,-3.1+j*.31,.038,.071,.085,lamp)
+finish()
+begin('26 | Druckschotts')
+for k in [-1,1]:
+ for j in range(4):
+  z=-.6+j*.353
+  box(0,8.225,.037*k,z,.074,.022,.319,gold)
+  box(0,8.17,.037*k,z-.143,.095,.038,.038,steel)
+ for n in range(4):
+  y=k*(.157+n*.111)
+  box(0,8.183,y,-.432,.223,.099,.311,grey)
+  box(0,8.052,y,-.432,.046,.078,.199,steel)
+  for j in range(4):box(0,8.023,y,-.492+j*.041,.016,.063,.015,navy)
+  tube((8.112,y,.149),(8.112,y,.627),.036,steel,18)
+  for h in (.18,.31,.52):tube((8.112,y,h),(8.112,y,h+.034),.043,gold if h==.31 else dark,18)
+  for z in (-.697,.677):
+   box(0,8.014,y,z,.218,.088,.145,white)
+   box(0,7.897,y,z,.032,.072,.089,dark)
+   for l in [-1,1]:box(0,7.871,y+l*.019,z,.021,.012,.048,steel)
+ for u in (-.5,.51):
+  box(0,8.008,k*.585,u,.224,.117,.336,dark)
+  for q in range(4):box(0,7.865,k*.585,u-.108+.073*q,.11,.092,.03,grey)
+# asymmetric shutters across the inner ring
+box(0,8.041,0,-.106,.227,1.208,.389,grey)
+box(0,7.91,0,-.106,.049,1.069,.237,steel)
+for j in range(7):
+ box(0,7.883,.142*j-.426,-.095,.019,.122,.16,grey)
+module('26 | Habitat', [p for i,p in enumerate(sectors) if i%17 in (0,1,3,4,5,7,8,10,12,16)],10)
+begin('27 | Antrieb der Kranschienen')
+for side in [-1,1]:
+ t=-side*.51;x=side*5.96;y=2.48
+ for j in [-1,1]:
+  B(j*1.41,-.571,.713,.25,.276,.238,dark)
+  B(j*1.42,-.726,.711,.189,.062,.141,amber)
+  for i in range(4):
+   B(j*1.42,-.762,.662+.033*i,.125,.014,.017,black)
+  B(j*.865,-.295,.581,.075,.29,.135,gold)
+  B(j*1.59,-.583,-.637,.254,.292,.477,grey)
+  for l in [-1,1]:
+   B(j*1.59+.082*l,-.746,-.592,.019,.056,.205,amber)
+  for q in range(3):
+   a=j*(1.138+.125*q)
+   B(a,-.799,-.65,.117,.249,.495,steel)
+   B(a,-.938,-.64,.072,.025,.351,grey)
+  for m in range(5):
+   u=-1.85+m*.228
+   B(j*1.398,u,-.897,.043,.19,.021,gold)
+  for l in range(4):
+   B(j*1.715,-.82-.292*l,-1.047,.209,.257,.244,steel)
+   B(j*1.813,-.82-.292*l,-1.047,.034,.165,.111,ice)
+ for a,u,h in [(-side*1.17,-1.59,.48),(-side*1.258,-2,.358),(-side*.91,-1.72,.268),(side*1.053,-.99,.244)]:
+  B(a,u,-.895+h/2,.247,.322,h,grey)
+  for l in (-1,1):
+   B(a+l*.093,u,-.895+h/2,.019,.344,h+.028,steel)
+   B(a,u+.13*l,-.882+h,.21,.019,.027,black)
+  B(a,u-.176,-.895+h*.59,.164,.023,.139,navy)
+  for i in range(3):B(a-.051+i*.052,u-.192,-.895+h*.584,.02,.014,.088,gold if i==0 else grey)
+ B(0,-.582,.706,2.715,.041,.045,amber)
+ B(0,-.582,.597,2.715,.041,.034,gold)
+ for j in range(19):B(-1.26+.14*j,-.58,.65,.023,.041,.109,gold)
+ for j in range(2):
+  a=-.645+.231*j
+  tube(P(a,-.469,.61),P(a,-.469,.079),.008,rim,12)
+ B(-.53,-.469,.076,.287,.203,.058,amber)
+ B(-.53,-.469,-.048,.232,.167,.174,grey)
+ for l in [-1,1]:B(-.53+l*.071,-.469,-.048,.022,.195,.214,steel)
+finish()
+begin('28 | Kiel und Ringanschlüsse')
+for i in range(16):
+ t=i*pi/8
+ for j in (-1,1):
+  a=t+j*.114
+  tube(pt(a,1.121,0,-4.88),pt(a,1.199,0,-4.389),.03,steel,16)
+  tube(pt(a,1.21,0,-4.437),pt(a,.96,0,-3.906),.026,grey,16)
+ fan(t,.924,1.222,-4.02,.08,.173,grey,-.379,3)
+ box(t,1.19,0,-4.595,.124,.217,.279,white)
+ box(t,1.26,0,-4.595,.028,.169,.207,steel)
+ box(t,1.261,0,-4.773,.05,.15,.035,amber)
+ box(t,1.081,0,-5.026,.082,.155,.258,dark)
+ box(t,1.145,0,-5.026,.056,.116,.169,steel)
+for s in [-1,1]:
+ for i in (1,5,9,13,16):
+  t=pi/2+s*(i+.48)*.13
+  box(t,9.43,0,1.931,1.703,.371,.449,steel)
+  box(t,9.42,0,2.159,1.426,.301,.091,grey)
+  for j in (-1,1):
+   tube(pt(t,8.685,.205*j,2.043),pt(t,10.156,.205*j,2.043),.047,white,24)
+   box(t,9.31,.187*j,1.901,.636,.102,.164,navy)
+  box(t,8.491,0,1.853,.38,.523,.711,grey)
+  box(t,8.277,0,1.834,.068,.386,.522,steel)
+  for j in range(5):box(t,8.228,0,1.709+j*.068,.043,.312,.031,black)
+ for i in ([3,11,15] if s<0 else [4,9]):
+  t=pi/2+s*(i+.5)*.13
+  for j in [-1,1]:
+   actuator(t,9.598+.218*j,0,1.96,1.574,.203)
+   box(t,9.598+.221*j,0,1.755,.437,1.586,.189,dark)
+finish()
+begin('29 | Verriegelungsmechanik und Querfugen')
+# A structural joint spans the split crown and the outer pressure hull.
+for x,z,delta in [(8.46,1.51,.73),(10.607,1.356,-.742)]:
+ for j in [-1,1]:
+  y=j*.048
+  tube((x-.378,y,z-.378*delta),(x+.378,y,z+.378*delta),.023,steel,20)
+  for n in range(5):
+   u=-.298+n*.149
+   tube((x+u,y,z+u*delta),(x+u+.038,y,z+(u+.038)*delta),.032,grey,16)
+for r,z in [(8.853,1.795),(10.154,1.72)]:
+ box(0,r,0,z,.202,.193,.079,steel)
+ box(0,r,0,z+.049,.157,.148,.029,black)
+ for j in (-1,1):
+  for k in (-1,1):lock(0,r+.056*j,.048*k,z+.073,.021)
+for x,z in [(9.129,1.793),(9.928,1.74)]:
+ for y in [-.171,.184]:
+  box(0,x,y,z,.249,.14,.026,steel)
+  box(0,x,y,z+.016,.208,.109,.014,navy)
+  for k in [-1,1]:lock(0,x+.074*k,y,z+.034,.023)
+  for l in range(3):box(0,x-.031+l*.031,y,z+.026,.011,.078,.013,grey)
+for j in [-1,1]:
+ for l in range(5):
+  x=8.91+l*.269
+  box(0,x,j*.062,1.793-.055*l/4,.215,.037,.039,steel)
+  for k in (-1,1):disk(1.82-.055*l/4,.013,.019,black,8,0,x+.065*k,j*.062)
+ for m in range(3):
+  z=-.437+m*.399
+  box(0,11.012,j*.104,z,.093,.162,.302,dark)
+  for k in (-1,1):
+   box(0,11.067,j*.104+.056*k,z,.046,.039,.249,grey)
+  for k in range(4):box(0,11.068,j*.104,z-.079+.054*k,.038,.108,.029,steel)
+for z in (-.87,.88):
+ for l in range(6):
+  u=(l-2.5)*.069
+  tube((10.982,u,z-.153),(10.982,u,z+.146),.025,steel,16)
+  for a in [-.109,.091]:tube((10.982,u,z+a),(10.982,u,z+a+.032),.033,grey,16)
+ box(0,11.013,0,z,.121,.437,.098,grey)
+module('29 | Ringfugen',[(pi/2+i*.13,0,0,0) for i in range(-16,17)],10)
+begin('30 | Frontschürze')
+t=-.759
+for k in [-1,1]:
+ for j in range(5):
+  a=-1.34+.67*j
+  # Each flared skirt connects the nameplate and the curved jaws.
+  mesh([[pt(t,a+u*.323,y,z) for u,y in [(-1,y1),(1,y1),(1,-10.04),(-1,-10.04)]] for z,y1 in sorted([(.03+.645*k,-11.112),(.03+1.092*k,-10.669)])],amber if j==1 else grey)
+  for m in (-1,1):
+   box(t,a+.24*m,-11.131,.03+.588*k,.044,.03,.044,steel)
+ box(t,k*1.602,-11.114,.03,.081,.063,1.318,dark)
+ for j in range(7):
+  box(t,k*1.601,-11.156,-.52+j*.18,.066,.037,.091,grey)
+ for a in range(3):
+  box(t,k*(1.71+.082*a),-10.749,.03,.077,.409,1.33-.137*a,steel)
+  tube(pt(t,k*(1.71+.082*a),-10.968,-.49+.091*a),pt(t,k*(1.71+.082*a),-10.968,.54-.091*a),.031,gold if a==1 else grey,16)
+for side in [-1,1]:
+ for k in [-1,1]:
+  for j in range(7):
+   f=(j+.5)/8
+   t=pi/2+side*(2.21+(.606 if k<0 else .521)*f)
+   R=10.82-.435*f*f
+   z=k*(.97+.088*f);h=1-.43*f**3
+   box(t,R+.022,0,z,.079,.55,.57*h,white if j!=3 else amber)
+   box(t,R+.06,0,z+.199*h,.022,.51,.017,steel)
+   for a in [-1,1]:
+    box(t,R+.066,a*.211,z-.186*h,.022,.033,.036,dark)
+    box(t,R+.077,a*.211,z-.186*h,.015,.013,.014,grey)
+   tube(pt(t,R+.016,-.307,z-.309*h),pt(t,R+.016,.307,z-.309*h),.021,dark)
+finish()
+begin('31 | Druckdeckbeschläge')
+for i in range(12):
+ t=pi*i/6
+ for r,R,z,dz in [(2.186,3.187,1.369,-.795),(1.39,2.035,2.355,-.455),(.698,1.227,3.148,-.327)]:
+  for j in (-1,1):
+   a=t+j*.182
+   for f in (.342,.859):
+    x=r+(R-r)*f
+    zz=z+.178+dz*f
+    tube(pt(a,x-.036,0,zz+.027),pt(a,x+.036,0,zz-.025),.017,steel,16)
+   a=t+j*.242
+   tube(pt(a,r+.103,0,z+.201),pt(a,R+.038,0,z+dz+.166),.022,steel,16)
+  if i%2==0:
+   a=t+.042
+   box(a,r+.093,0,z+.21,.23,.293,.156,steel)
+   box(a,r+.093,0,z+.296,.19,.254,.049,grey)
+   for l in range(5):box(a,r+.093,.043*l-.086,z+.328,.111,.023,.025,dark)
+ for j in (-1,1):
+  a=t+j*.116
+  box(a,3.116,0,.311,.065,.295,.185,steel)
+  box(a,3.161,0,.327,.055,.231,.093,black)
+  for l in range(3):box(a,3.197,.064*l-.064,.326,.018,.039,.034,lamp if l==1 else grey)
+finish()
+begin('32 | Andockkupplungen')
+for k in [-1,1]:
+ for j in range(3):
+  y=k*(.094+.112*j)
+  tube((-.13,y,.248),(.13,y,.248),.044,steel,24)
+  for a in [-.112,.066]:
+   tube((a,y,.248),(a+.043,y,.248),.05,grey,24)
+  box(0,0,y,.167,.196,.1,.086,navy)
+  lock(0,.098,y,.303,.021)
+ for j in range(4):
+  z=-.207+j*.112
+  box(0,0,.443*k,z,.181,.067,.088,steel)
+  box(0,0,.482*k,z,.141,.02,.055,black)
+  for l in [-1,1]:box(0,l*.036,.499*k,z,.029,.019,.032,gold if j==2 else grey)
+module('32 | Brückenkupplungen',[(t,x,0,.924) for t in (.37,pi-.37,pi/2) for x in (3.347,4.615,5.86,7.131)],10)
+
 cam=link(b.data.objects.new('Orbital camera',b.data.cameras.new('Ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=24
-cam.location=(-1.61,-25.9501,11.7);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
-for pos,power,size,col in [((-13,-3,13),8800,1.9,(1,.733,.535)),((9,8,7),1630,5,(.63,.76,1)),((4,-14,5),1250,8,(.94,.85,.82)),((-6,-3,-9),470,4,(1,.67,.38)),((-8,11,4),2760,3,(1,.73,.52))]:
+cam.location=(1.33,-25.966,12.62);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+for pos,power,size,col in [((-12,-5,15),9200,3.1,(1,.733,.535)),((9,8,7),1220,6,(.73,.8,1)),((4,-14,5),1580,8,(.99,.89,.86)),((-6,-3,-9),470,4,(1,.67,.38)),((-8,11,4),2760,3,(1,.73,.52))]:
  o=link(b.data.objects.new('Softbox',b.data.lights.new('Sunlight','AREA')))
  o.location=pos;o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
  o.data.energy=power;o.data.size=size;o.data.color=col
@@ -717,4 +1007,4 @@ if os.getenv('BLEND_OUT'):
  S.render.filepath='//A-01.png'
  b.ops.wm.save_as_mainfile(filepath=os.environ['BLEND_OUT'],compress=True)
 S.render.filepath=sys.argv[-1]
-b.ops.render.render(write_still=True)
+if not os.getenv('MODEL_ONLY'):b.ops.render.render(write_still=True)

@@ -73,12 +73,12 @@ compact.paint(ctx,p,844,390,.6,2);
 assert.equal(drawn.at(-1),sources[3]);
 assert.equal(sources.length,4);
 
-// Independently sampled with Blender's world_to_camera_view on Meridian V3.
+// Independently sampled with Blender's world_to_camera_view on Meridian V4.
 const projected=[];
 const beacons={save(){},restore(){},fillRect(){},createRadialGradient(x,y){
  projected.push([x,y]);return {addColorStop(){}};
 }};
 for(const time of [190,1520])port.beacons(beacons,station,2280.2,2280.2,1,time);
-for(const [u,v] of [[.49896795,.20211875],[.24296884,.61088511],[.64678460,.56859177]]){
+for(const [u,v] of [[.50085258,.20560151],[.21868539,.60714418],[.62876952,.58259645]]){
  assert.ok(projected.some(([x,y])=>Math.hypot(x-u*station.size,y-v*station.size)<.1));
 }
