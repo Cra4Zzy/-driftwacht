@@ -1,7 +1,7 @@
 import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=5'
-import { catalogue, purchase, isAmmo, maximum } from './hangar-catalog.js?v=2'
+import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=2'
 import { mission, capacity, refine, upgrade, ores } from './hangar/profile.js'
-import { chassis, fmt, formula } from './hangar/views.js'
+import { chassis, products, fmt, formula } from './hangar/views.js?v=14'
 import { previews } from './hangar/preview.js'
 export function createHangar(root, logout) {
   let home, e, s, stop, flight, watch, drag, dialog
@@ -77,9 +77,9 @@ export function createHangar(root, logout) {
     )
   }
   function buy() {
-    const it = catalogue(e)[s.section][s.index],
-      max = maximum(e, it)
-    if (!max) return error('Insufficient funds or storage capacity.')
+    const it = products(e, s.section)[s.index],
+      max = it.preview ? 0 : maximum(e, it)
+    if (!max && !it.preview) return error('Insufficient funds or storage capacity.')
     const ammo = isAmmo(it.id)
     modal(
       'Buy',
@@ -88,13 +88,26 @@ export function createHangar(root, logout) {
         '</b><p>' +
         it.description +
         '</p>' +
-        (ammo ? 'How much ' + it.name + ' do you want to buy?' : 'Confirm purchase') +
+        (ammo
+          ? 'How much ' + it.name + ' do you want to buy?'
+          : 'Do you really want to buy ' +
+            (s.section === 'Extras' ? 'the extra ' : '') +
+            '(Type: ' +
+            it.name +
+            ') for') +
         '<p class="total"></p>' +
         (ammo ? quantity(max, true) : ''),
       'Buy now',
-      (n) => transact((v) => purchase(v, it.id, n), it.name + ' bought'),
+      (n) =>
+        transact((v) => purchase(v, it.id, n), '<b>' + s.section + '</b><p>' + it.name + ' bought</p>'),
       'buy',
     )
+    if (it.preview) {
+      dialog.querySelector('.confirm').disabled = true
+      dialog
+        .querySelector('article')
+        .insertAdjacentHTML('beforeend', '<small>Preview only · Unavailable</small>')
+    }
     const select = dialog.querySelector('select')
     const update = () => {
       const n = Number(select?.value || 1)
@@ -161,8 +174,13 @@ export function createHangar(root, logout) {
         return move(v, d.slot, item.group + ':' + set[item.group].indexOf(null))
       })
     } else if (d.product) {
-      if (s.index === +d.product && catalogue(e)[s.section][s.index].price) return buy()
+      if (s.index === +d.product && products(e, s.section)[s.index].price) return buy()
       s.index = +d.product
+      const offset = root.querySelector('.products').scrollTop
+      render()
+      root.querySelector('.products').scrollTop = offset
+      if (products(e, s.section)[s.index].id === 'smb') buy()
+      return
     } else if ('buy' in d) return buy()
     else if (d.job) s.job = +d.job
     else if ('accept' in d) return transact((v) => mission(v.gear.profile, s.job))

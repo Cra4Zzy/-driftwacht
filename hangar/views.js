@@ -14,16 +14,6 @@ export const side = [
   'Extras',
   'Booster',
 ]
-const icons = [
-  'M30 2h5v28l16 10v5l-16-5v7l6 4v3H23v-3l6-4v-7l-16 5v-5l17-10z',
-  'M6 4l9 5 19 29-1 6 3 6-7 4-4-7-5-3L6 13zM4 28l7 3 14 19-6 4L5 35zM40 17l-5-10 6-3 5 11 4-11 7 4-7 10 10 1-3 7-11-6-11 6-4-7z',
-  'M4 16L29 5v7h26v9H29v7zM56 42L30 30v7H5v10h25v7z',
-  'M36 2l6 4-4 5 2 2-14 17-3-2-4 4-4-3 16-21 2 1zM31 22Q51 33 37 47h9v5H11v-4h14q18-6 2-20zM8 34h17v4H8z',
-  'M10 19l9-4 7 12-4 3 9 10 13-9 5 7-5 12-23 4-9-13zM21 13l7-4 8 12-7 5zM30 8l7-4 8 11-7 5zM40 4l6-3 9 12-7 4zM25 31l24-14 4 8-19 12z',
-  'M27 4h11v5h15v9H20v6h27l6 6v11l-7 6h-8v6H26v-6H9V37h32v-5H15l-6-6V15l6-6h12z',
-  'M30 5l7 13 14 2-10 10 2 15-13-7-13 7 2-15L9 20l14-2zM3 19l6 7 2 10 8 10 11 4 11-4 8-10 2-10 6-7-2 17-9 12-16 7-16-7-9-12z',
-  'M24 7h13v17h17v12H37v17H24V36H7V24h17z',
-]
 const model = (id) => '<canvas width="640" height="640" data-model="' + id + '"></canvas>'
 const lights = '<i class="lamps"></i>'
 export const button = (key, value, label, on = false) =>
@@ -40,29 +30,28 @@ export function chassis(e, s, home) {
     ['Credits', fmt(credits(e))],
     ['Uridium', fmt(e.kills + p.uri)],
   ]
-  const menu = s.page === 'Hangar' ? side : s.page === 'Lab' ? ['Refining', 'Update'] : []
+
+  const rail =
+    s.page === 'Hangar'
+      ? '<nav class="watchRail">' +
+        side.map((n) => button('section', n, n, s.section === n)).join('') +
+        '</nav>'
+      : '<div class="blankRail">' +
+        (s.page === 'Lab'
+          ? '<div class="rail">' + bar('section', ['Refining', 'Update'], s.section) + '</div>'
+          : '') +
+        '</div>'
   return (
-    '<div class="shell"><div class="bridge"><img class="badge" src="assets/ui/badge.svg" alt="Driftwacht"><div class="lcd">' +
-    data.map(([k, v]) => '<span>' + k + '</span><b>' + v + '</b>').join('') +
-    '</div><div class="links"><button data-logout>Logout</button><button disabled>Discord</button></div><div class="mainbar">' +
-    tabs
-      .map((t, i) =>
-        button(
-          'page',
-          t,
-          '<svg viewBox="0 0 60 60"><path d="' + icons[i] + '"/></svg>' + t,
-          s.page === t,
-        ),
-      )
-      .join('') +
-    '</div><strong>DRIFTWACHT · ' +
-    (e.gear.test ? 'TEST · ' : '') +
-    home.toUpperCase() +
-    '</strong><button data-start>' +
-    model(p.ship) +
-    'Start</button></div><div class="console"><div class="rail">' +
-    bar('section', menu, s.section) +
-    '</div>' +
+    '<div class="shell"><div class="watchHead" aria-label="Driftwatch"><div class="balances">' +
+    data.map(([k, v]) => '<span aria-label="' + k + '">' + v + '</span>').join('') +
+    '</div><button data-logout>Logout</button><button disabled>Discord</button><nav>' +
+    tabs.map((t) => button('page', t, t, s.page === t)).join('') +
+    '</nav><button data-start title="' +
+    k2.name +
+    ' · ' +
+    home +
+    '">Start</button></div><div class="deckBody">' +
+    rail +
     view(e, s) +
     '</div></div><dialog></dialog>'
   )
@@ -71,7 +60,7 @@ const panel = (html) => '<div class="pane">' + html + '</div>'
 function view(e, s) {
   const p = e.gear.profile
   if (s.page === 'Lab') return panel(lab(p, s))
-  if (s.page === 'Quests') return panel(quests(p, s))
+  if (s.page === 'Quests') return quests(p, s)
   if (s.page === 'Hangar') {
     if (s.section === 'Equipment') return panel(equipment(e, s))
     if (s.section !== 'Overview') return shop(e, s)
@@ -130,18 +119,36 @@ function overview(e, s) {
           ['Speed generators', set.generators.filter((i) => i?.speed).length],
           ['Max. speed', a.speed],
           ['Shield generators', set.generators.concat(b.flat()).filter((i) => i?.shield).length],
-          ['Damage distribution', absorb + '/' + (100 - absorb)],
+          ['Damage distribution<br>Shield/hull', absorb + '/' + (100 - absorb)],
         ]
-  rows.push(['Drones', b.length + '/' + k2.drones])
+
+  const y = [186, 226, 265, 305, 345, 408, 448, 488, 548]
+  const drones = s.mode === 'Drones'
   return (
-    '<div class="overview"><h2>' +
-    k2.name +
-    '<small>Battlecruiser</small></h2>' +
-    model(p.ship) +
-    '<div class="tele">' +
-    bar('mode', ['Ship', 'Drones'], s.mode) +
-    rows.map(([k, v]) => '<p>' + k + '<b>' + v + '</b></p>').join('') +
-    '</div></div>'
+    '<div class="watchOverview" aria-label="Goliath Battlecruiser"><nav>' +
+    ['Ship', 'Drones'].map((n) => button('mode', n, n, s.mode === n)).join('') +
+    '</nav>' +
+    (drones
+      ? '<div class="droneRows">' +
+        rows.map(([k, v]) => '<p>' + k + '<b>' + v + '</b></p>').join('') +
+        '</div>'
+      : rows
+          .map(
+            ([k, v], i) =>
+              '<span class="reading" aria-label="' +
+              k.replace('<br>', ' ') +
+              '" style="top:' +
+              (100 * y[i]) / 613 +
+              '%">' +
+              v +
+              '</span>',
+          )
+          .join('')) +
+    '<div class="droneCount">Drones · Flax/Iris<b>' +
+    b.length +
+    '/' +
+    k2.drones +
+    '</b></div></div>'
   )
 }
 function slot(address, item) {
@@ -196,7 +203,7 @@ function equipment(e, s) {
               model(d.length === 2 ? 'iris' : 'flax') +
               '<div>' +
               d.map((it, j) => slot('bay' + i + ':' + j, it)).join('') +
-              '</div><div>Level 1<hr>Upgrade 0% / 0%<hr>Drone damage 0%</div></div></section>'
+              '</div><div><span>Level 1</span><span>Upgrade 0% / 0%</span><span>Drone damage 0%</span></div></div></section>'
             : '',
         )
         .join('') || '<section>Drones · 0 / 8</section>'
@@ -214,22 +221,101 @@ function equipment(e, s) {
     '</div></div>'
   )
 }
+
+// Art-only entries are never sent to the game's purchase catalogue.
+const examples = [
+  ['rep2', 'REP-2', 2000, 'Repair Bot 2'],
+  ['rep3', 'REP-3', 5000, 'Repair Bot 3'],
+  ['rok', 'ROK-T01', 10000, 'Rocket CPU'],
+  ['rrb', 'NC-RRB CPU', 10000, 'Repair Bot CPU'],
+  ['cloak', 'Cloak Mod', 500, 'Cloaking module'],
+  [
+    'smb',
+    'SMB-01',
+    50000,
+    'Creates an instant bomb out of 10 mines and 100 Xenomit which explodes like a mine, but doesn’t cause any damage to your ship.',
+  ],
+].map(([id, name, price, description]) => ({
+  id,
+  name,
+  price,
+  description,
+  unit: 'Uridium',
+  preview: true,
+}))
+export function products(e, section) {
+  const list = catalogue(e)[section]
+  return section === 'Extras' ? list.concat(examples) : list
+}
 function shop(e, s) {
-  const items = catalogue(e)[s.section],
+  const items = products(e, s.section),
     it = items[s.index]
-  const cost = (i) => (i.price ? fmt(i.price) + ' ' + i.unit : '')
+  const art = it?.id === 'repair' ? 'bot' : it?.id === 'smb' ? 'bomb' : ''
+  const cost = (i, compact = false) =>
+    i.price ? fmt(i.price) + ' ' + (compact ? i.unit[0] + '.' : i.unit) : ''
   return (
     '<div class="shop"><div class="products">' +
     Array.from({ length: Math.max(6, items.length) }, (_, i) =>
-      items[i]
-        ? button('product', i, items[i].name + '<small>' + cost(items[i]) + '</small>', s.index === i)
-        : '<button disabled></button>',
+      s.section === 'Extras' && i < 6
+        ? '<button data-product="' +
+          i +
+          '" aria-pressed="' +
+          (s.index === i) +
+          '" class="card" style="background-position:' +
+          (i % 2) * 100 +
+          '% ' +
+          Math.floor(i / 2) * 50 +
+          '%" title="' +
+          items[i].name +
+          '" aria-label="' +
+          items[i].name +
+          '"></button>'
+        : items[i]
+          ? button(
+              'product',
+              i,
+              items[i].name + '<small>' + cost(items[i], true) + '</small>',
+              s.index === i,
+            )
+          : '<button disabled></button>',
     ).join('') +
     '</div><div class="scanner">' +
-    (it ? '<h2>' + it.name + '</h2>' + model(it.id) + '<b>' + cost(it) + '</b>' : '') +
+    (art
+      ? '<div class="plate ' + art + '" role="img" aria-label="' + it.name + '"></div>'
+      : it
+        ? '<h2>' +
+          it.name +
+          '</h2><small>' +
+          ({
+            repair: 'Repair bot 1',
+            ammo: 'Low capacity battery',
+            sab: 'Shield leech battery',
+            lf1: 'Laser cannon',
+            engine: 'Speed generator',
+            shield: 'Shield generator',
+            k2: 'Battlecruiser',
+            flax: 'Drone',
+            iris: 'Drone',
+          }[it.id] || '') +
+          '</small>' +
+          (it.preview
+            ? '<div class="card sample" style="background-position:' +
+              (s.index % 2) * 100 +
+              '% ' +
+              Math.floor(s.index / 2) * 50 +
+              '%"></div>'
+            : model(it.id)) +
+          '<b>' +
+          cost(it) +
+          '</b>'
+        : '') +
     '</div><div class="description">' +
     (it
-      ? it.name + '<p>' + it.description + '</p>' + (it.price ? '<button data-buy>Buy</button>' : '')
+      ? (art === 'bot' ? 'Repair Bot 1' : it.name) +
+        '<p>' +
+        it.description +
+        '</p>' +
+        (it.price ? '<button data-buy>Buy</button>' : '')
       : '') +
     '</div></div>'
   )
@@ -239,16 +325,31 @@ function quests(p, s) {
     q = p.active[s.job],
     done = p.done.includes(s.job)
   return (
-    '<div class="quests"><div>Jobs<video muted playsinline loop autoplay ' +
+    '<div class="missions"><div class="jobList"><video poster="assets/watch/monitor.webp" muted playsinline loop autoplay ' +
     (j.video ? 'src="' + j.video + '"' : '') +
     '></video>' +
     jobs
       .map((it, i) =>
-        button('job', i, (p.done.includes(i) ? '✓ ' : p.active[i] ? '◆ ' : '◇ ') + it.name, i === s.job),
+        button(
+          'job',
+          i,
+          '<i aria-hidden="true">' +
+            (p.done.includes(i) ? '✓' : p.active[i] ? '◆' : ['✧', '⌖', '◇'][i]) +
+            '</i>' +
+            it.name,
+          i === s.job,
+        ),
       )
       .join('') +
-    '</div><div>Overview<section>' +
+    '</div><div class="orders"><section>' +
+    '<b>' +
     j.name +
+    '</b><br>' +
+    [
+      'Collect red ore, then engage the Streuners.',
+      'Clear the patrol route around the station.',
+      'Collect blue ore in your home sector.',
+    ][s.job] +
     '</section><section>' +
     j.steps
       .map(
@@ -264,7 +365,7 @@ function quests(p, s) {
           '</p>',
       )
       .join('') +
-    '</section>Reward<section>' +
+    '</section><section>' +
     Object.entries(j.reward)
       .map(([k, v]) => fmt(v) + ' ' + ({ xp: 'EP', uri: 'Uridium', ammo: 'LCB-10' }[k] || k))
       .join(' · ') +
@@ -277,6 +378,7 @@ function lab(p, s) {
   const tile = (i) =>
     '<div class="ore">' +
     ores[i] +
+    (recipes[i] ? '<small>' + formula(i) + '</small>' : '') +
     '<b>[' +
     fmt(p.hold[i]) +
     ']</b>' +
@@ -313,7 +415,7 @@ function lab(p, s) {
             (timed
               ? Math.max(0, Math.ceil(((b?.left || 0) - Date.now()) / 60000)) + ' MIN.'
               : (b?.left || 0) + ' PCS.') +
-            '<strong>↓</strong><small>' +
+            '<strong>↧</strong><small>' +
             key +
             '</small></button>'
           )
