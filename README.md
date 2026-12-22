@@ -16,6 +16,12 @@ Mars, Erde oder Venus anklicken, um das Funksignal zu starten oder zu stoppen. D
 
 Klick oder Tippen setzt ein festes Ziel. Gedrückt halten aktualisiert nach 150 ms fortlaufend das Ziel. Beim Loslassen fliegt der Pilot zum letzten Ziel weiter. Mausrad zoomt von 75 bis 150 %, 0 setzt den Zoom zurück. K blendet Position und Maßstab ein. Ein roter Rand markiert die Sektorgrenze.
 
+### Erde auf A-01
+
+Die Startkarte A-01 ist noch für alle Fraktionen gemeinsam. Das Bild `assets/orion/earth-a01.webp` liegt als einzelne Ebene im Sektor. Die Erde ist bei 53/70 zentriert. Die Position auf der Minimap und die Darstellung im Flug folgen derselben Projektion aus `sky.js`. Die dunklen Randgebiete bestehen aus dem auslaufenden Motiv und einem weiterhin bewegten Sternenfeld. Das alte Bild bleibt unter `assets/orion/a01.png` im Archiv.
+
+Bei 100 Prozent Zoom bewegt sich die Fernebene um 7,6 Prozent der zurückgelegten Strecke. Die drei näheren Sternschichten folgen mit 18, 48 und 86 Prozent. Der erste Wert ist eine visuelle Annäherung anhand der Aufnahme von Karte 1-1 zwischen 00:09 und 02:05 (rund 580 Bildpunkte bei 84 Kartenkästchen horizontaler Bewegung und ungefähr 610 Bildpunkten Spielfeldhöhe). Die Sternwerte sind für Driftwacht abgestimmt. Historische Engine-Parameter sind nicht belegt.
+
 ### Traktorstrahl
 
 Erz oder NPC-Fracht anklicken. Das Schiff hält bis zu 124 Welteinheiten oberhalb des Fundes. Das Material steigt innerhalb einer Sekunde zur Unterseite des Schiffs auf und verschwindet hinter der Hülle. Ein neuer Kurs bricht den Vorgang ab. Der Laderaum erhält erst nach erfolgreichem Einzug eine Einheit Erz oder je zehn Einheiten Prometium und Endurium aus einem NPC-Drop.

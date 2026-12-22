@@ -1,3 +1,4 @@
+import {drawRadarSky} from './sky.js?v=1';
 // The HUD is drawn on its own surface. All measurements here are CSS pixels.
 // A hit region and its visual are laid out together, independently of flight zoom.
 export function layout(w,h) {
@@ -264,9 +265,8 @@ export function drawDeck(c,sheet,sky,L,state){
   box(rx,ry+49*rs,rw,rh-49*rs);
   const ax=rx+11*rs,ay=ry+55*rs,aw=269*rs,ah=rh-64*rs;
   if(sky.naturalWidth){
-   c.save();c.globalAlpha=.72;
-   const crop=Math.min(sky.naturalHeight,sky.naturalWidth*ah/aw);
-   c.drawImage(sky,0,(sky.naturalHeight-crop)*.5,sky.naturalWidth,crop,ax,ay,aw,ah);c.restore();
+   c.save();c.globalAlpha=.94;
+   drawRadarSky(c,sky,ax,ay,aw,ah);c.restore();
   }
   let seed=127;
   const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);

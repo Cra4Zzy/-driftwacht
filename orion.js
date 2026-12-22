@@ -1,3 +1,4 @@
+import {drawSky} from './sky.js?v=1';
 import {drawTractor} from './tractor.js?v=1';
 import {createWake} from './effects.js?v=1';
 import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
@@ -5,7 +6,7 @@ import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
 import {createStreuner} from './streuner.js?v=20';
 import {readout} from './encounter.js?v=18';
-import {createHUD} from './hud.js?v=12';
+import {createHUD} from './hud.js?v=13';
 import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight,speed} from './flight.js?v=7';
 import {createStars} from './stars.js?v=1';
@@ -42,28 +43,29 @@ function resize(){
 }
 new ResizeObserver(resize).observe(sector);
 sky.onload=()=>{if(!sector.hidden)paint()};
-const layers=[createStars(ctx,12,169,1.15,.18),createStars(ctx,81,52,1.44,.55),createStars(ctx,23,21,1.6,1)];
+const layers=[createStars(ctx,12,118,1.05,.18),createStars(ctx,81,39,1.3,.48),createStars(ctx,23,16,1.46,.86)];
 const reduceMotion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
 const starTime=()=>reduceMotion?.matches?0:Math.floor(performance.now()/90)*.09;
 function drawBackground(s,x,y,t){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.fillStyle='#020408';ctx.fillRect(0,0,w,h);
- if(sky.naturalWidth){
-  const k=Math.max(w/sky.naturalWidth,h/sky.naturalHeight)*(1.21+.14*(zoom-1));
-  const bw=k*sky.naturalWidth,bh=k*sky.naturalHeight;
-  const focus=w<h?.81:.5;
-  ctx.drawImage(sky,(w-bw)*(focus+(x/width-.5)*.36),(h-bh)*y/height,bw,bh);
- }
+ const globe=drawSky(ctx,sky,w,h,x,y,zoom);
  ctx.save();
+ if(globe){
+  // Stars belong behind the solid planet, including during zoom.
+  ctx.beginPath();ctx.rect(0,0,w,h);
+  ctx.moveTo(globe.x+globe.radius,globe.y);
+  ctx.arc(globe.x,globe.y,globe.radius,0,Math.PI*2);ctx.clip("evenodd");
+ }
  ctx.translate(w/2,h/2);
  ctx.scale(s,s);
  for(const layer of layers){
   const {depth}=layer,pattern=layer.update(t);
-  const driftX=Math.sin(t*.23+depth)*depth*1.6,driftY=Math.sin(t*.17+depth*2)*depth*1.2;
-  pattern.setTransform(new DOMMatrix([.5,0,0,.5,-x*depth+driftX,-y*depth+driftY]));
+  pattern.setTransform(new DOMMatrix([.5,0,0,.5,-x*depth,-y*depth]));
   ctx.fillStyle=pattern;
   ctx.fillRect(-w/(2*s),-h/(2*s),w/s,h/s);
  }
+ ctx.restore();ctx.save();ctx.translate(w/2,h/2);ctx.scale(s,s);
  // Delimit the flight area without detaching the camera from the pilot.
  ctx.translate(-x,-y);
  ctx.beginPath();ctx.rect(-w/s,-h/s,width+2*w/s,height+2*h/s);
@@ -229,7 +231,7 @@ export function openOrion(home,exit){
  trail=createWake();loot=createLoot();field=createField();pilot=spawn();zoom=1;diagnostics=false;
  hud.open(home,exit);
  sector.dataset.home=home;sector.hidden=false;
- if(!sky.src)sky.src='assets/orion/a01.png';
+ if(!sky.src)sky.src='assets/orion/earth-a01.webp';
  resize();syncCombat();sector.focus();audio.open(home);wake();
 }
 export function closeOrion(){
