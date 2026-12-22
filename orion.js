@@ -1,12 +1,12 @@
-import {drawSky} from './sky.js?v=1';
+import {drawSky,resetSkyTexture} from './sky.js?v=2';
 import {drawTractor} from './tractor.js?v=1';
 import {createWake} from './effects.js?v=1';
 import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
-import {createStreuner} from './streuner.js?v=20';
+import {createStreuner} from './streuner.js?v=21';
 import {readout} from './encounter.js?v=18';
-import {createHUD} from './hud.js?v=13';
+import {createHUD} from './hud.js?v=14';
 import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=5";
 import {spawn,aim,advance,width,height,unit,viewHeight,speed} from './flight.js?v=7';
 import {createStars} from './stars.js?v=1';
@@ -42,7 +42,7 @@ function resize(){
  paint();
 }
 new ResizeObserver(resize).observe(sector);
-sky.onload=()=>{if(!sector.hidden)paint()};
+sky.onload=()=>{resetSkyTexture(sky);if(!sector.hidden)paint()};
 const layers=[createStars(ctx,12,118,1.05,.18),createStars(ctx,81,39,1.3,.48),createStars(ctx,23,16,1.46,.86)];
 const reduceMotion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
 const starTime=()=>reduceMotion?.matches?0:Math.floor(performance.now()/90)*.09;

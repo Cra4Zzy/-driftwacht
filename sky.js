@@ -18,6 +18,8 @@ export function projectSky(w,h,x,y,zoom){
 // Feather the four edges once, in texture space. Empty space outside the
 // artwork remains a continuous star field even on ultrawide displays.
 const cache=new WeakMap();
+// Dimensions can be available before the first drawable frame.
+export function resetSkyTexture(sky){cache.delete(sky)}
 function plate(sky){
  if(cache.has(sky))return cache.get(sky);
  const tile=document.createElement('canvas'),w=tile.width=sky.naturalWidth,h=tile.height=sky.naturalHeight;
@@ -36,7 +38,7 @@ function plate(sky){
  return tile;
 }
 export function drawSky(c,sky,w,h,x,y,zoom){
- if(!sky.naturalWidth||!sky.naturalHeight)return;
+ if(sky.complete===false||!sky.naturalWidth||!sky.naturalHeight)return;
  const rect=projectSky(w,h,x,y,zoom);
  if(rect.x>=w||rect.y>=h||rect.x+rect.width<=0||rect.y+rect.height<=0)return;
  c.save();
@@ -46,6 +48,6 @@ export function drawSky(c,sky,w,h,x,y,zoom){
  return {x:w/2+(earth.x-x)*rect.k,y:h/2+(earth.y-y)*rect.k,radius:earth.radius*rect.k};
 }
 export function drawRadarSky(c,sky,x,y,w,h){
- if(!sky.naturalWidth||!sky.naturalHeight)return;
+ if(sky.complete===false||!sky.naturalWidth||!sky.naturalHeight)return;
  c.drawImage(plate(sky),x+w*left/width,y+h*top/height,w*span/width,h*earthPlate.height/height);
 }

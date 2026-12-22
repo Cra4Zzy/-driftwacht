@@ -5,6 +5,11 @@ import {activate} from '../hud.js';
 const noop=()=>{},ctx=new Proxy({
  createLinearGradient:()=>({addColorStop:noop})
 },{get:(target,key)=>target[key]??noop});
+// Radar prepares a feathered copy of the sector texture on a separate canvas.
+globalThis.document={createElement(type){
+ assert.equal(type,"canvas");
+ return {getContext:()=>({drawImage:noop,fillRect:noop,createLinearGradient:ctx.createLinearGradient})};
+}};
 const sheet={naturalWidth:1412},sky={naturalWidth:100,naturalHeight:100};
 const sizes=[[320,568],[375,667],[390,844],[414,896],[568,320],[640,360],[720,400],
  [730,390],[844,390],[932,430],[768,1024],[820,650],[1024,768],[1080,560],[1080,1200],

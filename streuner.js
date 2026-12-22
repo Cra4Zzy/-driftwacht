@@ -19,7 +19,33 @@ function exhaust(c,x,y,u,{dx,dy},t){
  }
  c.restore();
 }
+const blastDuration=1.18;
+function explosion(c,atlas,x,y,k,age,id){
+ const t=age/blastDuration;
+ if(t<0||t>=1)return;
+ c.save();
+ c.translate(x,y);
+ // A fixed orientation per wreck keeps the debris coherent while the camera moves.
+ c.rotate((id%7-3)*.17);
+ if(atlas.naturalWidth){
+  const n=Math.floor(t*40);
+  c.imageSmoothingQuality='high';
+  c.drawImage(atlas,n%8*320,Math.floor(n/8)*320,320,320,-102*k,-102*k,204*k,204*k);
+ }
+ // Fast additive flash lights the surrounding space, including during loading.
+ const intensity=atlas.naturalWidth?Math.max(0,1-t*6):1-t;
+ if(intensity>0){
+  const r=(28+60*Math.min(1,5*t))*k;
+  c.globalCompositeOperation='lighter';c.globalAlpha=intensity;
+  const g=c.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,'#fffde4');g.addColorStop(.33,'#ffb35ba6');g.addColorStop(1,'#ff420000');
+  c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);
+ }
+ c.restore();
+}
 export function createStreuner(random=Math.random){
+ const blast=new Image();
+ blast.src='assets/npc/blast.webp?v=1';
  const preview=new Image(),pages=[],hits=[],mixers=new Map();
  let world=encounter(random);
  const wakes=new Map(),shots=[];
@@ -35,7 +61,7 @@ export function createStreuner(random=Math.random){
  }
  function drawOne(c,e,blend,x,y,w,h,dpr,size,k){
    const pose=npcPose(e.visualHeading);
-   const image=blend(pose,size,pages,preview);
+   const image=e.hp&&blend(pose,size,pages,preview);
    if(e.hp&&image){
     if(x>=0&&x<=w&&y>=0&&y<=h)hits.push({x,y,m:e,radius:Math.max(22,34*k),distance:(x-w/2)**2+(y-h/2)**2});
     c.save();
@@ -56,12 +82,8 @@ export function createStreuner(random=Math.random){
     c.strokeStyle='#000';c.fillStyle='#ed2d27';
     const name='–=[ Streuner ]=–',baseline=y+45*k;
     c.strokeText(name,x,baseline);c.fillText(name,x,baseline);c.restore();
-   }else if(!e.hp&&e.respawn>respawnDelay-.5){
-    const t=(respawnDelay-e.respawn)*2,r=(10+45*t)*k;
-    c.save();c.globalAlpha=1-t;
-    const g=c.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,'white');g.addColorStop(.4,'#ffb545');g.addColorStop(1,'#fb360000');
-    c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
+   }else if(!e.hp){
+    explosion(c,blast,x,y,k,respawnDelay-e.respawn,e.id);
    }
    if(e.pulse||e.reply)shots.push({e,x,y,k});
  }
@@ -92,8 +114,8 @@ export function createStreuner(random=Math.random){
    let visible=false;
    for(const m of world.mobs){
     const x=w/2+(m.x-pilot.x)*scale,y=h/2+(m.y-pilot.y)*scale;
-    const gap=Math.max(-x,x-w,-y,y-h)-pad;
-    if(gap>0||(!m.hp&&m.respawn<=respawnDelay-1)){
+    const gap=Math.max(-x,x-w,-y,y-h)-(m.hp?pad:102*k);
+    if(gap>0||(!m.hp&&m.respawn<=respawnDelay-blastDuration)){
      if(gap<800*scale)load();
      mixers.delete(m);wakes.delete(m);
      continue;
