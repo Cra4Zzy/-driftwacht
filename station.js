@@ -9,42 +9,18 @@ export function placement(p,w,h,s){
  return {x,y,size,visible:x+size>0&&x<w&&y+size>0&&y<h};
 }
 
-// Texture coordinates exported by art/check-station.py from the saved Blender camera.
+// Coordinates in the 1536 x 1024 reference. Keep the same world anchor at both resolutions.
+function uv([x,y]){return [(57+x+.5)/1650,(286+y+.5)/1650]}
 const lights=[
- [0.55107886,0.17679733],
- [0.5934391,0.25246823],
- [0.76575482,0.31450504],
- [0.86942679,0.38573229],
- [0.86209375,0.48440731],
- [0.70251578,0.26562184],
- [0.85885602,0.33058554],
- [0.91589665,0.3938899],
- [0.91103756,0.45927471],
- [0.84500843,0.51692033],
- [0.64335608,0.70390663],
- [0.70550692,0.61817855],
- [0.44527107,0.2450068],
- [0.26442197,0.28925884],
- [0.14746237,0.34937555],
- [0.13485713,0.44778502],
- [0.3355723,0.24714327],
- [0.16773926,0.29578221],
- [0.09853324,0.35272902],
- [0.09018064,0.41793787],
- [0.14393592,0.4816156],
- [0.32169122,0.68770817],
- [0.26814434,0.5961538]
-];
-const doorLamps=[
- [0.15447347,0.506046],
- [0.29325765,0.48067415],
- [0.70603889,0.50146103],
- [0.83830863,0.54048264]
-];
+ [838,9],[740,75],[501,121],[261,185],[1110,137],[1434,231],
+ [176,356],[1456,343],[331,597],[419,669],[376,774],[379,822],
+ [1094,690],[1037,822],[1012,885]
+].map(uv);
+const doorLamps=[[211,449],[426,408],[1124,432],[1354,486]].map(uv);
 const strips=[
- [[[0.19237196,0.59455654],[0.33629626,0.56824496]],[[0.18426467,0.58814424],[0.32818899,0.5618327]],[[0.1761574,0.58173198],[0.32008168,0.5554204]],[[0.1680501,0.57531971],[0.31197441,0.54900813]],[[0.15994282,0.56890741],[0.3038671,0.54259586]],[[0.15183552,0.56249514],[0.29575983,0.53618357]],[[0.14372821,0.55608284],[0.28765255,0.5297713]],[[0.13562095,0.54967058],[0.27954522,0.523359]]],
- [[[0.65236825,0.58416176],[0.78953683,0.62462863]],[[0.66168416,0.57862687],[0.7988528,0.61909375]],[[0.67100012,0.57309201],[0.80816871,0.61355889]],[[0.68031609,0.56755713],[0.81748468,0.608024]],[[0.689632,0.56202224],[0.82680058,0.60248911]],[[0.69894797,0.55648738],[0.83611649,0.59695423]],[[0.70826387,0.55095249],[0.84543252,0.59141937]],[[0.71757984,0.54541761],[0.85474843,0.58588448]]]
-];
+ [[312,579],[321,571],[344,560],[369,549],[391,539],[410,531],[426,524],[449,515]],
+ [[1178,620],[1174,599],[1158,590],[1139,580],[1119,570],[1099,560],[1082,552],[1063,540]]
+].map(row=>row.map(uv));
 export function createStation(refresh){
  let texture,preview=false,hd=false;
  function load(size){
@@ -54,17 +30,18 @@ export function createStation(refresh){
   img.onload=()=>{
    if(!texture||texture.naturalWidth<size){texture=img;refresh()}
   };
-  img.src='assets/orion/station-'+size+'.webp?v=9';
+  img.src='assets/orion/meridian-'+size+'.webp?v=1';
  }
  return {
   paint(ctx,p,w,h,s,dpr=1){
    const {x,y,size,visible}=placement(p,w,h,s);
    if(!visible)return;
    if(!preview){preview=true;load(1536)}
-   if(!hd&&size*dpr>1536){hd=true;load(4096)}
+   if(!hd&&size*dpr>1536){hd=true;load(3072)}
    if(!texture)return;
    ctx.save();ctx.imageSmoothingQuality='high';
-   ctx.drawImage(texture,x,y,size,size);
+   const u=size/1650;
+   ctx.drawImage(texture,x+57*u,y+286*u,1536*u,1024*u);
    ctx.restore();
   },
   beacons(ctx,p,w,h,s,time){
@@ -91,11 +68,11 @@ export function createStation(refresh){
    }
    for(const [bay,strip] of strips.entries()){
     const phase=(time/190+bay*5)%12;
-    for(const [j,pair] of strip.entries()){
+    for(const [j,[a,b]] of strip.entries()){
      const brightness=Math.max(0,1-Math.abs(phase-(j+1))*.76);
      if(!brightness)continue;
      ctx.globalAlpha=brightness*.74;
-     for(const [a,b] of pair){
+     {
       const cx=x+a*size,cy=y+b*size,r=6*s;
       const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
       g.addColorStop(0,'#e1fcff');g.addColorStop(.35,'#41c3ff95');g.addColorStop(1,'#0b82ff00');
