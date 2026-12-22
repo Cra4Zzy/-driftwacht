@@ -307,7 +307,7 @@ export function drawDeck(c,sheet,sky,L,state){
    type(a,dx+18,y,15,ink,'left',dw*.35);
    type(b,dx+dw-18,y,15,ink,'right',dw*.55,400);
   });
-  type('T Ziel  ·  Strg Laser  ·  H Hangar  ·  L Munition',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
+  type('T Ziel  ·  Strg Laser  ·  H Hangar  ·  C Konfiguration',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
  }
  return regions;
 }

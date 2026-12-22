@@ -1,17 +1,17 @@
-import {change,loadGear,saveGear,rounds,rank,stats} from './equipment.js?v=1';
-import {showHangar} from './hangar.js?v=1';
-import {fittings} from './fittings.js?v=1';
+import {loadGear,saveGear,k2} from './equipment.js?v=2';
+export {atlas};
+import {fittings} from './fittings.js?v=2';
 import {drawSky,resetSkyTexture} from './sky.js?v=2';
 import {drawTractor} from './tractor.js?v=1';
 import {createWake} from './effects.js?v=2';
 import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
-import {createStreuner} from './streuner.js?v=22';
-import {readout} from './encounter.js?v=19';
-import {createHUD} from './hud.js?v=15';
+import {createStreuner} from './streuner.js?v=23';
+import {readout} from './encounter.js?v=20';
+import {createHUD} from './hud.js?v=16';
 import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=6";
-import {spawn,aim,advance,width,height,unit,viewHeight,speed} from './flight.js?v=7';
+import {spawn,aim,advance,width,height,unit,viewHeight,speed} from './flight.js?v=8';
 import {createStars} from './stars.js?v=1';
 import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=2';
 
@@ -28,22 +28,20 @@ const audio=createSectorAudio();
 const hud=createHUD(sector,sky,flyTo,fire,equipment);
 let throttle=0;
 function save(){return saveGear(npc.state,sector.dataset.home)}
+let leaveFlight;
 function equipment(id){
- const e=npc.state,g=e.gear;
- if(id==='hangar'||id==='weapon5'){
+ const g=npc.state.gear;
+ if(id==='hangar'){
   if(!protectedAt(pilot)){syncCombat('Hangar nur in der Schutzzone','A-01');return}
-  halt();npc.clear();syncCombat();
-  showHangar(e,atlas,()=>{syncCombat();paint();return save()});
-  return;
+  leaveFlight();return;
  }
- if(id.startsWith('config'))change(e,'set',Number(id.slice(-1))-1);
- else change(e,'round',(g.round+1)%3);
- const load=stats(g);
- syncCombat('K'+(g.active+1)+' · '+rounds[g.round]+' · '+load.damage+' Schaden','Ausrüstung');
+ if(!id.startsWith('config')){syncCombat('Keine Lasermunition','Ausrüstung');return}
+ g.active=Number(id.slice(-1))-1;
+ syncCombat('Konfiguration '+(g.active+1),'Ausrüstung');
  save();paint();
 }
 function syncCombat(message,topic){
- hud.updateCombat({...readout(npc.state),...cargo(field),config:npc.state.gear.active+1,ammo:npc.state.ammo,roundName:rounds[npc.state.gear.round]},npc.state.attacking,message,topic);
+ hud.updateCombat({...readout(npc.state),...cargo(field),config:npc.state.gear.active+1,ammo:npc.state.ammo,roundName:'LASER'},npc.state.attacking,message,topic);
 }
 function fire(){
  syncCombat(npc.attack(pilot));
@@ -131,8 +129,7 @@ function paint(idle=false){
  if(drawTractor(ctx,field.target?field:loot,pilot,w,h,s,pixels/dpr,orientation,
     field.target?ore:boxes,performance.now(),reduceMotion?.matches))animated=true;
  drawShip(ctx,atlas,pilot,pixels,throttle);
- fittings(ctx,npc.state.gear,pilot.heading,pixels,reduceMotion?.matches?0:performance.now());
- if(rank(npc.state.gear)&&!reduceMotion?.matches)animated=true;
+ fittings(ctx,npc.state.gear,pilot.heading,pixels);
  npc.drawShots(ctx,w,h);
  if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){
@@ -165,10 +162,9 @@ function tick(now){
  audio.movement(throttle);
  const previous=snapshot(npc.state);
  const {attacking, pilotShield, pilotHull}=npc.state;
- const beforeKills=npc.state.kills,oldRank=rank(npc.state.gear);
+ const beforeKills=npc.state.kills;
  let message=npc.tick(pilot,dt);
  if(beforeKills!==npc.state.kills||previous.ammo!==npc.state.ammo)save();
- if(rank(npc.state.gear)>oldRank)message+=" · Scout Stufe "+rank(npc.state.gear);
  dropLoot(loot,previous,npc.state.mobs);
  if(message==='Schiff wiederhergestellt'){trail=createWake();loot.target=null;field.target=null;field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
  else for(const [key,level] of combatSounds(previous,npc.state,pilot))audio.play(key,level);
@@ -243,6 +239,7 @@ canvas.onwheel=e=>{
 sector.onkeydown=e=>{
  if(hud.keydown(e))return;
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){
+  if(e.key.toLowerCase()==='c')return equipment(npc.state.gear.active?'config1':'config2');
   if(e.key.toLowerCase()==='h')return equipment('hangar');
   if(e.key.toLowerCase()==='l')return equipment('weapon2');
  }
@@ -256,14 +253,31 @@ sector.onkeydown=e=>{
  else return;
  paint();
 };
+let prepared=false;
+export function prepareOrion(home){
+ if(!prepared){
+  sector.dataset.home=home;
+  trail=createWake();loot=createLoot();field=createField();field.limit=k2.cargo;
+  pilot=spawn();zoom=1;diagnostics=false;
+  loadGear(npc.state,home);
+  prepared=true;
+ }
+ return {state:npc.state,hold:cargo(field)};
+}
 export function openOrion(home,exit){
- trail=createWake();loot=createLoot();field=createField();pilot=spawn();zoom=1;diagnostics=false;
- loadGear(npc.state,home);throttle=0;
+ prepareOrion(home);
+ leaveFlight=exit;throttle=0;
  hud.open(home,exit);
- sector.dataset.home=home;sector.hidden=false;
+ sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/earth-a01.webp';
  resize();syncCombat();sector.focus();audio.open(home);wake();
 }
+export function dockOrion(){
+ if(sector.hidden)return;
+ save();sector.hidden=true;audio.close();halt();npc.clear();hud.close();
+ trail=createWake();cached=false;backdrop.width=backdrop.height=1;
+}
 export function closeOrion(){
- save();sector.hidden=true;audio.close();halt();npc.close();hud.close();cached=false;backdrop.width=backdrop.height=1;
+ if(!prepared)return;
+ dockOrion();save();npc.close();prepared=false;
 }

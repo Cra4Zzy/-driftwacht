@@ -1,5 +1,6 @@
 import {menu,radio} from "./musik.js?v=2";
-import {openOrion,closeOrion} from './orion.js?v=48';
+import {openOrion,closeOrion,prepareOrion,dockOrion,atlas} from './orion.js?v=49';
+import {createHangar} from './hangar.js?v=2';
 
 const worlds = {
  mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],
@@ -73,20 +74,34 @@ join.onclick=async()=>{
  if(!paused)await choice.animate([{opacity:1},{opacity:0}],{duration:320}).finished;
  choice.hidden=true;
  choice.inert=false;
- openOrion(selected,returnToMenu);
+ enterHangar();
  leaving=false;
 };
+const hangar=createHangar(byId('hangar'),atlas,()=>{
+ hangar.hide();
+ document.title='Driftwacht · A-01';
+ openOrion(selected,enterHangar);
+},returnToMenu);
+function enterHangar(){
+ dockOrion();
+ document.title='Driftwacht · Hangar';
+ hangar.show(selected,prepareOrion(selected));
+}
 function returnToMenu(){
  if(leaving)return;
  stop();
- closeOrion();
+ hangar.hide();closeOrion();
+ document.title="Driftwacht · Wähle deine Heimat";
  choice.hidden=false;
  menu(true);
  buttons.find(b=>b.dataset.planet===selected).focus({preventScroll:true});
 }
 window.addEventListener('keydown',e=>{
  if(leaving)return;
- if(e.key==='Escape')return returnToMenu();
+ if(e.key==='Escape'&&!e.repeat&&choice.hidden){
+  if(byId('orion').hidden)return returnToMenu();
+  return enterHangar();
+ }
  if(choice.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();
  const index=buttons.findIndex(b=>b.dataset.planet===selected);

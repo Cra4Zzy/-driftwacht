@@ -1,4 +1,4 @@
-import {createGear,stats,credits} from './equipment.js?v=1';
+import {createGear,stats,credits,k2} from './equipment.js?v=2';
 import {spawn} from './flight.js?v=7';
 import {protectedAt} from './station.js?v=7';
 import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=9';
@@ -12,14 +12,15 @@ function laser(damage,random){
 }
 function pilotState(){
  return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,kills:0,
-  pilotShield:1000,pilotHull:2000,ammo:1000};
+  pilotShield:0,pilotHull:k2.hull,ammo:0};
 }
 export function encounter(random=Math.random){
  return {...pilotState(),gear:createGear(),mobs:populate(random),random};
 }
 export function readout(e){
- return {shield:Math.ceil(e.pilotShield/10),hull:Math.ceil(e.pilotHull/20),
-  laser:Math.ceil(e.ammo/10),experience:e.kills*400,honor:e.kills*2,
+ const shield=stats(e.gear).shield;
+ return {shield:shield?Math.ceil(e.pilotShield*100/shield):0,hull:Math.ceil(e.pilotHull*100/k2.hull),
+  laser:Math.ceil(e.ammo*100/k2.ammo),experience:e.kills*400,honor:e.kills*2,
   credits:credits(e),iridium:e.kills};
 }
 export function selectTarget(e,m){
@@ -67,7 +68,6 @@ export function step(e,p,dt,random=Math.random){
   if(impacts(m,dt)){
    if(e.selected===m)selectTarget(e,null);
    e.kills++;
-   if(e.gear.droneXP!==null)e.gear.droneXP++;
    message='+400 EP   +400 Credits   +2 Ehre   +1 Iridium';
   }else roam(m,e,p,dt);
   // Retaliation belongs to the ship that was fired on, even after deselection.

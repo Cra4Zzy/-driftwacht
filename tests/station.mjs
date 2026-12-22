@@ -1,3 +1,4 @@
+import {arm} from './armed.mjs';
 import assert from 'node:assert/strict';
 import {placement,protectedAt,station,createStation} from '../station.js';
 import {spawn,unit} from '../flight.js';
@@ -23,7 +24,7 @@ for(const s of [.75,1,1.5,2.1]){
 const base=project(station,250,130),start=project(p,250,130);
 assert.ok(start.x<base.x&&start.y>base.y);
 const clearance=m=>Math.hypot(m.x-station.x,m.y-station.y)-station.radius;
-const e=encounter(),mob=e.mobs[0];
+const e=arm(encounter()),mob=e.mobs[0];
 assert.ok(e.mobs.every(m=>clearance(m)>=16*unit));
 selectTarget(e,mob);
 assert.match(toggleAttack(e,p),/Schutzzone/);
@@ -40,7 +41,7 @@ assert.equal(e.attacking,false);
 assert.equal(mob.pulse,null);
 assert.equal(mob.shield,400);
 assert.equal(e.pilotShield,1000);
-const duel=encounter(),victim={...outside,goal:{x:1,y:2}};
+const duel=arm(encounter()),victim={...outside,goal:{x:1,y:2}};
 Object.assign(duel.mobs[0],{x:12835,y:6476,goal:null});
 selectTarget(duel,duel.mobs[0]);
 Object.assign(duel,{pilotShield:0,pilotHull:1,attacking:true});

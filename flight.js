@@ -1,8 +1,9 @@
+import {k2} from './equipment.js?v=2';
 import {station} from './station.js?v=7';
 
 // Display grid. Origin is the upper left.
 export const grid = {width:210,height:130};
-export const unit=100, speed=320, viewHeight=650;
+export const unit=100, speed=k2.speed, viewHeight=650;
 export const width=grid.width*unit, height=grid.height*unit;
 export const clamp=(n,max)=>Math.max(0,Math.min(max,n));
 export const braking=800, brakeDistance=speed*speed/(2*braking);

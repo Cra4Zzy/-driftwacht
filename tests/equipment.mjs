@@ -1,67 +1,48 @@
 import assert from 'node:assert/strict';
 import {encounter,selectTarget,toggleAttack,step,readout} from '../encounter.js';
-import {stats,credits,change,rank,saveGear,loadGear} from '../equipment.js';
-import {shot} from '../effects.js';
-const e=encounter(),g=e.gear;
-assert.equal(stats(g).damage,60);
-assert.equal(change(e,'buy',2),false);
-assert.ok(change(e,'mount',0));
-assert.equal(change(e,'mount',0),false);
-assert.equal(stats(g).damage,120);
-assert.ok(change(e,'set',1));
-assert.equal(stats(g).damage,60);
-assert.ok(change(e,'remove',0));
-assert.match(toggleAttack({...e,selected:e.mobs[0]},{x:14000,y:4000}),/Kein Laser/);
-e.kills=122;
-for(let i=0;i<15;i++){
- assert.ok(change(e,'buy',2));
- assert.ok(change(e,'mount',2));
- assert.equal(stats(g).color,i===14?'blue':'red');
-}
+import {k2,stats,credits,loadGear,saveGear} from '../equipment.js';
+import {fittings} from '../fittings.js';
+import {arm} from './armed.mjs';
+const store=new Map();
+globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+const old='driftwacht.k2.v1.erde';
+const legacy=JSON.stringify({kills:10,gear:{owned:[2,0,1],sets:[[2],[0]],spent:3200,droneXP:5},ammo:777});
+store.set(old,legacy);
+const e=encounter();
+assert.ok(loadGear(e,'erde'));
 assert.equal(credits(e),800);
-assert.ok(change(e,'drone'));
-assert.equal(change(e,'drone'),false);
-assert.equal(readout(e).credits,0);
-assert.equal(rank(g),1);
-assert.ok(change(e,'round',2));
-assert.equal(stats(g).color,'green');
-assert.equal(stats(g).cost,45);
-assert.equal(stats(g).damage,7088);
+assert.equal(e.pilotHull,256000);
+assert.equal(e.pilotShield,0);
+assert.equal(e.ammo,0);
+assert.deepEqual(e.gear.inventory,[]);
+assert.equal(e.gear.sets.length,2);
 const p={x:14800,y:5600},m=e.mobs[0];
-e.mobs=[m];
-Object.assign(m,{x:p.x+260,y:p.y});
+e.mobs=[m];Object.assign(m,{x:p.x+260,y:p.y});
 selectTarget(e,m);
+for(const [i,set] of e.gear.sets.entries()){
+ e.gear.active=i;
+ for(const [key,n] of Object.entries({lasers:15,generators:15,extras:3,drones:8})){
+  assert.deepEqual(set[key],Array(n).fill(null));
+  assert.notEqual(set[key],e.gear.sets[1-i][key]);
+ }
+ assert.deepEqual(stats(e.gear),{slots:[],damage:0,cost:0,color:'red',speed:300,shield:0});
+ assert.equal(toggleAttack(e,p),'Kein Laser montiert');
+ step(e,p,.02);assert.ok(!m.pulse);
+ fittings(null,e.gear,0,200);
+}
+assert.equal(readout(e).hull,100);
+assert.ok(saveGear(e,'erde'));
+assert.equal(store.get(old),legacy);
+const restored=encounter();
+assert.ok(!loadGear(restored,'mars'));
+assert.ok(loadGear(restored,'erde'));
+assert.deepEqual(restored.gear,e.gear);
+assert.equal(credits(restored),800);
+assert.equal(k2.cargo,1500);
+e.gear.active=0;arm(e);
 assert.equal(toggleAttack(e,p),'Laser aktiv');
 step(e,p,.01,()=>.1);
-assert.equal(e.ammo,955);
-change(e,'set',0);change(e,'round',0);
-assert.equal(m.pulse.color,'green');
-assert.equal(m.pulse.slots.length,15);
-assert.equal(m.pulse.damage,7088);
-let lights=0;
-const noop=()=>{};
-shot({save:noop,restore:noop,translate:noop,rotate:noop,scale:noop,fillRect:noop,
- createRadialGradient(){lights++;return {addColorStop:noop}}},{...m.pulse,age:.1},0,0,320,0,1,false);
-assert.equal(lights,15*6);
-for(let i=0;i<5;i++)step(e,p,.05,()=>.1);
-assert.equal(g.droneXP,1);
-assert.equal(credits(e),400);
-for(let i=2;i<=10;i++){
- Object.assign(m,{hp:10,shield:0,respawn:0,pulse:{age:.15,damage:60}});
- step(e,p,.02,()=>.1);
- assert.equal(rank(g),i<3?1:i<10?2:3);
-}
-const saved=new Map();
-globalThis.localStorage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
-assert.ok(saveGear(e,'erde'));
-const restored=encounter();
-assert.equal(loadGear(restored,'mars'),false);
-assert.ok(loadGear(restored,'erde'));
-assert.deepEqual(restored.gear,g);
-assert.equal(restored.ammo,955);
-assert.equal(credits(restored),credits(e));
-assert.ok(change(restored,'refill'));
-assert.equal(restored.ammo,1000);
-saved.set([...saved.keys()][0],'{}');
-assert.equal(loadGear(restored,'erde'),false);
-console.log('Inventory, 15 beams, LF-3 colors, configuration switching, drone progression and storage OK');
+e.gear.active=1;
+assert.equal(m.pulse.damage,60);
+assert.equal(stats(e.gear).damage,0);
+console.log('Empty K2, unarmed attacks, isolated configurations, legacy save and shot snapshot OK');

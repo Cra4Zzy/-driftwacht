@@ -1,5 +1,5 @@
 import {createMinimap} from './minimap.js?v=8';
-import {drawDeck,layout,initialState} from './deck.js?v=9';
+import {drawDeck,layout,initialState} from './deck.js?v=10';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -59,7 +59,7 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
   navigation.bind(regions,controls.get('navigate'),density);
  }
  function run(id,label){
-  if(['hangar','weapon5','weapon2','slot0','config1','config2'].includes(id))return equipment(id);
+  if(['hangar','weapon2','slot0','config1','config2'].includes(id))return equipment(id);
   if(id==='weapon0')return fire();
   if(id==='logout')return exit();
   clearTimeout(timer);

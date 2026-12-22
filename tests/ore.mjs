@@ -20,7 +20,7 @@ assert.equal(tickField(f,p,.1),undefined);
 p.goal=b;tickField(f,p,.1);
 assert.equal(f.target,null);
 p.goal=approach(f,a);
-for(let i=0;i<100&&f.target;i++){
+for(let i=0;i<110&&f.target;i++){
  advance(p,.05);
  const msg=tickField(f,p,.05);
  if(msg)assert.equal(msg,'+1 Endurium');

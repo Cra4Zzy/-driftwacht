@@ -1,3 +1,4 @@
+import {arm} from './armed.mjs';
 import assert from 'node:assert/strict';
 import {encounter,toggleAttack,step,readout,selectTarget} from '../encounter.js';
 import {createStreuner} from '../streuner.js';
@@ -38,6 +39,7 @@ const ctx=new Proxy({
 assert.equal(npc.draw(ctx,view),false);
 assert.equal(npc.draw(ctx,{...view,w:1912,h:944,scale:944/650,pilot:{x:10700,y:6300}}),false);
 assert.equal(draws.length,0);
+arm(npc.state);
 const [a,b]=npc.state.mobs;
 npc.state.mobs=[a,b];
 Object.assign(pilot,near);
@@ -76,7 +78,7 @@ assert.equal(draws.length,4);
 npc.close();
 assert.equal(npc.select(190,325),false);
 
-const e=encounter(),p={...spawn(),...near},m=e.mobs[0];
+const e=arm(encounter()),p={...spawn(),...near},m=e.mobs[0];
 Object.assign(m,{x:p.x+300,y:p.y,goal:{x:p.x-1500,y:p.y}});
 assert.equal(toggleAttack(e,p),'Zuerst ein Ziel wählen');
 for(let i=0;i<80;i++)step(e,p,.05);
@@ -132,7 +134,7 @@ for(const angle of [1e-7,-1e-7]){
  assert.ok(pose.frame===0||pose.next===0);
 }
 assert.equal(npcPixels(1916,944,1.5,1),138);
-const ship=encounter(),target={...spawn(),...near},enemy=ship.mobs[0];
+const ship=arm(encounter()),target={...spawn(),...near},enemy=ship.mobs[0];
 Object.assign(enemy,{x:target.x+200,y:target.y});
 selectTarget(ship,enemy);
 toggleAttack(ship,target);
@@ -150,7 +152,7 @@ assert.equal(cold(npcPose(0),92,[],{complete:true,naturalWidth:0}),null);
 // Resolve the roll once at launch, even when the target changes.
 import {snapshot,combatSounds} from '../sector-audio.js';
 const fight=createStreuner(()=>roll);
-const world=fight.state,foe=world.mobs[0],player={...near};
+const world=arm(fight.state),foe=world.mobs[0],player={...near};
 world.mobs=[foe];
 Object.assign(foe,{x:player.x+180,y:player.y});
 selectTarget(world,foe);
@@ -177,7 +179,7 @@ prev=snapshot(world);
 for(let i=0;i<9;i++)fight.tick(player,.05);
 assert.ok(foe.reply.miss);
 assert.equal(world.pilotShield,1000);
-assert.equal(world.pilotHull,2000);
+assert.equal(world.pilotHull,256000);
 assert.deepEqual(combatSounds(prev,world,player).map(a=>a[0]),['hiss']);
 names.length=0;
 fight.draw(ctx,screen);

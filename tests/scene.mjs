@@ -12,7 +12,8 @@ globalThis.DOMMatrix=class{};
 globalThis.devicePixelRatio=1;
 globalThis.requestAnimationFrame=f=>{frame=f;return 1};
 globalThis.cancelAnimationFrame=noop;
-const {openOrion,closeOrion}=await import('../orion.js');
+const {openOrion,closeOrion,prepareOrion,dockOrion}=await import('../orion.js');
+const profile=prepareOrion('erde');profile.state.gear.active=1;
 openOrion('erde',noop);
 let t=performance.now();
 for(const [x,y] of [[560,325],[150,281],[800,589]]){
@@ -22,4 +23,14 @@ for(const [x,y] of [[560,325],[150,281],[800,589]]){
 }
 console.log([...texts].filter(t=>/1500|ENDURIUM|PROMETIUM/.test(t)));
 assert.ok(texts.has('2 / 1500'));
+dockOrion();
+assert.equal(sector.hidden,true);
+const returned=prepareOrion('erde');
+assert.equal(returned.hold.cargo,2);
+assert.equal(returned.state,profile.state);
+assert.equal(returned.state.gear.active,1);
+openOrion('erde',noop);
+sector.onkeydown({key:'c'});
+assert.equal(profile.state.gear.active,0);
 closeOrion();
+assert.notEqual(prepareOrion('mars').state,profile.state);

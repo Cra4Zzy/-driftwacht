@@ -1,3 +1,4 @@
+import {arm} from './armed.mjs';
 import assert from 'node:assert/strict';
 import {encounter,step,selectTarget,toggleAttack,readout} from '../encounter.js';
 import {clearPath,npcSpeed,population,respawnDelay} from '../traffic.js';
@@ -7,7 +8,7 @@ import {spawn,width,height,unit,viewHeight} from '../flight.js';
 let seed=1909;
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const e=encounter(random),pilot=spawn();
+const e=arm(encounter(random)),pilot=spawn();
 const minDistance=station.radius+16*unit;
 assert.equal(clearPath({x:station.x-300,y:station.y+minDistance-1},station.x+300,station.y+minDistance-1),false);
 assert.equal(clearPath({x:station.x-300,y:station.y+minDistance+1},station.x+300,station.y+minDistance+1),true);
@@ -57,7 +58,7 @@ for(const [i,m] of [a,b].entries()){
  assert.equal(e.kills,i+1);
 }
 assert.equal(e.ammo,998);
-assert.deepEqual(readout(e),{shield:100,hull:100,laser:100,experience:800,honor:4,credits:800,iridium:2});
+assert.deepEqual(readout(e),{shield:0,hull:100,laser:4,experience:800,honor:4,credits:800,iridium:2});
 assert.ok(a.respawn<b.respawn);
 for(let i=0;i<120&&!a.hp;i++)step(e,pilot,.05);
 assert.equal(a.hp,800);
@@ -70,7 +71,7 @@ console.log('Population, free flight, buffer, following and staggered respawns O
 
 // Four nearby ships keep their own routes through two pilot turns.
 function fly(mode){
- const world=encounter(random),p={x:14800,y:5600};
+ const world=arm(encounter(random)),p={x:14800,y:5600};
  world.mobs.length=4;
  for(const [i,m] of world.mobs.entries()){
   const x=p.x+(i%2?300:-300),y=p.y+(i<2?150:-150);
@@ -103,7 +104,7 @@ console.log('Independent flybys, targeting, retaliation and disengagement OK');
 
 // A combat pass must not cut across the station buffer or follow into safety.
 for(const reason of ['safe','range','buffer']){
- const world=encounter(random),m=world.mobs[0];
+ const world=arm(encounter(random)),m=world.mobs[0];
  world.mobs=[m];
  const p={x:station.x+minDistance+(reason==='buffer'?-100:400),y:station.y};
  Object.assign(m,{x:p.x+250,y:p.y,goal:{x:p.x+600,y:p.y}});
@@ -122,7 +123,7 @@ for(const reason of ['safe','range','buffer']){
 }
 
 // Ten minutes with the pilot parked at the station.
-const field=encounter(random),parked=spawn();
+const field=arm(encounter(random)),parked=spawn();
 const groups=new Map(),origins=field.mobs.map(m=>({...m})),far=new Set(),paused=new Set();
 for(const m of field.mobs){
  if(m.kind==='group')groups.set(m.home,(groups.get(m.home)||0)+1);
@@ -155,7 +156,7 @@ assert.ok(distance(member,home)<=member.radius);
 
 // A passing pilot can draw one curious ship, even from a full group.
 for(const roll of [.1,.95]){
- const world=encounter(random),p={x:14000,y:4000};
+ const world=arm(encounter(random)),p={x:14000,y:4000};
  world.random=()=>roll;
  world.mobs.length=4;
  for(const m of world.mobs)Object.assign(m,{x:14400,y:4000+m.id*10,rest:5,goal:null});
