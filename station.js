@@ -37,7 +37,7 @@ export function createStation(refresh){
    const {x,y,size,visible}=placement(p,w,h,s);
    if(!visible)return;
    if(!preview){preview=true;load(1536)}
-   if(!hd&&size*dpr>1536){hd=true;load(3072)}
+   if(!hd&&size*dpr>1536){hd=true;load(4096)}
    if(!texture)return;
    ctx.save();ctx.imageSmoothingQuality='high';
    const u=size/1650;

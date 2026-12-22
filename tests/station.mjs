@@ -53,8 +53,8 @@ const ctx={save(){},restore(){},drawImage(img){drawn.push(img)}};
 port.paint(ctx,p,1280,720,1);
 assert.equal(sources.length,2);
 assert.match(sources[0].src,/meridian-1536/);
-assert.match(sources[1].src,/meridian-3072/);
-sources[1].naturalWidth=3072;
+assert.match(sources[1].src,/meridian-4096/);
+sources[1].naturalWidth=4096;
 sources[1].onload();sources[0].onload();
 port.paint(ctx,p,1280,720,1);
 assert.deepEqual(drawn,[sources[1]]);
@@ -67,7 +67,7 @@ sources[2].onload();
 compact.paint(ctx,p,844,390,.6,2);
 assert.equal(sources.length,4);
 assert.equal(drawn.at(-1),sources[2]);
-sources[3].naturalWidth=3072;
+sources[3].naturalWidth=4096;
 sources[3].onload();
 compact.paint(ctx,p,844,390,.6,2);
 assert.equal(drawn.at(-1),sources[3]);
@@ -86,3 +86,11 @@ assert.equal(w/h,1.5);
 for(const [u,v] of [[838,9],[211,449],[426,408],[1124,432],[1354,486],[312,579],[1063,540]]){
  assert.ok(projected.some(([a,b])=>Math.hypot(a-x-(u+.5)*w/1536,b-y-(v+.5)*h/1024)<.1));
 }
+
+// Verify the shipped texture's WebP canvas, including its transparency flag.
+const {readFileSync}=await import('node:fs');
+const hd=readFileSync(new URL('../'+sources[1].src.split('?')[0],import.meta.url));
+assert.equal(hd.toString('ascii',8,16),'WEBPVP8X');
+assert.ok(hd[20]&0x10);
+assert.equal(hd.readUIntLE(24,3)+1,4096);
+assert.equal(hd.readUIntLE(27,3)+1,2731);

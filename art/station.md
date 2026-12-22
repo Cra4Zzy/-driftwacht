@@ -12,7 +12,7 @@ Die kreisrunde Schutzzone hat einen Radius von 1690 Welteinheiten einschließlic
 
 ## Stationsgrafik
 
-V7 nutzt das freigestellte Referenzmotiv. Die Datei meridian-1536.webp enthält die Originalauflösung. meridian-3072.webp ist eine zweifach hochskalierte, leicht geschärfte Variante. Die Platzierung im virtuellen Quadrat von 1650 Einheiten beginnt bei (57, 286). Die Lichtpositionen in station.js beziehen sich auf Pixel der Originalgrafik.
+V7 nutzt das freigestellte Referenzmotiv. Die Datei meridian-1536.webp enthält die Originalauflösung. meridian-4096.webp ist die direkt aus der Vorlage hochskalierte und leicht geschärfte Fassung mit 4096 × 2731 Pixeln. Sie wird nachgeladen, sobald der quadratische Darstellungsbereich der Station mehr als 1536 Gerätepixel breit ist. Die Platzierung im virtuellen Quadrat von 1650 Einheiten beginnt bei (57, 286). Die Lichtpositionen in station.js beziehen sich auf Pixel der Originalgrafik.
 
 ## Archiv der Blender-Version V6
 
