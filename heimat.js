@@ -1,5 +1,5 @@
 import {menu,radio} from "./musik.js?v=2";
-import {createHangar} from './hangar.js?v=11';
+import {createHangar} from './hangar.js?v=12';
 
 const worlds = {
  mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],

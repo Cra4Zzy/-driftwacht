@@ -217,12 +217,12 @@ function equipment(e, s) {
 function shop(e, s) {
   const items = catalogue(e)[s.section],
     it = items[s.index]
-  const cost = (i) => (i.price ? fmt(i.price) + ' ' + i.unit : '')
+  const cost = (i, compact=false) => (i.price ? fmt(i.price) + ' ' + (compact ? i.unit[0]+'.' : i.unit) : '')
   return (
     '<div class="shop"><div class="products">' +
     Array.from({ length: Math.max(6, items.length) }, (_, i) =>
       items[i]
-        ? button('product', i, items[i].name + '<small>' + cost(items[i]) + '</small>', s.index === i)
+        ? button('product', i, items[i].name + '<small>' + cost(items[i],true) + '</small>', s.index === i)
         : '<button disabled></button>',
     ).join('') +
     '</div><div class="scanner">' +
