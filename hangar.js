@@ -1,7 +1,7 @@
 import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=5'
 import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=2'
 import { mission, capacity, refine, upgrade, ores } from './hangar/profile.js'
-import { chassis, products, fmt, formula } from './hangar/views.js?v=14'
+import { chassis, products, fmt, formula } from './hangar/views.js?v=15'
 import { previews } from './hangar/preview.js'
 export function createHangar(root, logout) {
   let home, e, s, stop, flight, watch, drag, dialog
@@ -149,6 +149,11 @@ export function createHangar(root, logout) {
     const b = event.target.closest('button')
     if (!b || b.disabled || b.closest('dialog')) return
     const d = b.dataset
+    if ('scroll' in d) {
+      const list = root.querySelector('.products')
+      list.scrollTop = list.scrollTop ? 0 : list.scrollHeight
+      return
+    }
     if ('start' in d) return launch()
     if ('logout' in d) return logout()
     if (d.page || d.section) {

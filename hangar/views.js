@@ -122,7 +122,7 @@ function overview(e, s) {
           ['Damage distribution<br>Shield/hull', absorb + '/' + (100 - absorb)],
         ]
 
-  const y = [186, 226, 265, 305, 345, 408, 448, 488, 548]
+  const y = [186, 231, 274, 316, 357, 424, 467, 507, 550]
   const drones = s.mode === 'Drones'
   return (
     '<div class="watchOverview" aria-label="Goliath Battlecruiser"><nav>' +
@@ -279,9 +279,13 @@ function shop(e, s) {
             )
           : '<button disabled></button>',
     ).join('') +
-    '</div><div class="scanner">' +
+    '</div>' +
+    (items.length > 6
+      ? '<button class="moreCards" data-scroll aria-label="Scroll products">↕</button>'
+      : '') +
+    '<div class="scanner">' +
     (art
-      ? '<div class="plate ' + art + '" role="img" aria-label="' + it.name + '"></div>'
+      ? '<button data-buy class="plate ' + art + '" aria-label="Buy ' + it.name + '"></button>'
       : it
         ? '<h2>' +
           it.name +
@@ -315,7 +319,7 @@ function shop(e, s) {
         '<p>' +
         it.description +
         '</p>' +
-        (it.price ? '<button data-buy>Buy</button>' : '')
+        (it.price && !art ? '<button data-buy>Buy</button>' : '')
       : '') +
     '</div></div>'
   )
