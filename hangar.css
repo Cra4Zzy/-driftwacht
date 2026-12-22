@@ -136,3 +136,8 @@
  #hangar .weapons .goods{grid-template-columns:1fr}
  #hangar .weapons .goods span{display:none}
 }
+@media(min-width:720px){
+ #hangar .weapons .shelf{min-height:0}
+ #hangar .weapons .goods{width:192px;align-self:center;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hangar .weapons .goods img{aspect-ratio:1;object-fit:cover}
+}
