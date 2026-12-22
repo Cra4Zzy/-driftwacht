@@ -263,15 +263,16 @@ export function prepareOrion(home){
   loadGear(npc.state,home,testing);
   prepared=true;
  }
- return {state:npc.state,hold:cargo(field)};
+ return {state:npc.state,hold:cargo(field),pilot:{x:pilot.x,y:pilot.y}};
 }
-export function openOrion(home,exit){
+export function openOrion(home,exit,course){
  prepareOrion(home);
  leaveFlight=exit;throttle=0;
  hud.open(home,exit);
  sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/earth-a01.webp';
  resize();syncCombat();sector.focus();audio.open(home);wake();
+ if(course)flyTo(course);
 }
 export function dockOrion(){
  if(sector.hidden)return;

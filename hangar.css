@@ -124,20 +124,52 @@
 #hangar .feedback{color:#c6e7f7;text-transform:none;font-size:10px}
 @media(max-width:719px){#hangar .configs button{min-width:0;padding:2px;font-size:10px;text-align:center}#hangar .configs button:before{display:none}#hangar .configs [data-do=empty]{min-width:0}}
 #hangar .socket.lf1 i{width:100%;height:100%;margin:0;border:0;border-radius:0;transform:none;background:url(assets/hangar/lf1.webp) center 45%/110% 155%}
-#hangar .weapons .scanner{background:#242c34 url(assets/hangar/lf1-front.webp) center/contain no-repeat}
-#hangar .weapons .goods img{width:100%;box-shadow:0 0 0 1px #ffdb85,0 0 6px #fc903e99}
-#hangar .weapons .shelf{display:flex;flex-direction:column;font-size:12px}
-#hangar .weapons .plate{display:grid;align-content:center;gap:7px;padding:4px;font-size:13px}
-#hangar .weapons button{min-width:0;width:100%;text-align:center;padding:6px 4px;color:#ffdf91;flex:none}
-#hangar .weapons button:disabled{filter:grayscale(1);cursor:default}
+#hangar .shelf{min-height:0;min-width:0;display:flex;flex-direction:column;font-size:11px}
+#hangar .shelf .goods{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b1bfcc #202527;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;grid-auto-rows:max-content;flex:1}
+#hangar .panel .catalog button,#hangar .panel .chart button{min-width:0;text-align:center;padding:6px 2px;color:#ffdf91;flex:none}
+#hangar .panel .catalog button:before,#hangar .panel .chart button:before{display:none}
+#hangar .panel .goods button{display:grid;align-content:space-between;padding:4px 2px 2px;aspect-ratio:1.12;width:100%;color:#fff;font-size:11px}
+#hangar .panel .goods button[aria-pressed=true]{border-color:#ffdc81;color:#ffe4a8}
+#hangar .goods span{aspect-ratio:1.12}
+#hangar .product,#hangar .vacant{display:block;width:100%;aspect-ratio:136/88;background:url(assets/hangar/catalog.webp) 0 0/400% 700%}
+#hangar .vacant{background:url(assets/hangar/socket.webp) center/100% 100%}
+#hangar .scanner{min-height:0;min-width:0;display:grid;align-content:center;justify-items:center;gap:14px;padding:0;overflow:hidden}
+#hangar .scanner img{width:100%;height:100%;object-fit:contain;min-height:0}
+#hangar .scanner .product{width:min(136px,90%);border:1px solid #8799a6;box-shadow:0 3px 14px #0009}
+#hangar .catalog .plate{display:grid;align-content:center;gap:7px;padding:4px;font-size:13px}
+#hangar .catalog button:disabled{filter:grayscale(1);cursor:default}
 #hangar .receipt{font-size:11px}
+#hangar .supplies span{position:relative}
+#hangar .supplies small{position:absolute;bottom:0;left:0;right:0;text-align:center;background:#101319dd;font-size:10px}
+#hangar .bridge [data-do^=chart]{position:absolute;top:178px;left:302px;height:43px;width:129px;font-size:12px;color:#15232c;background:linear-gradient(#b8d7e8,#fff 20%,#85a5bb 80%,#caeeff);border:3px ridge #aab9c5;text-shadow:0 1px #fffd}
+#hangar .bridge [data-do=chart2]{left:436px}
+#hangar .bridge [data-do^=chart][aria-pressed=true]{background:linear-gradient(#fff5cf,#d5944f)}
+#hangar .chart{height:100%;display:flex;flex-direction:column;gap:5px;padding:7px;background:linear-gradient(#0006,#0002),url(assets/orion/earth-a01.webp) center/cover;border:3px ridge #707981}
+#hangar .chart-tabs,#hangar .systems,#hangar .sectors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+#hangar .chart .systems button,#hangar .chart .sectors button{color:#d3edff}
+#hangar .chart button[aria-pressed=true]{border-color:#ffc075}
+#hangar .junction{position:relative;flex:1;min-height:166px}
+#hangar .junction svg{width:100%;height:100%;position:absolute;stroke:#8dd9fa;stroke-width:.7;stroke-dasharray:3 1}
+#hangar .junction strong,#hangar .junction div{position:absolute;translate:-50% -50%}
+#hangar .junction strong{left:50%;top:50%;border:2px solid #ffe3a2;border-radius:50%;width:46px;line-height:42px;text-align:center;background:#17283b;box-shadow:0 0 10px #ffc044}
+#hangar .junction button{width:76px}
+#hangar .junction small{display:block;color:white}
+#hangar .readout{margin-top:auto;background:linear-gradient(#23323e,#0f141a);border:2px ridge #83919d;display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;font-size:11px;padding:4px}
+#hangar .readout b{color:#ffdc8d}
+#hangar .radar{position:relative;width:min(100%,395px);aspect-ratio:21/13;margin:auto;outline:1px solid #7790a3;background:linear-gradient(#9cd8ff24 1px,transparent 1px) 0 0/100% 7.6923%,linear-gradient(90deg,#9cd8ff24 1px,transparent 1px) 0 0/4.7619% 100%,url(assets/orion/earth-a01.webp) center/100% 100%}
+#hangar .field i{position:absolute;translate:-50% -50%;border-radius:50%;border:1px solid #ffc356}
+#hangar .zone{width:var(--diameter);aspect-ratio:1;background:#ffb64014 url(assets/orion/station-1536.webp) center/68% no-repeat}
+#hangar .field .ship-dot,#hangar .field .waypoint{width:10px;height:10px;background:#011217;border:2px solid cyan}
+#hangar .field .waypoint{border-color:#fc7;rotate:45deg;border-radius:0}
+#hangar .panel .radar button{position:absolute;inset:0;background:transparent;box-shadow:none;clip-path:none;cursor:crosshair;border:0;width:100%;height:100%}
+#hangar .gate-ring{display:grid;place-items:center;margin:auto;width:180px;aspect-ratio:1;border:8px ridge #667581;border-radius:50%;color:#c6efff;font:52px Georgia;text-transform:none;box-shadow:0 0 30px #4ba2ff77,inset 0 0 16px #393eef;background:radial-gradient(circle,#080d19 57%,transparent 58%),repeating-conic-gradient(#767f89 0 calc(var(--step) - 1deg),#101016 0 var(--step))}
 @media(max-width:719px){
- #hangar .weapons{grid-template-columns:34% 1fr;grid-template-rows:auto auto}
- #hangar .weapons .goods{grid-template-columns:1fr}
- #hangar .weapons .goods span{display:none}
-}
-@media(min-width:720px){
- #hangar .weapons .shelf{min-height:0}
- #hangar .weapons .goods{width:192px;align-self:center;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
- #hangar .weapons .goods img{aspect-ratio:1;object-fit:cover}
+ #hangar .bridge [data-do^=chart]{position:static;width:100%;height:36px}
+ #hangar .catalog{height:390px;grid-template-columns:42% 1fr;grid-template-rows:60% 1fr}
+ #hangar .shelf .goods{grid-template-columns:1fr}
+ #hangar .goods span{display:none}
+ #hangar .panel .goods button{aspect-ratio:auto}
+ #hangar .chart{min-height:374px}
+ #hangar .panel .chart button{font-size:10px}
+ #hangar .junction button{width:60px}
 }

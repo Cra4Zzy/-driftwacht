@@ -1,6 +1,6 @@
 import {menu,radio} from "./musik.js?v=2";
-import {openOrion,closeOrion,prepareOrion,dockOrion,atlas} from './orion.js?v=52';
-import {createHangar} from './hangar.js?v=5';
+import {openOrion,closeOrion,prepareOrion,dockOrion,atlas} from './orion.js?v=53';
+import {createHangar} from './hangar.js?v=6';
 
 const worlds = {
  mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],
@@ -77,10 +77,10 @@ join.onclick=async()=>{
  enterHangar();
  leaving=false;
 };
-const hangar=createHangar(byId('hangar'),atlas,()=>{
+const hangar=createHangar(byId('hangar'),atlas,course=>{
  hangar.hide();
  document.title='Driftwacht · A-01';
- openOrion(selected,enterHangar);
+ openOrion(selected,enterHangar,course);
 },returnToMenu);
 function enterHangar(){
  dockOrion();
