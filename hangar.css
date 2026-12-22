@@ -3,12 +3,12 @@
  background:radial-gradient(ellipse at 50% 42%,#18202a,#030507 67%,black);font:600 12px 'Chakra Petch',Arial,sans-serif;color:#eee;text-transform:uppercase}
 #hangar nav{padding:0;align-items:stretch;justify-content:normal}
 #hangar .chassis{width:869px;height:670px;position:relative;user-select:none;background:black}
-#hangar .bridge{position:relative;height:230px;background:url(assets/hangar/bridge.webp) center/100% 100%}
+#hangar .bridge{position:relative;height:230px;background:url(assets/hangar/bridge-hd.webp) center/100% 100%}
 #hangar .emblem{position:absolute;top:0;left:41px;width:355px;height:128px;background:
  linear-gradient(160deg,#ffffff22,transparent 50%),url(assets/hud/deck.webp) -63px 0/1430px auto no-repeat,#131519;
  clip-path:polygon(0 0,100% 0,100% 59%,87% 62%,82% 100%,48% 100%,8% 79%,0 55%);filter:brightness(1.48)}
 #hangar .account,#hangar .plate{background:linear-gradient(104deg,#fff1bc,#e4ab67 30%,#bb8342 58%,#ffdc97 88%,#dfb174);color:#4d2e0c;text-shadow:0 1px #fff5;box-shadow:inset 0 0 7px #562e14}
-#hangar .account{position:absolute;left:404px;top:29px;width:355px;height:36px;display:grid;grid-template-rows:repeat(3,1fr);grid-template-columns:39% 40% 21%;grid-auto-flow:column;font-size:10px;line-height:11px;padding:2px 0}
+#hangar .account{position:absolute;left:403px;top:28px;width:358px;height:37px;display:grid;grid-template-rows:repeat(3,1fr);grid-template-columns:39% 40% 21%;grid-auto-flow:column;font-size:10px;line-height:11px;padding:2px 0}
 #hangar .account span{display:flex;justify-content:space-between;padding:0 8px;border-right:1px solid #663a1d66}
 #hangar .account span:last-child{grid-row:1/4;display:grid;place-items:center;line-height:13px;border:0}
 #hangar .account b{font-variant-numeric:tabular-nums}
@@ -16,7 +16,7 @@
 #hangar .bridge button{color:transparent;border-radius:1px}
 #hangar .bridge button:hover,#hangar .bridge button[aria-pressed=true]{box-shadow:inset 0 0 9px #76eaff,inset 0 0 0 1px #c5f5ff; background:#b9efff20}
 #hangar .bridge button:focus-visible{outline-color:#a04d00}
-#hangar .bridge nav{position:absolute;left:357px;top:82px;height:74px;width:467px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+#hangar .bridge nav{position:absolute;left:357px;top:82px;height:71px;width:468px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
 #hangar [data-do=logout],#hangar [data-do=forum],#hangar [data-do=start]{position:absolute;right:44px;top:27px;width:52px;height:23px}
 #hangar [data-do=forum]{top:50px}
 #hangar [data-do=start]{top:177px;height:47px;width:186px}
@@ -126,8 +126,8 @@
 #hangar .socket.lf1 i{width:100%;height:100%;margin:0;border:0;border-radius:0;transform:none;background:url(assets/hangar/lf1.webp) center 45%/110% 155%}
 #hangar .shelf{min-height:0;min-width:0;display:flex;flex-direction:column;font-size:11px}
 #hangar .shelf .goods{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b1bfcc #202527;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;grid-auto-rows:max-content;flex:1}
-#hangar .panel .catalog button,#hangar .panel .chart button{min-width:0;text-align:center;padding:6px 2px;color:#ffdf91;flex:none}
-#hangar .panel .catalog button:before,#hangar .panel .chart button:before{display:none}
+#hangar .panel .catalog button{min-width:0;text-align:center;padding:6px 2px;color:#ffdf91;flex:none}
+#hangar .panel .catalog button:before{display:none}
 #hangar .panel .goods button{display:grid;align-content:space-between;padding:4px 2px 2px;aspect-ratio:1.12;width:100%;color:#fff;font-size:11px}
 #hangar .panel .goods button[aria-pressed=true]{border-color:#ffdc81;color:#ffe4a8}
 #hangar .goods span{aspect-ratio:1.12}
@@ -141,35 +141,50 @@
 #hangar .receipt{font-size:11px}
 #hangar .supplies span{position:relative}
 #hangar .supplies small{position:absolute;bottom:0;left:0;right:0;text-align:center;background:#101319dd;font-size:10px}
-#hangar .bridge [data-do^=chart]{position:absolute;top:178px;left:302px;height:43px;width:129px;font-size:12px;color:#15232c;background:linear-gradient(#b8d7e8,#fff 20%,#85a5bb 80%,#caeeff);border:3px ridge #aab9c5;text-shadow:0 1px #fffd}
-#hangar .bridge [data-do=chart2]{left:436px}
-#hangar .bridge [data-do^=chart][aria-pressed=true]{background:linear-gradient(#fff5cf,#d5944f)}
-#hangar .chart{height:100%;display:flex;flex-direction:column;gap:5px;padding:7px;background:linear-gradient(#0006,#0002),url(assets/orion/earth-a01.webp) center/cover;border:3px ridge #707981}
-#hangar .chart-tabs,#hangar .systems,#hangar .sectors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
-#hangar .chart .systems button,#hangar .chart .sectors button{color:#d3edff}
-#hangar .chart button[aria-pressed=true]{border-color:#ffc075}
-#hangar .junction{position:relative;flex:1;min-height:166px}
-#hangar .junction svg{width:100%;height:100%;position:absolute;stroke:#8dd9fa;stroke-width:.7;stroke-dasharray:3 1}
-#hangar .junction strong,#hangar .junction div{position:absolute;translate:-50% -50%}
-#hangar .junction strong{left:50%;top:50%;border:2px solid #ffe3a2;border-radius:50%;width:46px;line-height:42px;text-align:center;background:#17283b;box-shadow:0 0 10px #ffc044}
-#hangar .junction button{width:76px}
-#hangar .junction small{display:block;color:white}
-#hangar .readout{margin-top:auto;background:linear-gradient(#23323e,#0f141a);border:2px ridge #83919d;display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;font-size:11px;padding:4px}
-#hangar .readout b{color:#ffdc8d}
-#hangar .radar{position:relative;width:min(100%,395px);aspect-ratio:21/13;margin:auto;outline:1px solid #7790a3;background:linear-gradient(#9cd8ff24 1px,transparent 1px) 0 0/100% 7.6923%,linear-gradient(90deg,#9cd8ff24 1px,transparent 1px) 0 0/4.7619% 100%,url(assets/orion/earth-a01.webp) center/100% 100%}
-#hangar .field i{position:absolute;translate:-50% -50%;border-radius:50%;border:1px solid #ffc356}
-#hangar .zone{width:var(--diameter);aspect-ratio:1;background:#ffb64014 url(assets/orion/station-1536.webp) center/68% no-repeat}
-#hangar .field .ship-dot,#hangar .field .waypoint{width:10px;height:10px;background:#011217;border:2px solid cyan}
-#hangar .field .waypoint{border-color:#fc7;rotate:45deg;border-radius:0}
-#hangar .panel .radar button{position:absolute;inset:0;background:transparent;box-shadow:none;clip-path:none;cursor:crosshair;border:0;width:100%;height:100%}
-#hangar .gate-ring{display:grid;place-items:center;margin:auto;width:180px;aspect-ratio:1;border:8px ridge #667581;border-radius:50%;color:#c6efff;font:52px Georgia;text-transform:none;box-shadow:0 0 30px #4ba2ff77,inset 0 0 16px #393eef;background:radial-gradient(circle,#080d19 57%,transparent 58%),repeating-conic-gradient(#767f89 0 calc(var(--step) - 1deg),#101016 0 var(--step))}
 @media(max-width:719px){
- #hangar .bridge [data-do^=chart]{position:static;width:100%;height:36px}
  #hangar .catalog{height:390px;grid-template-columns:42% 1fr;grid-template-rows:60% 1fr}
  #hangar .shelf .goods{grid-template-columns:1fr}
  #hangar .goods span{display:none}
  #hangar .panel .goods button{aspect-ratio:auto}
- #hangar .chart{min-height:374px}
- #hangar .panel .chart button{font-size:10px}
- #hangar .junction button{width:60px}
+}
+#hangar .emblem{display:grid;align-content:center;justify-items:center;filter:none;background:linear-gradient(112deg,#030406,#3e464f 29%,#141820 51%,#343941 70%,black);clip-path:polygon(0 0,100% 0,87% 68%,78% 100%,12% 100%,0 58%);width:316px;left:45px}
+#hangar .emblem span{font:1000 italic 62px/.85 Arial,sans-serif;letter-spacing:-4px;transform:scaleX(1.33);background:linear-gradient(#fbffff,#59616a 47%,#fff 51%,#666f7a);background-clip:text;color:transparent;filter:drop-shadow(1px 3px 1px #000)}
+#hangar .area{position:absolute;left:388px;top:179px;width:102px;height:36px;display:grid;place-content:center;background:linear-gradient(120deg,#ffdf95,#da9e51,#ffe2a6);box-shadow:inset 0 0 6px #643701;color:#563519;font:bold 15px/1 'Chakra Petch',sans-serif;text-align:center;text-shadow:0 1px #fff7}
+#hangar .area small{font-size:9px;margin-bottom:2px}
+@media(min-width:720px){
+ #hangar .bridge nav button{position:relative;display:grid;align-items:end;color:#081526;font:bold 10px/16px 'Chakra Petch',sans-serif;text-shadow:0 1px #fff;background:linear-gradient(transparent 75%,#c2e0f2 75%,#a7c8db 94%,#e0f5ff)}
+ #hangar .bridge nav button:first-child{font-size:8px}
+ #hangar .bridge nav button[aria-pressed=true],#hangar .bridge nav button:hover{background:linear-gradient(#a6e2ff26 75%,#ffebc1 75%,#e7b460 96%,white);box-shadow:inset 0 0 7px #fff}
+ #hangar .bridge [data-do=forum],#hangar .bridge [data-do=logout]{right:44px;width:51px;height:20px;top:28px;color:#0c1a21;font-size:11px;background:linear-gradient(#d5ecff,#fff 28%,#a2c6de);border:1px solid #576774}
+ #hangar .bridge [data-do=forum]{top:50px}
+ #hangar .bridge [data-do=start]{width:186px;right:44px;top:175px}
+}
+#hangar .bulletins,#hangar .market,#hangar .laboratory{height:100%;padding:8px;background:repeating-linear-gradient(130deg,#ffffff06 0 2px,transparent 2px 6px),linear-gradient(110deg,#3b424d,#111316)}
+#hangar .bulletins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#hangar .bulletins section,#hangar .market,#hangar .laboratory aside{border:4px ridge #717a84;background:radial-gradient(ellipse at top,#39414b,#17191e 78%);box-shadow:inset 0 0 10px #000;padding:12px;line-height:1.55}
+#hangar .bulletins h2,#hangar .market h2{margin:0 0 14px;text-align:right;font-size:18px;line-height:1;color:#c4d2e0;letter-spacing:1px;text-shadow:1px 2px #111,0 1px 8px #030913;border-bottom:1px solid #747b83;padding-bottom:7px}
+#hangar .bulletins p,#hangar .market p{margin:10px 0;color:#bcc8d0;text-transform:none}
+#hangar .bulletins button,#hangar .market button{padding:7px 17px}
+#hangar .ledger{display:grid;grid-template-columns:repeat(3,1fr);padding:9px 5px;background:#11161e;border:2px inset #64676a}
+#hangar .market .balance{margin:135px 0 12px;color:#ffdc91}
+#hangar .laboratory{display:grid;grid-template-columns:3fr 1fr;gap:8px}
+#hangar .minerals{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 6px;grid-template-rows:repeat(3,1fr)}
+#hangar .minerals button{min-width:0;grid-column:span 2;display:grid;place-items:center;padding:5px;border:3px ridge #7a7b80;clip-path:none;background:linear-gradient(#292a2f,#0e0e10);font-size:11px}
+#hangar .minerals button:before{display:none}
+#hangar .minerals button:nth-child(4),#hangar .minerals button:nth-child(5){grid-column:span 3}
+#hangar .minerals button:nth-child(6){grid-column:span 4}
+#hangar .minerals i{display:block;width:70px;aspect-ratio:96/90;background:url(assets/hangar/minerals.webp) 0 center/700% 100%;mix-blend-mode:screen}
+#hangar .minerals b{color:#ffdc94}
+#hangar .laboratory aside{text-align:center;font-size:11px;padding:8px}
+#hangar .laboratory aside h3{margin:8px 0;color:white}
+#hangar .laboratory aside p{color:#ffc270}
+@media(max-width:719px){
+ #hangar .area{display:none}
+ #hangar .bridge .emblem{background:linear-gradient(120deg,#303a45,#12151a)}
+ #hangar .emblem span{font-size:26px;letter-spacing:-1px}
+ #hangar .bulletins{grid-template-columns:1fr}
+ #hangar .laboratory{grid-template-columns:1fr}
+ #hangar .minerals i{width:min(70px,17vw)}
+ #hangar .minerals button{font-size:9px;padding:2px}
+ #hangar .ledger{font-size:9px}
 }

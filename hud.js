@@ -1,5 +1,6 @@
-import {createMinimap} from './minimap.js?v=8';
-import {drawDeck,layout,initialState} from './deck.js?v=10';
+import {createChart} from './star-chart.js?v=2';
+import {createMinimap} from './minimap.js?v=9';
+import {drawDeck,layout,initialState} from './deck.js?v=11';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -30,6 +31,7 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
  root.className='hud';
  surface.setAttribute('aria-hidden','true');
  root.append(surface);sector.append(root);
+ const chart=createChart(sector);
  const navigation=createMinimap(root,flyTo);
  let current,state,exit,timer,home,density;
  const controls=new Map();
@@ -51,6 +53,7 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
    Object.assign(el.style,{left:left+'px',top:y+'px',width:width+'px',height:height+'px'});
    if(id){
     el.setAttribute('aria-label',names[id]||label);
+    if(id==='portals'){el.title=label;el.setAttribute('aria-haspopup','dialog')}
     if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));
    }
    if(!el.parentNode)root.append(el);
@@ -60,6 +63,7 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
  }
  function run(id,label){
   if(['hangar','weapon2','slot0','config1','config2'].includes(id))return equipment(id);
+  if(id==='portals')return chart.show();
   if(id==='weapon0')return fire();
   if(id==='logout')return exit();
   clearTimeout(timer);
@@ -122,7 +126,7 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
   },
   close(){
    clearTimeout(timer);
-   navigation.close();
+   chart.close();navigation.close();
    current=state=exit=null;
    surface.width=surface.height=1;
   }

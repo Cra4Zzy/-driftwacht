@@ -1,12 +1,10 @@
-import {chart,plot,routes} from './star-chart.js';
-import {width,height,unit,clamp} from './flight.js?v=9';
 import {pages,shop,supplyRack} from './hangar-catalog.js';
 import {fittings} from './fittings.js?v=4';
 import {k2,lf1,buyLF1,stats,credits,saveGear,move,available,switchSet,clearSet} from './equipment.js?v=4';
 import {drawShip} from './ship.js?v=7';
 
 const sections=['Übersicht','Ausrüstung','Schiffe','Drohnen','Waffen','Munition','Generatoren','Extras','Booster'];
-const main=['Home','Hangar','Handel','Labor','Clan','Credits','Quests','Hilfe'];
+const main=['Startseite','Hangar','Handel','Labor','Clan','Credits','Aufträge','Hilfe'];
 const groups={lasers:'Laser',generators:'Generatoren',extras:'Extras',ammo:'Lasermunition',rockets:'Raketen'};
 const number=n=>n.toLocaleString('de-DE');
 function control(action,label,active=false){
@@ -55,28 +53,58 @@ function overview(e,hold,home){
  '<dl>'+data.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+(typeof value==='number'?number(value):value)+'</dd></div>').join('')+'</dl>'+
  '<div class="rotate">'+control('prev','‹')+control('next','›')+'</div></div>';
 }
+function homeView(e,hold,world){
+ const cards=[
+  ['Nachrichten','<b>A-01 · '+world+'</b><p>Keine neuen Nachrichten</p>'+control('main1','Zum Hangar')],
+  ['Pilotendaten',world+' · '+k2.name+'<p>Erfahrung '+number(e.kills*400)+'<br>Ehre '+number(e.kills*2)+'<br>Credits '+number(credits(e))+'</p>'],
+  ['Rangliste','Keine Rangdaten verfügbar'],
+  ['Logbuch','Abschüsse · '+number(e.kills)+'<p>Laderaum · '+hold.cargo+' / '+number(k2.cargo)+'</p>'+control('main3','Zum Labor')]
+ ];
+ return '<div class="bulletins">'+cards.map(([name,body])=>'<section><h2>'+name+'</h2>'+body+'</section>').join('')+'</div>';
+}
+function exchange(e){
+ return `<div class="market"><h2>Handel · Auktionen</h2>
+  <div class="ledger"><b>Artikel</b><b>Höchstgebot</b><b>Höchstbietender</b></div>
+  <p>Der Auktionshandel ist noch nicht aktiv.</p>
+  <div class="balance">Guthaben · ${number(credits(e))} Credits</div>
+  ${control('page4','Zum Waffenladen')}</div>`;
+}
+const minerals=['Prometium','Endurium','Terbium','Prometid','Duranium','Promerium','Xenomit'];
+const recipes=['Grundstoff für Prometid','Grundstoff für Prometid und Duranium','Grundstoff für Duranium',
+ '20 Prometium + 10 Endurium','10 Endurium + 20 Terbium','10 Prometid + 10 Duranium + 1 Xenomit','Zusatz für Promerium'];
+function laboratory(hold,index){
+ const amounts=[hold.prometium,hold.endurium,0,0,0,0,0];
+ const cards=minerals.map((name,i)=>`<button data-do="mineral${i}" aria-pressed="${index===i}">
+  ${name}<i style="background-position:${i*100/6}% center"></i><b>[${amounts[i]??0}]</b></button>`);
+ const info=index===7?'Aufwertung':minerals[index];
+ const description=index===7?'Prometid · Waffen<br>Duranium · Antrieb<br>Promerium · Waffen und Generatoren':recipes[index];
+ return `<div class="laboratory"><div class="minerals">${cards.join('')}</div>
+  <aside><h3>${info}</h3>${description}<hr>Laderaum<br>${hold.cargo} / ${number(k2.cargo)}
+  <p>Veredelung und Aufwertung noch inaktiv</p></aside></div>`;
+}
+
 export function createHangar(root,atlas,start,logout){
- let mode=1,sector="2-1",gate=0,course=null;
+ let labInfo=3;
  let session,home,page,drones,heading,product=0;
  root.innerHTML=`
  <div class="chassis">
   <div class="bridge">
-   <div class="emblem" role="img" aria-label="Driftwacht"></div>
+   <div class="emblem" role="img" aria-label="Driftwacht"><span>Drift</span><span>Wacht</span></div>
    <div class="account"></div>
    <button data-do="logout">Logout</button><button data-do="forum">Forum</button>
    <nav aria-label="Hauptnavigation">${main.map((name,i)=>control('main'+i,name)).join('')}</nav>
-   <button data-do="chart1">Sternenkarte</button><button data-do="chart2">Galaxy Gates</button>
+   <div class="area"></div>
    <button data-do="start">Start</button>
   </div>
   <div class="console">
-   <nav aria-label="Hangarmenü">${sections.map((name,i)=>control('page'+i,name)).join('')}</nav>
+   <nav aria-label="Bereichsmenü"></nav>
    <div class="panel"></div>
   </div>
  </div>`;
  const chassis=root.querySelector('.chassis'),panel=root.querySelector('.panel');
  function resize(){
   if(root.hidden)return;
-  const scale=Math.min(1.7,root.clientWidth/869,Math.max(.82,(root.clientHeight-12)/670));
+  const scale=Math.min(1.47,root.clientWidth/869,Math.max(.82,(root.clientHeight-12)/670));
   chassis.style.zoom=root.clientWidth<720?'1':String(scale);
  }
  new ResizeObserver(resize).observe(root);
@@ -96,16 +124,24 @@ export function createHangar(root,atlas,start,logout){
   const account=[['Heimat',home],['EP',number(e.kills*400)],['Ehre',number(e.kills*2)],
    ['Schiff','Goliath K2'],['Credits',number(credits(e))],['Uridium',number(e.kills)],['Konfig.',e.gear.active+1]];
   root.querySelector('.account').innerHTML=account.map(([key,value])=>'<span>'+key+'<b>'+value+'</b></span>').join('');
+  const current=page>=0?1:page===-1?0:page===-2?7:-page-10;
+  root.querySelector('.area').innerHTML='<small>Aktueller Bereich</small>'+main[current];
+  const side=root.querySelector('.console nav');
+  side.hidden=page<0&&page!==-13;
+  side.innerHTML=page===-13?control('refine','Veredelung',labInfo!==7)+control('upgrade','Aufwertung',labInfo===7):
+   sections.map((name,i)=>control('page'+i,name)).join('');
   root.querySelectorAll('nav button').forEach(button=>{
    const action=button.dataset.do;
-   const active=action==='page'+page||(action==='main1'&&page>=0)||(action==='main0'&&page===-1)||(action==='main7'&&page===-2);
+   if(action==='refine'||action==='upgrade')return;
+   const active=action==='page'+page||action==='main'+current;
    button.setAttribute('aria-pressed',String(active));
   });
-  root.querySelectorAll('.bridge [data-do^="chart"]').forEach(b=>b.setAttribute('aria-pressed',String(page===-3&&b.dataset.do==='chart'+mode)));
-  if(page===-3)panel.innerHTML=chart(mode,sector,gate,session.pilot,course);
+  if(page===-1)panel.innerHTML=homeView(e,hold,home);
+  else if(page===-12)panel.innerHTML=exchange(e);
+  else if(page===-13)panel.innerHTML=laboratory(hold,labInfo);
   else if(page===1)panel.innerHTML=equipment(e,drones);
-  else if(page===0||page===-1)panel.innerHTML=overview(e,hold,home);
-  else if(page===-2)panel.innerHTML='<div class="manual"><h2>Flugsteuerung</h2><p>START öffnet die Karte A-01.</p><p>Klick oder Tippen · Fliegen und Erze sammeln</p><p>C · Konfiguration wechseln</p><p>H · In der Schutzzone zum Hangar</p><p>Esc · Zurück</p></div>';
+  else if(page===0)panel.innerHTML=overview(e,hold,home);
+  else if(page===-2)panel.innerHTML='<div class="manual"><h2>Flugsteuerung</h2><p>Start öffnet A-01. Der Pfeil links in der Minimap öffnet das Sternensystem.</p><p>Klick oder Tippen · Fliegen und Erze sammeln</p><p>C · Konfiguration wechseln</p><p>H · In der Schutzzone zum Hangar</p><p>Esc · Zurück</p></div>';
   else if(page<0)panel.innerHTML='<div class="manual"><h2>'+main[-page-10]+'</h2><p>Dieser Bereich ist noch nicht verfügbar.</p>'+control('main1','Zum Hangar')+'</div>';
   else panel.innerHTML=shop(sections[page],product,e);
   preview();
@@ -165,32 +201,14 @@ export function createHangar(root,atlas,start,logout){
   if(dest)place(addr,dest.dataset.slot);
   else message('Kein passender Platz frei');
  }
- function updateChart(action){
-  page=-3;render();
-  panel.querySelector('[data-do="'+action+'"]')?.focus({preventScroll:true});
- }
- panel.onkeydown=event=>{
-  if(event.target.dataset.do!=='plot')return;
-  const direction={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
-  if(!direction)return;
-  event.preventDefault();event.stopPropagation();
-  const p=course||session.pilot,step=unit*(event.shiftKey?10:1);
-  course={x:clamp(p.x+step*direction[0],width),y:clamp(p.y+step*direction[1],height)};
-  updateChart('plot');
- };
  root.onclick=event=>{
   const button=event.target.closest('button');
   if(!button||!session)return;
   if(button.dataset.slot)return tap(button);
   const action=button.dataset.do;
-  if(action.startsWith('chart')){mode=Number(action.slice(-1));return updateChart(action)}
-  if(action.startsWith('sector')&&routes[action.slice(6)]){sector=action.slice(6);return updateChart(action)}
-  if(action.startsWith('gate')){gate=Number(action.slice(-1));return updateChart(action)}
-  if(action==='plot'||action==='reset'){
-   course=action==='reset'?null:plot(button.getBoundingClientRect(),event,course||session.pilot);
-   return updateChart('plot');
-  }
-  if(action==='launch'&&course)return start(course);
+  if(action==='upgrade')labInfo=7;
+  if(action==='refine')labInfo=3;
+  if(action.startsWith('mineral'))labInfo=Number(action.slice(7));
   if(action.startsWith('product')){
    const index=Number(action.slice(7));
    if(!pages[sections[page]]?.[index])return;
@@ -226,7 +244,7 @@ export function createHangar(root,atlas,start,logout){
    session={...model,home:key};home={erde:'Erde',mars:'Mars',venus:'Venus'}[key];
    // No ammunition shop yet. Ensure even a full K2 can fire after docking.
    if(session.state.ammo<k2.lasers){session.state.ammo=1000;saveGear(session.state,key)}
-   course=null;sector=({erde:'2-1',mars:'1-1',venus:'3-1'})[key];gate=0;
+   labInfo=3;
    page=1;drones=false;heading=-Math.PI/8;
    root.hidden=false;resize();render();root.scrollTop=0;root.focus({preventScroll:true});
   },

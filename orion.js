@@ -9,7 +9,7 @@ import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
 import {createStreuner} from './streuner.js?v=26';
 import {readout} from './encounter.js?v=22';
-import {createHUD} from './hud.js?v=16';
+import {createHUD} from './hud.js?v=17';
 import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=7";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=9';
 import {createStars} from './stars.js?v=1';
@@ -263,16 +263,15 @@ export function prepareOrion(home){
   loadGear(npc.state,home,testing);
   prepared=true;
  }
- return {state:npc.state,hold:cargo(field),pilot:{x:pilot.x,y:pilot.y}};
+ return {state:npc.state,hold:cargo(field)};
 }
-export function openOrion(home,exit,course){
+export function openOrion(home,exit){
  prepareOrion(home);
  leaveFlight=exit;throttle=0;
  hud.open(home,exit);
  sector.hidden=false;
  if(!sky.src)sky.src='assets/orion/earth-a01.webp';
  resize();syncCombat();sector.focus();audio.open(home);wake();
- if(course)flyTo(course);
 }
 export function dockOrion(){
  if(sector.hidden)return;

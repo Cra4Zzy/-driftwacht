@@ -275,7 +275,10 @@ export function drawDeck(c,sheet,sky,L,state){
   type('KONFIGURATION',rx+159*rs,ry+14*rs,Math.max(11,15*rs),ink,'center',145*rs);
   for(let i=1;i<=2;i++)tab('config'+i,String(i),rx+(212+i*26)*rs,ry+1*rs,26*rs,23*rs,state.config===i,ink,Math.max(11,14*rs));
   box(rx+80*rs,ry,158*rs,24*rs);
-  hit('foldMap','Karte minimieren',rx+22*rs,ry+24*rs,270*rs,25*rs);
+  const tx=rx+10*rs,ty=ry+24*rs,tw=29*rs;
+  tab('portals','↗',tx,ty,tw,25*rs,false,ink,18*rs);
+  regions.at(-1).label='Sternensystem öffnen';
+  hit('foldMap','Karte minimieren',tx+tw,ty,253*rs,25*rs);
  }
  if(compact||!state.chat)tab('chat','Chat',0,compact?mobileY:h-34,compact?mwTab:111,34,state.chat,ink,14);
  if(compact||!state.map)tab('map','Karte',narrow?mwTab:w-(compact?mwTab:114),compact?mobileY:h-34,compact?mwTab:114,34,state.map,ink,14);

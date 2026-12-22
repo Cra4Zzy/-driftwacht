@@ -127,3 +127,17 @@ nav{display:flex;height:100%}
 #orion .hud > button[data-action="navigate"]{
  z-index:1;cursor:crosshair;background:transparent;box-shadow:none
 }
+
+/* The flight chart is modal. The existing navigation canvas stays underneath. */
+#orion .portal-map{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(94vw,127dvh,1200px);max-width:none;max-height:none;overflow:hidden;background:#0a0c10;color:#fff;cursor:default;box-shadow:0 0 0 1px #000,0 6px 24px #0009}
+#orion .portal-map::backdrop{background:transparent}
+.portal-map svg{display:block;width:100%;height:auto}
+.portal-map path,.portal-map rect{fill:none;stroke:#acb6c488;stroke-width:.7}
+.portal-map text{font:9.5px 'Arial Narrow',Arial,sans-serif;fill:#fff;stroke:#0a0c0f;stroke-width:2.4;paint-order:stroke}
+.portal-map [data-sector]{outline:none;cursor:pointer}
+.portal-map [data-sector] text{font-weight:bold;font-size:10px}
+.portal-map [data-sector] rect{fill:transparent}
+.portal-map [data-sector]:is(:focus-visible,:hover,.lit) rect,.portal-map .lit path{stroke:#ffe19b;stroke-width:1.55}
+.portal-map .lit text{fill:#ffdd83}
+.portal-map button{position:absolute;right:0;top:0;width:3.4%;aspect-ratio:1;min-width:28px}
+.portal-map button:hover{box-shadow:inset 0 0 9px #fff9}

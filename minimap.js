@@ -45,8 +45,8 @@ export function createMinimap(root,flyTo){
   c.font='600 '+Math.max(11,16*w/269)+'px "Chakra Petch", Arial, sans-serif';
   c.textAlign='center';c.textBaseline='middle';
   const tx=bar.left+bar.width/2-area.left,ty=bar.height*.52;
-  c.fillStyle='#020508';c.fillText(label,tx,ty+1,w*.91);
-  c.fillStyle='#f0f7ff';c.fillText(label,tx,ty,w*.91);
+  c.fillStyle='#020508';c.fillText(label,tx,ty+1,bar.width*.94);
+  c.fillStyle='#f0f7ff';c.fillText(label,tx,ty,bar.width*.94);
   c.translate(0,dy);
   c.beginPath();c.rect(0,0,w,h);c.clip();
   const {x,y}=center;
