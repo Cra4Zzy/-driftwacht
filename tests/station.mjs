@@ -52,8 +52,8 @@ const port=createStation(()=>{});
 const ctx={translate(){},scale(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillRect(){},save(){},restore(){},drawImage(img){drawn.push(img)}};
 port.paint(ctx,p,1280,720,1);
 assert.equal(sources.length,2);
-assert.match(sources[0].src,/meridian-1536/);
-assert.match(sources[1].src,/meridian-4096/);
+assert.match(sources[0].src,/1536/);
+assert.match(sources[1].src,/4096/);
 sources[1].naturalWidth=4096;
 sources[1].onload();sources[0].onload();
 port.paint(ctx,p,1280,720,1);
@@ -96,24 +96,29 @@ assert.equal(hd.readUIntLE(24,3)+1,4096);
 assert.equal(hd.readUIntLE(27,3)+1,2731);
 
 for(const [width,height,density] of [[1920,1080,1],[1920,1080,2],[3840,2160,1]]){
- const large=createStation(()=>{});
- let strokes=0;
- const draw=()=>large.paint({...ctx,stroke(){strokes++}},station,width,height,height/650,density);
+ const large=createStation(()=>{}),regions=[];
+ const draw=()=>large.paint({...ctx,drawImage(...args){regions.push(args)}},station,width,height,height/650,density);
  const old=sources.length;
  draw();
- assert.equal(sources.length,old+2);
- const high=sources.at(-1);
- assert.match(high.src,/meridian-6144/);
- const file=readFileSync(new URL('../'+high.src.split('?')[0],import.meta.url));
- assert.ok(file[20]&0x10);
- assert.equal(file.readUIntLE(24,3)+1,6144);
- assert.equal(file.readUIntLE(27,3)+1,4096);
- high.naturalWidth=6144;high.onload();draw();
- assert.equal(drawn.at(-1),high);
- assert.ok(strokes>0);
- assert.equal(sources.length,old+2);
+ const [low,medium,...tiles]=sources.slice(old);
+ assert.match(medium.src,/4096/);
+ medium.naturalWidth=4096;medium.naturalHeight=2731;medium.onload();low.onload();
+ draw();
+ assert.ok(regions.every(r=>r[0]===medium));
+ if(density*height===1080){assert.equal(tiles.length,0);continue}
+ assert.equal(tiles.length,6);
+ for(const tile of tiles){
+  const file=readFileSync(new URL('../'+tile.src,import.meta.url));
+  assert.equal(file.readUIntLE(24,3)+1,3072);
+  assert.equal(file.readUIntLE(27,3)+1,3072);
+  tile.onload();
+ }
+ regions.length=0;draw();
+ assert.equal(regions.length,6);
+ assert.equal(regions[0][1]+regions[0][3],regions[1][1]);
+ assert.equal(regions[0][2]+regions[0][4],regions[3][2]);
+ assert.equal(sources.length,old+8);
 }
-const fallback=createStation(()=>{});
-fallback.paint(ctx,station,3840,2160,2160/650);
-sources.at(-1).onerror();
-assert.match(sources.at(-1).src,/meridian-4096/);
+const edge=createStation(()=>{}),count=sources.length;
+edge.paint(ctx,p,1920,1080,1080/650,2);
+assert.ok(sources.length-count>2&&sources.length-count<8);

@@ -1,8 +1,8 @@
-# A-01 · Meridian V7
+# A-01 · Meridian V8
 
 Die offene Ringwerft mit geteilten Auslegern, gebogenen Kielspanten und zwei Lastkränen besitzt zwei beleuchtete Hangars, drei Verbindungsbrücken, einen zentralen Leitstand und einen nach unten verjüngten Reaktorkiel. Die Funkbrücke sitzt hinter der freien Kommandokuppel. Die beiden Hallen sind Teil der Grafik. Die Anfluglichter zeigen den Weg zur jeweiligen Einfahrt.
 
-![Station](../assets/orion/meridian-1536.webp)
+![Station](../assets/orion/v8/1536.webp)
 
 Alle Fraktionen starten auf A-01. Das Zentrum der Station liegt bei (9545, 6476) Welteinheiten. Der quadratische Darstellungsbereich hat eine Kantenlänge von 2280,2 Welteinheiten. Beim Start und nach einer Zerstörung erscheint das Schiff vor dem linken Ringarm bei (8945, 7056). Die Minimap rundet diese Position auf 89/71.
 
@@ -12,7 +12,7 @@ Die kreisrunde Schutzzone hat einen Radius von 1690 Welteinheiten einschließlic
 
 ## Stationsgrafik
 
-Die Vorlage hat 1536 × 1024 Pixel. Maßgeblich ist die projizierte Bildbreite in Gerätepixeln (2280,2 × 1536 / 1650 × Fensterhöhe / 650 × Zoom × Pixeldichte). Über 1536 Pixeln wird die 4096er Textur geladen, über 3000 direkt die 6144er. Bei Ladefehlern der großen Variante bleibt die 4096er als Ersatz. art/meridian.cpp berechnet den 6144 × 4096 großen WebP-Export mit richtungsabhängiger Interpolation aus der Vorlage. Die zusätzliche Geometrie an den Kränen, Toren und Fenstern zeichnet station.js in Bildschirmauflösung. Ursprung der Textur im virtuellen Quadrat von 1650 Einheiten ist (57, 286).
+V8 kombiniert sieben neu generierte Teilansichten mit der vorhandenen Silhouette. Die Teilbilder wurden für den Export skaliert und an den Übergängen eingeblendet. Kein nativer 9K-Blender-Render. Die Auslieferung besteht aus 1536 und 4096 Pixel breiten Übersichten sowie sechs Kacheln zu 3072 × 3072 Pixeln (zusammen 9216 × 6144). Oberhalb von 4096 projizierten Gerätepixeln lädt station.js die sichtbaren Kacheln und hält sie für weitere Besuche im Speicher. Bis sie eintreffen, zeigt die Station den passenden Ausschnitt der Übersicht. Die Lichtkoordinaten bleiben im Bezugssystem der ursprünglichen Grafik. art/meridian.cpp gehört zur alten V7.
 
 ## Archiv der Blender-Version V6
 
