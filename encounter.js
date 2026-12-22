@@ -1,3 +1,4 @@
+import {createGear,stats,credits} from './equipment.js?v=1';
 import {spawn} from './flight.js?v=7';
 import {protectedAt} from './station.js?v=7';
 import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=9';
@@ -14,12 +15,12 @@ function pilotState(){
   pilotShield:1000,pilotHull:2000,ammo:1000};
 }
 export function encounter(random=Math.random){
- return {...pilotState(),mobs:populate(random),random};
+ return {...pilotState(),gear:createGear(),mobs:populate(random),random};
 }
 export function readout(e){
  return {shield:Math.ceil(e.pilotShield/10),hull:Math.ceil(e.pilotHull/20),
   laser:Math.ceil(e.ammo/10),experience:e.kills*400,honor:e.kills*2,
-  credits:e.kills*400,iridium:e.kills};
+  credits:credits(e),iridium:e.kills};
 }
 export function selectTarget(e,m){
  if(e.selected!==m)e.attacking=false;
@@ -30,7 +31,9 @@ export function toggleAttack(e,p){
  if(!m?.hp)return 'Zuerst ein Ziel wählen';
  if(e.attacking){e.attacking=false;return 'Angriff beendet'}
  if(protectedAt(p))return 'Zum Angriff die Schutzzone verlassen';
- if(!e.ammo)return 'Laser leer';
+ const load=stats(e.gear);
+ if(!load.cost)return 'Kein Laser montiert';
+ if(e.ammo<load.cost)return 'Zu wenig Munition';
  if(Math.hypot(m.x-p.x,m.y-p.y)>range)return 'Ziel außer Reichweite';
  e.attacking=true;
  return 'Laser aktiv';
@@ -64,6 +67,7 @@ export function step(e,p,dt,random=Math.random){
   if(impacts(m,dt)){
    if(e.selected===m)selectTarget(e,null);
    e.kills++;
+   if(e.gear.droneXP!==null)e.gear.droneXP++;
    message='+400 EP   +400 Credits   +2 Ehre   +1 Iridium';
   }else roam(m,e,p,dt);
   // Retaliation belongs to the ship that was fired on, even after deselection.
@@ -72,7 +76,7 @@ export function step(e,p,dt,random=Math.random){
    const damage=m.reply.damage,absorb=Math.min(damage,e.pilotShield);
    e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
    if(!e.pilotHull){
-    Object.assign(e,pilotState());Object.assign(p,spawn());
+    Object.assign(e,pilotState(),{kills:e.kills,ammo:e.ammo});Object.assign(p,spawn());
     for(const n of e.mobs){n.pulse=n.reply=null;n.pass=null;n.following=n.provoked=false}
     return 'Schiff wiederhergestellt';
    }
@@ -89,11 +93,13 @@ export function step(e,p,dt,random=Math.random){
  if(!e.attacking)return message;
  p.heading=Math.atan2(dy,dx);
  if(!e.cooldown){
-  e.cooldown=cooldown;e.ammo--;
-  m.pulse=laser(60,random);
+  const load=stats(e.gear);
+  if(!load.cost||e.ammo<load.cost){e.attacking=false;return 'Laser nicht bereit'}
+  e.cooldown=cooldown;e.ammo-=load.cost;
+  m.pulse={...laser(load.damage,random),color:load.color,slots:[...load.slots]};
   m.disengageAt=m.time+retaliationTime;
   if(!m.provoked){m.provoked=true;m.counter=.4}
-  if(!e.ammo){e.attacking=false;return 'Laser leer'}
+  if(e.ammo<load.cost){e.attacking=false;return 'Munition nachladen'}
  }
  return message;
 }

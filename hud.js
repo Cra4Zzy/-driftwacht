@@ -1,5 +1,5 @@
 import {createMinimap} from './minimap.js?v=8';
-import {drawDeck,layout,initialState} from './deck.js?v=8';
+import {drawDeck,layout,initialState} from './deck.js?v=9';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -24,7 +24,7 @@ export function activate(state,id,label,compact){
 const names={previous:'Voriger Kanal',next:'Nächster Kanal',set:'Chat-Transparenz umschalten',
  hide:'Chat minimieren',close:'Chat schließen',dismiss:'Hilfe schließen',
  config1:'Konfiguration 1',config2:'Konfiguration 2'};
-export function createHUD(sector,sky,flyTo,fire){
+export function createHUD(sector,sky,flyTo,fire,equipment){
  const root=document.createElement('div'),surface=document.createElement('canvas');
  const ctx=surface.getContext('2d'),sheet=new Image();
  root.className='hud';
@@ -59,6 +59,7 @@ export function createHUD(sector,sky,flyTo,fire){
   navigation.bind(regions,controls.get('navigate'),density);
  }
  function run(id,label){
+  if(['hangar','weapon5','weapon2','slot0','config1','config2'].includes(id))return equipment(id);
   if(id==='weapon0')return fire();
   if(id==='logout')return exit();
   clearTimeout(timer);
@@ -90,6 +91,7 @@ export function createHUD(sector,sky,flyTo,fire){
    const changed=Object.keys(values).some(key=>state.values[key]!==values[key]);
    if(!message&&!changed)return;
    Object.assign(state.values,values);
+   if(values.config)state.config=values.config;
    if(message){
     clearTimeout(timer);
     state.combatNotice=topic||"STREUNER";state.message=message;

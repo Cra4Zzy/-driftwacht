@@ -1,7 +1,7 @@
 // Store world positions and projected nozzle offsets separately so camera
 // motion and zoom never drag already emitted exhaust around with the ship.
 export function createWake(){
- const life=.42,interval=.036;
+ const life=.42,interval=.032;
  const puffs=[];
  let last=-Infinity;
  return function wake(c,ship,pilot,w,h,scale,unit,ox,oy,time,moving){
@@ -18,10 +18,10 @@ export function createWake(){
    const t=(time-a.time)/life;
    const x=w/2+(a.x-pilot.x)*scale+a.ox*unit;
    const y=h/2+(a.y-pilot.y)*scale+a.oy*unit;
-   const r=unit*(.85+.22*Math.sin(a.time*39)+.38*t);
+   const r=unit*(.68+.13*Math.sin(a.time*39)+.56*t);
    const g=c.createRadialGradient(x,y,0,x,y,r);
    g.addColorStop(0,'#bcfaff');g.addColorStop(.4,'#67d6ec92');g.addColorStop(1,'#398db200');
-   c.globalAlpha=.44*(1-t)**1.4;
+   c.globalAlpha=.29*(1-t)**1.55;
    c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
   }
   c.restore();
@@ -42,7 +42,8 @@ function light(c,x,y,rx,ry,color,opacity){
 export function shot(c,a,x,y,X,Y,k,enemy){
  if(!a)return;
  const t=a.age/.16,color=enemy?'#be7aff':'#ff2525';
- const glow=enemy?'#368bff':'#fa0018',core=enemy?'#8deaff':'#ff2a20';
+ const [glow,core]=enemy?['#368bff','#8deaff']:a.color==='blue'?['#164fff','#74dfff']:
+  a.color==='green'?['#14de47','#afff83']:['#fa0018','#ff2a20'];
  c.save();
  if(t<1){
   const angle=Math.atan2(Y-y,X-x);
@@ -51,17 +52,28 @@ export function shot(c,a,x,y,X,Y,k,enemy){
   const distance=Math.hypot(dx,dy)/k;
   c.translate(x,y);c.rotate(Math.atan2(dy,dx));c.scale(k,k);
   c.globalCompositeOperation='lighter';
-  const muzzle=Math.min(enemy?23:60,distance*.36);
-  const length=Math.min(32,(distance-muzzle)*.28);
-  const head=muzzle+(distance-muzzle)*t;
-  if(t<.38)light(c,muzzle,0,14,9,core,.7*(1-t/.38));
-  for(const echo of [1,0]){
-   const at=head-echo*length*1.94;
-   const strength=(echo?.45:1)*Math.min(1,(at-muzzle)/Math.max(1,length)+.4);
-   if(strength<=0||!length)continue;
-   light(c,at,0,length*1.2,8,glow,.47*strength);
-   light(c,at,0,length,3.8,glow,strength);
-   light(c,at+length*.16,0,length*.75,1.65,core,.88*strength);
+  const count=a.slots?.length||1;
+  for(let i=0;i<count;i++){
+   const tier=a.slots?.[i]||0;
+   const lane=i?Math.ceil(i/2)*(i%2?1:-1):0;
+   const muzzle=Math.min(enemy?23:i?33:60,distance*.36);
+   const length=Math.min(32,(distance-muzzle)*.28);
+   const head=muzzle+(distance-muzzle)*t;
+   const width=(1+.2*tier)/Math.pow(count,.32);
+   const lateral=lane*Math.min(11,39/Math.max(1,Math.ceil((count-1)/2)));
+   c.save();c.translate(0,lateral);
+   c.rotate(Math.atan2(-lateral,Math.max(1,distance)));
+   c.scale(1,width);
+   if(t<.38)light(c,muzzle,0,14,9,core,.7*(1-t/.38));
+   for(const echo of [1,0]){
+    const at=head-echo*length*1.94;
+    const strength=(echo?.45:1)*Math.min(1,(at-muzzle)/Math.max(1,length)+.4);
+    if(strength<=0||!length)continue;
+    light(c,at,0,length*1.2,8,glow,.47*strength);
+    light(c,at,0,length,3.8,glow,strength);
+    light(c,at+length*.16,0,length*.75,1.65,core,.88*strength);
+   }
+   c.restore();
   }
  }else{
   const age=a.age-.16;

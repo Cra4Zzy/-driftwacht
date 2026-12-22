@@ -221,8 +221,8 @@ export function drawDeck(c,sheet,sky,L,state){
    const rw=Math.min(span-4,tray*.82);
    slice(960,210,60,52,left+(span-rw)/2,baseY+tray*.13,rw,tray*.7);
   }else {
-   type(name,left+span/2,baseY+tray*.401,compact?12:Math.max(11,13.6*s),ink,'center',span-4,500);
-   type('0',left+span/2,baseY+tray*.682,compact?11:Math.max(10,12.5*s),hint,'center',span-4);
+   type(i===0&&v.roundName?v.roundName:name,left+span/2,baseY+tray*.401,compact?12:Math.max(11,13.6*s),ink,'center',span-4,500);
+   type(i===0?String(v.ammo??0):'0',left+span/2,baseY+tray*.682,compact?11:Math.max(10,12.5*s),hint,'center',span-4);
   }
   hit('slot'+i,name,left,baseY+tray*.09,span,tray*.82);
  });
@@ -284,7 +284,8 @@ export function drawDeck(c,sheet,sky,L,state){
   const left=Math.round(Math.min(w/2-bw/2,mx-bw-2));
   if(bw>90){
    slice(408,110,596,79,left,top,bw,bh);
-   titleText(bw<214?'SCHUTZZONE':'STATION A-01   /   SCHUTZZONE',left+bw/2,top+bh*.5,compact?11:13,'center',bw-13,'#ffbf74',.045);
+   hit('hangar','Hangar öffnen',left,top,bw,bh);
+   titleText(bw<214?'HANGAR [H]':'SCHUTZZONE    /    HANGAR [H]',left+bw/2,top+bh*.5,compact?11:13,'center',bw-13,'#ffbf74',.045);
   }
  }
  if(state.message){
@@ -306,7 +307,7 @@ export function drawDeck(c,sheet,sky,L,state){
    type(a,dx+18,y,15,ink,'left',dw*.35);
    type(b,dx+dw-18,y,15,ink,'right',dw*.55,400);
   });
-  type('Ziel anklicken oder T · Strg schaltet den Laser um',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
+  type('T Ziel  ·  Strg Laser  ·  H Hangar  ·  L Munition',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
  }
  return regions;
 }

@@ -16,27 +16,24 @@ export function nozzle(dx,dy,side){
  return [-6.0586*dx-offset*dy/projection,-6.0586*dy+offset*dx*projection-.53*elevation];
 }
 
-function exhaust(ctx,dx,dy,time,side){
- const length=Math.hypot(dx,dy);
- const thrust=1+.048*Math.sin(time*.039)+.032*Math.sin(time*.073);
- ctx.save();
+// Overlapping cones and compression cells soften the exhaust at low thrust.
+function exhaust(ctx,dx,dy,time,side,throttle){
  const [x,y]=nozzle(dx,dy,side);
- ctx.translate(x,y);
- ctx.rotate(Math.atan2(-dy,-dx));
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(-dy,-dx));
  ctx.globalCompositeOperation='lighter';
- const halo=ctx.createRadialGradient(.1,0,0,.1,0,.82);
- halo.addColorStop(0,'#e1fcff');halo.addColorStop(.31,'#afc6db99');
- halo.addColorStop(1,'#8795b500');
- ctx.fillStyle=halo;ctx.fillRect(-1,-1.1,2.2,2.2);
- ctx.scale(length*thrust*1.04,.8);
- for(const [w,l,c] of [[.42,2.57,'#7686a2'],[.3,1.94,'#c0d5e6'],[.21,1.29,'#ffffff']]){
-  const plume=ctx.createLinearGradient(0,0,l,0);
-  plume.addColorStop(0,c);plume.addColorStop(.46,c+'bf');plume.addColorStop(1,c+'00');
-  ctx.fillStyle=plume;ctx.beginPath();ctx.moveTo(0,-w);
-  ctx.bezierCurveTo(l*.43,-w,l*.72,-w*.22,l,0);
-  ctx.bezierCurveTo(l*.72,w*.22,l*.43,w,0,w);
-  ctx.fill();
+ const pulse=1+.034*Math.sin(time*.031+side)+.025*Math.cos(time*.047);
+ ctx.scale(Math.hypot(dx,dy)*pulse*(.38+.62*throttle),.78+.22*throttle);
+ function plume(at,width,height,color,alpha){
+  ctx.save();ctx.translate(at,0);ctx.scale(width,height);
+  const g=ctx.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,color);g.addColorStop(.38,color+'85');g.addColorStop(1,color+'00');
+  ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
  }
+ plume(1.3,2.8,.74,'#218dce',.41);
+ plume(.36,1.1,.42,'#9cebff',.85);
+ plume(.18,.58,.23,'#ffffff',1);
+ for(let i=0;i<4;i++)plume(.72+i*.58,.64,.19-i*.024,'#befaff',.78-i*.18);
  ctx.restore();
 }
 
@@ -68,7 +65,7 @@ export function loadShip(refresh){
  return {preview,pages};
 }
 
-export function drawShip(ctx,atlas,pilot,pixels){
+export function drawShip(ctx,atlas,pilot,pixels,throttle=1){
  const {frame,dx,dy}=pose(pilot.heading);
  const page=atlas.pages[Math.floor(frame/16)];
  const image=page||atlas.preview;
@@ -81,12 +78,12 @@ export function drawShip(ctx,atlas,pilot,pixels){
  ctx.imageSmoothingEnabled=true;
  ctx.imageSmoothingQuality='high';
  // Draw both jets behind the raised tail so its geometry occludes the plumes.
- if(pilot.goal){
+ if(pilot.goal&&throttle>0){
   ctx.save();
   ctx.translate(left+pixels/2,top+pixels/2);
   ctx.scale(pixels/16,pixels/16);
   const now=performance.now();
-  for(const side of [-1,1])exhaust(ctx,dx,dy,now,side);
+  for(const side of [-1,1])exhaust(ctx,dx,dy,now,side,throttle);
   ctx.restore();
  }
  ctx.drawImage(image,...sourceRect(frame,!!page),left,top,pixels,pixels);

@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {encounter,selectTarget,toggleAttack,step,readout} from '../encounter.js';
+import {stats,credits,change,rank,saveGear,loadGear} from '../equipment.js';
+import {shot} from '../effects.js';
+const e=encounter(),g=e.gear;
+assert.equal(stats(g).damage,60);
+assert.equal(change(e,'buy',2),false);
+assert.ok(change(e,'mount',0));
+assert.equal(change(e,'mount',0),false);
+assert.equal(stats(g).damage,120);
+assert.ok(change(e,'set',1));
+assert.equal(stats(g).damage,60);
+assert.ok(change(e,'remove',0));
+assert.match(toggleAttack({...e,selected:e.mobs[0]},{x:14000,y:4000}),/Kein Laser/);
+e.kills=122;
+for(let i=0;i<15;i++){
+ assert.ok(change(e,'buy',2));
+ assert.ok(change(e,'mount',2));
+ assert.equal(stats(g).color,i===14?'blue':'red');
+}
+assert.equal(credits(e),800);
+assert.ok(change(e,'drone'));
+assert.equal(change(e,'drone'),false);
+assert.equal(readout(e).credits,0);
+assert.equal(rank(g),1);
+assert.ok(change(e,'round',2));
+assert.equal(stats(g).color,'green');
+assert.equal(stats(g).cost,45);
+assert.equal(stats(g).damage,7088);
+const p={x:14800,y:5600},m=e.mobs[0];
+e.mobs=[m];
+Object.assign(m,{x:p.x+260,y:p.y});
+selectTarget(e,m);
+assert.equal(toggleAttack(e,p),'Laser aktiv');
+step(e,p,.01,()=>.1);
+assert.equal(e.ammo,955);
+change(e,'set',0);change(e,'round',0);
+assert.equal(m.pulse.color,'green');
+assert.equal(m.pulse.slots.length,15);
+assert.equal(m.pulse.damage,7088);
+let lights=0;
+const noop=()=>{};
+shot({save:noop,restore:noop,translate:noop,rotate:noop,scale:noop,fillRect:noop,
+ createRadialGradient(){lights++;return {addColorStop:noop}}},{...m.pulse,age:.1},0,0,320,0,1,false);
+assert.equal(lights,15*6);
+for(let i=0;i<5;i++)step(e,p,.05,()=>.1);
+assert.equal(g.droneXP,1);
+assert.equal(credits(e),400);
+for(let i=2;i<=10;i++){
+ Object.assign(m,{hp:10,shield:0,respawn:0,pulse:{age:.15,damage:60}});
+ step(e,p,.02,()=>.1);
+ assert.equal(rank(g),i<3?1:i<10?2:3);
+}
+const saved=new Map();
+globalThis.localStorage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+assert.ok(saveGear(e,'erde'));
+const restored=encounter();
+assert.equal(loadGear(restored,'mars'),false);
+assert.ok(loadGear(restored,'erde'));
+assert.deepEqual(restored.gear,g);
+assert.equal(restored.ammo,955);
+assert.equal(credits(restored),credits(e));
+assert.ok(change(restored,'refill'));
+assert.equal(restored.ammo,1000);
+saved.set([...saved.keys()][0],'{}');
+assert.equal(loadGear(restored,'erde'),false);
+console.log('Inventory, 15 beams, LF-3 colors, configuration switching, drone progression and storage OK');

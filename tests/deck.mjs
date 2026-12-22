@@ -39,6 +39,7 @@ for(const [w,h] of sizes){
   return hits;
  };
  let hits=check(true);
+ state.safe=true;check(true);state.safe=false;
  const click=id=>{
   const b=hits.find(a=>a.id===id);
   assert.ok(b,'missing '+id);
