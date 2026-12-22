@@ -1,5 +1,5 @@
 // Fixed world coordinates in A-01. The image includes transparent padding.
-export const station=Object.freeze({x:9545,y:6476,size:1754,radius:1300});
+export const station=Object.freeze({x:9545,y:6476,size:2280.2,radius:1690});
 export function protectedAt(p){
  return Math.hypot(p.x-station.x,p.y-station.y)<=station.radius;
 }
@@ -12,7 +12,7 @@ export function placement(p,w,h,s){
 // Coordinates match the 24-unit orthographic camera in art/station.py.
 function projectLight(t,u,v,z){
  const x=u*Math.cos(t)-v*Math.sin(t),y=u*Math.sin(t)+v*Math.cos(t);
- return [.5+x/24,.5-(y*13.8+z*26)/Math.hypot(26,13.8)/24];
+ return [.5+x/24,.5-(y*11.7+z*26)/Math.hypot(26,11.7)/24];
 }
 const lights=[projectLight(0,0,.4,7.66)];
 const strips=[];
@@ -20,9 +20,12 @@ for(const side of [-1,1]){
  for(const i of [1,5,9,14]){
   lights.push(projectLight(Math.PI/2+side*(i+.5)*.13,9.19,0,i===1?2.83:2.35));
  }
- for(const z of [-.97,.97])lights.push(projectLight(Math.PI/2+side*2.6,9.76,0,z));
+ for(const k of [-1,1]){
+  const arc=k<0 ? .569 : .423;
+  lights.push(projectLight(Math.PI/2+side*(2.21+arc*1.012),10.15,0,k*1.16));
+ }
  strips.push(Array.from({length:8},(_,j)=>[-1,1].map(edge=>
-  projectLight(-side*.55,side*6.04+edge*1.568,1.81-2.433+j*.32,-.883))));
+  projectLight(-side*.50,side*5.91+edge*1.568*1.14,2.49+(-2.433+j*.32)*1.22,-.883))));
 }
 export function createStation(refresh){
  let texture,preview=false,hd=false;
@@ -33,7 +36,7 @@ export function createStation(refresh){
   img.onload=()=>{
    if(!texture||texture.naturalWidth<size){texture=img;refresh()}
   };
-  img.src='assets/orion/station-'+size+'.webp?v=4';
+  img.src='assets/orion/station-'+size+'.webp?v=5';
  }
  return {
   paint(ctx,p,w,h,s,dpr=1){

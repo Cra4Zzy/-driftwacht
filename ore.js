@@ -1,6 +1,6 @@
 import {collect,opacity} from './loot.js?v=4';
-import {width,height} from './flight.js?v=6';
-import {station} from './station.js?v=6';
+import {width,height} from './flight.js?v=7';
+import {station} from './station.js?v=7';
 
 export const capacity={phoenix:100,k2:1500};
 const names=['Prometium','Endurium'];
@@ -29,8 +29,8 @@ export function createField(random=Math.random,ship='k2'){
   if(p)rocks.push({...p,kind,variant:Math.floor(random()*3),phase:random()*6.28,delay:0});
  }
  // Two finds just outside the western approach, then scattered singles and pairs.
- add({x:station.x-station.radius-120,y:station.y+436},1);
- add({x:station.x-station.radius-280,y:station.y+576},0);
+ add({x:station.x-station.radius-120,y:station.y+536},1);
+ add({x:station.x-station.radius-280,y:station.y+676},0);
  for(let i=0;i<360;i++){
   const near=i%5===1?rocks.at(-1):null;
   add(site(rocks,random,near),random()<.5?0:1);

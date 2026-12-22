@@ -4,12 +4,12 @@ import {spawn,unit} from '../flight.js';
 import {step,encounter,toggleAttack,selectTarget} from '../encounter.js';
 import {project} from '../minimap.js';
 const p=spawn();
-assert.deepEqual(station,{x:9545,y:6476,size:1754,radius:1300});
-assert.deepEqual([p.x,p.y],[9000,6956]);
+assert.deepEqual(station,{x:9545,y:6476,size:2280.2,radius:1690});
+assert.deepEqual([p.x,p.y],[8945,7056]);
 for(const sx of [-1,1])for(const sy of [-1,1]){
  const inside=(dx,dy)=>protectedAt({x:station.x+sx*dx,y:station.y+sy*dy});
- assert.ok(inside(1300,0)&&inside(0,1300)&&inside(500,1200)&&inside(800,800));
- assert.ok(!inside(1301,0)&&!inside(0,1301)&&!inside(501,1200));
+ assert.ok(inside(1690,0)&&inside(0,1690)&&inside(650,1560)&&inside(800,800));
+ assert.ok(!inside(1691,0)&&!inside(0,1691)&&!inside(651,1560));
 }
 assert.equal(protectedAt(p),true);
 assert.equal(protectedAt(station),true);
@@ -17,6 +17,7 @@ for(const s of [.75,1,1.5,2.1]){
  const a=placement(p,1280,720,s),b=placement({...p,x:p.x+24},1280,720,s);
  assert.ok(Math.abs(a.x-b.x-24*s)<1e-8);
  assert.equal(a.visible,true);
+ assert.ok(Math.abs(a.size-1754*1.30*s)<1e-8);
  assert.equal(placement({x:0,y:0},1280,720,s).visible,false);
 }
 const base=project(station,250,130),start=project(p,250,130);
@@ -27,20 +28,20 @@ assert.ok(e.mobs.every(m=>clearance(m)>=16*unit));
 selectTarget(e,mob);
 assert.match(toggleAttack(e,p),/Schutzzone/);
 // Even the closest legal NPC position is out of range at the old encounter point.
-Object.assign(mob,{x:12445,y:6476,goal:null});
-assert.match(toggleAttack(e,{...p,x:10745,y:6476}),/Schutzzone/);
-assert.match(toggleAttack(e,{...p,x:10846,y:6476}),/Reichweite/);
+Object.assign(mob,{x:12835,y:6476,goal:null});
+assert.match(toggleAttack(e,{...p,x:11135,y:6476}),/Schutzzone/);
+assert.match(toggleAttack(e,{...p,x:11236,y:6476}),/Reichweite/);
 const outside={...p,x:mob.x+120,y:mob.y};
 assert.equal(toggleAttack(e,outside),'Laser aktiv');
 step(e,outside,.05);
 assert.ok(mob.pulse);
-step(e,{...p,x:10845,y:6476},.05);
+step(e,{...p,x:11235,y:6476},.05);
 assert.equal(e.attacking,false);
 assert.equal(mob.pulse,null);
 assert.equal(mob.shield,400);
 assert.equal(e.pilotShield,1000);
 const duel=encounter(),victim={...outside,goal:{x:1,y:2}};
-Object.assign(duel.mobs[0],{x:12445,y:6476,goal:null});
+Object.assign(duel.mobs[0],{x:12835,y:6476,goal:null});
 selectTarget(duel,duel.mobs[0]);
 Object.assign(duel,{pilotShield:0,pilotHull:1,attacking:true});
 for(let i=0;i<11;i++)step(duel,victim,.05,()=>0);
