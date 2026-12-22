@@ -51,18 +51,20 @@ export function sourceRect(frame,hd){
 }
 
 export function loadShip(refresh){
- const preview=new Image(),pages=[];
+ const preview=new Image(),barrels=new Image(),pages=[];
+ barrels.onload=refresh;
+ barrels.src='assets/ships/k2-barrels.webp';
  preview.onload=refresh;
- preview.src='assets/ships/goliath.webp?k2=2009b';
+ preview.src='assets/ships/k2-bare.webp';
  // Request the starting view first. Keep the compact atlas for slow connections.
  for(const group of [2,1,3,0]){
   const page=new Image();
   page.decoding='async';
   page.fetchPriority=group===2?'auto':'low';
-  page.src='assets/ships/goliath-hd-'+group+'.webp?k2=2009b';
+  page.src='assets/ships/k2-bare-'+group+'.webp';
   page.decode().then(()=>{pages[group]=page;refresh()},()=>{});
  }
- return {preview,pages};
+ return {preview,pages,barrels};
 }
 
 export function drawShip(ctx,atlas,pilot,pixels,throttle=1){

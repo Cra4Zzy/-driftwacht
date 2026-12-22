@@ -1,6 +1,6 @@
-import {fittings} from './fittings.js?v=3';
+import {fittings} from './fittings.js?v=4';
 import {k2,lf1,buyLF1,stats,credits,saveGear,move,available,switchSet,clearSet} from './equipment.js?v=4';
-import {drawShip} from './ship.js?v=6';
+import {drawShip} from './ship.js?v=7';
 
 const sections=['Übersicht','Ausrüstung','Schiffe','Drohnen','Waffen','Munition','Generatoren','Extras','Booster'];
 const main=['Home','Hangar','Handel','Labor','Clan','Credits','Quests','Hilfe'];
@@ -100,9 +100,10 @@ export function createHangar(root,atlas,start,logout){
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
   drawShip(ctx,atlas,{heading},690);
-  fittings(ctx,session.state.gear,heading,690);
+  fittings(ctx,session.state.gear,heading,690,atlas.barrels);
  }
  atlas.preview.addEventListener('load',preview);
+ atlas.barrels.addEventListener("load",preview);
  function render(){
   target=null;dragging=null;
   const {state:e,hold}=session;

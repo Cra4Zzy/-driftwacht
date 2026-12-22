@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {encounter,selectTarget,toggleAttack,step} from '../encounter.js';
 import {buyLF1,loadGear,saveGear,move,credits,switchSet,stats,available} from '../equipment.js';
-import {mounts} from '../fittings.js';
+import {mounts,fittings} from '../fittings.js';
 const db=new Map();
 globalThis.localStorage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
 const e=encounter(),p={x:14800,y:5600},m=e.mobs[0];
@@ -40,7 +40,7 @@ for(let f=0;f<64;f++){
  const angle=f*Math.PI/32;
  for(const n of [0,1,2,15]){
   const tips=mounts(n,angle);
-  assert.equal(tips.length,Math.min(n,2));
+  assert.equal(tips.length,Math.min(n,4));
   for(const {tipX,tipY} of tips)assert.ok(Math.hypot(tipX,tipY)<8);
  }
 }
@@ -48,3 +48,29 @@ localStorage.setItem=()=>{throw Error('quota')};
 loadGear(b,'mars');buyLF1(b,'mars');
 assert.equal(credits(b),20000);assert.equal(b.gear.inventory.length,0);
 console.log('LF-1 purchase, firing, persistence, rollback, sets and mounts OK');
+
+// Inventory alone must never draw a barrel, even during the preview fallback.
+const calls=[],ctx={canvas:{width:768,height:768},save(){},restore(){},resetTransform(){},drawImage(...args){calls.push(args)}};
+const barrels={naturalWidth:2048};
+const gear={active:0,sets:[{lasers:[]},{lasers:[]}]};
+for(let n=0;n<=5;n++){
+ gear.sets[0].lasers=Array(n).fill({type:'lf1'});
+ const frames=new Set();
+ for(let i=0;i<64;i++){
+  const heading=Math.atan2(-.7*Math.cos(i*Math.PI/32),Math.sin(i*Math.PI/32));
+  calls.length=0;
+  fittings(ctx,gear,heading,768,barrels);
+  assert.equal(calls.length,Math.min(n,4));
+  for(const [j,[image,sx,sy,w,h,x,y]] of calls.entries()){
+   assert.equal(image,barrels);
+   assert.equal(w,256);assert.equal(h,256);
+   assert.equal(sx,i%8*256);assert.equal(sy,(Math.floor(i/8)+(j>=2?8:0))*256);
+   const mount=mounts(n,heading)[j];
+   assert.ok(Math.abs((x+128)-(384+48*mount.x))<1e-6);
+   assert.ok(Math.abs((y+128)-(384+48*mount.y))<1e-6);
+   frames.add(sx+':'+sy);
+  }
+ }
+ assert.equal(frames.size,n===0?0:n<=2?64:128);
+}
+gear.active=1;calls.length=0;fittings(ctx,gear,0,768,barrels);assert.equal(calls.length,0);

@@ -1,6 +1,6 @@
 import {menu,radio} from "./musik.js?v=2";
-import {openOrion,closeOrion,prepareOrion,dockOrion,atlas} from './orion.js?v=51';
-import {createHangar} from './hangar.js?v=4';
+import {openOrion,closeOrion,prepareOrion,dockOrion,atlas} from './orion.js?v=52';
+import {createHangar} from './hangar.js?v=5';
 
 const worlds = {
  mars: ['Mars','Aus Staub und Stahl bauten wir unsere Werften. Heute verteidigt unsere Flotte den Mars.'],

@@ -76,6 +76,9 @@ def reflection(name,col,strength,angle):
  return m
 chrome=reflection('Reflector',(.32,.33,.365),1.54,.84)
 bright=reflection('Burnished',(.5,.485,.52),1.89,.84)
+state=os.getenv('K2_STATE','full')
+assert state in ('bare','full','front','rear')
+armed=state=='full'
 b.ops.wm.stl_import(filepath=os.path.abspath(os.environ['GOLIATH_STL']))
 ship=b.context.object
 assert len(ship.data.polygons)==1468406
@@ -113,6 +116,10 @@ z[gun]=.071+(z[gun]+.946)*.42
 y[gun]*=.63
 # The high rear crest is enclosed by the transmission housing.
 z[:]-=ramp((-x-4.1)*1.6)*ramp((1.2-a)*3)*np.maximum(0,z-1.11)*.87
+if not armed:
+ # Retract the ventral spike into the trunnion, preserving the joined mesh.
+ spike=(x>-.12)&(x<2.8)&(np.abs(y)<.7)
+ x[spike]=-.12+(x[spike]+.12)*.045
 mesh.vertices.foreach_set('co',v)
 mesh.update()
 for m in [iron,coal,olive,drab,steel,alu,rim,gold,glass]:mesh.materials.append(m)
@@ -173,23 +180,31 @@ metalEdge=mat('Worn edges',(.255,.249,.211),.53,.39)
 silverPanel=reflection('Upper exhaust jacket',(.55,.557,.621),.76,.49)
 lowerPanel=reflection('Lower exhaust jacket',(.29,.284,.326),1.06,1.08)
 
+# Both the full ship and the transparent turntables use the same barrels.
+def rear(y):
+  for u,v,r,m in [(-5.64,-4.26,.084,steel),(-4.26,-1.92,.048,alu),(-1.92,-.76,.08,iron),(-1.86,-1.69,.097,steel),(-.95,-.81,.092,steel),(-.81,-.72,.094,coal)]:
+   rod(u,v,y,1.09,r,m)
+def front(y):
+  rod(.25,3.25,y,.28,.041,steel)
+  rod(3.2,4.75,y,.28,.058,iron)
+  rod(4.5,4.78,y,.28,.069,steel)
+
 for s in [-1,1]:
  def panel(shape,z,h,m):plate([(x,s*y) for x,y in shape],z,h,m)
  # Twin swept rear planes and long, stepped wingtip barrels.
  panel([(-5.46,3.2),(-5.03,3.45),(-4.14,3.42),(-3.51,2.77),(-2.26,1.14),(-3.93,1.16),(-4.52,2.23)],.79,.24,olive)
  panel([(-5.1,3.18),(-4.07,3.21),(-3.64,2.81),(-4.59,2.81)],1.017,.055,drab)
  panel([(-4.19,1.94),(-3.76,1.96),(-2.81,1.8),(-2.15,1.09),(-3.84,1.1)],.85,.32,olive)
- for u,v,r,m in [(-5.64,-4.26,.084,steel),(-4.26,-1.92,.048,alu),(-1.92,-.76,.08,iron),(-1.86,-1.69,.097,steel),(-.95,-.81,.092,steel),(-.81,-.72,.094,coal)]:
-  rod(u,v,s*3.25,1.09,r,m)
+ if armed:
+  rear(s*3.25)
  for x0 in [-4.94,-4.41]:
   block(x0,s*3.23,1.036,.15,.25,.16,iron)
  # Forward fins with a darker inset and separate guide rods.
  panel([(.28,4.52),(.93,4.87),(1.72,4.77),(3.39,3.23),(2.67,2.81),(.96,3.37)],.035,.162,olive)
  panel([(.38,4.51),(.98,4.73),(1.62,4.63),(2.24,4.08),(1.71,4.18),(.76,4.21)],.189,.068,drab)
  panel([(1.48,3.85),(2.64,3.41),(3.27,3.02),(2.28,3.21)],.19,.084,iron)
- rod(.25,3.25,s*4.53,.28,.041,steel)
- rod(3.2,4.75,s*4.53,.28,.058,iron)
- rod(4.5,4.78,s*4.53,.28,.069,steel)
+ if armed:
+  front(s*4.53)
  for x0 in [.92,1.35]:
   block(x0,s*4.52,.252,.14,.17,.162,iron)
  # Aft keel. The lower vanes run out behind the motor, below the nozzle
@@ -391,29 +406,30 @@ for s in [-1,1]:
    block(a+.15,s*(arch(a+.15)-.05),.35,.122,.083,.045,steel)
  # A forked cradle with a rounded breech. Keep the two long forward
  # slides separate so the dark opening survives at native game scale.
- fairing([(-.85,.144,.186),(-.58,.246,.235),(-.16,.225,.245),(.28,.183,.195)],s*.222,.103,drab)
- pipe((-.81,s*.341,.174),(-.18,s*.49,.29),.076,olive)
- pipe((-.18,s*.49,.29),(.34,s*.439,.212),.063,steel)
- fairing([(.16,.06,.133),(.386,.147,.289),(.73,.163,.38),(.998,.11,.26),(1.23,.081,.15)],s*.346,-.03,coal)
- pipe((.328,s*.455,.275),(.568,s*.587,-.236),.066,drab)
- pipe((.568,s*.587,-.236),(1.14,s*.541,-.351),.071,olive)
- pipe((.961,s*.565,-.291),(1.547,s*.416,-.048),.064,drab)
- pipe((.643,s*.332,.674),(.799,s*.592,.011),.057,olive)
- pipe((.915,s*.361,.627),(1.123,s*.534,.005),.052,drab)
- for xx in [.464,.76,1.075]:
-  pipe((xx,s*.544,.067),(xx,s*.641,.067),.079,coal)
-  pipe((xx,s*.642,.067),(xx,s*.659,.067),.048,gold)
- pipe((.407,s*.449,.373),(.458,s*.617,-.349),.099,drab)
- pipe((.706,s*.466,.408),(.684,s*.645,-.335),.066,metalEdge)
- pipe((.393,s*.605,-.353),(.917,s*.556,-.456),.057,steel)
- pipe((.165,s*.451,.469),(.285,s*.538,-.184),.073,metalEdge)
- pipe((-.368,s*.39,.223),(.15,s*.5,.087),.128,olive)
- fairing([(1.015,.082,.14),(1.352,.166,.162),(2.14,.135,.147),(2.501,.037,.053)],s*.288,.112,drab)
- fairing([(1.06,.08,.065),(1.67,.126,.118),(2.143,.114,.109),(2.471,.031,.035)],s*.284,-.085,drab)
- pipe((1.302,s*.382,.286),(2.403,s*.277,.174),.028,olive)
- pipe((1.46,s*.443,-.022),(2.306,s*.278,-.002),.021,metalEdge)
- for xx in [1.73,2.104]:
-  block(xx,s*.362,.292,.039,.127,.042,iron)
+ if armed:
+  fairing([(-.85,.144,.186),(-.58,.246,.235),(-.16,.225,.245),(.28,.183,.195)],s*.222,.103,drab)
+  pipe((-.81,s*.341,.174),(-.18,s*.49,.29),.076,olive)
+  pipe((-.18,s*.49,.29),(.34,s*.439,.212),.063,steel)
+  fairing([(.16,.06,.133),(.386,.147,.289),(.73,.163,.38),(.998,.11,.26),(1.23,.081,.15)],s*.346,-.03,coal)
+  pipe((.328,s*.455,.275),(.568,s*.587,-.236),.066,drab)
+  pipe((.568,s*.587,-.236),(1.14,s*.541,-.351),.071,olive)
+  pipe((.961,s*.565,-.291),(1.547,s*.416,-.048),.064,drab)
+  pipe((.643,s*.332,.674),(.799,s*.592,.011),.057,olive)
+  pipe((.915,s*.361,.627),(1.123,s*.534,.005),.052,drab)
+  for xx in [.464,.76,1.075]:
+   pipe((xx,s*.544,.067),(xx,s*.641,.067),.079,coal)
+   pipe((xx,s*.642,.067),(xx,s*.659,.067),.048,gold)
+  pipe((.407,s*.449,.373),(.458,s*.617,-.349),.099,drab)
+  pipe((.706,s*.466,.408),(.684,s*.645,-.335),.066,metalEdge)
+  pipe((.393,s*.605,-.353),(.917,s*.556,-.456),.057,steel)
+  pipe((.165,s*.451,.469),(.285,s*.538,-.184),.073,metalEdge)
+  pipe((-.368,s*.39,.223),(.15,s*.5,.087),.128,olive)
+  fairing([(1.015,.082,.14),(1.352,.166,.162),(2.14,.135,.147),(2.501,.037,.053)],s*.288,.112,drab)
+  fairing([(1.06,.08,.065),(1.67,.126,.118),(2.143,.114,.109),(2.471,.031,.035)],s*.284,-.085,drab)
+  pipe((1.302,s*.382,.286),(2.403,s*.277,.174),.028,olive)
+  pipe((1.46,s*.443,-.022),(2.306,s*.278,-.002),.021,metalEdge)
+  for xx in [1.73,2.104]:
+   block(xx,s*.362,.292,.039,.127,.042,iron)
 rod(-2.02,-.88,0,1.15,.237,glass)
 block(-1.856,0,1.208,.182,1.68,.22,olive)
 for xx in [-1.66,-1.28,-.96]:
@@ -431,48 +447,59 @@ for q in [-1,1]:
  pipe((-.542,q*.391,.233),(-.114,q*.479,.193),.133,drab)
  rod(-.392,-.346,q*.393,.246,.171,iron,n=8)
  rod(-.061,.014,q*.422,.244,.16,olive,n=8)
-rod(.09,.358,0,-.071,.346,iron,.508,n=12)
-rod(.358,.939,0,-.071,.508,coal,.507,n=12)
-rod(.939,1.349,0,-.071,.507,iron,.269,n=12)
-fairing([(.239,.268,.073),(.589,.384,.162),(.955,.341,.135),(1.223,.235,.047)],0,-.492,iron)
-for xx,rr in [(.291,.485),(.531,.535),(.923,.529),(1.069,.454)]:
- rod(xx,xx+.06,0,-.061,rr,drab if xx==.531 else iron,n=12)
-# Raised, chamfered olive cover with a distinct narrow overhang.
-fairing([(.169,.192,.086),(.286,.436,.132),(.999,.473,.123),(1.39,.24,.062)],0,.42,coal)
-fairing([(.263,.171,.087),(.363,.345,.162),(.484,.383,.248),(.943,.349,.223),(1.149,.308,.162),(1.314,.163,.073)],0,.661,olive)
-fairing([(.344,.134,.026),(.536,.249,.109),(.88,.259,.107),(1.208,.13,.021)],0,.863,olive)
-for side in [-1,1]:
- pipe((.372,side*.341,.611),(.559,side*.303,.752),.026,metalEdge)
- pipe((.559,side*.303,.752),(.921,side*.282,.728),.021,olive)
- block(.677,side*.383,.59,.049,.043,.069,iron)
- pipe((1.019,side*.541,-.208),(1.835,side*.409,-.09),.118,drab,r2=.073)
- pipe((1.836,side*.409,-.09),(2.391,side*.242,.034),.076,iron,r2=.064)
- pipe((1.292,side*.351,.233),(2.092,side*.334,.201),.074,drab)
- rod(1.496,1.657,side*.364,.174,.112,iron,n=8)
- pipe((.342,side*.341,.641),(.485,side*.285,.862),.036,alu)
- pipe((.728,side*.38,.622),(.811,side*.348,.838),.021,metalEdge)
- pipe((1.078,side*.321,.656),(1.321,side*.218,.408),.058,drab)
- pipe((.487,side*.547,.382),(.569,side*.612,-.134),.041,metalEdge)
- pipe((.848,side*.582,.324),(.868,side*.638,-.14),.036,gold)
- pipe((-.614,side*.467,.306),(.132,side*.574,.2),.128,olive,r2=.161)
- pipe((-.342,side*.459,.173),(.103,side*.51,.164),.127,drab)
- pipe((-.614,side*.341,.424),(-.138,side*.421,.437),.117,olive)
- pipe((-.32,side*.398,.337),(.21,side*.575,.331),.094,metalEdge)
- pipe((.544,side*.366,.744),(.54,side*.28,.901),.026,metalEdge)
- pipe((.989,side*.327,.801),(1.267,side*.233,.577),.038,metalEdge)
- pipe((.158,side*.473,-.086),(.612,side*.579,-.296),.057,drab)
- pipe((1.057,side*.622,-.129),(1.748,side*.411,-.125),.042,metalEdge)
- # Thin crossbars on the dark throat between the slides.
- for xx in [1.51,1.85,2.238]:
-  pipe((xx,side*.085,.119),(xx+.038,side*.252,.195),.022,steel)
-for s in [-1,1]:
- pipe((1.322,s*.375,.082),(1.967,s*.294,.086),.1,drab)
- pipe((1.969,s*.294,.086),(2.661,s*.097,.081),.093,iron,r2=.041)
- pipe((1.379,s*.367,-.112),(2.466,s*.141,.041),.043,olive)
-rod(1.225,2.481,0,.092,.176,coal,.128,n=12)
-rod(2.305,2.749,0,.104,.158,steel,.108,n=10)
-rod(2.686,2.83,0,.104,.119,iron,.088,n=10)
-rod(2.83,3.951,0,.104,.048,steel,.012,n=10)
+if armed:
+ rod(.09,.358,0,-.071,.346,iron,.508,n=12)
+ rod(.358,.939,0,-.071,.508,coal,.507,n=12)
+ rod(.939,1.349,0,-.071,.507,iron,.269,n=12)
+ fairing([(.239,.268,.073),(.589,.384,.162),(.955,.341,.135),(1.223,.235,.047)],0,-.492,iron)
+ for xx,rr in [(.291,.485),(.531,.535),(.923,.529),(1.069,.454)]:
+  rod(xx,xx+.06,0,-.061,rr,drab if xx==.531 else iron,n=12)
+ # Raised, chamfered olive cover with a distinct narrow overhang.
+ fairing([(.169,.192,.086),(.286,.436,.132),(.999,.473,.123),(1.39,.24,.062)],0,.42,coal)
+ fairing([(.263,.171,.087),(.363,.345,.162),(.484,.383,.248),(.943,.349,.223),(1.149,.308,.162),(1.314,.163,.073)],0,.661,olive)
+ fairing([(.344,.134,.026),(.536,.249,.109),(.88,.259,.107),(1.208,.13,.021)],0,.863,olive)
+ for side in [-1,1]:
+  pipe((.372,side*.341,.611),(.559,side*.303,.752),.026,metalEdge)
+  pipe((.559,side*.303,.752),(.921,side*.282,.728),.021,olive)
+  block(.677,side*.383,.59,.049,.043,.069,iron)
+  pipe((1.019,side*.541,-.208),(1.835,side*.409,-.09),.118,drab,r2=.073)
+  pipe((1.836,side*.409,-.09),(2.391,side*.242,.034),.076,iron,r2=.064)
+  pipe((1.292,side*.351,.233),(2.092,side*.334,.201),.074,drab)
+  rod(1.496,1.657,side*.364,.174,.112,iron,n=8)
+  pipe((.342,side*.341,.641),(.485,side*.285,.862),.036,alu)
+  pipe((.728,side*.38,.622),(.811,side*.348,.838),.021,metalEdge)
+  pipe((1.078,side*.321,.656),(1.321,side*.218,.408),.058,drab)
+  pipe((.487,side*.547,.382),(.569,side*.612,-.134),.041,metalEdge)
+  pipe((.848,side*.582,.324),(.868,side*.638,-.14),.036,gold)
+  pipe((-.614,side*.467,.306),(.132,side*.574,.2),.128,olive,r2=.161)
+  pipe((-.342,side*.459,.173),(.103,side*.51,.164),.127,drab)
+  pipe((-.614,side*.341,.424),(-.138,side*.421,.437),.117,olive)
+  pipe((-.32,side*.398,.337),(.21,side*.575,.331),.094,metalEdge)
+  pipe((.544,side*.366,.744),(.54,side*.28,.901),.026,metalEdge)
+  pipe((.989,side*.327,.801),(1.267,side*.233,.577),.038,metalEdge)
+  pipe((.158,side*.473,-.086),(.612,side*.579,-.296),.057,drab)
+  pipe((1.057,side*.622,-.129),(1.748,side*.411,-.125),.042,metalEdge)
+  # Thin crossbars on the dark throat between the slides.
+  for xx in [1.51,1.85,2.238]:
+   pipe((xx,side*.085,.119),(xx+.038,side*.252,.195),.022,steel)
+ for s in [-1,1]:
+  pipe((1.322,s*.375,.082),(1.967,s*.294,.086),.1,drab)
+  pipe((1.969,s*.294,.086),(2.661,s*.097,.081),.093,iron,r2=.041)
+  pipe((1.379,s*.367,-.112),(2.466,s*.141,.041),.043,olive)
+ rod(1.225,2.481,0,.092,.176,coal,.128,n=12)
+ rod(2.305,2.749,0,.104,.158,steel,.108,n=10)
+ rod(2.686,2.83,0,.104,.119,iron,.088,n=10)
+ rod(2.83,3.951,0,.104,.048,steel,.012,n=10)
+if state in ('front','rear'):
+ parts.clear()
+ ship.hide_render=True
+ # Recenter the mesh within a 256px cell at the same 48px/unit as the hull.
+ if state=='front':
+  front(0)
+  ship.location=(0,-2.515,-.28)
+ else:
+  rear(0)
+  ship.location=(0,3.18,-1.09)
 for m,(verts,faces) in parts.items():
  data=b.data.meshes.new(m.name)
  data.from_pydata(verts,[],faces)
@@ -480,7 +507,7 @@ for m,(verts,faces) in parts.items():
  obj=link(b.data.objects.new(m.name,data))
  obj.parent=ship;data.materials.append(m)
 cam=link(b.data.objects.new('camera',b.data.cameras.new('ortho')))
-S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=16
+S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=16/3 if state in ("front","rear") else 16
 cam.location=(0,-sqrt(51),7);cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
 for pos,power,size,col in [((-5,3,8),465,3,(1,.968,.905)),((1,-7,4),440,3,(.88,.89,1)),((3,7,2),340,2,(1,.97,.925)),((0,-2,8),180,2,(1,1,1))]:
  l=link(b.data.objects.new('softbox',b.data.lights.new('key','AREA')))

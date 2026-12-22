@@ -1,16 +1,16 @@
 import {loadGear,saveGear,k2,testing,switchSet,stats} from './equipment.js?v=4';
 export {atlas};
-import {fittings} from './fittings.js?v=3';
+import {fittings} from './fittings.js?v=4';
 import {drawSky,resetSkyTexture} from './sky.js?v=2';
 import {drawTractor} from './tractor.js?v=1';
 import {createWake} from './effects.js?v=3';
 import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=5';
 import {createField,createOreView,tickField,cargo} from './ore.js?v=7';
 import {createStation,protectedAt} from './station.js?v=16';
-import {createStreuner} from './streuner.js?v=25';
+import {createStreuner} from './streuner.js?v=26';
 import {readout} from './encounter.js?v=22';
 import {createHUD} from './hud.js?v=16';
-import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=6";
+import {pose,nozzle,drawShip,loadShip,shipPixels} from "./ship.js?v=7";
 import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=9';
 import {createStars} from './stars.js?v=1';
 import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=2';
@@ -129,7 +129,7 @@ function paint(idle=false){
  if(drawTractor(ctx,field.target?field:loot,pilot,w,h,s,pixels/dpr,orientation,
     field.target?ore:boxes,performance.now(),reduceMotion?.matches))animated=true;
  drawShip(ctx,atlas,pilot,pixels,throttle);
- fittings(ctx,npc.state.gear,pilot.heading,pixels);
+ fittings(ctx,npc.state.gear,pilot.heading,pixels,atlas.barrels);
  npc.drawShots(ctx,w,h,pixels/dpr);
  if(!idle)hud.track(pilot,protectedAt(pilot));
  if(diagnostics){

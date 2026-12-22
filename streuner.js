@@ -1,4 +1,4 @@
-import {mounts} from './fittings.js?v=3';
+import {mounts} from './fittings.js?v=4';
 import {createWake,shot} from './effects.js?v=3';
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
 import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=22';
@@ -137,7 +137,7 @@ export function createStreuner(random=Math.random){
   drawShots(c,w,h,pixels){
    for(const {e,x,y,k} of shots){
     if(e.pulse){
-     const tips=mounts(e.pulse.slots.length,e.pulse.heading).map(m=>[m.tipX*pixels/16,m.tipY*pixels/16]);
+     const tips=mounts(Math.min(2,e.pulse.slots.length),e.pulse.heading).map(m=>[m.tipX*pixels/16,m.tipY*pixels/16]);
      shot(c,e.pulse,w/2,h/2,x,y,k,false,tips);
     }
     shot(c,e.reply,x,y,w/2,h/2,k,true);
