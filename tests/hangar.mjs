@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { sectors, portals, mapArt } from '../star-chart.js'
+import { routes, mapArt } from '../star-chart.js'
+import { sectors, jobs } from '../daten.js'
 import { loadGear, saveGear, move, credits, switchSet, stats, setShip } from '../equipment.js'
 import { catalogue, maximum, purchase } from '../hangar-catalog.js'
 import {
@@ -9,24 +10,29 @@ import {
   refine,
   upgrade,
   shotPower,
-  missionHUD,
+  journal,
 } from '../hangar/profile.js'
-import { chassis, side, tabs } from '../hangar/views.js'
+import { chassis, pages, sections } from '../hangar/views.js'
 import { encounter, step, selectTarget, toggleAttack } from '../encounter.js'
 const store = new Map()
 globalThis.localStorage = { getItem: (k) => store.get(k), setItem: (k, v) => store.set(k, v) }
 const e = encounter()
 loadGear(e, 'erde')
 setShip(e, 'k2')
+e.gear.inventory = []
+for (const set of e.gear.sets) for (const k of ['lasers', 'generators', 'extras']) set[k].fill(null)
+e.pilotShield = 0
 const g = e.gear,
   p = g.profile
+p.uri = 0
 assert.equal(g.inventory.length, 0)
-for (const page of tabs)
-  for (const section of page === 'Hangar' ? side : page === 'Lab' ? ['Update', 'Refining'] : ['']) {
-    const html = chassis(e, { page, section, index: 0, mode: 'Spaceship', job: 0 }, 'erde')
-    assert.doesNotMatch(html, /undefined|NaN|Galaxy Gates/)
-    assert.match(html, /data-start/)
-  }
+for (const page of Object.keys(pages))
+  for (const section of page === 'werft' ? Object.keys(sections) : [''])
+    for (const mode of ['schiff', 'drohnen']) {
+      const html = chassis(e, { page, section, index: 0, mode, job: 0, amount: 100 }, 'erde')
+      assert.doesNotMatch(html, /undefined|NaN|\[object/)
+      assert.match(html, /data-start/)
+    }
 assert.equal(maximum(e, catalogue(e).Ammunition[0]), 2000)
 for (const n of [0, 1.2, -1, 2001, Infinity]) assert.equal(purchase(e, 'ammo', n), false)
 assert.ok(purchase(e, 'ammo', 500))
@@ -36,7 +42,7 @@ assert.equal(stats(g).damage, 0)
 assert.ok(move(e, 'store:0', 'lasers:0'))
 for (let i = 0; i < 3; i++) assert.ok(mission(p, i))
 advanceJobs(e, 'kill', 5)
-assert.equal(missionHUD(p).progress, 0)
+assert.equal(journal(p)[0].steps[0].count, 0)
 advanceJobs(e, 0, 8)
 advanceJobs(e, 'kill', 6)
 advanceJobs(e, 1, 30)
@@ -45,7 +51,7 @@ assert.equal(e.ammo, 1900)
 assert.equal(credits(e), 17000)
 assert.equal(p.uri, 30)
 assert.ok(purchase(e, 'sab', 20))
-p.useSab = true
+p.round = 'sab'
 const mob = e.mobs[0],
   pilot = { x: 14800, y: 5600 }
 e.mobs = [mob]
@@ -57,7 +63,7 @@ assert.equal(p.sab, 19)
 step(e, pilot, 0.18, () => 0.1)
 assert.equal(mob.shield, 320)
 assert.equal(mob.hp, 800)
-p.useSab = false
+p.round = 'ammo'
 p.hold = [233, 352, 304, 0, 0, 0, 1]
 assert.equal(capacity(p, 3), 11)
 assert.equal(refine(p, 3, 12), false)
@@ -82,22 +88,8 @@ assert.deepEqual(other.gear.profile, p)
 assert.deepEqual(other.gear.sets[1].drones[1], [null, null])
 assert.equal(credits(other), credits(e))
 console.log('Hangar, purchases, drones, refining, boosts, SAB and jobs OK')
-assert.equal(Object.keys(sectors).length, 12)
-assert.equal(portals.length, 16)
-const ends = []
-for (const [a, b, path, ...pins] of portals) {
-  assert.ok(sectors[a] && (!b || sectors[b]))
-  assert.match(path, /^M/)
-  assert.equal(pins.length, b ? 2 : 1)
-  ends.push(...pins.map(([id]) => id))
-}
-assert.deepEqual(
-  ends.sort((a, b) => a - b),
-  Array.from({ length: 30 }, (_, i) => i + 1),
-)
-const svg = mapArt()
-assert.equal(svg.match(/data-sector=/g).length, 12)
-assert.equal(svg.match(/>J\d+<\/text>/g).length, 30)
+assert.deepEqual(routes(), [['A-01', 'A-02']])
+for (const id of Object.keys(sectors)) assert.match(mapArt(id), new RegExp('class="here"[^]*' + id))
 store.set('driftwacht.v4.mars', '{')
 const broken = {}
 assert.equal(loadGear(broken, 'mars'), false)

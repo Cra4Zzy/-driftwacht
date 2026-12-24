@@ -1,17 +1,24 @@
-import { loadShip, drawShip } from '../ship.js?v=104'
-import { fittings } from '../fittings.js?v=104'
-import { ships } from '../daten.js?v=104'
+import { loadShip, drawShip } from '../ship.js?v=108'
+import { fittings } from '../fittings.js?v=108'
+import { ships, modules, ammunition, rockets, drones } from '../daten.js?v=108'
 // Add a rendered turntable per catalogue id: {url, columns, frames, seconds}.
 // Sheets contain equally sized transparent square frames in row-major order.
-export const sheets = new Map()
+export const sheets = new Map(
+  [...Object.keys(modules), ...Object.keys(ammunition), ...Object.keys(rockets), ...Object.keys(drones)].map((id) => [
+    id,
+    { url: 'assets/module/' + id + '.webp', columns: 6, frames: 24, seconds: 10 },
+  ]),
+)
 const hulls = (id) => !!ships[id]?.sprite
+for (const id of Object.keys(ships))
+  if (ships[id].sprite && id !== 'k2') sheets.set(id, { url: 'assets/ships/buehne-' + id + '.webp', columns: 6, frames: 24, seconds: 16 })
 export function previews(root, gear) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let frame,
     last = -Infinity
   const views = Array.from(root.querySelectorAll('canvas[data-model]'), (canvas) => {
     const id = canvas.dataset.model,
-      sheet = sheets.get(id)
+      sheet = canvas.closest('button') && ships[id] ? null : sheets.get(id) // cards use the small flight views
     if (!sheet && !hulls(id)) return
     const ctx = canvas.getContext('2d')
     const image = new Image()
@@ -23,10 +30,10 @@ export function previews(root, gear) {
       sheet,
       image,
       angle: 0.41,
-      spin: !canvas.closest('[data-start]') && !reduced,
+      spin: !canvas.closest('button') && !reduced,
     }
     canvas.onpointermove = (e) => {
-      if (e.buttons && !canvas.closest('[data-start]')) {
+      if (e.buttons && !canvas.closest('button')) {
         v.spin = false
         v.angle = (v.angle + e.movementX / 200 + 10) % 1
         paint(v)

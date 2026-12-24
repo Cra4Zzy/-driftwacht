@@ -16,6 +16,7 @@ export function combatSounds(before,state,p){
   if(!old||!level)continue;
   if(m.reply&&m.reply!==old.reply)events.push(['hiss',level*.36]);
   if(m.pulse?.landed&&!m.pulse.miss&&!old.landed)events.push(['impact',level*.4]);
+  if(m.missile&&m.missile!==old.missile)events.push(['boost',.55]);
   if(old.hp&&!m.hp)events.push(['explosion',level*.6]);
  }
  if(state.pilotShield<before.shield||state.pilotHull<before.hull)events.push(['impact',.42]);
@@ -23,9 +24,9 @@ export function combatSounds(before,state,p){
 }
 export function snapshot(state){
  return {ammo:state.ammo,hull:state.pilotHull,shield:state.pilotShield,
-  mobs:new Map(state.mobs.map(m=>[m,{hp:m.hp,reply:m.reply,landed:!!m.pulse?.landed}]))};
+  mobs:new Map(state.mobs.map(m=>[m,{hp:m.hp,reply:m.reply,missile:m.missile,landed:!!m.pulse?.landed}]))};
 }
-export function createSectorAudio(){
+export function createSectorAudio(options={music:true,effects:true}){
  let active=false,earth=false,context,bus,engineGain,engine,loading,music,fade,ratio=0;
  const buffers=new Map(),voices=new Set();
  function ramp(param,target,seconds=.15){
@@ -35,7 +36,7 @@ export function createSectorAudio(){
  function syncMusic(){
   if(!music)return;
   clearInterval(fade);
-  const target=active&&earth&&!document.hidden ? .23 : 0;
+  const target=active&&earth&&options.music&&!document.hidden ? .23 : 0;
   if(document.hidden){music.pause();music.volume=0;return}
   if(target)music.play().catch(()=>{});
   fade=setInterval(()=>{
@@ -73,7 +74,7 @@ export function createSectorAudio(){
   }catch{}
  }
  function voice(key,level,loop=false,target=bus){
-  if(!active||document.hidden||context?.state!=='running'||!buffers.has(key)||voices.size>=16)return;
+  if(!options.effects||!active||document.hidden||context?.state!=='running'||!buffers.has(key)||voices.size>=16)return;
   const s=context.createBufferSource(),g=context.createGain();
   s.buffer=buffers.get(key);s.loop=loop;g.gain.value=level;
   s.connect(g);g.connect(target);
@@ -82,6 +83,7 @@ export function createSectorAudio(){
  }
  function play(key,level=.4){voice(key,level)}
  function movement(value){
+  if(!options.effects)value=0;
   if(!active||document.hidden||context?.state!=='running')return;
   value=Math.max(0,Math.min(1,value));
   if(value>.025){
@@ -104,5 +106,5 @@ export function createSectorAudio(){
    music.currentTime=0;
   }
   unlock();sync();
- },close(){active=false;sync()},play,movement};
+ },refresh:sync,close(){active=false;sync()},play,movement};
 }

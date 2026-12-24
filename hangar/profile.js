@@ -1,4 +1,4 @@
-import { ores, jobs, recipes, orePrices, level, ships, npcs } from '../daten.js?v=104'
+import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets } from '../daten.js?v=108'
 export { ores, jobs, recipes, level }
 export function fresh(ship = 'k2') {
   return {
@@ -10,18 +10,32 @@ export function fresh(ship = 'k2') {
     credits: 0,
     honor: 0,
     uri: 0,
+    mcb25: 0,
+    mcb50: 0,
     sab: 0,
+    round: 'ammo',
+    rockets: { r310: 0, plt26: 0, plt21: 0 },
+    rocket: 'r310',
     boost: {},
-    useSab: false,
   }
 }
 export function restore(p) {
   if (!p) return fresh()
   p.ship ??= 'k2'
   if (!Object.hasOwn(ships, p.ship)) throw Error('Unknown hull')
+  // Fields added after the first release.
+  p.mcb25 ??= 0
+  p.mcb50 ??= 0
+  p.round ??= p.useSab ? 'sab' : 'ammo'
+  p.rockets ??= { r310: 0, plt26: 0, plt21: 0 }
+  p.rocket ??= 'r310'
+  delete p.useSab
   const natural = (n) => Number.isSafeInteger(n) && n >= 0
   if (
-    !['credits', 'xp', 'honor', 'sab'].every((k) => natural(p[k])) ||
+    !['credits', 'xp', 'honor', 'sab', 'mcb25', 'mcb50'].every((k) => natural(p[k])) ||
+    !ammunition[p.round] ||
+    !rockets[p.rocket] ||
+    !Object.keys(rockets).every((k) => natural(p.rockets[k])) ||
     !Number.isSafeInteger(p.uri) ||
     !Array.isArray(p.hold) ||
     p.hold.length !== 7 ||
@@ -44,14 +58,15 @@ export function restore(p) {
   return p
 }
 export function mission(p, id) {
-  if (!jobs[id] || p.done.includes(id)) return false
+  if (!jobs[id] || p.done.includes(id) || level(p.xp) < jobs[id].level) return false
   if (p.active[id]) delete p.active[id]
   else if (Object.keys(p.active).length < 3) p.active[id] = { stage: 0, count: 0 }
   else return false
   return true
 }
 export function advanceJobs(e, event, n = 1) {
-  const p = e.gear.profile
+  const p = e.gear.profile,
+    finished = []
   for (const [id, q] of Object.entries(p.active)) {
     const job = jobs[id],
       [kind, limit] = job.steps[q.stage]
@@ -61,20 +76,49 @@ export function advanceJobs(e, event, n = 1) {
     q.count = 0
     if (++q.stage < job.steps.length) continue
     delete p.active[id]
-    p.done.push(+id)
+    if (!job.repeat) p.done.push(+id)
     for (const [key, value] of Object.entries(job.reward)) {
       if (key === 'ammo') e.ammo += value
       else p[key] += value
     }
+    finished.push(job.name)
+  }
+  return finished
+}
+// Waypoints of courier jobs, one after the other.
+export function visit(e, pilot, unit) {
+  const reached = []
+  for (const [id, q] of Object.entries(e.gear.profile.active)) {
+    const job = jobs[id]
+    if (job.steps[q.stage][0] !== 'visit' || job.sector !== pilot.sector) continue
+    const [x, y] = job.points[q.count]
+    if (Math.hypot(pilot.x - x * unit, pilot.y - y * unit) < 350) reached.push(...advanceJobs(e, 'visit'), x + '/' + y)
+  }
+  return reached
+}
+export const waypoint = (p, sector) => {
+  for (const [id, q] of Object.entries(p.active)) {
+    const job = jobs[id]
+    if (job.steps[q.stage][0] === 'visit' && job.sector === sector) return job.points[q.count]
   }
 }
-export function missionHUD(p) {
-  const id = Object.keys(p.active)[0],
-    q = p.active[id]
-  if (!q) return { job: '', progress: 0, total: 0 }
-  const [kind, total] = jobs[id].steps[q.stage]
-  return { job: ores[kind] || npcs.streuner.name, progress: q.count, total }
-}
+export const stepText = ([kind], job) =>
+  kind === 'visit'
+    ? 'Wegpunkte auf ' + job.sector
+    : ores[kind]
+      ? ores[kind] + ' sammeln'
+      : npcs[kind === 'kill' ? 'streuner' : kind].name + ' zerstören'
+// Every active job with all of its steps, for the flight display.
+export const journal = (p) =>
+  Object.entries(p.active).map(([id, q]) => ({
+    name: jobs[id].name,
+    steps: jobs[id].steps.map((s, i) => ({
+      text: stepText(s, jobs[id]),
+      count: i < q.stage ? s[1] : i === q.stage ? q.count : 0,
+      total: s[1],
+      now: i === q.stage,
+    })),
+  }))
 export function sell(p, id, n) {
   if (!orePrices[id] || !Number.isSafeInteger(n) || n < 1 || n > p.hold[id]) return false
   p.hold[id] -= n
@@ -94,7 +138,7 @@ export function upgrade(p, id, key, n, now = Date.now()) {
   const timed = ['speed', 'shield'].includes(key)
   if (
     !(timed ? [4, 5] : [3, 5]).includes(id) ||
-    (!timed && key !== 'laser') ||
+    (!timed && !['laser', 'rocket'].includes(key)) ||
     !Number.isSafeInteger(n) ||
     n <= 0 ||
     n > p.hold[id]
@@ -110,7 +154,7 @@ export function upgrade(p, id, key, n, now = Date.now()) {
 }
 export function factor(p, key) {
   const b = p?.boost[key],
-    laser = key === 'laser'
+    laser = key === 'laser' || key === 'rocket'
   if (!b || b.left <= (laser ? 0 : Date.now())) return 1
   return laser ? (b.ore === 3 ? 1.15 : 1.3) : b.ore === 4 ? 1.1 : 1.2
 }
@@ -120,5 +164,5 @@ export function shotPower(e, load) {
     n = Math.min(load.cost, b?.left || 0)
   const damage = load.damage * (1 + (n / load.cost) * (factor(p, 'laser') - 1))
   if (n) b.left -= n
-  return Math.round(damage * (p?.useSab ? 2 : 1))
+  return Math.round(damage * ammunition[p?.round || 'ammo'].factor)
 }

@@ -1,5 +1,5 @@
-import {pose,place} from './ship.js?v=104';
-import {ships} from './daten.js?v=104';
+import {pose,place} from './ship.js?v=108';
+import {ships} from './daten.js?v=108';
 
 // Same pivot, height, and orthographic projection as art/goliath.py.
 // The front and rear turntables are centered on their respective barrels.

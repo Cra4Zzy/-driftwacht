@@ -1,22 +1,22 @@
-import {loadGear,saveGear,testing,switchSet,stats} from './equipment.js?v=104';
-import {sectors,ores,jumpSeconds} from './daten.js?v=104';
-import {createGates} from './gates.js?v=104';
+import {loadGear,saveGear,hullOf,testing,switchSet,stats,support,credits} from './equipment.js?v=108';
+import {sectors,ores,orePrices,jumpSeconds,rocketReload,ships} from './daten.js?v=108';
+import {createGates} from './gates.js?v=108';
 export {atlas};
-import {fittings} from './fittings.js?v=104';
-import {drawSky,resetSkyTexture} from './sky.js?v=104';
-import {drawTractor} from './tractor.js?v=104';
-import {createWake} from './effects.js?v=104';
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=104';
-import {createField,createOreView,tickField,cargo} from './ore.js?v=104';
-import {createStation,protectedAt,atStation,gateAt,sectorOf} from './station.js?v=104';
-import {createStreuner} from './streuner.js?v=104';
-import {advanceJobs,missionHUD,level} from './hangar/profile.js?v=104';
-import {readout,rounds,recovered} from './encounter.js?v=104';
-import {createHUD} from './hud.js?v=104';
-import {pose,tail,drawShip,loadShip,shipPixels} from "./ship.js?v=104";
-import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=104';
-import {createStars} from './stars.js?v=104';
-import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=104';
+import {fittings} from './fittings.js?v=108';
+import {drawSky,resetSkyTexture} from './sky.js?v=108';
+import {drawTractor} from './tractor.js?v=108';
+import {createWake} from './effects.js?v=108';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=108';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=108';
+import {createStation,protectedAt,atStation,gateAt,sectorOf} from './station.js?v=108';
+import {createStreuner} from './streuner.js?v=108';
+import {advanceJobs,journal,visit,waypoint,level,sell} from './hangar/profile.js?v=108';
+import {rounds,recovered,launch,selectRound,selectRocket} from './encounter.js?v=108';
+import {createHUD} from './hud.js?v=108';
+import {pose,tail,drawShip,loadShip,shipPixels} from "./ship.js?v=108";
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=108';
+import {createStars} from './stars.js?v=108';
+import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=108';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
@@ -29,37 +29,77 @@ const npc=createStreuner(),ore=createOreView();
 let jump=null,flash=0;
 let field,loot,trail;
 const boxes=createLootView();
-const audio=createSectorAudio();
-const hud=createHUD(sector,sky,flyTo,fire,equipment);
+// Settings belong to the browser, not to a pilot.
+const options={values:{music:true,effects:true},set(key,on){
+ this.values[key]=on;
+ try{localStorage.setItem('driftwacht.optionen',JSON.stringify(this.values))}catch{}
+ audio.refresh();
+}};
+try{const saved=JSON.parse(localStorage.getItem('driftwacht.optionen'));for(const k of Object.keys(options.values))if(typeof saved?.[k]==='boolean')options.values[k]=saved[k]}catch{}
+const audio=createSectorAudio(options.values);
+const hud=createHUD(sector,sky,flyTo,act,options);
 let throttle=0;
 function save(){return saveGear(npc.state,sector.dataset.home)}
 let leaveFlight;
-function equipment(id){
- const g=npc.state.gear;
- if(id==='weapon4')return startJump();
- if(id==='hangar'){
-  if(!atStation(pilot)){syncCombat('Hangar nur an der Station','Navigation');return}
-  leaveFlight();return;
+// All cockpit controls end here, from the pointer and from the keyboard.
+function act(action){
+ const [name,id]=action.split(':'),e=npc.state,g=e.gear;
+ if(name==='exit')return leaveFlight();
+ if(name==='jump')return startJump();
+ if(name==='target'){npc.target();sync();return paint()}
+ if(name==='laser')return fire();
+ if(name==='rocket'){sync(launch(e,pilot));save();return wake()}
+ if(name==='round'){sync(selectRound(e,id));return save()}
+ if(name==='arm'){sync(selectRocket(e,id));return save()}
+ if(name==='config'){
+  const next=id===undefined?1-g.active:+id;
+  if(next!==g.active)switchSet(e,next);
+  sync('Konfiguration '+(g.active+1)+', Tempo '+stats(g).speed);save();return paint();
  }
- if(!id.startsWith('config')){if(g.profile.sab||g.profile.useSab)g.profile.useSab=!g.profile.useSab;save();syncCombat((g.profile.useSab?'SAB-50':'LCB-10')+' · '+rounds(npc.state)+' Schuss','Ausrüstung');return}
- switchSet(npc.state,Number(id.slice(-1))-1);
- syncCombat('Konfiguration '+(g.active+1)+' · Tempo '+stats(g).speed,'Ausrüstung');
- save();paint();
+ if(name==='hangar'){
+  if(!atStation(pilot))return sync('Der Hangar ist nur an der Station erreichbar');
+  return leaveFlight();
+ }
+ if(name==='sell'){
+  if(!atStation(pilot))return sync('Erz kannst du nur an der Station verkaufen');
+  const before=credits(e);
+  g.profile.hold.forEach((n,i)=>{if(orePrices[i])sell(g.profile,i,n)});
+  const earned=credits(e)-before;
+  sync(earned?'Erz verkauft: +'+earned.toLocaleString('de-DE')+' Credits':'Kein Erz zum Verkaufen',true);
+  if(earned){audio.play('signal',.4);save()}
+ }
 }
-function syncCombat(message,topic){
- hud.updateCombat({...readout(npc.state),level:level(npc.state.gear.profile.xp),...cargo(field),config:npc.state.gear.active+1,...missionHUD(npc.state.gear.profile),ammo:rounds(npc.state),roundName:npc.state.gear.profile.useSab?'SAB-50':'LCB-10'},npc.state.attacking,message,topic);
+// Rounds that are not counted by the standard battery.
+const elite=()=>{const p=npc.state.gear.profile;return p.sab+p.mcb25+p.mcb50};
+function status(){
+ const e=npc.state,{hull}=hullOf(e.gear);
+ if(e.attacking)return 'Im Gefecht';
+ if(atStation(pilot))return e.pilotHull<hull?'Station repariert':'Schutzzone';
+ if(protectedAt(pilot))return 'Schutzzone';
+ if(e.pilotHull<hull&&support(e.gear).repair&&!pilot.goal&&!e.mobs.some(m=>m.provoked))return 'Roboter repariert';
+ return 'Tempo '+stats(e.gear).speed;
+}
+// Hand the current state to the display. message goes to the log, important ones to the centre too.
+function sync(message,important=false){
+ const e=npc.state,g=e.gear,p=g.profile,hull=hullOf(g),now=level(p.xp),load=cargo(field);
+ const floor=now>1?10000*2**(now-2):0,next=10000*2**(now-1);
+ hud.show({sector:pilot.sector,level:now,progress:(p.xp-floor)/(next-floor),experience:p.xp,honor:p.honor,credits:credits(e),uridium:p.uri,
+  ship:hull.name,shield:e.pilotShield,maxShield:stats(g).shield,hull:e.pilotHull,maxHull:hull.hull,cargo:load.cargo,maxCargo:load.limit,
+  rounds:{ammo:e.ammo,mcb25:p.mcb25,mcb50:p.mcb50,sab:p.sab},round:p.round,rockets:p.rockets,rocket:p.rocket,reload:e.reload/rocketReload,
+  attacking:e.attacking,gate:gateAt(pilot)?.to||'',docked:atStation(pilot),config:g.active,jobs:journal(p),target:e.selected,status:status()});
+ hud.log(message,important);
 }
 function startJump(){
  if(jump)return;
  const gate=gateAt(pilot);
- if(!gate){syncCombat('Kein Sprungtor in Reichweite','Sprungtor');return}
- if(npc.state.attacking){syncCombat('Kein Sprung im Kampf','Sprungtor');return}
+ if(!gate){sync('Kein Sprungtor in Reichweite');return}
+ if(npc.state.attacking){sync('Kein Sprung im Kampf');return}
  const need=sectors[gate.to].level;
- if(level(npc.state.gear.profile.xp)<need){syncCombat('Erst ab Level '+need,'Sprungtor');return}
+ if(level(npc.state.gear.profile.xp)<need){sync('Sprung erst ab Level '+need);return}
  pointer=null;loot.target=null;field.target=null;
  pilot.goal={x:gate.x,y:gate.y};
  jump={gate,time:0};
- syncCombat('Sprung nach '+gate.to,'Sprungtor');
+ sync('Sprung nach '+gate.to,true);
  audio.play('boost',.5);
  wake();
 }
@@ -73,7 +113,7 @@ function enter(id,at){
  sky.src=sectors[id].sky;
 }
 function fire(){
- syncCombat(npc.attack(pilot));
+ sync(npc.attack(pilot));
  wake();
 }
 let pilot, pointer, last, frame, w,h,dpr,zoom,diagnostics;
@@ -170,10 +210,10 @@ function paint(idle=false){
   g.addColorStop(0,'#f2fdff');g.addColorStop(.3,'#79ccff');g.addColorStop(1,'#0b3c86');
   ctx.save();ctx.globalAlpha=Math.min(reduceMotion?.matches?.35:.9,power);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.restore();
  }
- if(!idle)hud.track(pilot,atStation(pilot));
+ if(!idle)hud.track(pilot,{mobs:npc.state.mobs,selected:npc.state.selected,waypoint:waypoint(npc.state.gear.profile,pilot.sector)});
  if(diagnostics){
   ctx.fillStyle='#cff';ctx.font='14px monospace';
-  ctx.fillText(pilot.sector+'   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',12,hud.diagnosticsY);
+  ctx.fillText(pilot.sector+'   '+(x/unit).toFixed(2)+' / '+(y/unit).toFixed(2)+'   '+Math.round(zoom*100)+'%',12,h*.5);
  }
  return visibleCourse;
 }
@@ -189,6 +229,7 @@ function steer(){
  loot.target=null;field.target=null;
  aim(pilot,pointer.x-w/2,pointer.y-h/2,scale());
 }
+let shown=0;
 function tick(now){
  const idle=!npc.state.attacking&&!pointer&&!pilot.goal&&!jump&&flash<=0;
  // Keep roaming and respawn timers alive even when the viewport is empty.
@@ -205,7 +246,7 @@ function tick(now){
  audio.movement(throttle);
  const previous=snapshot(npc.state);
  const {attacking, pilotShield, pilotHull}=npc.state;
- const beforeSab=npc.state.gear.profile.sab,beforeHp=npc.state.pilotHull;
+ const beforeSab=elite(),beforeHp=npc.state.pilotHull;
  const from=pilot.sector;let arrived;
  let message=npc.tick(pilot,dt);
  if(jump&&(jump.time+=dt)>=jumpSeconds){
@@ -216,27 +257,29 @@ function tick(now){
  }
 
  dropLoot(loot,previous,npc.state.mobs);
- if(beforeSab>npc.state.gear.profile.sab)audio.play("laser",.46);
- if(message===recovered){jump=null;enter(pilot.sector);field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
+ if(beforeSab>elite())audio.play("laser",.46);
+ if(message===recovered){sync('Dein Schiff wurde zerstört und geborgen',true);message='';jump=null;enter(pilot.sector);field.hold.fill(0);audio.play('death',.72);audio.movement(0)}
  else for(const [key,level] of combatSounds(previous,npc.state,pilot))audio.play(key,level);
  const held=[...field.hold];
  const pickup=tickField(field,pilot,dt);
- if(pickup){syncCombat(pickup,'LADERAUM');if(pickup.startsWith('+1 '))audio.play('signal',.36)}
- if(attacking||message||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)syncCombat(message);
+ if(pickup){sync(pickup);if(pickup.startsWith('+1 '))audio.play('signal',.36)}
+ for(const text of visit(npc.state,pilot,unit))sync(/^\d+\/\d+$/.test(text)?'Wegpunkt '+text+' erreicht':'Auftrag erledigt: '+text,true);
+ if(attacking||message||npc.state.reload||npc.state.selected||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)sync(message,/^\+/.test(message||''));
+ else if(now-shown>250){shown=now;sync()}
  if(tickLoot(loot,field,pilot,dt)){
-  syncCombat(loot.got.map((n,i)=>n?'+'+n+' '+ores[i]:'').filter(Boolean).join('   '),'LADERAUM');
+  sync(loot.got.map((n,i)=>n?'+'+n+' '+ores[i]:'').filter(Boolean).join('   '));
   audio.play('signal',.36);
  }
  let stowed=false;
  field.hold.forEach((n,i)=>{
   if(n===held[i])return;
   stowed=true;
-  if(n>held[i])advanceJobs(npc.state,i,n-held[i]);
+  if(n>held[i])for(const name of advanceJobs(npc.state,i,n-held[i]))sync('Auftrag erledigt: '+name,true);
  });
- if(stowed||message||beforeSab!==npc.state.gear.profile.sab||previous.ammo!==npc.state.ammo||pilotShield!==npc.state.pilotShield||beforeHp>npc.state.pilotHull){
-  save();syncCombat();
+ if(stowed||message||beforeSab!==elite()||previous.ammo!==npc.state.ammo||pilotShield!==npc.state.pilotShield||beforeHp>npc.state.pilotHull){
+  save();sync();
  }
- if(arrived)syncCombat(arrived,'Navigation');
+ if(arrived)sync(arrived,true);
  paint(idle && pilot.x===px && pilot.y===py);
  frame=requestAnimationFrame(tick);
 }
@@ -249,7 +292,7 @@ canvas.onpointerdown=e=>{
  sector.focus({preventScroll:true});
  const box=boxes.at(e.clientX,e.clientY);
  if(box){
-  if(!fits(field)){syncCombat('Laderaum voll','LADERAUM');return}
+  if(!fits(field)){sync('Laderaum voll');return}
   if(loot.target!==box){
    pointer=null;field.target=null;
    pilot.goal=approach(loot,box);wake();
@@ -258,14 +301,14 @@ canvas.onpointerdown=e=>{
  }
  const rock=ore.at(e.clientX,e.clientY);
  if(rock){
-  if(cargo(field).cargo>=field.limit){syncCombat('Laderaum voll','LADERAUM');return}
+  if(cargo(field).cargo>=field.limit){sync('Laderaum voll');return}
   if(field.target!==rock){
    pointer=null;loot.target=null;
    pilot.goal=approach(field,rock);wake();
   }
   return;
  }
- if(npc.select(e.clientX,e.clientY)){audio.play('signal',.20);syncCombat();paint();return}
+ if(npc.select(e.clientX,e.clientY)){audio.play('signal',.20);sync();paint();return}
  canvas.setPointerCapture(e.pointerId);
  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
  steer();wake();
@@ -299,18 +342,11 @@ canvas.onwheel=e=>{
  paint();
 };
 sector.onkeydown=e=>{
- if(hud.keydown(e))return;
- if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){
-  if(e.key.toLowerCase()==='c')return equipment(npc.state.gear.active?'config1':'config2');
-  if(e.key.toLowerCase()==='j')return equipment('weapon4');
-  if(e.key.toLowerCase()==='h')return equipment('hangar');
-  if(e.key.toLowerCase()==='l')return equipment('weapon2');
- }
  if(e.key==='Escape'&&npc.state.selected){
-  e.stopPropagation();npc.clear();syncCombat();paint();return;
+  e.stopPropagation();npc.clear();sync();paint();return;
  }
- if(e.key.toLowerCase()==='t'&&!e.ctrlKey&&!e.metaKey){npc.target();syncCombat();paint();return}
- if(e.key==='Control'&&!e.repeat&&npc.state.selected){fire();return}
+ if(e.key==='Escape')return leaveFlight();
+ if(hud.keydown(e))return;
  if(e.key==='0')zoom=1;
  else if(e.key.toLowerCase()==='k')diagnostics=!diagnostics;
  else return;
@@ -334,10 +370,10 @@ export function prepareOrion(home){
 export function openOrion(home,exit){
  prepareOrion(home);
  leaveFlight=exit;throttle=0;
- hud.open(home,exit);
+ hud.open();
  sector.hidden=false;
  sky.src=sectors[pilot.sector].sky;
- resize();syncCombat();sector.focus();audio.open(home);wake();
+ resize();sync();sector.focus();audio.open(home);wake();
 }
 export function dockOrion(){
  if(sector.hidden)return;

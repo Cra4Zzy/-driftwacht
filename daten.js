@@ -25,7 +25,10 @@ export const ships=Object.freeze({
  vengeance:ship('Vengeance',30000,'Uridium',180000,360,10,10,2,1000,16000,800),
  k2:ship('Goliath K2',80000,'Uridium',256000,300,15,15,3,1500,32000,1600,{span:16,cell:768})
 });
-export const startShip='phoenix', startCredits=20000, startAmmo=1000; // credits, ammo: own
+// Opening state as shown in overview and equipment screens of a new account.
+export const startShip='phoenix', startCredits=20000, startAmmo=1000, startUridium=2000;
+export const startRockets={r310:20}, startModules=['lf1','a01','repair'];
+export const title='Driftwacht';
 
 const laser=(name,damage,price,unit)=>({name,label:damage+' Schaden',group:'lasers',damage,sprite:0,price,unit});
 const drive=(name,speed,price,unit)=>({name,label:'Antrieb +'+speed,group:'generators',speed,price,unit});
@@ -53,7 +56,21 @@ export const modules={
  rep2:repair('REP-2',20000,2000,'Uridium'),
  rep3:repair('REP-3',50000,5000,'Uridium')
 };
-export const ammunition={ammo:{name:'LCB-10',price:10,unit:'Credits'},sab:{name:'SAB-50',price:1,unit:'Uridium'}};
+// factor: damage per laser. leech: drains the shield instead of the hull.
+export const ammunition={
+ ammo:{name:'LCB-10',factor:1,price:10,unit:'Credits',color:'red'},
+ mcb25:{name:'MCB-25',factor:2,price:.5,unit:'Uridium',color:'green'},
+ mcb50:{name:'MCB-50',factor:3,price:1,unit:'Uridium',color:'gold'},
+ sab:{name:'SAB-50',factor:2,leech:true,price:1,unit:'Uridium',color:'blue'}
+};
+// Upper damage and price are documented, as is the order of the ranges.
+// Lower damage, range in units and reload time are own values.
+export const rockets={
+ r310:{name:'R-310',damage:[500,1000],range:470,price:100,unit:'Credits'},
+ plt26:{name:'PLT-2026',damage:[1000,2000],range:600,price:500,unit:'Credits'},
+ plt21:{name:'PLT-2021',damage:[2000,4000],range:760,price:5,unit:'Uridium'}
+};
+export const rocketReload=2, rocketSpeed=620;
 export const drones={
  flax:{name:'Flax',slots:1,unit:'Credits',prices:[1,2,4,8,16,32,64,128].map(n=>n*100000)},
  iris:{name:'Iris',slots:2,unit:'Uridium',prices:[15,24,42,60,84,96,126,200].map(n=>n*1000)}
@@ -78,9 +95,9 @@ export const uridium='Uridium';
 export const gateRadius=420, jumpSeconds=1.6;
 export const sectors=Object.freeze({
  'A-01':{level:1,station:true,sky:'assets/orion/earth-a01.webp',scene:{left:1810,top:2440,x:354,y:459,radius:240},
-  gates:[{x:18900,y:11300,to:'A-02'}],singles:['streuner'],scouts:['streuner'],groups:['streuner']},
+  chart:[250,300],gates:[{x:18900,y:11300,to:'A-02'}],singles:['streuner'],scouts:['streuner'],groups:['streuner']},
  'A-02':{level:1,station:false,sky:'assets/orion/a02.webp',scene:{left:-2500,top:-1500,x:1210,y:400,radius:205},
-  gates:[{x:3200,y:2600,to:'A-01'}],singles:['lordakia','streuner','lordakia'],
+  chart:[560,190],gates:[{x:3200,y:2600,to:'A-01'}],singles:['lordakia','streuner','lordakia'],
   scouts:['boss-streuner','lordakia','boss-lordakia'],groups:['lordakia','streuner']}
 });
 export const home='A-01';
@@ -88,11 +105,31 @@ export const home='A-01';
 // Destroyed ships return with little hull. The start ship is towed for free.
 export const recovery={hull:1000,fee:500,station:.04}; // station: share of hull per second, own
 
+// Steps run in order: [ore id | npc id | 'kill' (start npc) | 'visit', amount].
+// The first four ids are stored in saved games. Append new jobs at the end.
 export const jobs=[
- {name:'First assignment',text:'Collect red ore, then engage the '+npcs.streuner.name+'s.',steps:[[0,8],['kill',6]],reward:{xp:4000,honor:400,credits:4000,uri:10,ammo:400}},
- {name:npcs.streuner.name+' patrol',text:'Clear the patrol route around the station.',steps:[['kill',5]],reward:{credits:4000,uri:10,xp:2000}},
- {name:'Ore wanted now!',text:'Collect blue ore in your home sector.',steps:[[1,30]],reward:{credits:4000,uri:10,xp:4000}},
- {name:'Emergency supply',text:'Collect red ore. You may sell it afterwards.',steps:[[0,20]],reward:{credits:2000,xp:4000}}
+ {name:'Erster Auftrag',level:1,text:'Sammle rotes Erz und stelle dich danach den Plünderern im Sektor.',
+  steps:[[0,8],['kill',6]],reward:{xp:4000,honor:400,credits:4000,uri:10,ammo:400}},
+ {name:'Zeig, was du kannst',level:1,text:'Die Route rund um die Station ist unsicher. Räum dort auf.',
+  steps:[['kill',5]],reward:{xp:2000,credits:4000,uri:10}},
+ {name:'Rohstoffe gesucht',level:1,text:'Die Werft braucht blaues Erz. Du findest es auf beiden Karten.',
+  steps:[[1,30]],reward:{xp:4000,credits:4000,uri:10}},
+ {name:'Notversorgung',level:1,text:'Sammle rotes Erz. Du darfst es danach selbst verkaufen.',
+  steps:[[0,20]],reward:{xp:4000,credits:2000}},
+ {name:'Navigator',level:1,text:'Fliege die Wegpunkte auf A-01 der Reihe nach ab.',
+  steps:[['visit',4]],sector:'A-01',points:[[107,71],[14,71],[14,39],[107,71]],reward:{xp:4000,honor:40,credits:4000}},
+ {name:'Fremde Signale',level:2,text:'Hinter dem Sprungtor lebt etwas. Dünne den Schwarm aus.',
+  steps:[['lordakia',10]],reward:{xp:4000,credits:8000,uri:20}},
+ {name:'Fremde Signale II',level:2,text:'Der Schwarm sammelt sich wieder. Schlag noch einmal zu.',
+  steps:[['lordakia',20]],reward:{xp:8000,credits:16000,uri:40}},
+ {name:'Fremde Signale III',level:3,text:'Brich den Schwarm auf A-02 endgültig.',
+  steps:[['lordakia',40]],reward:{xp:16000,credits:32000,uri:80}},
+ {name:'Kopf der Bande',level:3,text:'Stelle den Anführer der Plünderer und sichere seine Ladung.',
+  steps:[['boss-streuner',2],[1,40]],reward:{xp:12000,honor:60,credits:20000,uri:60}},
+ {name:'Dauerauftrag Patrouille',level:1,repeat:true,text:'Kann beliebig oft angenommen werden.',
+  steps:[['kill',10]],reward:{xp:1500,credits:2000,uri:5}},
+ {name:'Dauerauftrag Fracht',level:1,repeat:true,text:'Kann beliebig oft angenommen werden.',
+  steps:[[0,25],[1,25]],reward:{xp:1200,credits:1500,uri:5}}
 ];
 // Level 2 at 10,000 experience, then the requirement doubles.
 export const level=xp=>Math.max(1,2+Math.floor(Math.log2(xp/10000)));

@@ -1,10 +1,12 @@
-import {shotPower,advanceJobs} from './hangar/profile.js?v=104';
-export const rounds=e=>e.gear.profile?.useSab?e.gear.profile.sab:e.ammo;
-import {createGear,stats,credits,hullOf,support} from './equipment.js?v=104';
-import {npcs,home,recovery,uridium,startShip} from './daten.js?v=104';
-import {spawn} from './flight.js?v=104';
-import {protectedAt,atStation} from './station.js?v=104';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=104';
+import {shotPower,advanceJobs,factor} from './hangar/profile.js?v=108';
+// Laser rounds of one kind, by default of the selected one.
+export const rounds=(e,id=e.gear.profile?.round||'ammo')=>id==='ammo'?e.ammo:e.gear.profile[id];
+export const allRounds=e=>Object.keys(ammunition).reduce((sum,id)=>sum+rounds(e,id),0);
+import {createGear,stats,credits,hullOf,support} from './equipment.js?v=108';
+import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed} from './daten.js?v=108';
+import {spawn} from './flight.js?v=108';
+import {protectedAt,atStation} from './station.js?v=108';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=108';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;
@@ -14,7 +16,7 @@ function laser(damage,random){
  return {age:0,miss,damage:miss?0:damage};
 }
 function pilotState(){
- return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,kills:0,
+ return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,reload:0,kills:0,
   pilotShield:0,ammo:0};
 }
 export const recovered='Schiff geborgen';
@@ -33,7 +35,7 @@ export function rewardText({xp,honor,credits,uri}){
 export function readout(e){
  const shield=stats(e.gear).shield;
  return {shield:shield?Math.ceil(e.pilotShield*100/shield):0,hull:Math.ceil(e.pilotHull*100/hullOf(e.gear).hull),
-  laser:Math.min(100,Math.ceil(rounds(e)*100/hullOf(e.gear).ammo)),experience:e.gear.profile.xp,honor:e.gear.profile.honor,
+  laser:Math.min(100,Math.ceil(allRounds(e)*100/hullOf(e.gear).ammo)),experience:e.gear.profile.xp,honor:e.gear.profile.honor,
   credits:credits(e),iridium:e.gear.profile.uri};
 }
 export function selectTarget(e,m){
@@ -53,6 +55,52 @@ export function toggleAttack(e,p){
  return 'Laser aktiv';
 }
 
+export function selectRound(e,id){
+ const p=e.gear.profile;
+ if(!ammunition[id])return;
+ p.round=id;
+ return ammunition[id].name+' geladen';
+}
+export function selectRocket(e,id){
+ if(!rockets[id])return;
+ e.gear.profile.rocket=id;
+ return rockets[id].name+' gewählt';
+}
+// One rocket per order. Launch, flight and hit belong to the chosen target.
+export function launch(e,p,random=e.random){
+ const m=e.selected,profile=e.gear.profile,type=rockets[profile.rocket];
+ if(!m?.hp)return 'Zuerst ein Ziel wählen';
+ if(protectedAt(p))return 'Zum Angriff die Schutzzone verlassen';
+ if(!profile.rockets[profile.rocket])return 'Keine '+type.name+' an Bord';
+ if(e.reload>0)return 'Rakete lädt nach';
+ const distance=Math.hypot(m.x-p.x,m.y-p.y);
+ if(distance>type.range)return 'Ziel außer Reichweite';
+ const [low,high]=type.damage,boost=profile.boost.rocket;
+ const power=(low+random()*(high-low))*factor(profile,'rocket');
+ if(boost?.left>0)boost.left--;
+ profile.rockets[profile.rocket]--;
+ e.reload=rocketReload;
+ m.missile={...laser(Math.round(power),random),kind:profile.rocket,x:p.x,y:p.y,time:Math.max(.12,distance/rocketSpeed)};
+ m.disengageAt=m.time+retaliationTime;
+ if(!m.provoked){m.provoked=true;m.counter=.4}
+ return type.name+' gestartet';
+}
+function hurt(m,damage){
+ if(!m.hp)return false;
+ const absorb=Math.min(m.shield,damage*.5);
+ m.shield-=absorb;m.hp=Math.max(0,m.hp-damage+absorb);
+ if(m.hp)return false;
+ m.respawn=respawnDelay;m.following=m.provoked=false;m.reply=m.missile=null;
+ return true;
+}
+function strike(m,dt){
+ const r=m.missile;
+ if(!r)return false;
+ r.age+=dt;
+ if(!r.landed&&r.age>=r.time){r.landed=true;if(!r.miss&&hurt(m,r.damage))return true}
+ if(r.age>r.time+.9)m.missile=null;
+ return false;
+}
 // A shot always belongs to its original target, even after switching targets.
 function impacts(m,dt,e){
  if(m.reply&&(m.reply.age+=dt)>1)m.reply=null;
@@ -68,11 +116,7 @@ function impacts(m,dt,e){
   m.shield-=drain;e.pilotShield=Math.min(stats(e.gear).shield,e.pilotShield+drain);
   return false;
  }
- const absorb=Math.min(m.shield,shot.damage*.5);
- m.shield-=absorb;m.hp=Math.max(0,m.hp-shot.damage+absorb);
- if(m.hp)return false;
- m.respawn=respawnDelay;m.following=m.provoked=false;m.reply=null;
- return true;
+ return hurt(m,shot.damage);
 }
 export function step(e,p,dt,random=Math.random){
  const safe=protectedAt(p);
@@ -83,18 +127,19 @@ export function step(e,p,dt,random=Math.random){
   e.pilotHull=Math.min(hull,e.pilotHull+(support(e.gear).repair/60+dock)*dt);
  }
  noticePilot(e,p,dt,safe);
- e.cooldown=Math.max(0,e.cooldown-dt);
+ e.cooldown=Math.max(0,e.cooldown-dt);e.reload=Math.max(0,(e.reload||0)-dt);
  let message;
  for(const m of e.mobs){
-  if(safe){m.pulse=m.reply=null;m.provoked=false}
+  if(safe){m.pulse=m.reply=m.missile=null;m.provoked=false}
   m.counter=Math.max(0,m.counter-dt);
-  if(impacts(m,dt,e)){
+  const hp=m.hp;
+  if(impacts(m,dt,e)|strike(m,dt)&&hp){
    if(e.selected===m)selectTarget(e,null);
    const {reward}=npcs[m.type],profile=e.gear.profile;
    e.kills++;
    for(const key of Object.keys(reward))profile[key]+=reward[key];
-   advanceJobs(e,m.type==='streuner'?'kill':m.type);
-   message=rewardText(reward);
+   const done=advanceJobs(e,m.type==='streuner'?'kill':m.type);
+   message=rewardText(reward)+done.map(name=>'   Auftrag erledigt: '+name).join('');
   }else roam(m,e,p,dt);
   // Retaliation belongs to the ship that was fired on, even after deselection.
   if(m.provoked&&!m.counter&&Math.hypot(m.x-p.x,m.y-p.y)<=range){
@@ -108,7 +153,7 @@ export function step(e,p,dt,random=Math.random){
     if(profile.ship!==startShip)profile.uri-=Math.min(recovery.fee,Math.max(0,profile.uri));
     Object.assign(p,spawn());
     if(sector&&sector!==home)enterSector(e,home);
-    for(const n of e.mobs){n.pulse=n.reply=null;n.pass=null;n.following=n.provoked=false}
+    for(const n of e.mobs){n.pulse=n.reply=n.missile=null;n.pass=null;n.following=n.provoked=false}
     return recovered;
    }
   }
@@ -127,9 +172,9 @@ export function step(e,p,dt,random=Math.random){
   const load=stats(e.gear);
   if(!load.cost||rounds(e)<load.cost){e.attacking=false;return 'Laser nicht bereit'}
   e.cooldown=cooldown;
-  const sab=!!e.gear.profile?.useSab;
-  if(sab)e.gear.profile.sab-=load.cost;else e.ammo-=load.cost;
-  m.pulse={...laser(shotPower(e,load),random),sab,heading:p.heading,color:sab?'blue':load.color,slots:[...load.slots]};
+  const {round}=e.gear.profile,kind=ammunition[round],sab=!!kind.leech;
+  if(round==='ammo')e.ammo-=load.cost;else e.gear.profile[round]-=load.cost;
+  m.pulse={...laser(shotPower(e,load),random),sab,heading:p.heading,color:kind.color,slots:[...load.slots]};
   m.disengageAt=m.time+retaliationTime;
   if(!m.provoked){m.provoked=true;m.counter=.4}
   if(rounds(e)<load.cost){e.attacking=false;return 'Munition nachladen'}

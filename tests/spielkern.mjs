@@ -11,6 +11,7 @@ import {snapshot} from '../sector-audio.js';
 import {protectedAt,atStation,gateAt,station} from '../station.js';
 import {spawn} from '../flight.js';
 import {chassis} from '../hangar/views.js';
+const bare=e=>{e.gear.inventory=[];for(const s of e.gear.sets)for(const k of ['lasers','generators','extras'])s[k].fill(null);e.pilotShield=0};
 const root=new URL('../',import.meta.url),store=new Map();
 globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
 const shop=(e,id)=>Object.values(catalogue(e)).flat().find(i=>i.id===id);
@@ -19,6 +20,11 @@ const shop=(e,id)=>Object.values(catalogue(e)).flat().find(i=>i.id===id);
 const e=encounter();assert.equal(loadGear(e,'erde'),false);
 assert.equal(e.gear.profile.ship,'phoenix');
 assert.equal(maximum(e,shop(e,'ammo')),1000);
+// Opening state documented in overview and equipment screens of a new account.
+assert.deepEqual([e.ammo,e.gear.profile.rockets.r310,e.gear.profile.uri,credits(e)],[1000,20,2000,20000]);
+assert.deepEqual(e.gear.inventory.map(i=>i.type),['lf1','a01','repair']);
+assert.deepEqual([stats(e.gear).damage,stats(e.gear).shield,e.pilotShield],[40,1000,1000]);
+bare(e);e.gear.profile.uri=0;
 assert.equal(maximum(e,shop(e,'phoenix')),0);
 assert.equal(purchase(e,'liberator',1),false);
 const p=e.gear.profile;p.hold=[10,10,4,0,0,0,3];
@@ -43,7 +49,7 @@ setShip(e,'phoenix');
 assert.equal(e.gear.sets[0].lasers.length,1);assert.equal(available(e.gear).length,1);assert.equal(e.gear.inventory.length,3);
 for(const id of Object.keys(ships)){
  setShip(e,id);assert.equal(e.pilotHull,ships[id].hull);
- assert.doesNotMatch(chassis(e,{page:'Hangar',section:'Overview',mode:'Ship',index:0,job:0},'erde'),/undefined|NaN/);
+ assert.doesNotMatch(chassis(e,{page:'werft',section:'uebersicht',mode:'schiff',index:0,job:0,amount:100},'erde'),/undefined|NaN/);
 }
 
 // Earnings of the previous format are converted once.
@@ -55,7 +61,7 @@ assert.deepEqual([q.ship,credits(old),q.xp,q.honor,q.uri,old.pilotHull],['k2',22
 assert.ok(saveGear(old,'venus'));assert.ok(loadGear(old,'venus'));assert.equal(credits(old),22900);
 
 // Second sector: own traffic, own pace, no station, a safe gate.
-const w=encounter();loadGear(w,'mars');
+const w=encounter();loadGear(w,'mars');bare(w);w.gear.profile.uri=0;
 enterSector(w,'A-02');
 const kinds=Object.groupBy(w.mobs,m=>m.type);
 assert.equal(w.mobs.length,120);
@@ -100,6 +106,7 @@ for(const [ship,uri,left] of [['phoenix',900,900],['k2',900,400],['k2',120,0]]){
 for(const [id,{sprite}] of Object.entries(ships))if(sprite&&id!=='k2'){
  const file=readFileSync(new URL('assets/ships/'+id+'.webp',root));
  assert.equal(file.readUIntLE(24,3)+1,sprite.cell*8,id);
+ assert.ok(existsSync(new URL('assets/ships/buehne-'+id+'.webp',root)),id);
 }
 for(const {art} of Object.values(npcs))for(const f of [art,...[0,1,2,3].map(i=>art+'-hd-'+i)])assert.ok(existsSync(new URL('assets/npc/'+f+'.webp',root)),f);
 for(const s of Object.values(sectors))assert.ok(existsSync(new URL(s.sky,root)));

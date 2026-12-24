@@ -4,23 +4,23 @@
 body{margin:0;background:#020609;color:#f6fafc;font-family:'Segoe UI',Arial,sans-serif}
 button{color:inherit;font:inherit;background:transparent;cursor:pointer;border:none;padding:0;text-transform:uppercase;touch-action:manipulation}
 button:focus-visible{outline:2px solid white;outline-offset:-3px}
-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55}
+#wahl svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55}
 #wahl{height:100vh;height:100dvh;min-height:540px;overflow:hidden;position:relative;isolation:isolate;background:#060c12;--dx:0px;--dy:0px;--active:38%;--pos:50%;--tone:var(--blue)}
 #wahl[data-home=mars]{--pos:19%;--tone:var(--red)}
 #wahl[data-home=venus]{--pos:81%;--tone:var(--green)}
-header{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:clamp(20px,4.2vh,58px) 3vw 7vh;background:linear-gradient(#020509de,transparent);pointer-events:none}
-.brand,.tools,h1{display:flex;align-items:center}
+#wahl header{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:clamp(20px,4.2vh,58px) 3vw 7vh;background:linear-gradient(#020509de,transparent);pointer-events:none}
+.brand,.tools,#wahl h1{display:flex;align-items:center}
 .brand{text-transform:uppercase;font-size:clamp(14px,1.31vw,30px);letter-spacing:.25em;font-weight:650;gap:.56em}
 .brand svg{width:2em;stroke:none}
-h1{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;gap:1em;font-size:clamp(16px,1.78vw,40px);margin:0;text-transform:uppercase;letter-spacing:.19em;font-weight:500;text-shadow:0 3px 9px #000}
-h1:before,h1:after{content:'';width:4.7vw;height:1px;background:linear-gradient(90deg,transparent,#ffffff9c)}
-h1:after{transform:rotate(180deg)}
+#wahl h1{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;gap:1em;font-size:clamp(16px,1.78vw,40px);margin:0;text-transform:uppercase;letter-spacing:.19em;font-weight:500;text-shadow:0 3px 9px #000}
+#wahl h1:before,#wahl h1:after{content:'';width:4.7vw;height:1px;background:linear-gradient(90deg,transparent,#ffffff9c)}
+#wahl h1:after{transform:rotate(180deg)}
 .tools{pointer-events:auto;gap:8px}
 .tools button{width:42px;height:42px;display:grid;place-items:center;background:#060b102b;border:1px solid #ffffff36;clip-path:polygon(0 0,100% 0,100% 80%,80% 100%,0 100%)}
 .tools svg{width:21px}
 .tools button:hover{background:#ffffff24}
 #motion[aria-pressed=false] path+path,#motion[aria-pressed=true] path:first-child{display:none}
-nav{display:flex;height:100%}
+#wahl nav{display:flex;height:100%}
 .home{position:relative;flex:1 0 0;transition:flex .62s cubic-bezier(.22,.75,.22,1);min-width:0;isolation:isolate;overflow:hidden;--tint:var(--red);--crop:0%}
 .home[data-planet=erde]{--tint:var(--blue);--crop:50%}
 .home[data-planet=venus]{--tint:var(--green);--crop:100%}
@@ -55,7 +55,7 @@ nav{display:flex;height:100%}
 @keyframes sheen{25%,100%{transform:translateX(100%)}}
 #wahl.still * ,#wahl.still *:after{animation:none;transition:none}
 #orion{position:fixed;inset:0;overflow:hidden;touch-action:none;outline:0;background:black;cursor:crosshair;user-select:none}
-#orion canvas{display:block;width:100%;height:100%}
+#orion>canvas{display:block;width:100%;height:100%}
 @media(min-aspect-ratio: 19/10){
  .portrait{top:32%}
  .home[aria-pressed=true] .caption{top:53%}
@@ -71,11 +71,11 @@ nav{display:flex;height:100%}
 }
 @media(max-aspect-ratio:1/1),(max-width:720px){
  #wahl{min-height:575px}
- header{align-items:flex-start;padding:16px 5vw 46px}
+ #wahl header{align-items:flex-start;padding:16px 5vw 46px}
  .brand{height:36px;font-size:15px}
  .tools button{height:36px;width:36px}
- h1{top:clamp(62px,8.5vh,100px);font-size:clamp(15px,4.2vw,24px);letter-spacing:.14em}
- nav{align-items:flex-start;justify-content:center;padding-top:max(48dvh,276px)}
+ #wahl h1{top:clamp(62px,8.5vh,100px);font-size:clamp(15px,4.2vw,24px);letter-spacing:.14em}
+ #wahl nav{align-items:flex-start;justify-content:center;padding-top:max(48dvh,276px)}
  .home,.home[aria-pressed=true]{flex:1;position:static;isolation:auto;overflow:visible;height:12vh;min-height:75px}
  .home+.home{border:0}
  .home:before,.home[aria-pressed=true]:after{display:none}
@@ -95,7 +95,7 @@ nav{display:flex;height:100%}
 }
 @media(max-height:540px) and (min-width:721px){
  #wahl{min-height:390px}
- header{padding:9px 2vw}
+ #wahl header{padding:9px 2vw}
  .caption svg{width:31px}
  .caption strong{font-size:26px}
  .caption small{font-size:9px}
@@ -110,34 +110,9 @@ nav{display:flex;height:100%}
 @media(max-aspect-ratio:1/1),(max-width:720px){#decision{gap:3.5vh}}
 @media(max-height:700px){#decision{gap:2.4vh}}
 
-/* Only the visible instruments intercept pointer events in the flight sector. */
-#orion .hud{position:absolute;inset:0;pointer-events:none}
-#orion .hud > :is(button,div){position:absolute;pointer-events:auto;cursor:default}
-#orion .hud > button{cursor:pointer;appearance:none;border-radius:0}
-@media (hover:hover){
- #orion .hud > button:hover{background:#96deff18;box-shadow:inset 0 0 0 1px #bdeaff70}
-}
-#orion .hud > button:active{background:#ffbf4436}
 @font-face{
  font-family:"Chakra Petch";
  src:url("assets/hud/chakra-petch-600.woff") format("woff");
  font-weight:600;
  font-display:swap;
 }
-#orion .hud > button[data-action="navigate"]{
- z-index:1;cursor:crosshair;background:transparent;box-shadow:none
-}
-
-/* The flight chart is modal. The existing navigation canvas stays underneath. */
-#orion .portal-map{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(94vw,127dvh,1200px);max-width:none;max-height:none;overflow:hidden;background:#0a0c10;color:#fff;cursor:default;box-shadow:0 0 0 1px #000,0 6px 24px #0009}
-#orion .portal-map::backdrop{background:transparent}
-.portal-map svg{display:block;width:100%;height:auto}
-.portal-map path,.portal-map rect{fill:none;stroke:#acb6c488;stroke-width:.7}
-.portal-map text{font:9.5px 'Arial Narrow',Arial,sans-serif;fill:#fff;stroke:#0a0c0f;stroke-width:2.4;paint-order:stroke}
-.portal-map [data-sector]{outline:none;cursor:pointer}
-.portal-map [data-sector] text{font-weight:bold;font-size:10px}
-.portal-map [data-sector] rect{fill:transparent}
-.portal-map [data-sector]:is(:focus-visible,:hover,.lit) rect,.portal-map .lit path{stroke:#ffe19b;stroke-width:1.55}
-.portal-map .lit text{fill:#ffdd83}
-.portal-map button{position:absolute;right:0;top:0;width:3.4%;aspect-ratio:1;min-width:28px}
-.portal-map button:hover{box-shadow:inset 0 0 9px #fff9}

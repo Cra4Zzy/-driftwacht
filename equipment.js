@@ -1,5 +1,5 @@
-import {fresh,restore,factor} from './hangar/profile.js?v=104';
-import {ships,modules,startShip,startCredits,startAmmo} from './daten.js?v=104';
+import {fresh,restore,factor} from './hangar/profile.js?v=108';
+import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=108';
 export {modules};
 export const k2=ships.k2, lf1=modules.lf1;
 export const hullOf=g=>ships[g.profile.ship];
@@ -127,18 +127,6 @@ export function setShip(e,id){
  return true;
 }
 export const credits=e=>(e.startCredits||0)-(e.spent||0)+(e.gear?.profile?.credits||0);
-export function buyLF1(e,home){
- const stock=e.gear.inventory;
- if(credits(e)<lf1.price)return 'Zu wenig Credits';
- if(stock.length>=256)return 'Lager voll';
- stock.push({type:'lf1',id:stock.length,...lf1});
- e.spent=(e.spent||0)+lf1.price;
- if(!saveGear(e,home)){
-  stock.pop();e.spent-=lf1.price;
-  return 'Kauf fehlgeschlagen · Speicher prüfen';
- }
- return 'LF-1 ins Lager gelegt';
-}
 // v4 keeps all earnings in the profile. Older saves are read once and left untouched.
 const key=(home,test)=>'driftwacht.'+(test?'test.':'v4.')+home;
 const older=home=>['v3','v2','v1'].map(v=>'driftwacht.k2.'+v+'.'+home);
@@ -158,6 +146,15 @@ export function saveGear(e,home){
   return true;
  }catch{return false}
 }
+// A new account flies out ready for a first fight, in both configurations.
+function outfit(e){
+ const g=e.gear;
+ g.profile.uri=startUridium;Object.assign(g.profile.rockets,startRockets);
+ g.inventory=startModules.map((type,id)=>({type,id,...modules[type]}));
+ for(const set of g.sets)for(const item of g.inventory)set[item.group][0]=item;
+ for(const set of g.sets)set.charge=stats(g).shield;
+ e.pilotShield=stats(g).shield;
+}
 export function loadGear(e,home,test=false){
  // Fixed opening balance, never compounded when a profile is reopened.
  const ship=test?'k2':startShip;
@@ -165,7 +162,7 @@ export function loadGear(e,home,test=false){
  try{
   const stored=[key(home,test),...test?[]:older(home)].map(k=>localStorage.getItem(k)??null);
   const index=stored.findIndex(v=>v!==null);
-  if(index<0)return false;
+  if(index<0){if(!test)outfit(e);return false}
   e.storageError=true;
   const data=JSON.parse(stored[index]);
   if(!data)return false;

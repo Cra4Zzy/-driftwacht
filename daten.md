@@ -7,11 +7,16 @@ Alle Werte stehen in `daten.js`. Maßstab ist der Stand von September 2010.
 | Schiffe, Generatoren, Drohnenpreise, Extras, Level, Aufträge, Erzpreise | [Spielerwiki Japan, 11.09.2010](https://w.atwiki.jp/ndarkorbit/) | Schiffe und Generatoren von einer deutschen Fanseite bestätigt |
 | Laserschaden 40 / 60 / 100 / 150 | [Fanseite](https://info-darkorbit.de.tl/Hangar.htm), [FAQ Bewaffnung](https://board-de.darkorbit.com/threads/faq-bewaffnung.116952/) | Alte Werte vor der späteren Umstellung |
 | NPC-Werte, Belohnung, Fracht | Spielerwiki, [NPC-FAQ](https://board-de.darkorbit.com/threads/faq-npc-daten-mit-bildern.2812/) | Boss hat die vierfachen Werte |
+| Startausstattung: 20.000 Credits, 2.000 Uridium, 1.000 Schuss, 20 Raketen, ein Laser, ein Schild 40/60, ein Reparaturroboter | Bildschirmfotos neuer Konten, vom Entwickler bereitgestellt | Welcher Laser und welcher Roboter es war, ist aus den Bildern abgeleitet |
+| Lasermunition × 1, × 2, × 3, Schildraub, Raketenschaden und Preise | Spielerwiki | |
+| Aufträge „Fremde Signale“ | [Fandom-Wiki](https://darkorbit.fandom.com/wiki/Lordakia) | Spätere Quelle, Mengen und Belohnung |
 | Hülle nach Verlust 1.000, Bergung 500 Uridium, Startschiff frei | Spielerwiki, Stand 2011 | |
 
 ## Eigene Werte ohne historischen Beleg
 
-- 20.000 Credits und 1.000 Schuss zum Start.
+- Raketen: Untergrenze des Schadens, Reichweite in Einheiten (470, 600, 760), Nachladezeit 2 Sekunden, Fluggeschwindigkeit. Belegt sind Höchstschaden, Preis und die Reihenfolge kurz, mittel, weit.
+- Auftrag „Kopf der Bande“, die Daueraufträge und die Levelgrenzen der Aufträge.
+- Das Radar zeigt Gegner im Umkreis von 2.600 Einheiten.
 - Untergrenze des Schadens bei Lordakia und den Boss-Varianten. Belegt ist nur der Höchstwert.
 - Flugtempo der NPCs: 96 Einheiten für den Streuner, die übrigen im Verhältnis ihrer Katalogwerte.
 - Verteilung auf A-02, Position der Sprungtore, Schutzradius 420, Sprungdauer 1,6 Sekunden.
@@ -23,3 +28,7 @@ Alle Werte stehen in `daten.js`. Maßstab ist der Stand von September 2010.
 ## Umbenennen
 
 Die Kennungen (`phoenix`, `streuner`) stehen in den Spielständen und bleiben. Angezeigt wird nur `name`. Die Spielwelt lässt sich dort vollständig umbenennen.
+
+## Aufnahmen
+
+Die Aufnahme vom 22.12.2026 zeigt zum Teil einen privaten Nachbau („BETA V0.1.0.3“). Aus ihr stammen Abläufe, aber keine Zahlen.

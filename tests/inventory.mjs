@@ -40,7 +40,7 @@ step(e,p,.6);assert.equal(e.pilotHull,245050);
 assert.ok(saveGear(e,'erde'));
 const b=encounter();
 assert.ok(!loadGear(b,'erde'));
-assert.equal(b.gear.inventory.length,0);
+assert.equal(b.gear.inventory.length,3); // opening outfit, no test assets
 assert.ok(loadGear(b,'erde',true));
 assert.deepEqual(b.gear,g);
 assert.equal(available(b.gear).length,2);

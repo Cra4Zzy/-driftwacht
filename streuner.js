@@ -1,9 +1,9 @@
-import {mounts} from './fittings.js?v=104';
-import {createWake,shot} from './effects.js?v=104';
-import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=104';
-import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=104';
-import {respawnDelay} from './traffic.js?v=104';
-import {npcs} from './daten.js?v=104';
+import {mounts} from './fittings.js?v=108';
+import {createWake,shot,missile} from './effects.js?v=108';
+import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=108';
+import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=108';
+import {respawnDelay} from './traffic.js?v=108';
+import {npcs} from './daten.js?v=108';
 // Only machines leave an engine plume.
 const burning=new Set(['streuner']);
 
@@ -53,6 +53,7 @@ export function createStreuner(random=Math.random){
  const sheets=new Map(),hits=[],mixers=new Map();
  let world=encounter(random);
  const wakes=new Map(),shots=[];
+ let view={x:0,y:0,scale:1};
  function load(art){
   if(sheets.has(art))return sheets.get(art);
   const preview=new Image(),pages=[],version=art==='streuner'?4:1;
@@ -93,7 +94,7 @@ export function createStreuner(random=Math.random){
    }else if(!e.hp){
     explosion(c,blast,x,y,k,respawnDelay-e.respawn,e.id);
    }
-   if(e.pulse||e.reply)shots.push({e,x,y,k});
+   if(e.pulse||e.reply||e.missile)shots.push({e,x,y,k});
  }
  return {
   get state(){return world},
@@ -118,6 +119,7 @@ export function createStreuner(random=Math.random){
   enter(sector){enterSector(world,sector);this.forget()},
   forget(){wakes.clear();shots.length=0;mixers.clear();hits.length=0},
   draw(c,{pilot,w,h,dpr,zoom,scale}){
+   view={x:pilot.x,y:pilot.y,scale};
    hits.length=0;shots.length=0;
    const base=npcPixels(w,h,zoom,dpr);
    let visible=false;
@@ -150,6 +152,7 @@ export function createStreuner(random=Math.random){
      shot(c,e.pulse,w/2,h/2,x,y,k,false,tips);
     }
     shot(c,e.reply,x,y,w/2,h/2,k,true);
+    if(e.missile)missile(c,e.missile,{x:w/2+(e.missile.x-view.x)*view.scale,y:h/2+(e.missile.y-view.y)*view.scale},{x,y},k);
    }
   },
   close(){world=encounter(random);this.forget()}

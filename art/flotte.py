@@ -9,7 +9,18 @@ only=list(map(int,sys.argv[3:]))
 #        span  frames projection cell
 SPEC={'phoenix':(8,64,.7,384),'liberator':(10,64,.7,448),'nostromo':(14.5,64,.7,512),'bigboy':(14,64,.7,512),
       'lordakia':(16,128,.78,512),'tor':(16,1,.7,1536)}
+# Shop items: model function and its arguments. Lower camera, 24 views each.
+AMBER,GREEN,RED,ICE,CYAN,VIOLET,GOLD=(1,.45,.08),(.2,1,.35),(1,.12,.05),(.32,.62,1),(.1,.75,1),(.6,.25,1),(1,.8,.25)
+ITEMS={'lf1':('kanone',0,AMBER),'mp1':('kanone',1,GREEN),'lf2':('kanone',2,RED),'lf3':('kanone',3,ICE),
+ **{n:('antrieb',i,c) for i,(n,c) in enumerate([('g1010',AMBER),('g2010',AMBER),('g3210',GOLD),('g3310',GOLD),('g6900',CYAN),('engine',ICE)])},
+ **{n:('schild',i,c) for i,(n,c) in enumerate([('a01',GREEN),('a02',CYAN),('a03',GOLD),('b01',VIOLET),('shield',ICE)])},
+ 'repair':('roboter',0,GREEN),'rep2':('roboter',1,AMBER),'rep3':('roboter',2,CYAN),
+ 'ammo':('zellen',0,AMBER),'mcb25':('zellen',1,GREEN),'mcb50':('zellen',2,RED),'sab':('zellen',3,CYAN),
+ 'r310':('rakete',0,RED),'plt26':('rakete',1,GOLD),'plt21':('rakete',2,ICE),'flax':('drohne',1,CYAN),'iris':('drohne',2,AMBER)}
+if name in ITEMS:SPEC[name]=(4,24,.5,256)
 SPAN,FRAMES,PROJ,CELL=SPEC[name]
+# Large showroom views: BUEHNE=1 gives 24 views from a lower camera.
+if os.getenv('BUEHNE'):SPAN,FRAMES,PROJ,CELL=SPAN*.98,24,.5,640
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene
 S.render.engine='CYCLES';S.cycles.device='CPU'
@@ -20,7 +31,7 @@ S.cycles.use_denoising=False
 S.render.film_transparent=True
 S.render.resolution_x=S.render.resolution_y=int(os.getenv('SIZE',CELL))
 S.view_settings.view_transform='Standard'
-S.view_settings.exposure=-.5
+S.view_settings.exposure=.1 if name in ITEMS else -.5
 S.world=b.data.worlds.new('space');S.world.color=(.13,.135,.15)
 rnd=random.Random(name)
 def link(o):S.collection.objects.link(o);return o
@@ -258,7 +269,98 @@ def tor():
    p=[(r*c+u*c-v*s,r*s+u*s+v*c) for u,v in [(-l/2,-.75),(l/2,-.55),(l/2,.55),(-l/2,.75)]]
    plate(p,-.65,h,m,bevel=.07)
   box(7.05*c,7.05*s,1.12,.22,.22,.16,warm,trim=False)
-globals()[name]()
+def leucht(rgb,k=3.2):return mat('glow',rgb,glow=k)
+def kanone(n,rgb):
+ paint=mat('paint',[(.2,.21,.2),(.17,.2,.16),(.2,.13,.1),(.14,.16,.21)][n],.5,.38,panel=.5);hot=leucht(rgb)
+ # Twin rails with the charge between them, on a yoke.
+ plate([(-1.5,-.34),(-1.15,-.46),(.1,-.46),(.45,-.3),(.45,.3),(.1,.46),(-1.15,.46),(-1.5,.34)],-.22,.5,paint)
+ box(-.55,0,.36,1.0,.42,.2,dark);box(-.95,0,.47,.3,.24,.12,alloy)
+ for s in (1,-1):
+  box(1.02,.19*s,.05,1.35,.12,.34,steel);box(1.62,.19*s,.05,.16,.17,.42,alloy)
+  for k in range(3+n):box(-1.0+k*.24,.5*s,.05,.09,.14,.36,alloy)
+  if n>1:tube(-.75,.45,.62*s,-.1,.11,dark);tube(.45,.55,.62*s,-.1,.085,hot,trim=False,bevel=0)
+ box(1.0,0,.05,1.2,.13,.1,hot,trim=False,bevel=.01)
+ for k in range(2+n):box(.62+k*.26,0,.2,.06,.42,.07,steel)
+ box(-.55,0,-.42,.5,.3,.45,dark);loft([[(-.55+r*cos(2*pi*j/24),r*sin(2*pi*j/24),z) for j in range(24)] for r,z in [(.62,-.82),(.56,-.62)]],steel)
+ if n==3:plate([(-1.3,-.1),(-.1,-.06),(-.1,.06),(-1.3,.1)],.52,.3,paint)
+def antrieb(n,rgb):
+ paint=mat('paint',[(.24,.23,.2),(.2,.22,.2),(.25,.2,.12),(.24,.15,.09),(.12,.17,.2),(.2,.22,.25)][n],.45,.4,panel=.45);hot=leucht(rgb,2.6)
+ r=.52+.035*n
+ tube(-1.05,.55,0,.12,r,paint);tube(.5,1.0,0,.12,r*1.12,steel,r*.95);tube(.9,1.03,0,.12,r*.78,void)
+ for j in range(12):
+  a=2*pi*j/12;box(.99,.44*r*1.2*cos(a),.12+.44*r*1.2*sin(a),.07,.05,.2,alloy)
+ tube(.95,1.22,0,.12,.17,alloy,.05)
+ tube(-1.45,-1.0,0,.12,r*.62,dark,r*.95);tube(-1.47,-1.4,0,.12,r*.54,hot,trim=False,bevel=0)
+ for k in range(2+n//2):tube(-.85+k*.36,-.72+k*.36,0,.12,r*1.09,alloy)
+ for s in (1,-1):
+  for x in (-.7,.3):box(x,.42*s,-.52,.18,.2,.7,dark)
+  if n>=2:tube(-.9,.4,(r+.2)*s,.02,.15,dark);tube(-1.0,-.9,(r+.2)*s,.02,.11,hot,trim=False,bevel=0)
+  if n>=4:pipe([(-.6,.3*s,.12+r),(0,.38*s,.3+r),(.55,.28*s,.14+r)],.05,alloy)
+ plate([(-1.1,-.62),(.7,-.62),(.7,.62),(-1.1,.62)],-.95,.14,steel)
+ if n==5:plate([(-.8,-.1),(.35,-.1),(.35,.1),(-.8,.1)],.12+r,.2,paint)
+def schild(n,rgb):
+ paint=mat('paint',[(.16,.2,.17),(.13,.18,.22),(.25,.2,.1),(.18,.13,.22),(.2,.22,.26)][n],.5,.38,panel=.45);hot=leucht(rgb,2.4)
+ hexa=lambda r,o=0:[(r*cos(pi*i/3+o),r*sin(pi*i/3+o)) for i in range(6)]
+ plate(hexa(1.35),-.95,.24,paint);plate(hexa(1.1),-.71,.14,steel);plate(hexa(.62),-.57,.16,dark)
+ body([(-.5,.05,.05,.12),(-.36,.36,.36,.12),(0,.5,.5,.12),(.36,.36,.36,.12),(.5,.05,.05,.12)],hot,p=1)
+ m=3 if n<3 else 4
+ for i in range(m):
+  a=2*pi*i/m+pi/6;c,s=cos(a),sin(a)
+  pts=[(c*q,s*q,z) for q,z in [(1.0,-.7),(1.2,-.1),(1.05,.55),(.55,.95),(.2,1.02)]]
+  pipe(pts,.11,steel);pipe([(x*1.1,y*1.1,z+.04) for x,y,z in pts[:4]],.045,alloy)
+  box(c*1.17,s*1.17,.05,.3,.3,.34,paint);box(c*1.33,s*1.33,.05,.08,.08,.2,hot,trim=False,bevel=.01)
+ tube(-.13,.13,0,1.04,.0001,dark) if 0 else box(0,0,1.03,.46,.46,.16,dark);box(0,0,1.13,.2,.2,.08,hot,trim=False,bevel=.01)
+ if n in (2,4):
+  for r,z in [(.86,.12)]:
+   pipe([(r*cos(2*pi*j/12),r*sin(2*pi*j/12),z) for j in range(13)],.04,alloy)
+def roboter(n,rgb):
+ paint=mat('paint',[(.27,.27,.25),(.34,.24,.07),(.2,.24,.28)][n],.4,.42,panel=.5);hot=leucht(rgb)
+ plate([(-.75,-.45),(.55,-.55),(.85,-.25),(.85,.25),(.55,.55),(-.75,.45)],-.35,.62,paint)
+ plate([(-.6,-.3),(.3,-.36),(.3,.36),(-.6,.3)],.27,.2,steel)
+ box(.86,0,.0,.08,.34,.16,hot,trim=False,bevel=.01);tube(-.35,-.05,0,.56,.13,dark);box(-.02,0,.56,.06,.16,.16,hot,trim=False,bevel=.01)
+ for s in (1,-1):
+  box(0,.68*s,-.5,1.5,.26,.36,dark)
+  for x in (-.55,-.18,.18,.55):box(x,.68*s,-.5,.2,.32,.42,steel)
+  for k in range(1+n):
+   x=.35-k*.5;pipe([(x,.5*s,.2),(x+.25,.95*s,.62),(x+.75,.85*s,.55),(x+1.0,.5*s,.05)],.065,alloy)
+   box(x+.25,.95*s,.62,.2,.2,.2,dark);box(x+1.0,.5*s,.0,.14,.14,.2,steel)
+   box(x+1.03,.5*s,-.12,.06,.06,.08,hot,trim=False,bevel=.01)
+def zellen(n,rgb):
+ paint=mat('paint',(.13,.14,.15),.5,.42,panel=.5);hot=leucht(rgb,2.2)
+ box(0,0,-.62,2.1,1.5,.3,paint)
+ for s in (1,-1):box(0,.72*s,-.2,2.1,.1,.62,paint);box(1.0*s,0,-.2,.1,1.5,.62,paint);box(1.02*s,.7,-.1,.2,.2,.95,steel);box(1.02*s,-.7,-.1,.2,.2,.95,steel)
+ for i in range(3):
+  for j in (-1,1):
+   x,y=-.6+i*.6,.32*j
+   ringz=lambda r,z:[(x+r*cos(2*pi*k/20),y+r*sin(2*pi*k/20),z) for k in range(20)]
+   loft([ringz(.24,-.5),ringz(.24,.1)],dark);loft([ringz(.2,.1),ringz(.2,.62)],hot,bevel=0,trim=False)
+   loft([ringz(.25,.58),ringz(.25,.72),ringz(.12,.82)],alloy)
+   if n>1:loft([ringz(.215,.3),ringz(.215,.4)],steel)
+def rakete(n,rgb):
+ paint=mat('paint',[(.5,.5,.48),(.2,.23,.17),(.13,.14,.17)][n],.35,.36);mark=mat('mark',[(.5,.03,.02),(.55,.36,.03),(.05,.2,.5)][n],.35,.4);hot=leucht(rgb)
+ l,r=[(1.25,.2),(1.45,.25),(1.6,.23)][n]
+ tube(-l,l*.45,0,0,r,paint);body([(l*.45,r,r,0),(l*.75,r*.82,r*.82,0),(l*.95,r*.4,r*.4,0),(l*1.05,.02,.02,0)],mark,p=1)
+ for x in (-l*.55,.1*l):tube(x,x+.1,0,0,r*1.08,mark)
+ tube(-l-.18,-l,0,0,r*.6,dark,r*.9);tube(-l-.2,-l-.15,0,0,r*.5,hot,trim=False,bevel=0)
+ for k in range(3 if n==0 else 4):
+  a=2*pi*k/(3 if n==0 else 4)+.4;c,s=cos(a),sin(a)
+  for x0,x1,h in [(-l,-l*.55,.38)]+([(-.1,.25,.24)] if n else []):
+   q=[(x0,r*.9),(x1,r*.9),(x0+.12,r+h),(x0-.08,r+h)]
+   side=[(-s*.03,c*.03),(s*.03,-c*.03)]
+   loft([[(x,c*t+u,s*t+v) for x,t in q] for u,v in side],steel,bevel=.01)
+ if n==2:
+  for s in (1,-1):tube(-l*.9,.1,s*(r+.13),0,.1,dark);tube(.1,.3,s*(r+.13),0,.1,mark,.02)
+def drohne(n,rgb):
+ paint=mat('paint',(.24,.26,.28) if n==1 else (.26,.2,.12),.45,.38,panel=.5);hot=leucht(rgb)
+ plate([(-.9,-.3),(.3,-.42),(1.1,-.12),(1.1,.12),(.3,.42),(-.9,.3)],-.12,.34,paint);box(.55,0,.27,.5,.3,.14,dark);box(1.1,0,.03,.06,.2,.1,hot,trim=False,bevel=.01)
+ tube(-1.2,-.85,0,.05,.2,steel);tube(-1.24,-1.18,0,.05,.16,hot,trim=False,bevel=0)
+ for s in (1,-1):
+  if n==2:
+   plate([(-.3,.4),(.3,.4),(.2,1.0),(-.45,1.0)],-.05,.14,steel,(s,));body([(-.9,.14,.14,.02),(-.6,.26,.26,.02),(.4,.26,.26,.02),(.95,.1,.1,.02)],paint,y=1.15*s,p=.7);box(-.1,1.15*s,.3,.6,.2,.1,hot,trim=False,bevel=.01)
+  else:plate([(-.8,.3),(.05,.38),(-.55,1.15),(-.95,1.15)],-.02,.12,paint,(s,),lift=.15);box(-.72,1.15*s,.22,.5,.08,.14,steel)
+if name in ITEMS:
+ kind,*args=ITEMS[name];globals()[kind](*args)
+else:globals()[name]()
 b.context.view_layer.update()
 cam=link(b.data.objects.new('camera',b.data.cameras.new('ortho')))
 S.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=SPAN

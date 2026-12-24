@@ -1,4 +1,4 @@
-import {ships} from './daten.js?v=104';
+import {ships} from './daten.js?v=108';
 const count=64;
 const projection=.7, elevation=Math.sqrt(1-projection**2);
 const tau=2*Math.PI;

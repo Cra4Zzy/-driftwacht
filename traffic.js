@@ -1,6 +1,6 @@
-import {width,height,unit} from './flight.js?v=104';
-import {station} from './station.js?v=104';
-import {sectors,npcs,home as start} from './daten.js?v=104';
+import {width,height,unit} from './flight.js?v=108';
+import {station} from './station.js?v=108';
+import {sectors,npcs,home as start} from './daten.js?v=108';
 
 // The population and detection distances are A-01 tuning values.
 export const population=120, npcSpeed=96, respawnDelay=6;
@@ -53,7 +53,7 @@ function spawnPoint(m,others,pilot,random){
 function place(m,others,pilot,random){
  const best=spawnPoint(m,others,pilot,random);
  if(m.kind==='local')m.home=best;
- Object.assign(m,best,{hp:npcs[m.type].hull,shield:npcs[m.type].shield,respawn:0,pulse:null,reply:null,counter:0,
+ Object.assign(m,best,{hp:npcs[m.type].hull,shield:npcs[m.type].shield,respawn:0,pulse:null,reply:null,missile:null,counter:0,
   time:random()*10,provoked:false,following:false,pass:null,disengageAt:0,
   nearby:false,rest:0,moving:true,heading:random()*tau});
  course(m,random);

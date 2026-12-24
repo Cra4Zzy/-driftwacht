@@ -5,11 +5,13 @@
 - `daten.js` enthält alle Namen und Spielwerte, `daten.md` ihre Herkunft. Andere Module wiederholen keine Zahl.
 - `equipment.js` und `hangar/profile.js` verwalten Schiff, Ausrüstung und Konto. Spielstände liegen unter `driftwacht.v4.*`. Ältere Stände werden einmal übernommen und bleiben unverändert liegen. Wer schon gespielt hat, behält die Goliath K2.
 - `encounter.js`, `traffic.js` und `loot.js` rechnen Kampf, Flugverkehr und Fracht. `orion.js` zeichnet und steuert den Flug, `gates.js` die Sprungtore.
-- Neue Schiffe, Gegner und das Tor entstehen in `art/flotte.py` (Blender 5.3 als Python-Modul, `pip install bpy`). `art/flotte-pack.sh` packt die Bilder. Der Himmel von A-02 kommt aus `art/himmel.py`.
+- `hud.js` und `flug.css` bilden das Cockpit, `hangar.js`, `hangar/views.js` und `werft.css` die Werft. `stahl.css` enthält das gemeinsame Material. Alle Flächen zeichnet der Browser, Bilder gibt es nur für Schiffe und Module.
+- `sync()` in `orion.js` übergibt den Spielzustand ans Cockpit, `act()` nimmt jeden Knopf und jede Taste entgegen. Die Tastenbelegung steht in `hud.js` unter `keys`.
+- Neue Schiffe, Gegner und das Tor entstehen in `art/flotte.py` (Blender 5.3 als Python-Modul, `pip install bpy`). `art/flotte-pack.sh` packt die Bilder. Module, Munition und Drohnen stehen dort unter `ITEMS` und werden mit `art/modul-pack.sh` gepackt, die großen Ansichten der Werft mit `art/buehne.sh`. Der Himmel von A-02 kommt aus `art/himmel.py`.
 - Vor jeder Veröffentlichung `node werkzeug/stempel.mjs <Nummer>` ausführen, damit Browser alle Module gemeinsam erneuern.
 - Tests: `node --test tests/*.mjs`
 
-Ein Schiff ohne `sprite` in `daten.js` erscheint im Shop als „In development“ und ist nicht kaufbar.
+Ein Schiff ohne `sprite` in `daten.js` erscheint im Shop als „In Entwicklung“ und ist nicht kaufbar.
 
 ## Gestaltung und Qualität im Spiel
 

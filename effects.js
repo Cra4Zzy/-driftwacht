@@ -43,7 +43,7 @@ export function shot(c,a,x,y,X,Y,k,enemy,tips=[[0,0]]){
  if(!a)return;
  const t=a.age/.16,color=enemy?'#be7aff':'#ff2525';
  const [glow,core]=enemy?['#368bff','#8deaff']:a.color==='blue'?['#164fff','#74dfff']:
-  a.color==='green'?['#14de47','#afff83']:['#fa0018','#ff2a20'];
+  a.color==='green'?['#14de47','#afff83']:a.color==='gold'?['#ff9a1f','#fff0b0']:['#fa0018','#ff2a20'];
  c.save();
  if(t<1){
   const angle=Math.atan2(Y-y,X-x);
@@ -83,6 +83,38 @@ export function shot(c,a,x,y,X,Y,k,enemy,tips=[[0,0]]){
   c.shadowColor='#000';c.shadowBlur=4;c.fillStyle=color;
   c.lineWidth=3;c.strokeStyle='#100717';c.lineJoin='round';
   const label=a.miss?'MISS':String(a.damage),top=-(enemy?79:64)-age*55;
+  c.strokeText(label,0,top);c.fillText(label,0,top);
+ }
+ c.restore();
+}
+
+// Rocket with a burning tail. It chases the target, so the path bends with it.
+export function missile(c,r,from,to,k){
+ const t=Math.min(1,r.age/r.time);
+ c.save();
+ if(!r.landed){
+  const side=r.miss?70*k*t:0,ease=t*t*(.55+.45*t)*.6+t*.4;
+  const dx=to.x-from.x,dy=to.y-from.y,angle=Math.atan2(dy,dx);
+  const x=from.x+dx*ease-Math.sin(angle)*side,y=from.y+dy*ease+Math.cos(angle)*side;
+  c.translate(x,y);c.rotate(angle);c.scale(k,k);
+  c.globalCompositeOperation='lighter';
+  light(c,-17,0,24+4*Math.sin(r.age*70),6,'#ff8a2e',.9);light(c,-10,0,11,3.4,'#fff3cf',1);
+  c.globalCompositeOperation='source-over';
+  c.fillStyle='#c9d0d4';c.beginPath();c.moveTo(9,0);c.lineTo(4,2.4);c.lineTo(-7,2.4);c.lineTo(-10,5);c.lineTo(-10,-5);c.lineTo(-7,-2.4);c.lineTo(4,-2.4);c.fill();
+  c.fillStyle=r.kind==='plt21'?'#3b8dff':r.kind==='plt26'?'#ffc23b':'#e33a24';
+  c.beginPath();c.moveTo(9,0);c.lineTo(3.4,2.4);c.lineTo(3.4,-2.4);c.fill();
+ }else{
+  const age=r.age-r.time;
+  c.translate(to.x,to.y);c.scale(k,k);
+  if(!r.miss&&age<.34){
+   c.globalCompositeOperation='lighter';const power=1-age/.34;
+   light(c,0,0,30+70*age,28+66*age,'#ff7a24',power);light(c,0,0,18,17,'#ffffff',power);
+   c.globalCompositeOperation='source-over';
+  }
+  c.globalAlpha=Math.max(0,Math.min(1,(.9-age)*2.4));
+  c.textAlign='center';c.font='bold 25px Arial';c.lineWidth=3;c.lineJoin='round';
+  c.strokeStyle='#170a02';c.fillStyle='#ffb13d';
+  const label=r.miss?'MISS':String(r.damage),top=-92-age*48;
   c.strokeText(label,0,top);c.fillText(label,0,top);
  }
  c.restore();
