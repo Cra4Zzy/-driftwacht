@@ -1,5 +1,5 @@
-import {station} from './station.js?v=7';
-import {width,height,unit,clamp} from './flight.js?v=7';
+import {station,sectorOf} from './station.js?v=103';
+import {width,height,unit,clamp} from './flight.js?v=103';
 
 // The map spans the whole sector. Neither flight zoom nor pixel density enters
 // the conversion between a click in CSS pixels and an absolute destination.
@@ -34,7 +34,7 @@ export function createMinimap(root,flyTo){
   if(!area||!pilot)return;
   const {width:w,height:h}=area,dy=area.y-bar.y;
   const center=project(pilot,w,h);
-  const label='KARTE  A-01  /  POS '+coordinates(pilot);
+  const label='KARTE  '+(pilot.sector||'A-01')+'  /  POS '+coordinates(pilot);
   const accessible=label+(cursor?' · Auswahl '+coordinates(cursor):pilot.goal?' · Ziel '+coordinates(pilot.goal):'');
   if(lastLabel!==accessible){
    button.setAttribute('aria-label',accessible+' · Flugziel wählen, Pfeiltasten und Eingabe');
@@ -52,13 +52,21 @@ export function createMinimap(root,flyTo){
   const {x,y}=center;
   c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.moveTo(x,0);c.lineTo(x,h);
   c.lineWidth=1;c.strokeStyle='#aff0ff9c';c.stroke();
+  for(const gate of sectorOf(pilot).gates){
+   const g=project(gate,w,h);
+   c.beginPath();c.arc(g.x,g.y,4.6,0,Math.PI*2);
+   c.strokeStyle='#04101c';c.lineWidth=4;c.stroke();c.strokeStyle='#7fd2ff';c.lineWidth=1.8;c.stroke();
+   c.fillStyle='#7fd2ff';c.fillRect(g.x-1,g.y-1,2,2);
+  }
   const base=project(station,w,h);
+  if(sectorOf(pilot).station){
   // Project the same world circle on maps whose aspect ratio varies by device.
   c.beginPath();c.ellipse(base.x,base.y,station.radius*w/width,station.radius*h/height,0,0,Math.PI*2);
   c.fillStyle='#ffbe541a';c.fill();
   c.strokeStyle='#171209';c.lineWidth=4;c.stroke();
   c.strokeStyle='#ffbe54';c.lineWidth=1.5;c.stroke();
   c.fillStyle='#ffbe54';c.fillRect(base.x-1.6,base.y-1.6,3.2,3.2);
+  }
   if(pilot.goal){
    const goal=project(pilot.goal,w,h);
    c.beginPath();c.moveTo(x,y);c.lineTo(goal.x,goal.y);
@@ -100,11 +108,13 @@ export function createMinimap(root,flyTo){
   if(keyboard&&!cursor){cursor={x:pilot.x,y:pilot.y};draw();return}
   const target=keyboard?cursor:destination(button.getBoundingClientRect(),e.clientX,e.clientY);
   cursor=null;
-  const base=project(station,area.width,area.height);
-  const dest=project(target,area.width,area.height);
-  if(!keyboard&&Math.hypot(base.x-dest.x,base.y-dest.y)<3.5){
-   flyTo({x:station.x,y:station.y});
-  }else flyTo(target);
+  // A click on a marker means the marker, not the pixel next to it.
+  const dest=project(target,area.width,area.height),{gates,station:port}=sectorOf(pilot);
+  const marker=!keyboard&&[...port?[station]:[],...gates].find(m=>{
+   const at=project(m,area.width,area.height);
+   return Math.hypot(at.x-dest.x,at.y-dest.y)<(m===station?3.5:6);
+  });
+  flyTo(marker?{x:marker.x,y:marker.y}:target);
   draw();
  }
  return {bind,select,update(p){pilot=p;draw()},close(){area=pilot=cursor=null;layer.hidden=true}};

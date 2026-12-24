@@ -1,5 +1,6 @@
-import {width,height,unit} from './flight.js?v=7';
-import {station} from './station.js?v=7';
+import {width,height,unit} from './flight.js?v=103';
+import {station} from './station.js?v=103';
+import {sectors,npcs,home as start} from './daten.js?v=103';
 
 // The population and detection distances are A-01 tuning values.
 export const population=120, npcSpeed=96, respawnDelay=6;
@@ -10,9 +11,10 @@ function insideMap(x,y){
 }
 
 // Test the closest point on the entire segment, including chords across the buffer.
-export function clearPath(from,x,y){
+export function clearPath(from,x,y,zone=station){
  if(!insideMap(x,y))return false;
- const dx=x-from.x,dy=y-from.y,ax=from.x-station.x,ay=from.y-station.y;
+ if(!zone)return true;
+ const dx=x-from.x,dy=y-from.y,ax=from.x-zone.x,ay=from.y-zone.y;
  const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
  return (ax+t*dx)**2+(ay+t*dy)**2>=exclusion**2;
 }
@@ -34,24 +36,24 @@ function spawnPoint(m,others,pilot,random){
   const angle=random()*tau;
   for(let i=0;i<60;i++){
    const p=around(m.home,i<30?100+random()*150:1800,angle+i*2.39996323);
-   if(clearPath(m.home,p.x,p.y)&&available(p,m,others,pilot))return p;
+   if(clearPath(m.home,p.x,p.y,m.zone)&&available(p,m,others,pilot))return p;
   }
  }
  // Sample directly so that open space and chance encounters both occur.
  for(let i=0;i<48;i++){
   const p={x:margin+random()*(width-2*margin),y:margin+random()*(height-2*margin)};
-  if(distance2(p,station)>=clearance**2&&available(p,m,others,pilot))return p;
+  if((!m.zone||distance2(p,station)>=clearance**2)&&available(p,m,others,pilot))return p;
  }
  for(let y=500;y<height;y+=900)for(let x=500;x<width;x+=900){
   const p={x,y};
-  if(distance2(p,station)>=clearance**2&&available(p,m,others,pilot))return p;
+  if((!m.zone||distance2(p,station)>=clearance**2)&&available(p,m,others,pilot))return p;
  }
 }
 
 function place(m,others,pilot,random){
  const best=spawnPoint(m,others,pilot,random);
  if(m.kind==='local')m.home=best;
- Object.assign(m,best,{hp:800,shield:400,respawn:0,pulse:null,reply:null,counter:0,
+ Object.assign(m,best,{hp:npcs[m.type].hull,shield:npcs[m.type].shield,respawn:0,pulse:null,reply:null,counter:0,
   time:random()*10,provoked:false,following:false,pass:null,disengageAt:0,
   nearby:false,rest:0,moving:true,heading:random()*tau});
  course(m,random);
@@ -63,11 +65,11 @@ function course(m,random){
   const angle=random()*tau;
   for(let i=0;i<16;i++){
    const p=around(m.home,m.radius*Math.sqrt(random()),angle+i*2.39996323);
-   if(distance2(m,p)<100**2||!clearPath(m,p.x,p.y))continue;
+   if(distance2(m,p)<100**2||!clearPath(m,p.x,p.y,m.zone))continue;
    m.goal=p;m.heading=Math.atan2(p.y-m.y,p.x-m.x);return;
   }
   // Recover from a chase around the protected circle without crossing it.
-  if(clearPath(m,m.home.x,m.home.y)){
+  if(clearPath(m,m.home.x,m.home.y,m.zone)){
    m.goal=m.home;return;
   }
  }
@@ -80,27 +82,28 @@ function course(m,random){
   // Allow shorter legs up to a boundary so the rim and corners stay populated.
   const leg=i<12?distance:240;
   const x=m.x+leg*dx,y=m.y+leg*dy;
-  if(clearPath(m,x,y)){
+  if(clearPath(m,x,y,m.zone)){
    m.goal={x,y};m.heading=a;return;
    }
  }
  m.goal=null;
 }
 
-export function populate(random){
- const mobs=[];
- function add(kind,home=null){
+export function populate(random,sector=start){
+ const mobs=[],mix=sectors[sector],zone=mix.station?station:null;
+ const pick=(list,i)=>list[i%list.length];
+ function add(kind,type,home=null){
   const radius=kind==='group'?260:kind==='local'?300+random()*250:0;
-  const m={id:mobs.length,kind,home,radius};
+  const m={id:mobs.length,kind,type,zone,home,radius,speed:npcSpeed*npcs[type].speed/npcs.streuner.speed};
   place(m,mobs,null,random);
   mobs.push(m);
  }
  const singles=population-scouts-groupSizes.reduce((a,b)=>a+b,0);
- for(let i=0;i<singles;i++)add('local');
- for(let i=0;i<scouts;i++)add('scout');
- for(const size of groupSizes){
-  const center=spawnPoint({kind:'center'},mobs,null,random);
-  for(let i=0;i<size;i++)add('group',center);
+ for(let i=0;i<singles;i++)add('local',pick(mix.singles,i));
+ for(let i=0;i<scouts;i++)add('scout',pick(mix.scouts,i));
+ for(const [n,size] of groupSizes.entries()){
+  const center=spawnPoint({kind:'center',zone},mobs,null,random);
+  for(let i=0;i<size;i++)add('group',pick(mix.groups,n),center);
  }
  return mobs;
 }
@@ -113,15 +116,15 @@ function combatPass(m,p,random){
  const offset=(random()<.5?-1:1)*(90+random()*80);
  for(const side of [offset,-offset,0]){
   const x=p.x+260*ux-side*uy,y=p.y+260*uy+side*ux;
-  if(clearPath(m,x,y))return {x,y};
+  if(clearPath(m,x,y,m.zone))return {x,y};
  }
  // At a boundary, turn back at the pilot if there is a clear approach.
- return d>100&&clearPath(m,p.x,p.y)?{x:p.x,y:p.y}:null;
+ return d>100&&clearPath(m,p.x,p.y,m.zone)?{x:p.x,y:p.y}:null;
 }
 
 function move(m,x,y,dt){
  const dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);
- const travel=Math.min(d,npcSpeed*dt);
+ const travel=Math.min(d,(m.speed||npcSpeed)*dt);
  m.moving=travel>0;
  if(d){
   m.heading=Math.atan2(dy,dx);
@@ -180,7 +183,7 @@ export function roam(m,e,p,dt){
    const k=Math.max(0,1-110/(d||1));
    const x=m.x+dx*k,y=m.y+dy*k;
    m.rest=0;m.goal=null;m.moving=false;
-   if(clearPath(m,x,y)){
+   if(clearPath(m,x,y,m.zone)){
     move(m,x,y,dt);
     m.heading=Math.atan2(dy,dx);
    }else e.interest=null;

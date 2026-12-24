@@ -1,33 +1,26 @@
-import {fresh,restore,factor} from './hangar/profile.js';
-export const k2=Object.freeze({
- name:'Goliath K2',hull:256000,speed:300,cargo:1500,ammo:32000,rockets:1600,
- lasers:15,generators:15,extras:3,drones:8
-});
+import {fresh,restore,factor} from './hangar/profile.js?v=103';
+import {ships,modules,startShip,startCredits,startAmmo} from './daten.js?v=103';
+export {modules};
+export const k2=ships.k2, lf1=modules.lf1;
+export const hullOf=g=>ships[g.profile.ship];
 export const testing=typeof location!=='undefined'&&new URLSearchParams(location.search).get('test')==='hangar';
-export const lf1=Object.freeze({name:'LF-1',label:'40 Schaden',group:'lasers',damage:40,sprite:0,price:10000});
-export const modules={
- lf1,
- engine:{name:'G3N-7900',label:'Antrieb +10',group:'generators',speed:10},
- shield:{name:'SG3N-B02',label:'Schild +10.000',group:'generators',shield:10000,absorb:.8},
- repair:{name:'REP I',label:'Reparatur 5.000 HP/min',group:'extras',repair:5000}
-};
 // The test hangar has its own save. No test assets enter the pilot's inventory.
 const sample=['engine','engine','engine','shield','shield','repair'];
-function configuration(bays){
+function configuration(bays,hull=k2){
  const set={charge:0};
- for(const key of ['lasers','generators','extras','drones'])set[key]=Array(k2[key]).fill(null);
+ for(const key of ['lasers','generators','extras','drones'])set[key]=Array(hull[key]).fill(null);
  bays.forEach((size,i)=>set.drones[i]=size?Array(size).fill(null):null);
  return set;
 }
-export function createGear(test=false){
+export function createGear(test=false,ship='k2'){
  const inventory=(test?sample:[]).map((type,id)=>({id,type,...modules[type]}));
  const bays=test?[1,2]:[];
- const profile=fresh();
+ const profile=fresh(ship),hull=ships[ship];
  if(test){
   profile.hold=[233,352,304,46,42,14,1];
   profile.uri=30000;
  }
- return {profile,sets:[configuration(bays),configuration(bays)],active:0,inventory,test};
+ return {profile,sets:[configuration(bays,hull),configuration(bays,hull)],active:0,inventory,test};
 }
 function rows(set){
  const map={lasers:set.lasers,generators:set.generators,extras:set.extras};
@@ -57,7 +50,7 @@ function valid(set){
 export function stats(g){
  const config=g.sets[g.active];
  const weapons=config.lasers.filter(Boolean);
- let speed=k2.speed,shield=0;
+ let speed=hullOf(g).speed,shield=0;
  for(const item of config.generators){
   if(item){speed+=item.speed||0;shield+=item.shield||0}
  }
@@ -113,7 +106,27 @@ export function clearSet(e){
  for(const row of Object.values(rows(g.sets[g.active])))row.fill(null);
  e.pilotShield=g.sets[g.active].charge=0;
 }
-export function credits(e){return (e.startCredits||0)+e.kills*400-(e.spent||0)+(e.gear?.profile?.credits||0)}
+// Change the hull. Modules that no longer fit return to the store.
+export function setShip(e,id){
+ const g=e.gear,hull=ships[id];
+ if(!hull)return false;
+ g.profile.ship=id;
+ g.sets=g.sets.map(old=>{
+  const set=configuration([],hull);
+  for(const key of ['lasers','generators','extras'])
+   old[key].filter(Boolean).slice(0,hull[key]).forEach((item,i)=>set[key][i]=item);
+  set.drones=old.drones;set.charge=old.charge;
+  return set;
+ });
+ const active=g.active;
+ for(const i of [0,1]){g.active=i;g.sets[i].charge=Math.min(g.sets[i].charge,stats(g).shield)}
+ g.active=active;
+ e.pilotShield=Math.min(e.pilotShield||0,stats(g).shield);
+ e.pilotHull=hull.hull;
+ e.ammo=Math.min(e.ammo,hull.ammo);
+ return true;
+}
+export const credits=e=>(e.startCredits||0)-(e.spent||0)+(e.gear?.profile?.credits||0);
 export function buyLF1(e,home){
  const stock=e.gear.inventory;
  if(credits(e)<lf1.price)return 'Zu wenig Credits';
@@ -126,7 +139,12 @@ export function buyLF1(e,home){
  }
  return 'LF-1 ins Lager gelegt';
 }
-const key=(home,test)=>'driftwacht.k2.'+(test?'test.':'v3.')+home;
+// v4 keeps all earnings in the profile. Older saves are read once and left untouched.
+const key=(home,test)=>'driftwacht.'+(test?'test.':'v4.')+home;
+const older=home=>['v3','v2','v1'].map(v=>'driftwacht.k2.'+v+'.'+home);
+function upgradeSave(profile,kills){
+ profile.credits+=kills*400;profile.xp+=kills*400;profile.honor+=kills*2;profile.uri+=kills;
+}
 export function saveGear(e,home){
  if(e.storageError)return false;
  try{
@@ -134,7 +152,7 @@ export function saveGear(e,home){
   g.sets[g.active].charge=e.pilotShield;
   const sets=g.sets.map(set=>({charge:set.charge,slots:Object.fromEntries(
    Object.entries(rows(set)).map(([k,row])=>[k,row.map(i=>i?.id??null)]))}));
-  localStorage.setItem(key(home,g.test),JSON.stringify({active:g.active,ammo:e.ammo,kills:e.kills,spent:e.spent||0,
+  localStorage.setItem(key(home,g.test),JSON.stringify({format:4,active:g.active,ammo:e.ammo,kills:e.kills,spent:e.spent||0,
    profile:g.profile,hull:e.pilotHull,bays:g.sets[0].drones.map(b=>b?.length||0),
    inventory:g.inventory.map(i=>i.type),sets}));
   return true;
@@ -142,25 +160,27 @@ export function saveGear(e,home){
 }
 export function loadGear(e,home,test=false){
  // Fixed opening balance, never compounded when a profile is reopened.
- Object.assign(e,{storageError:false,gear:createGear(test),pilotHull:k2.hull,startCredits:20000,ammo:1000,kills:0,spent:0,pilotShield:0});
+ const ship=test?'k2':startShip;
+ Object.assign(e,{storageError:false,gear:createGear(test,ship),pilotHull:ships[ship].hull,startCredits,ammo:startAmmo,kills:0,spent:0,pilotShield:0});
  try{
-  const raw=localStorage.getItem(key(home,test));
-  const current=raw??(!test?localStorage.getItem('driftwacht.k2.v2.'+home):null);
-  const serialized=current??(!test?localStorage.getItem('driftwacht.k2.v1.'+home):null);
-  if(serialized==null)return false;
+  const stored=[key(home,test),...test?[]:older(home)].map(k=>localStorage.getItem(k)??null);
+  const index=stored.findIndex(v=>v!==null);
+  if(index<0)return false;
   e.storageError=true;
-  const data=JSON.parse(serialized);
+  const data=JSON.parse(stored[index]);
   if(!data)return false;
+  const complete=index<2,first=index===3; // v1 and v2 had no inventory
   const profile=restore(data.profile);
-  const {kills}=data,spent=current?data.spent:data.gear?.spent;
-  if(!Number.isSafeInteger(kills)||kills<0||kills>1e9||
-     !Number.isSafeInteger(spent)||spent<0||spent>kills*400+e.startCredits+profile.credits)return false;
-  const g=createGear(test);
+  const {kills}=data,spent=first?data.gear?.spent:data.spent;
+  if(!Number.isSafeInteger(kills)||kills<0||kills>1e9)return false;
+  if(data.format!==4)upgradeSave(profile,kills);
+  if(!Number.isSafeInteger(spent)||spent<0||spent>startCredits+profile.credits)return false;
+  const hull=ships[profile.ship],g=createGear(test,profile.ship);
   g.profile=profile;
-  if(raw){
+  if(complete){
    if(data.bays){
     if(data.bays.length!==8||!data.bays.every(n=>[0,1,2].includes(n)))return false;
-    g.sets=[configuration(data.bays),configuration(data.bays)];
+    g.sets=[configuration(data.bays,hull),configuration(data.bays,hull)];
    }
    if(!Array.isArray(data.inventory)||data.inventory.length>256||data.sets.length!==2)return false;
    g.inventory=data.inventory.map((type,id)=>{
@@ -182,8 +202,10 @@ export function loadGear(e,home,test=false){
     set.charge=Math.min(charge,stats(g).shield);
    }
   }
-  g.active=current&&data.active===1?1:0;
-  const ammo=raw&&Number.isInteger(data.ammo)&&data.ammo>=0&&data.ammo<=k2.ammo+400?data.ammo:1000;
-  Object.assign(e,{storageError:false,gear:g,kills,spent,ammo,pilotHull:data.hull>0&&data.hull<=k2.hull?Number(data.hull):k2.hull,pilotShield:g.sets[g.active].charge});return true;
+  g.active=!first&&data.active===1?1:0;
+  const ammo=complete&&Number.isInteger(data.ammo)&&data.ammo>=0&&data.ammo<=hull.ammo+400?data.ammo:startAmmo;
+  Object.assign(e,{storageError:false,gear:g,kills,spent,ammo,
+   pilotHull:data.hull>0&&data.hull<=hull.hull?Number(data.hull):hull.hull,pilotShield:g.sets[g.active].charge});
+  return true;
  }catch{e.storageError=true;return false}
 }

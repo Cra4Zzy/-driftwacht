@@ -1,18 +1,23 @@
-import {width,height,viewHeight} from './flight.js?v=7';
+import {width,height,viewHeight} from './flight.js?v=103';
+import {sectors,home} from './daten.js?v=103';
 
 // The same projection is used for the cockpit and the radar. All positions are
 // sector coordinates, independent of resolution, aspect ratio and zoom.
 // In the reference flight the planet travels ~580px in 84 grid cells
 // on a ~610px high playfield. This is a visual calibration, not client data.
 export const depth=.076;
-const span=1250/depth,top=2440,left=1810;
-export const earthPlate=Object.freeze({x:left,y:top,width:span,height:span*941/1672});
-export const earth=Object.freeze({
- x:left+span*354/1672,y:top+span*459/1672,radius:span*240/1672
-});
-export function projectSky(w,h,x,y,zoom){
+const span=1250/depth,plateHeight=span*941/1672;
+// Where a sector's picture lies and which disc hides the stars behind it.
+const scene=(sector=home)=>{
+ const {left,top,x,y,radius}=sectors[sector].scene;
+ return {left,top,globe:{x:left+span*x/1672,y:top+span*y/1672,radius:span*radius/1672}};
+};
+export const earthPlate=Object.freeze({x:scene().left,y:scene().top,width:span,height:plateHeight});
+export const earth=Object.freeze(scene().globe);
+export function projectSky(w,h,x,y,zoom,sector){
+ const {left,top}=scene(sector);
  const k=h/viewHeight*depth*(1+(zoom-1)*.28);
- return {x:w/2+(left-x)*k,y:h/2+(top-y)*k,width:span*k,height:earthPlate.height*k,k};
+ return {x:w/2+(left-x)*k,y:h/2+(top-y)*k,width:span*k,height:plateHeight*k,k};
 }
 
 // Feather the four edges once, in texture space. Empty space outside the
@@ -37,17 +42,18 @@ function plate(sky){
  cache.set(sky,tile);
  return tile;
 }
-export function drawSky(c,sky,w,h,x,y,zoom){
+export function drawSky(c,sky,w,h,x,y,zoom,sector){
  if(sky.complete===false||!sky.naturalWidth||!sky.naturalHeight)return;
- const rect=projectSky(w,h,x,y,zoom);
+ const rect=projectSky(w,h,x,y,zoom,sector),{globe}=scene(sector);
  if(rect.x>=w||rect.y>=h||rect.x+rect.width<=0||rect.y+rect.height<=0)return;
  c.save();
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  c.drawImage(plate(sky),rect.x,rect.y,rect.width,rect.height);
  c.restore();
- return {x:w/2+(earth.x-x)*rect.k,y:h/2+(earth.y-y)*rect.k,radius:earth.radius*rect.k};
+ return {x:w/2+(globe.x-x)*rect.k,y:h/2+(globe.y-y)*rect.k,radius:globe.radius*rect.k};
 }
-export function drawRadarSky(c,sky,x,y,w,h){
+export function drawRadarSky(c,sky,x,y,w,h,sector){
  if(sky.complete===false||!sky.naturalWidth||!sky.naturalHeight)return;
- c.drawImage(plate(sky),x+w*left/width,y+h*top/height,w*span/width,h*earthPlate.height/height);
+ const {left,top}=scene(sector);
+ c.drawImage(plate(sky),x+w*left/width,y+h*top/height,w*span/width,h*plateHeight/height);
 }

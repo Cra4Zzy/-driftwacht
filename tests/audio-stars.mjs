@@ -24,3 +24,18 @@ before=snapshot(state);m.reply={age:0};state.pilotShield-=10;
 assert.deepEqual(combatSounds(before,state,p).map(e=>e[0]),['hiss','impact']);
 assert.deepEqual(combatSounds(snapshot(state),state,p),[]);
 console.log('Stable star positions, staggered twinkle, 11 audio files and combat triggers OK');
+// The 4 MB pattern is built once per layer, however long the flight lasts.
+import {createStars} from '../stars.js';
+{
+ const noop=()=>{},drawn=[];let built=0;
+ const pen={save:noop,restore:noop,beginPath:noop,fill:noop,arc:(x,y)=>drawn.push([x,y])};
+ globalThis.document={createElement:()=>({getContext:()=>pen})};
+ const layer=createStars({createPattern:()=>{built++;return {}}},12,118,1.05,.18);
+ for(let i=0;i<500;i++)layer.pattern;
+ assert.equal(built,1);
+ drawn.length=0;layer.twinkle(pen,1,5000,3000,1040,650);const a=[...drawn];
+ drawn.length=0;layer.twinkle(pen,1,5010,3000,1040,650);
+ assert.ok(a.length>20&&a.every(([x,y])=>x>=-520&&x<520&&y>=-325&&y<325));
+ // Ten units of travel shift every star that stays in view by exactly ten.
+ assert.ok(a.filter(([x])=>x>-505).every(([x,y])=>drawn.some(([u,v])=>Math.abs(u-x+10)<1e-6&&Math.abs(v-y)<1e-6)));
+}

@@ -1,5 +1,16 @@
 # Driftwacht
 
+## Aufbau
+
+- `daten.js` enthält alle Namen und Spielwerte, `daten.md` ihre Herkunft. Andere Module wiederholen keine Zahl.
+- `equipment.js` und `hangar/profile.js` verwalten Schiff, Ausrüstung und Konto. Spielstände liegen unter `driftwacht.v4.*`. Ältere Stände werden einmal übernommen und bleiben unverändert liegen. Wer schon gespielt hat, behält die Goliath K2.
+- `encounter.js`, `traffic.js` und `loot.js` rechnen Kampf, Flugverkehr und Fracht. `orion.js` zeichnet und steuert den Flug, `gates.js` die Sprungtore.
+- Neue Schiffe, Gegner und das Tor entstehen in `art/flotte.py` (Blender 5.3 als Python-Modul, `pip install bpy`). `art/flotte-pack.sh` packt die Bilder. Der Himmel von A-02 kommt aus `art/himmel.py`.
+- Vor jeder Veröffentlichung `node werkzeug/stempel.mjs <Nummer>` ausführen, damit Browser alle Module gemeinsam erneuern.
+- Tests: `node --test tests/*.mjs`
+
+Ein Schiff ohne `sprite` in `daten.js` erscheint im Shop als „In development“ und ist nicht kaufbar.
+
 ## Gestaltung und Qualität im Spiel
 
 Für weitere Arbeiten an Driftwacht dienen Goliath K2, Streuner und die Station Meridian mit überarbeitetem Reaktorkiel als visueller Maßstab. Prüfe neue Grafik im Spielmaßstab neben diesen Objekten, besonders in Full HD und 4K sowie bei 75, 100 und 150 Prozent Zoom. Prüfe auch die Übergänge zwischen den Auflösungsstufen. Für Nahaufnahmen müssen Materialkanten, Fugen und Lichtquellen als eigene Details erkennbar bleiben.
@@ -24,7 +35,7 @@ Bei 100 Prozent Zoom bewegt sich die Fernebene um 7,6 Prozent der zurückgelegte
 
 ### Traktorstrahl
 
-Erz oder NPC-Fracht anklicken. Das Schiff hält bis zu 124 Welteinheiten oberhalb des Fundes. Das Material steigt innerhalb einer Sekunde zur Unterseite des Schiffs auf und verschwindet hinter der Hülle. Ein neuer Kurs bricht den Vorgang ab. Der Laderaum erhält erst nach erfolgreichem Einzug eine Einheit Erz oder je zehn Einheiten Prometium und Endurium aus einem NPC-Drop.
+Erz oder NPC-Fracht anklicken. Das Schiff hält bis zu 124 Welteinheiten oberhalb des Fundes. Das Material steigt innerhalb einer Sekunde zur Unterseite des Schiffs auf und verschwindet hinter der Hülle. Ein neuer Kurs bricht den Vorgang ab. Der Laderaum erhält erst nach erfolgreichem Einzug eine Einheit Erz oder die Fracht des NPCs aus `daten.js`.
 
 Die Bewegung beider Fundtypen und die Dauer sind in `tractor.js` definiert. `orion.js` zeichnet den Strahl und die Fracht vor dem Schiff, damit der Rumpf beides verdeckt. Die Tests laufen mit `node --test tests/*.mjs`.
 
@@ -32,7 +43,7 @@ Die Bewegung beider Fundtypen und die Dauer sind in `tractor.js` definiert. `ori
 
 - [Community-FAQ](https://w.atwiki.jp/ndarkorbit/pages/22.html) beschreibt normale Karten von 0/0 oben links bis 210/130 unten rechts. Die [deutsche FAQ zur Steuerung](https://board-de.darkorbit.com/threads/faq-steuerung-und-angriff.2731/) beschreibt Klick und Halten. Beides sind spätere Quellen. Eine exakte Kalibrierung für 2009 ist offen.
 - Aus den Spielaufnahmen abgeleitet sind eine flache, achsenparallele Ansicht und ein mittiger Flugpunkt. Die Kamera blickt senkrecht auf die Flugfläche. Der sichtbare Winkel des künftigen Schiffs lässt sich beim Rendern separat bestimmen.
-- Driftwacht setzt pro Rastereinheit 100 Welteinheiten an. Start unter dem linken Stationsarm bei 90/67 (gerundet), Tempo 320 Welteinheiten/s, Sichtfeld bei 100 % vertikal 650 Einheiten, horizontal nach Seitenverhältnis. Bei 820 × 650 entspricht ein CSS-Pixel einer Welteinheit. Zoom, Randstopp und Tiefenstaffelung sind eigene Entscheidungen.
+- Driftwacht setzt pro Rastereinheit 100 Welteinheiten an. Start unter dem linken Stationsarm bei 90/67 (gerundet), Tempo nach Schiff und Antrieb, Sichtfeld bei 100 % vertikal 650 Einheiten, horizontal nach Seitenverhältnis. Bei 820 × 650 entspricht ein CSS-Pixel einer Welteinheit. Zoom, Randstopp und Tiefenstaffelung sind eigene Entscheidungen.
 - flight.js enthält Maßstab, Richtung und Bewegung. orion.js zeichnet den Hintergrund aus assets/orion und die drei Sternschichten. Die Blickrichtung des Piloten wird in Radiant ab rechts im Uhrzeigersinn gemessen. Die Archive in assets/classic und assets/backgrounds bleiben erhalten.
 
 Test mit Node 24 über `node tests/flight.mjs`. Der frühere Spielstand liegt im Branch archiv/v0.9.19-vor-neustart.

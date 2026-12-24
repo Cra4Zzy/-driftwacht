@@ -1,6 +1,6 @@
-import {createChart} from './star-chart.js?v=2';
-import {createMinimap} from './minimap.js?v=9';
-import {drawDeck,layout,initialState} from './deck.js?v=12';
+import {createChart} from './star-chart.js?v=103';
+import {createMinimap} from './minimap.js?v=103';
+import {drawDeck,layout,initialState} from './deck.js?v=103';
 
 // Control changes stay local to the cockpit until gameplay is connected.
 export function activate(state,id,label,compact){
@@ -62,7 +62,7 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
   navigation.bind(regions,controls.get('navigate'),density);
  }
  function run(id,label){
-  if(['hangar','weapon2','slot0','config1','config2'].includes(id))return equipment(id);
+  if(['hangar','weapon2','weapon4','slot0','config1','config2'].includes(id))return equipment(id);
   if(id==='portals')return chart.show();
   if(id==='weapon0')return fire();
   if(id==='logout')return exit();
@@ -86,7 +86,9 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
  return {
   track(pilot,safe){
    navigation.update(pilot);
-   if(state&&state.safe!==safe){state.safe=safe;refresh()}
+   if(!state)return;
+   const sector=pilot.sector;
+   if(state.safe!==safe||state.sector!==sector){state.safe=safe;state.sector=sector;refresh()}
   },
   updateCombat(values,active,message,topic){
    if(!state)return;
@@ -98,7 +100,7 @@ export function createHUD(sector,sky,flyTo,fire,equipment){
    if(values.config)state.config=values.config;
    if(message){
     clearTimeout(timer);
-    state.combatNotice=topic||"STREUNER";state.message=message;
+    state.combatNotice=topic||"KAMPF";state.message=message;
     timer=setTimeout(()=>{if(state){state.message='';refresh()}},1650);
    }
    refresh();

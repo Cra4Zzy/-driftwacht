@@ -1,8 +1,10 @@
+import {sectors,home,gateRadius} from './daten.js?v=103';
 // Fixed world coordinates in A-01. The image includes transparent padding.
 export const station=Object.freeze({x:9545,y:6476,size:2280.2,radius:1690});
-export function protectedAt(p){
- return Math.hypot(p.x-station.x,p.y-station.y)<=station.radius;
-}
+export const sectorOf=p=>sectors[p.sector||home];
+export const atStation=p=>sectorOf(p).station&&Math.hypot(p.x-station.x,p.y-station.y)<=station.radius;
+export const gateAt=(p,range=gateRadius)=>sectorOf(p).gates.find(g=>Math.hypot(p.x-g.x,p.y-g.y)<=range);
+export const protectedAt=p=>atStation(p)||!!gateAt(p);
 export function placement(p,w,h,s){
  const size=station.size*s;
  const x=w/2+(station.x-p.x)*s-size/2,y=h/2+(station.y-p.y)*s-size/2;

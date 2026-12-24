@@ -1,14 +1,14 @@
-import {k2} from './equipment.js?v=2';
-import {station} from './station.js?v=7';
+import {ships,home} from './daten.js?v=103';
+import {station} from './station.js?v=103';
 
 // Display grid. Origin is the upper left.
 export const grid = {width:210,height:130};
-export const unit=100, speed=k2.speed, viewHeight=650;
+export const unit=100, speed=ships.k2.speed, viewHeight=650;
 export const width=grid.width*unit, height=grid.height*unit;
 export const clamp=(n,max)=>Math.max(0,Math.min(max,n));
 export const braking=800, brakeDistance=speed*speed/(2*braking);
 export function spawn(){
- return {x:station.x-600,y:station.y+580,heading:Math.PI/2,goal:null};
+ return {sector:home,x:station.x-600,y:station.y+580,heading:Math.PI/2,goal:null};
 }
 export function aim(p,dx,dy,scale){
  p.goal={x:clamp(p.x+dx/scale,width),y:clamp(p.y+dy/scale,height)};

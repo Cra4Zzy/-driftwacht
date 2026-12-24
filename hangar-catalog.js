@@ -1,52 +1,70 @@
-import { credits, k2, modules } from './equipment.js?v=5'
+import { credits, hullOf, setShip } from './equipment.js?v=103'
+import { ships, modules, ammunition, drones } from './daten.js?v=103'
+const n = (value) => value.toLocaleString('de-DE')
+const many = (count, word) => count + ' ' + word + (count === 1 ? '' : 's')
+const blurb = (m) =>
+  m.damage
+    ? 'Laser cannon · ' + m.damage + ' damage per round'
+    : m.speed
+      ? 'Speed +' + m.speed
+      : m.shield
+        ? n(m.shield) + ' shield · ' + m.absorb * 100 + '% absorption'
+        : 'Repairs ' + n(m.repair) + ' hull points per minute while stationary.'
+const group = (test) =>
+  Object.entries(modules)
+    .filter(([, m]) => test(m))
+    .map(([id, m]) => ({ id, name: m.name, price: m.price, unit: m.unit, description: blurb(m) }))
 export function catalogue(e) {
-  const bays = e.gear.sets[0].drones
-  const count = (n) => bays.filter((row) => row?.length === n).length
-  const item = (id, name, price, description, unit = 'Credits') => ({
-    id,
-    name,
-    price,
-    description,
-    unit,
-  })
+  const g = e.gear,
+    bays = g.sets[0].drones
+  const drone = (id) => {
+    const d = drones[id],
+      owned = bays.filter((row) => row?.length === d.slots).length
+    return {
+      id,
+      name: d.name,
+      price: d.prices[owned] || 0,
+      unit: d.unit,
+      description: d.slots + ' equipment slot' + (d.slots > 1 ? 's' : ''),
+    }
+  }
   return {
-    Ships: [{ id: 'k2', name: k2.name, description: 'Battlecruiser' }],
-    Drones: [
-      item('flax', 'Flax', 100000 * 2 ** count(1), '1 equipment slot'),
-      item(
-        'iris',
-        'Iris',
-        [15, 24, 42, 60, 84, 96, 126, 200][count(2)] * 1000 || 0,
-        '2 equipment slots',
-        'Uridium',
-      ),
-    ],
-    Weapons: [item('lf1', 'LF-1', modules.lf1.price, 'Laser cannon · 40 damage per round')],
+    Ships: Object.entries(ships).map(([id, s]) => ({
+      id,
+      ship: true,
+      name: s.name,
+      price: s.price,
+      unit: s.unit,
+      owned: g.profile.ship === id,
+      // Without a finished model a ship is listed but cannot be bought yet.
+      preview: !s.sprite,
+      description:
+        n(s.hull) + ' hull · speed ' + s.speed + ' · ' + many(s.lasers, 'laser') + ' · ' + many(s.generators, 'generator') +
+        ' · ' + many(s.extras, 'extra') + ' · cargo ' + n(s.cargo),
+    })),
+    Drones: [drone('flax'), drone('iris')],
+    Weapons: group((m) => m.damage),
     Ammunition: [
-      item('ammo', 'LCB-10', 10, 'Low capacity battery · Standard laser ammunition'),
-      item(
-        'sab',
-        'SAB-50',
-        1,
-        'Shield leech battery · Transfers enemy shield energy to your ship.',
-        'Uridium',
-      ),
+      { id: 'ammo', ...ammunition.ammo, description: 'Low capacity battery · Standard laser ammunition' },
+      {
+        id: 'sab',
+        ...ammunition.sab,
+        description: 'Shield leech battery · Transfers enemy shield energy to your ship.',
+      },
     ],
-    Engines: [
-      item('engine', 'G3N-7900', 2000, 'Speed +10', 'Uridium'),
-      item('shield', 'SG3N-B02', 10000, '10,000 shield · 80% absorption', 'Uridium'),
-    ],
-    Extras: [item('repair', 'REP-1', 10000, 'Repairs 5,000 hull points per minute while stationary.')],
+    Engines: group((m) => m.speed || m.shield),
+    Extras: group((m) => m.repair),
     Booster: [],
   }
 }
 export const isAmmo = (id) => ['ammo', 'sab'].includes(id)
 export function maximum(e, item) {
   const p = e.gear.profile
-  if (!item.price) return 0
-  const wallet = item.unit === 'Credits' ? credits(e) : e.kills + p.uri
+  if (item.preview || item.owned || (!item.price && !item.ship)) return 0
+  const wallet = item.unit === 'Credits' ? credits(e) : p.uri
+  if (item.ship) return Number(wallet >= item.price)
   const space = isAmmo(item.id)
-    ? k2.ammo - e.ammo - p.sab
+    ? hullOf(e.gear).ammo - e.ammo - p.sab
     : ['iris', 'flax'].includes(item.id)
       ? Number(e.gear.sets[0].drones.includes(null))
       : Number(e.gear.inventory.length < 256)
@@ -61,6 +79,7 @@ export function purchase(e, id, n) {
     p = g.profile
   if (item.unit === 'Credits') e.spent += item.price * n
   else p.uri -= item.price * n
+  if (item.ship) return setShip(e, id)
   if (id === 'ammo') e.ammo += n
   else if (id === 'sab') p.sab += n
   else if (['iris', 'flax'].includes(id)) {

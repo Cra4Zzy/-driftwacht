@@ -1,6 +1,7 @@
-import { k2, available, stats, support, credits } from '../equipment.js?v=5'
-import { catalogue } from '../hangar-catalog.js?v=2'
-import { jobs, ores, recipes, level } from './profile.js'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=103'
+import { ships, modules, orePrices, uridium, npcs } from '../daten.js?v=103'
+import { catalogue } from '../hangar-catalog.js?v=103'
+import { jobs, ores, recipes, level } from './profile.js?v=103'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
 export const tabs = ['Home', 'Hangar', 'Trade', 'Lab', 'Clan', 'Credits', 'Quests', 'Help']
 export const side = [
@@ -21,14 +22,14 @@ export const button = (key, value, label, on = false) =>
 const bar = (key, names, active) => names.map((n) => button(key, n, lights + n, n === active)).join('')
 export function chassis(e, s, home) {
   const p = e.gear.profile,
-    xp = e.kills * 400 + p.xp
+    xp = p.xp
   const data = [
     ['User ID', '—'],
     ['Experience', fmt(xp)],
     ['Level', level(xp)],
-    ['Honor', fmt(e.kills * 2 + p.honor)],
+    ['Honor', fmt(p.honor)],
     ['Credits', fmt(credits(e))],
-    ['Uridium', fmt(e.kills + p.uri)],
+    [uridium, fmt(p.uri)],
   ]
 
   const rail =
@@ -47,7 +48,7 @@ export function chassis(e, s, home) {
     '</div><button data-logout>Logout</button><button disabled>Discord</button><nav>' +
     tabs.map((t) => button('page', t, t, s.page === t)).join('') +
     '</nav><button data-start title="' +
-    k2.name +
+    hullOf(e.gear).name +
     ' · ' +
     home +
     '">Start</button></div><div class="deckBody">' +
@@ -66,36 +67,54 @@ function view(e, s) {
     if (s.section !== 'Overview') return shop(e, s)
     return overview(e, s)
   }
-  const cargo = ores.map((name, i) => '<p>' + name + '<b>' + fmt(p.hold[i]) + '</b></p>').join('')
   const pages = {
     Home:
       '<h2>' +
-      k2.name +
+      hullOf(e.gear).name +
       '</h2>' +
       bar('page', ['Hangar', 'Quests', 'Lab'], null) +
       '<h3>Active jobs</h3>' +
       Object.keys(p.active)
         .map((i) => jobs[i].name)
         .join('<br>') +
-      '<h3>Streuner</h3>' +
+      '<h3>Kills</h3>' +
       fmt(e.kills),
-    Trade: '<h2>Cargo</h2>' + cargo + '<hr>Auction service offline',
+    Trade: trade(p),
     Clan: '<h2>Clan</h2>Clan service offline',
     Credits:
       '<h2>Credits</h2><p>Opening balance<b>' +
       fmt(e.startCredits) +
-      '</b></p><p>Combat<b>' +
-      fmt(e.kills * 400) +
-      '</b></p><p>Jobs<b>' +
+      '</b></p><p>Earned<b>' +
       fmt(p.credits) +
       '</b></p><p>Purchases<b>−' +
       fmt(e.spent) +
       '</b></p><hr><p>Balance<b>' +
       fmt(credits(e)) +
       '</b></p>',
-    Help: '<h2>Flight controls</h2><p>Select a target · Ctrl to fire</p><p>C · Switch configuration</p><p>L · Switch laser ammunition</p><p>H · Return to hangar inside the safe zone</p><h3>Equipment</h3>Drag modules between slots or click to install and remove.',
+    Help: '<h2>Flight controls</h2><p>Select a target · Ctrl to fire</p><p>C · Switch configuration</p><p>L · Switch laser ammunition</p><p>J · Use a jump gate</p><p>H · Return to hangar inside the safe zone</p><h3>Equipment</h3>Drag modules between slots or click to install and remove.',
   }
   return panel('<div class="info">' + pages[s.page] + '</div>')
+}
+function trade(p) {
+  const worth = p.hold.reduce((sum, n, i) => sum + n * orePrices[i], 0)
+  return (
+    '<h2>Ore exchange</h2>' +
+    ores
+      .map(
+        (name, i) =>
+          '<div class="deal"><span>' + name + '</span><span>' + fmt(p.hold[i]) + '</span><span>' +
+          (orePrices[i] ? fmt(orePrices[i]) + ' C.' : '–') +
+          '</span>' +
+          (orePrices[i]
+            ? '<button data-sell="' + i + '"' + (p.hold[i] ? '' : ' disabled') + '>Sell</button>'
+            : '<span></span>') +
+          '</div>',
+      )
+      .join('') +
+    '<div class="deal total"><span>Total</span><span></span><span>' + fmt(worth) + ' C.</span><button data-sell="all"' +
+    (worth ? '' : ' disabled') +
+    '>Sell all</button></div>'
+  )
 }
 function overview(e, s) {
   const g = e.gear,
@@ -122,6 +141,17 @@ function overview(e, s) {
           ['Damage distribution<br>Shield/hull', absorb + '/' + (100 - absorb)],
         ]
 
+  // Only the K2 has a painted plate. Other hulls use the live turntable.
+  if (p.ship !== 'k2')
+    return panel(
+      '<div class="hull"><div>' +
+        bar('mode', ['Ship', 'Drones'], s.mode) +
+        '<h2>' + hullOf(g).name + '</h2>' +
+        rows.map(([k, v]) => '<p>' + k.replace('<br>', ' ') + '<b>' + v + '</b></p>').join('') +
+        '<p>Drones<b>' + b.length + '/' + hullOf(g).drones + '</b></p></div>' +
+        model(p.ship) +
+        '</div>',
+    )
   const y = [186, 231, 274, 316, 357, 424, 467, 507, 550]
   const drones = s.mode === 'Drones'
   return (
@@ -147,7 +177,7 @@ function overview(e, s) {
     '<div class="droneCount">Drones · Flax/Iris<b>' +
     b.length +
     '/' +
-    k2.drones +
+    hullOf(g).drones +
     '</b></div></div>'
   )
 }
@@ -224,8 +254,6 @@ function equipment(e, s) {
 
 // Art-only entries are never sent to the game's purchase catalogue.
 const examples = [
-  ['rep2', 'REP-2', 2000, 'Repair Bot 2'],
-  ['rep3', 'REP-3', 5000, 'Repair Bot 3'],
   ['rok', 'ROK-T01', 10000, 'Rocket CPU'],
   ['rrb', 'NC-RRB CPU', 10000, 'Repair Bot CPU'],
   ['cloak', 'Cloak Mod', 500, 'Cloaking module'],
@@ -252,7 +280,7 @@ function shop(e, s) {
     it = items[s.index]
   const art = it?.id === 'repair' ? 'bot' : it?.id === 'smb' ? 'bomb' : ''
   const cost = (i, compact = false) =>
-    i.price ? fmt(i.price) + ' ' + (compact ? i.unit[0] + '.' : i.unit) : ''
+    i.owned ? 'In use' : i.preview && i.ship ? 'In development' : i.ship && !i.price ? 'Free' : i.price ? fmt(i.price) + ' ' + (compact ? i.unit[0] + '.' : i.unit) : ''
   return (
     '<div class="shop"><div class="products">' +
     Array.from({ length: Math.max(6, items.length) }, (_, i) =>
@@ -291,18 +319,21 @@ function shop(e, s) {
           it.name +
           '</h2><small>' +
           ({
+            ...Object.fromEntries(Object.keys(ships).map((id) => [id, 'Hull ' + fmt(ships[id].hull)])),
+            ...Object.fromEntries(
+              Object.entries(modules).map(([id, m]) => [
+                id,
+                m.damage ? 'Laser cannon' : m.speed ? 'Speed generator' : m.shield ? 'Shield generator' : 'Repair bot',
+              ]),
+            ),
             repair: 'Repair bot 1',
             ammo: 'Low capacity battery',
             sab: 'Shield leech battery',
-            lf1: 'Laser cannon',
-            engine: 'Speed generator',
-            shield: 'Shield generator',
-            k2: 'Battlecruiser',
             flax: 'Drone',
             iris: 'Drone',
           }[it.id] || '') +
           '</small>' +
-          (it.preview
+          (s.section === 'Extras'
             ? '<div class="card sample" style="background-position:' +
               (s.index % 2) * 100 +
               '% ' +
@@ -319,7 +350,7 @@ function shop(e, s) {
         '<p>' +
         it.description +
         '</p>' +
-        (it.price && !art ? '<button data-buy>Buy</button>' : '')
+        ((it.price || it.ship) && !it.owned && !it.preview && !art ? '<button data-buy>Buy</button>' : '')
       : '') +
     '</div></div>'
   )
@@ -338,7 +369,7 @@ function quests(p, s) {
           'job',
           i,
           '<i aria-hidden="true">' +
-            (p.done.includes(i) ? '✓' : p.active[i] ? '◆' : ['✧', '⌖', '◇'][i]) +
+            (p.done.includes(i) ? '✓' : p.active[i] ? '◆' : ['✧', '⌖', '◇'][i % 3]) +
             '</i>' +
             it.name,
           i === s.job,
@@ -349,11 +380,7 @@ function quests(p, s) {
     '<b>' +
     j.name +
     '</b><br>' +
-    [
-      'Collect red ore, then engage the Streuners.',
-      'Clear the patrol route around the station.',
-      'Collect blue ore in your home sector.',
-    ][s.job] +
+    j.text +
     '</section><section>' +
     j.steps
       .map(
@@ -361,7 +388,7 @@ function quests(p, s) {
           '<p>' +
           (i + 1) +
           '. ' +
-          (ores[kind] ? 'Collect ' + ores[kind] : 'Destroy Streuners') +
+          (ores[kind] ? 'Collect ' + ores[kind] : 'Destroy ' + npcs.streuner.name + 's') +
           ' · ' +
           (done || q?.stage > i ? n : q?.stage === i ? q.count : 0) +
           ' / ' +
@@ -371,7 +398,7 @@ function quests(p, s) {
       .join('') +
     '</section><section>' +
     Object.entries(j.reward)
-      .map(([k, v]) => fmt(v) + ' ' + ({ xp: 'EP', uri: 'Uridium', ammo: 'LCB-10' }[k] || k))
+      .map(([k, v]) => fmt(v) + ' ' + ({ xp: 'EP', uri: uridium, ammo: 'LCB-10' }[k] || k))
       .join(' · ') +
     '</section>' +
     (done ? 'Completed' : '<button data-accept>' + (q ? 'Cancel' : 'Accept') + '</button>') +

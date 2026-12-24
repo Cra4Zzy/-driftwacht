@@ -1,8 +1,9 @@
-import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=5'
-import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=2'
-import { mission, capacity, refine, upgrade, ores } from './hangar/profile.js'
-import { chassis, products, fmt, formula } from './hangar/views.js?v=15'
-import { previews } from './hangar/preview.js'
+import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=103'
+import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=103'
+import { mission, capacity, refine, sell, upgrade, ores } from './hangar/profile.js?v=103'
+import { orePrices } from './daten.js?v=103'
+import { chassis, products, fmt, formula } from './hangar/views.js?v=103'
+import { previews } from './hangar/preview.js?v=103'
 export function createHangar(root, logout) {
   let home, e, s, stop, flight, watch, drag, dialog
   const read = () => {
@@ -79,6 +80,7 @@ export function createHangar(root, logout) {
   function buy() {
     const it = products(e, s.section)[s.index],
       max = it.preview ? 0 : maximum(e, it)
+    if (it.owned) return
     if (!max && !it.preview) return error('Insufficient funds or storage capacity.')
     const ammo = isAmmo(it.id)
     modal(
@@ -90,6 +92,8 @@ export function createHangar(root, logout) {
         '</p>' +
         (ammo
           ? 'How much ' + it.name + ' do you want to buy?'
+          : it.ship
+            ? 'It replaces your current ship. Modules that no longer fit go to the store. Price:'
           : 'Do you really want to buy ' +
             (s.section === 'Extras' ? 'the extra ' : '') +
             '(Type: ' +
@@ -179,7 +183,7 @@ export function createHangar(root, logout) {
         return move(v, d.slot, item.group + ':' + set[item.group].indexOf(null))
       })
     } else if (d.product) {
-      if (s.index === +d.product && products(e, s.section)[s.index].price) return buy()
+      if (s.index === +d.product && products(e, s.section)[s.index].price && !products(e, s.section)[s.index].ship) return buy()
       s.index = +d.product
       const offset = root.querySelector('.products').scrollTop
       render()
@@ -189,7 +193,27 @@ export function createHangar(root, logout) {
     } else if ('buy' in d) return buy()
     else if (d.job) s.job = +d.job
     else if ('accept' in d) return transact((v) => mission(v.gear.profile, s.job))
-    else if (d.info)
+    else if (d.sell) {
+      const p = e.gear.profile
+      if (d.sell === 'all') {
+        const worth = p.hold.reduce((sum, n, i) => sum + n * orePrices[i], 0)
+        return modal('Sell all', 'Sell all ore for ' + fmt(worth) + ' Credits?', 'Sell', () =>
+          transact((v) => {
+            v.gear.profile.hold.forEach((n, i) => sell(v.gear.profile, i, n))
+            return true
+          }),
+        )
+      }
+      const id = +d.sell,
+        max = p.hold[id]
+      if (!max) return
+      return modal(
+        'Sell ' + ores[id],
+        fmt(orePrices[id]) + ' Credits per unit<br>' + quantity(max, false),
+        'Sell',
+        (n) => transact((v) => sell(v.gear.profile, id, n)),
+      )
+    } else if (d.info)
       return modal(ores[d.info], d.info === '6' ? formula(5) : formula(d.info === '2' ? 4 : 3))
     else if (d.produce) {
       const id = +d.produce,

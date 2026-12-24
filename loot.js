@@ -1,13 +1,22 @@
-import {captureSeconds} from './tractor.js?v=1';
-const lifetime=120, range=124, amount=10;
+import {captureSeconds} from './tractor.js?v=103';
+import {npcs} from './daten.js?v=103';
+const lifetime=120, range=124;
 export const createLoot=()=>({boxes:[],target:null,elapsed:0});
 export function dropLoot(loot,before,mobs){
  for(const m of mobs){
-  if(before.mobs.get(m)?.hp&&!m.hp)loot.boxes.push({x:m.x,y:m.y,age:0});
+  if(before.mobs.get(m)?.hp&&!m.hp)loot.boxes.push({x:m.x,y:m.y,age:0,cargo:npcs[m.type].cargo});
  }
 }
-export function fits(field){
- return field.limit-field.hold.slice(0,6).reduce((a,b)=>a+b,0)>=2*amount;
+const free=field=>field.limit-field.hold.slice(0,6).reduce((a,b)=>a+b,0);
+export const fits=field=>free(field)>0;
+// Small holds take what fits, most valuable ore first. The rest is lost with the box.
+function stow(field,cargo){
+ const got=cargo.map(()=>0);
+ for(let i=cargo.length-1;i>=0;i--){
+  got[i]=i===6?cargo[i]:Math.min(cargo[i],free(field));
+  if(got[i])field.hold[i]=(field.hold[i]||0)+got[i];
+ }
+ return got;
 }
 // Screen north is negative world Y. The intake stays above the cargo.
 const intakeY=box=>Math.max(0,box.y-range);
@@ -41,7 +50,7 @@ export function tickLoot(loot,field,p,dt){
  if(!fits(field)){loot.target=null;return false}
  if(!collect(loot,p,dt))return false;
  loot.boxes.splice(loot.boxes.indexOf(b),1);
- field.hold[0]+=amount;field.hold[1]+=amount;
+ loot.got=stow(field,b.cargo||npcs.streuner.cargo);
  return true;
 }
 

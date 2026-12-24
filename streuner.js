@@ -1,8 +1,11 @@
-import {mounts} from './fittings.js?v=4';
-import {createWake,shot} from './effects.js?v=3';
-import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=5';
-import {encounter,step,toggleAttack,selectTarget} from './encounter.js?v=23';
-import {respawnDelay} from './traffic.js?v=9';
+import {mounts} from './fittings.js?v=103';
+import {createWake,shot} from './effects.js?v=103';
+import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=103';
+import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=103';
+import {respawnDelay} from './traffic.js?v=103';
+import {npcs} from './daten.js?v=103';
+// Only machines leave an engine plume.
+const burning=new Set(['streuner']);
 
 function exhaust(c,x,y,u,{dx,dy},t){
  const length=Math.hypot(dx,dy);
@@ -47,21 +50,25 @@ function explosion(c,atlas,x,y,k,age,id){
 export function createStreuner(random=Math.random){
  const blast=new Image();
  blast.src='assets/npc/blast.webp?v=1';
- const preview=new Image(),pages=[],hits=[],mixers=new Map();
+ const sheets=new Map(),hits=[],mixers=new Map();
  let world=encounter(random);
  const wakes=new Map(),shots=[];
- function load(){
-  if(preview.src)return;
-  preview.src='assets/npc/streuner.webp?v=4';
+ function load(art){
+  if(sheets.has(art))return sheets.get(art);
+  const preview=new Image(),pages=[],version=art==='streuner'?4:1;
+  sheets.set(art,{preview,pages});
+  preview.src='assets/npc/'+art+'.webp?v='+version;
   for(const group of [2,3,0,1]){
    const page=new Image();
    page.decoding='async';page.fetchPriority='low';
-   page.src='assets/npc/streuner-hd-'+group+'.webp?v=4';
+   page.src='assets/npc/'+art+'-hd-'+group+'.webp?v='+version;
    page.decode().then(()=>{pages[group]=page},()=>{});
   }
+  return sheets.get(art);
  }
  function drawOne(c,e,blend,x,y,w,h,dpr,size,k){
    const pose=npcPose(e.visualHeading);
+   const kind=npcs[e.type],{pages,preview}=load(kind.art);
    const image=e.hp&&blend(pose,size,pages,preview);
    if(e.hp&&image){
     if(x>=0&&x<=w&&y>=0&&y<=h)hits.push({x,y,m:e,radius:Math.max(22,34*k),distance:(x-w/2)**2+(y-h/2)**2});
@@ -69,19 +76,19 @@ export function createStreuner(random=Math.random){
     if(e===world.selected){
      c.strokeStyle='#ed4747b8';c.lineWidth=1.2*k;c.setLineDash([6*k,6*k]);
      c.beginPath();c.arc(x,y,43*k,0,2*Math.PI);c.stroke();c.setLineDash([]);
-     for(const [offset,value,color] of [[-52,e.hp/800,'#6ada40'],[-47,e.shield/400,'#3288e8']]){
+     for(const [offset,value,color] of [[-52,e.hp/kind.hull,'#6ada40'],[-47,e.shield/kind.shield,'#3288e8']]){
       c.fillStyle='#090b0e';c.fillRect(x-21*k,y+offset*k,42*k,4*k);
       c.fillStyle=color;c.fillRect(x-20*k,y+offset*k,40*k*value,3*k);
      }
     }
-    if(e.moving&&!(world.attacking&&e===world.selected))exhaust(c,x,y,size/dpr/14,pose,e.time);
+    if(burning.has(kind.art)&&e.moving&&!(world.attacking&&e===world.selected))exhaust(c,x,y,size/dpr/14,pose,e.time);
     c.save();c.resetTransform();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     c.drawImage(image,x*dpr-size/2,y*dpr-size/2,size,size);
     c.restore();
     c.font='bold '+Math.max(11,Math.round(13*k))+'px Arial';
     c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;
     c.strokeStyle='#000';c.fillStyle='#ed2d27';
-    const name='–=[ Streuner ]=–',baseline=y+45*k;
+    const name='–=[ '+kind.name+' ]=–',baseline=y+45*k;
     c.strokeText(name,x,baseline);c.fillText(name,x,baseline);c.restore();
    }else if(!e.hp){
     explosion(c,blast,x,y,k,respawnDelay-e.respawn,e.id);
@@ -108,26 +115,28 @@ export function createStreuner(random=Math.random){
    selectTarget(world,best);return true;
   },
   clear(){selectTarget(world,null)},
+  enter(sector){enterSector(world,sector);this.forget()},
+  forget(){wakes.clear();shots.length=0;mixers.clear();hits.length=0},
   draw(c,{pilot,w,h,dpr,zoom,scale}){
    hits.length=0;shots.length=0;
-   const size=npcPixels(w,h,zoom,dpr),k=size/(80*dpr);
-   const pad=size/dpr;
+   const base=npcPixels(w,h,zoom,dpr);
    let visible=false;
    for(const m of world.mobs){
+    const {art,scale:grown}=npcs[m.type],size=Math.round(base*grown),k=size/(80*dpr),pad=size/dpr;
     const x=w/2+(m.x-pilot.x)*scale,y=h/2+(m.y-pilot.y)*scale;
     const gap=Math.max(-x,x-w,-y,y-h)-(m.hp?pad:102*k);
     if(gap>0||(!m.hp&&m.respawn<=respawnDelay-blastDuration)){
-     if(gap<800*scale)load();
+     if(gap<800*scale)load(art);
      mixers.delete(m);wakes.delete(m);
      continue;
     }
-    load();visible=true;
+    load(art);visible=true;
     // Atlases are shared. Only visible NPCs retain their interpolation buffers.
     if(!mixers.has(m))mixers.set(m,createMixer());
     if(m.hp){
      if(!wakes.has(m))wakes.set(m,createWake());
      const {dx,dy}=npcPose(m.visualHeading);
-     const thrust=m.moving&&!(world.attacking&&m===world.selected);
+     const thrust=burning.has(art)&&m.moving&&!(world.attacking&&m===world.selected);
      wakes.get(m)(c,m,pilot,w,h,scale,size/dpr/14,-dx*5.2,-dy*5.2-1.07*Math.sqrt(1-projection**2),m.time,thrust);
     }else wakes.delete(m);
     drawOne(c,m,mixers.get(m),x,y,w,h,dpr,size,k);
@@ -137,12 +146,12 @@ export function createStreuner(random=Math.random){
   drawShots(c,w,h,pixels){
    for(const {e,x,y,k} of shots){
     if(e.pulse){
-     const tips=mounts(Math.min(2,e.pulse.slots.length),e.pulse.heading).map(m=>[m.tipX*pixels/16,m.tipY*pixels/16]);
+     const tips=mounts(Math.min(2,e.pulse.slots.length),e.pulse.heading,world.gear.profile.ship).map(m=>[m.tipX*pixels/16,m.tipY*pixels/16]);
      shot(c,e.pulse,w/2,h/2,x,y,k,false,tips);
     }
     shot(c,e.reply,x,y,w/2,h/2,k,true);
    }
   },
-  close(){world=encounter(random);wakes.clear();shots.length=0;mixers.clear();hits.length=0}
+  close(){world=encounter(random);this.forget()}
  };
 }

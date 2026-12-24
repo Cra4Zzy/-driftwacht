@@ -1,8 +1,10 @@
-import { loadShip, drawShip } from '../ship.js?v=7'
-import { fittings } from '../fittings.js?v=4'
+import { loadShip, drawShip } from '../ship.js?v=103'
+import { fittings } from '../fittings.js?v=103'
+import { ships } from '../daten.js?v=103'
 // Add a rendered turntable per catalogue id: {url, columns, frames, seconds}.
 // Sheets contain equally sized transparent square frames in row-major order.
 export const sheets = new Map()
+const hulls = (id) => !!ships[id]?.sprite
 export function previews(root, gear) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let frame,
@@ -10,11 +12,12 @@ export function previews(root, gear) {
   const views = Array.from(root.querySelectorAll('canvas[data-model]'), (canvas) => {
     const id = canvas.dataset.model,
       sheet = sheets.get(id)
-    if (!sheet && id !== 'k2') return
+    if (!sheet && !hulls(id)) return
     const ctx = canvas.getContext('2d')
     const image = new Image()
     if (sheet) image.src = sheet.url
     const v = {
+      id,
       ctx,
       canvas,
       sheet,
@@ -31,7 +34,7 @@ export function previews(root, gear) {
     }
     return v
   }).filter(Boolean)
-  function paint({ ctx, canvas, sheet, image, angle }) {
+  function paint({ id, ctx, canvas, sheet, image, angle }) {
     const size = canvas.width
     ctx.clearRect(0, 0, size, size)
     if (sheet) {
@@ -51,8 +54,10 @@ export function previews(root, gear) {
       )
     } else {
       const heading = angle * 2 * Math.PI
-      drawShip(ctx, atlas, { heading }, size, 0)
-      fittings(ctx, gear, heading, size, atlas.barrels)
+      const atlas = atlasOf(id)
+      // Fill the frame with every hull, whatever its size in space.
+      drawShip(ctx, atlas, { heading }, (size * 16) / ships[id].sprite.span, 0)
+      if (id === 'k2') fittings(ctx, gear, heading, size, atlas.barrels)
     }
   }
   function rotate(t) {
@@ -67,7 +72,6 @@ export function previews(root, gear) {
     frame = requestAnimationFrame(rotate)
   }
   const refresh = () => views.forEach(paint)
-  const atlas = (cache ??= loadShip(() => redraw?.()))
   redraw = refresh
   for (const v of views) v.image.onload = refresh
   refresh()
@@ -78,4 +82,9 @@ export function previews(root, gear) {
     for (const v of views) v.image.onload = null
   }
 }
-let cache, redraw
+const cache = new Map()
+function atlasOf(id) {
+  if (!cache.has(id)) cache.set(id, loadShip(() => redraw?.(), id))
+  return cache.get(id)
+}
+let redraw

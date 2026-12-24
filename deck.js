@@ -1,4 +1,5 @@
-import {drawRadarSky} from './sky.js?v=2';
+import {drawRadarSky} from './sky.js?v=103';
+import {uridium,home as start} from './daten.js?v=103';
 // The HUD is drawn on its own surface. All measurements here are CSS pixels.
 // A hit region and its visual are laid out together, independently of flight zoom.
 export function layout(w,h) {
@@ -15,14 +16,14 @@ export function layout(w,h) {
  return {w,h,s,narrow,compact,top,dock,keys,tray,side,radar,x};
 }
 export function initialState(home,compact) {
- return {home,channel:0,config:1,chat:!compact,map:!compact,mission:!compact,
+ return {home,sector:start,channel:0,config:1,chat:!compact,map:!compact,mission:!compact,
   resources:false,help:false,message:'',dim:false,
   values:{experience:0,level:0,honor:0,credits:0,iridium:0,cargo:0,
    shield:0,hull:0,laser:0,rockets:0,progress:0,total:0}};
 }
 const ink='#eef4f7',hint='#aebec9',gold='#ffd46c',blue='#9aeaff';
 const channels={erde:'Erde',mars:'Mars',venus:'Venus'};
-const info=['Erfahrung','Level','Ehre','Pilot'],money=['Credits','Iridium','Laderaum'];
+const info=['Erfahrung','Level','Ehre','Pilot'],money=['Credits',uridium,'Laderaum'];
 const gauges=[['Schild','shield','#27d7ff'],['Hülle','hull','#79f337'],['Laser','laser','#ff3832'],['Raketen','rockets','#ff3832']];
 const weapons=['Laserangriff','Raketenangriff','Laserwahl','Raketenwahl','Torsprung','Extras'];
 const equipment=['AIM-1','RAK-1','CLOAK','REP','MIN-1','JP-1'];
@@ -266,7 +267,8 @@ export function drawDeck(c,sheet,sky,L,state){
   const ax=rx+11*rs,ay=ry+55*rs,aw=269*rs,ah=rh-64*rs;
   if(sky.naturalWidth){
    c.save();c.globalAlpha=.94;
-   drawRadarSky(c,sky,ax,ay,aw,ah);c.restore();
+   c.beginPath();c.rect(ax,ay,aw,ah);c.clip();
+   drawRadarSky(c,sky,ax,ay,aw,ah,state.sector);c.restore();
   }
   let seed=127;
   const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
@@ -296,7 +298,7 @@ export function drawDeck(c,sheet,sky,L,state){
   slice(408,110,596,79,(w-nw)/2,ny,nw,79*scale);
   box((w-nw*.8)/2,ny,nw*.8,79*scale);
   type(state.message.toUpperCase(),w/2,ny+23*scale,18*scale,gold,'center',nw*.72);
-  type(state.combatNotice?'A-01   /   '+state.combatNotice:'Nicht verfügbar',w/2,ny+48*scale,17*scale,ink,'center',nw*.72);
+  type(state.combatNotice?state.sector+'   /   '+state.combatNotice:'Nicht verfügbar',w/2,ny+48*scale,17*scale,ink,'center',nw*.72);
  }
  if(state.help){
   const dw=Math.min(w-16,472),dh=Math.min(h-8,260),dx=(w-dw)/2,dy=(h-dh)/2;
@@ -310,7 +312,7 @@ export function drawDeck(c,sheet,sky,L,state){
    type(a,dx+18,y,15,ink,'left',dw*.35);
    type(b,dx+dw-18,y,15,ink,'right',dw*.55,400);
   });
-  type('T Ziel  ·  Strg Laser  ·  H Hangar  ·  C Konfiguration',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
+  type('T Ziel  ·  Strg Laser  ·  H Hangar  ·  C Konfiguration  ·  J Sprungtor',w/2,dy+dh*.92,14,hint,'center',dw-24,400);
  }
  return regions;
 }

@@ -21,8 +21,8 @@ for(const [x,y] of [[560,325],[150,281],[800,589]]){
  canvas.onpointerup({pointerId:1});
  for(let i=0;i<80;i++)frame(t+=50);
 }
-console.log([...texts].filter(t=>/1500|ENDURIUM|PROMETIUM/.test(t)));
-assert.ok(texts.has('2 / 1500'));
+console.log([...texts].filter(t=>/ 100$|ENDURIUM|PROMETIUM/.test(t)));
+assert.ok(texts.has('2 / 100'));
 dockOrion();
 assert.equal(sector.hidden,true);
 const returned=prepareOrion('erde');

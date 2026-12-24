@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { sectors, portals, mapArt } from '../star-chart.js'
-import { loadGear, saveGear, move, credits, switchSet, stats } from '../equipment.js'
+import { loadGear, saveGear, move, credits, switchSet, stats, setShip } from '../equipment.js'
 import { catalogue, maximum, purchase } from '../hangar-catalog.js'
 import {
   mission,
@@ -17,6 +17,7 @@ const store = new Map()
 globalThis.localStorage = { getItem: (k) => store.get(k), setItem: (k, v) => store.set(k, v) }
 const e = encounter()
 loadGear(e, 'erde')
+setShip(e, 'k2')
 const g = e.gear,
   p = g.profile
 assert.equal(g.inventory.length, 0)
@@ -67,7 +68,8 @@ for (let i = 0; i < 10; i++) assert.equal(shotPower(e, stats(g)), 46)
 assert.equal(shotPower(e, stats(g)), 40)
 assert.ok(upgrade(p, 5, 'speed', 1))
 assert.equal(stats(g).speed, 360)
-e.kills = 30000
+p.credits += 12000000
+p.uri += 30000
 assert.ok(purchase(e, 'flax', 1) && purchase(e, 'iris', 1))
 assert.ok(move(e, 'lasers:0', 'bay1:1'))
 assert.ok(switchSet(e, 1))
@@ -96,8 +98,8 @@ assert.deepEqual(
 const svg = mapArt()
 assert.equal(svg.match(/data-sector=/g).length, 12)
 assert.equal(svg.match(/>J\d+<\/text>/g).length, 30)
-store.set('driftwacht.k2.v3.mars', '{')
+store.set('driftwacht.v4.mars', '{')
 const broken = {}
 assert.equal(loadGear(broken, 'mars'), false)
 assert.equal(saveGear(broken, 'mars'), false)
-assert.equal(store.get('driftwacht.k2.v3.mars'), '{')
+assert.equal(store.get('driftwacht.v4.mars'), '{')

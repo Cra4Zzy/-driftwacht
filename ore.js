@@ -1,14 +1,14 @@
-import {collect} from './loot.js?v=6';
-import {width,height} from './flight.js?v=7';
-import {station} from './station.js?v=7';
+import {collect} from './loot.js?v=103';
+import {width,height} from './flight.js?v=103';
+import {station} from './station.js?v=103';
+import {ships,sectors,ores,home} from './daten.js?v=103';
 
-export const capacity={phoenix:100,k2:1500};
-const names=['Prometium','Endurium'];
+const names=ores;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const valid=(p,rocks)=>p.x>65&&p.y>65&&p.x<width-65&&p.y<height-65
- &&distance(p,station)>station.radius+65
+const valid=(p,rocks,sector)=>p.x>65&&p.y>65&&p.x<width-65&&p.y<height-65
+ &&(!sectors[sector].station||distance(p,station)>station.radius+65)
  &&rocks.every(r=>distance(r,p)>125);
-function site(rocks,random,near,pilot){
+function site(rocks,random,near,pilot,sector){
  for(let i=0;i<60;i++){
   const p={x:random()*width,y:random()*height};
   if(near&&i<20){
@@ -16,26 +16,28 @@ function site(rocks,random,near,pilot){
    p.x=near.x+d*Math.cos(angle);p.y=near.y+d*Math.sin(angle);
   }
   if(pilot&&distance(p,pilot)<1450)continue;
-  if(!valid(p,rocks))continue;
+  if(!valid(p,rocks,sector))continue;
   const neighbors=rocks.filter(r=>distance(r,p)<320);
   if(neighbors.length>1||neighbors.some(r=>rocks.some(q=>q!==r&&distance(q,r)<320)))continue;
   return p;
  }
  return null;
 }
-export function createField(random=Math.random,ship='k2'){
+export function createField(random=Math.random,ship='k2',sector=home){
  const rocks=[],hold=[0,0];
  function add(p,kind){
   if(p)rocks.push({...p,kind,variant:Math.floor(random()*3),phase:random()*6.28,delay:0});
  }
  // Two finds just outside the western approach, then scattered singles and pairs.
- add({x:station.x-station.radius-120,y:station.y+536},1);
- add({x:station.x-station.radius-280,y:station.y+676},0);
+ if(sectors[sector].station){
+  add({x:station.x-station.radius-120,y:station.y+536},1);
+  add({x:station.x-station.radius-280,y:station.y+676},0);
+ }
  for(let i=0;i<360;i++){
   const near=i%5===1?rocks.at(-1):null;
-  add(site(rocks,random,near),random()<.5?0:1);
+  add(site(rocks,random,near,null,sector),random()<.5?0:1);
  }
- return {rocks,hold,limit:capacity[ship],random,target:null,elapsed:0};
+ return {rocks,hold,sector,limit:ships[ship].cargo,random,target:null,elapsed:0};
 }
 export function cargo(f){
  return {cargo:f.hold.slice(0,6).reduce((a,b)=>a+b,0),limit:f.limit,prometium:f.hold[0],endurium:f.hold[1]};
@@ -45,7 +47,7 @@ export function tickField(f,p,dt){
   if(!r.delay)continue;
   r.delay-=dt;
   if(r.delay<=0){
-   const loc=site(f.rocks,f.random,null,p);
+   const loc=site(f.rocks,f.random,null,p,f.sector);
    if(loc)Object.assign(r,loc,{delay:0});else r.delay=2;
   }
  }

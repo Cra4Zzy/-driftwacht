@@ -12,27 +12,32 @@ export function starSample(seed,count,size){
 export function luminosity(star,t){
  return star.twinkle?star.alpha*(.76+.24*Math.cos(t*2*Math.PI/star.period+star.phase)):star.alpha;
 }
+// The resting stars become one repeating pattern, created once. A pattern holds
+// a 4 MB copy of its tile, so it must never be rebuilt for the pulsating stars.
+// Those are few and are drawn one by one on top.
 export function createStars(ctx,seed,count,size,depth){
- const tile=document.createElement('canvas');
- tile.width=tile.height=starPeriod;
  const fixed=document.createElement('canvas');fixed.width=fixed.height=starPeriod;
- const c=tile.getContext('2d'),base=fixed.getContext('2d'),stars=starSample(seed,count,size);
- const still=stars.filter(s=>!s.twinkle),pulses=stars.filter(s=>s.twinkle);
- function dot(s,alpha,c){
+ const base=fixed.getContext('2d'),stars=starSample(seed,count,size);
+ const pulses=stars.filter(s=>s.twinkle),period=starPeriod/2;
+ function dot(s,alpha,c,x,y,r){
   c.fillStyle=s.color;c.globalAlpha=alpha;
   if(s.r>1.3){c.shadowColor='#88c3ff';c.shadowBlur=4}
-  c.beginPath();c.arc(s.x,s.y,s.r,0,Math.PI*2);c.fill();
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
   c.shadowBlur=0;
  }
- for(const s of still)dot(s,s.alpha,base);
- let previous=-Infinity,pattern;
- return {depth,update(t){
-  if(t===previous)return pattern;
-  previous=t;
-  c.clearRect(0,0,starPeriod,starPeriod);
-  c.globalAlpha=1;c.drawImage(fixed,0,0);
-  for(const s of pulses)dot(s,luminosity(s,t),c);
-  pattern=ctx.createPattern(tile,'repeat');
-  return pattern;
- }};
+ for(const s of stars)if(!s.twinkle)dot(s,s.alpha,base,s.x,s.y,s.r);
+ let pattern;
+ return {depth,
+  get pattern(){return pattern??=ctx.createPattern(fixed,'repeat')},
+  // Origin is the centre of the view, ox/oy the parallax offset, w/h the view size.
+  twinkle(c,t,ox,oy,w,h){
+   c.save();
+   for(const s of pulses){
+    const alpha=luminosity(s,t),r=s.r/2;
+    const first=(p,o,size)=>{const a=p/2-o+size/2;return a-Math.floor(a/period)*period-size/2};
+    for(let y=first(s.y,oy,h);y<h/2;y+=period)for(let x=first(s.x,ox,w);x<w/2;x+=period)dot(s,alpha,c,x,y,r);
+   }
+   c.restore();
+  }
+ };
 }

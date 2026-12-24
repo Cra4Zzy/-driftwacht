@@ -72,7 +72,8 @@ export function drawTractor(c,state,p,w,h,s,shipSize,pose,view,now,reduced=false
  const accent=box?'#ffbf57':target.kind?'#59cdff':'#ff6234';
  const unit=shipSize/(16*s);
  // The K2's solid central spine is just aft of its pivot. Avoid the open bow.
- const x=-1.05*pose.dx*unit,y=(.48-1.05*pose.dy)*unit;
+ const spine=pose.spine??1.05;
+ const x=-spine*pose.dx*unit,y=(.48-spine*pose.dy)*unit;
  const vx=target.x-p.x-x,vy=target.y-p.y-y;
  const distance=Math.hypot(vx,vy),angle=Math.atan2(-vx,vy);
  const reach=distance*(1-travel);

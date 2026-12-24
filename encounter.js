@@ -1,9 +1,10 @@
-import {shotPower,advanceJobs} from './hangar/profile.js';
+import {shotPower,advanceJobs} from './hangar/profile.js?v=103';
 export const rounds=e=>e.gear.profile?.useSab?e.gear.profile.sab:e.ammo;
-import {createGear,stats,credits,k2,support} from './equipment.js?v=5';
-import {spawn} from './flight.js?v=7';
-import {protectedAt} from './station.js?v=7';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=9';
+import {createGear,stats,credits,hullOf,support} from './equipment.js?v=103';
+import {npcs,home,recovery,uridium,startShip} from './daten.js?v=103';
+import {spawn} from './flight.js?v=103';
+import {protectedAt,atStation} from './station.js?v=103';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=103';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;
@@ -14,16 +15,26 @@ function laser(damage,random){
 }
 function pilotState(){
  return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,kills:0,
-  pilotShield:0,pilotHull:k2.hull,ammo:0};
+  pilotShield:0,ammo:0};
 }
-export function encounter(random=Math.random){
- return {...pilotState(),gear:createGear(),mobs:populate(random),random};
+export const recovered='Schiff geborgen';
+export function encounter(random=Math.random,sector=home){
+ const gear=createGear();
+ return {...pilotState(),pilotHull:hullOf(gear).hull,gear,mobs:populate(random,sector),random};
+}
+// Another sector has its own traffic. Ship, equipment and earnings stay with the pilot.
+export function enterSector(e,sector){
+ Object.assign(e,{interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,mobs:populate(e.random,sector)});
+}
+export function rewardText({xp,honor,credits,uri}){
+ const f=n=>n.toLocaleString('de-DE');
+ return '+'+f(xp)+' EP   +'+f(credits)+' Credits   +'+honor+' Ehre   +'+uri+' '+uridium;
 }
 export function readout(e){
  const shield=stats(e.gear).shield;
- return {shield:shield?Math.ceil(e.pilotShield*100/shield):0,hull:Math.ceil(e.pilotHull*100/k2.hull),
-  laser:Math.min(100,Math.ceil(rounds(e)*100/k2.ammo)),experience:e.kills*400+(e.gear.profile?.xp||0),honor:e.kills*2+(e.gear.profile?.honor||0),
-  credits:credits(e),iridium:e.kills+(e.gear.profile?.uri||0)};
+ return {shield:shield?Math.ceil(e.pilotShield*100/shield):0,hull:Math.ceil(e.pilotHull*100/hullOf(e.gear).hull),
+  laser:Math.min(100,Math.ceil(rounds(e)*100/hullOf(e.gear).ammo)),experience:e.gear.profile.xp,honor:e.gear.profile.honor,
+  credits:credits(e),iridium:e.gear.profile.uri};
 }
 export function selectTarget(e,m){
  if(e.selected!==m)e.attacking=false;
@@ -67,8 +78,10 @@ export function step(e,p,dt,random=Math.random){
  const safe=protectedAt(p);
  if(e.gear.profile?.boost.shield)e.pilotShield=Math.min(e.pilotShield,stats(e.gear).shield);
  if(safe)e.attacking=false;
- if(!p.goal&&!e.attacking&&e.pilotHull<k2.hull&&!e.mobs.some(m=>m.provoked))
-  e.pilotHull=Math.min(k2.hull,e.pilotHull+support(e.gear).repair*dt/60);
+ if(!p.goal&&!e.attacking&&e.pilotHull<hullOf(e.gear).hull&&!e.mobs.some(m=>m.provoked)){
+  const {hull}=hullOf(e.gear),dock=atStation(p)?hull*recovery.station:0;
+  e.pilotHull=Math.min(hull,e.pilotHull+(support(e.gear).repair/60+dock)*dt);
+ }
  noticePilot(e,p,dt,safe);
  e.cooldown=Math.max(0,e.cooldown-dt);
  let message;
@@ -77,18 +90,26 @@ export function step(e,p,dt,random=Math.random){
   m.counter=Math.max(0,m.counter-dt);
   if(impacts(m,dt,e)){
    if(e.selected===m)selectTarget(e,null);
-   e.kills++;advanceJobs(e,'kill');
-   message='+400 EP   +400 Credits   +2 Ehre   +1 Iridium';
+   const {reward}=npcs[m.type],profile=e.gear.profile;
+   e.kills++;
+   for(const key of Object.keys(reward))profile[key]+=reward[key];
+   advanceJobs(e,m.type==='streuner'?'kill':m.type);
+   message=rewardText(reward);
   }else roam(m,e,p,dt);
   // Retaliation belongs to the ship that was fired on, even after deselection.
   if(m.provoked&&!m.counter&&Math.hypot(m.x-p.x,m.y-p.y)<=range){
-   m.reply=laser(10+Math.floor(random()*11),random);m.counter=1;
+   const [low,high]=npcs[m.type].damage;
+   m.reply=laser(low+Math.floor(random()*(high-low+1)),random);m.counter=1;
    const damage=m.reply.damage,absorb=Math.min(damage*support(e.gear).absorption,e.pilotShield);
    e.pilotShield-=absorb;e.pilotHull=Math.max(0,e.pilotHull-damage+absorb);
    if(!e.pilotHull){
-    Object.assign(e,pilotState(),{kills:e.kills,ammo:e.ammo});Object.assign(p,spawn());
+    const {profile}=e.gear,sector=p.sector;
+    Object.assign(e,pilotState(),{kills:e.kills,ammo:e.ammo,pilotHull:Math.min(recovery.hull,hullOf(e.gear).hull)});
+    if(profile.ship!==startShip)profile.uri-=Math.min(recovery.fee,Math.max(0,profile.uri));
+    Object.assign(p,spawn());
+    if(sector&&sector!==home)enterSector(e,home);
     for(const n of e.mobs){n.pulse=n.reply=null;n.pass=null;n.following=n.provoked=false}
-    return 'Schiff wiederhergestellt';
+    return recovered;
    }
   }
  }

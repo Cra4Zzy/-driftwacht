@@ -12,6 +12,7 @@ const e=encounter();
 assert.ok(loadGear(e,'erde'));
 assert.equal(credits(e),20800);
 assert.equal(e.pilotHull,256000);
+assert.equal(e.gear.profile.ship,'k2'); // pilots of the first version keep their ship
 assert.equal(e.pilotShield,0);
 assert.equal(e.ammo,1000);
 assert.deepEqual(e.gear.inventory,[]);
@@ -35,6 +36,8 @@ assert.ok(saveGear(e,'erde'));
 assert.equal(store.get(old),legacy);
 const restored=encounter();
 assert.ok(!loadGear(restored,'mars'));
+assert.equal(restored.gear.profile.ship,'phoenix');
+assert.deepEqual([restored.pilotHull,restored.gear.sets[0].lasers.length,credits(restored)],[4000,1,20000]);
 assert.ok(loadGear(restored,'erde'));
 assert.deepEqual(restored.gear,e.gear);
 assert.equal(credits(restored),20800);

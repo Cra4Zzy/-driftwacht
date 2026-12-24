@@ -33,8 +33,6 @@ assert.equal(tickLoot(loot,field,p,.99),false);
 assert.deepEqual(field.hold,[0,0]);
 field.hold=[1490,10];
 assert.equal(fits(field),false);
-field.hold=[1481,0];
-assert.equal(fits(field),false);
 assert.equal(tickLoot(loot,field,p,.02),false);
 assert.equal(loot.boxes.length,1);
 field.hold=[1480,0];

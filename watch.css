@@ -411,3 +411,47 @@
   background: var(--steel);
   font: 16px Console;
 }
+/* Ore exchange and turntable overview for hulls without a painted plate. */
+.info .deal {
+  display: grid;
+  grid-template-columns: 1fr 70px 80px 92px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 2px;
+  border-bottom: 1px solid #3b4046;
+}
+.info .deal > :nth-child(2),
+.info .deal > :nth-child(3) {
+  text-align: right;
+}
+.info .deal button {
+  white-space: nowrap;
+  padding-inline: 4px;
+}
+.info .deal button:disabled {
+  opacity: 0.35;
+}
+.hull {
+  display: grid;
+  grid-template-columns: 252px 1fr;
+  gap: 14px;
+  height: 100%;
+}
+.hull p {
+  margin: 0;
+  padding: 4px 6px;
+  border-bottom: 1px solid #3f4a52;
+}
+.hull b {
+  float: right;
+  color: #f4d276;
+  font-weight: inherit;
+}
+.hull h2 {
+  margin: 8px 0 6px;
+}
+.hull canvas {
+  width: 100%;
+  height: auto;
+  align-self: center;
+}

@@ -1,19 +1,8 @@
-export const ores = ['Prometium', 'Endurium', 'Terbium', 'Prometid', 'Duranium', 'Promerium', 'Xenomit']
-export const jobs = [
-  {
-    name: 'First assignment',
-    steps: [
-      [0, 8],
-      ['kill', 6],
-    ],
-    reward: { xp: 4000, honor: 400, credits: 4000, uri: 10, ammo: 400 },
-  },
-  { name: 'Streuner patrol', steps: [['kill', 5]], reward: { credits: 4000, uri: 10, xp: 2000 } },
-  { name: 'Ore wanted now!', steps: [[1, 30]], reward: { credits: 4000, uri: 10, xp: 4000 } },
-]
-export function fresh() {
+import { ores, jobs, recipes, orePrices, level, ships, npcs } from '../daten.js?v=103'
+export { ores, jobs, recipes, level }
+export function fresh(ship = 'k2') {
   return {
-    ship: 'k2',
+    ship,
     hold: ores.map(() => 0),
     active: {},
     done: [],
@@ -28,8 +17,8 @@ export function fresh() {
 }
 export function restore(p) {
   if (!p) return fresh()
-  if (p.ship !== undefined && p.ship !== 'k2') throw Error('Unknown hull')
   p.ship ??= 'k2'
+  if (!Object.hasOwn(ships, p.ship)) throw Error('Unknown hull')
   const natural = (n) => Number.isSafeInteger(n) && n >= 0
   if (
     !['credits', 'xp', 'honor', 'sab'].every((k) => natural(p[k])) ||
@@ -84,9 +73,14 @@ export function missionHUD(p) {
     q = p.active[id]
   if (!q) return { job: '', progress: 0, total: 0 }
   const [kind, total] = jobs[id].steps[q.stage]
-  return { job: ores[kind] || 'Streuner', progress: q.count, total }
+  return { job: ores[kind] || npcs.streuner.name, progress: q.count, total }
 }
-export const recipes = { 3: { 0: 20, 1: 10 }, 4: { 1: 10, 2: 20 }, 5: { 3: 10, 4: 10, 6: 1 } }
+export function sell(p, id, n) {
+  if (!orePrices[id] || !Number.isSafeInteger(n) || n < 1 || n > p.hold[id]) return false
+  p.hold[id] -= n
+  p.credits += n * orePrices[id]
+  return true
+}
 export function capacity(p, id) {
   return Math.min(...Object.entries(recipes[id]).map(([i, n]) => Math.floor(p.hold[i] / n)))
 }
@@ -128,4 +122,3 @@ export function shotPower(e, load) {
   if (n) b.left -= n
   return Math.round(damage * (p?.useSab ? 2 : 1))
 }
-export const level = (xp) => Math.max(1, 2 + Math.floor(Math.log2(xp / 10000)))
