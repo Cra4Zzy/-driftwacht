@@ -1,101 +1,142 @@
-import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=108'
-import { purchase, maximum, isAmmo } from './hangar-catalog.js?v=108'
-import { mission, refine, sell, upgrade, ores } from './hangar/profile.js?v=108'
-import { chassis, products, amounts, fmt } from './hangar/views.js?v=108'
-import { previews } from './hangar/preview.js?v=108'
+import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=109'
+import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=109'
+import { mission, capacity, refine, sell, upgrade, ores } from './hangar/profile.js?v=109'
+import { orePrices } from './daten.js?v=109'
+import { chassis, products, fmt, formula, art } from './hangar/views.js?v=109'
+import { previews } from './hangar/preview.js?v=109'
 export function createHangar(root, logout) {
-  let home, e, s, stop, flight, watch, drag, dialog, note
+  let home, e, s, stop, flight, watch, drag, dialog
   const read = () => {
     e = {}
     loadGear(e, home, testing)
   }
   function render() {
-    // Keep the reading position of every scrolling area.
-    const at = [...root.querySelectorAll('.platte')].map((el) => el.scrollTop),
-      same = root.dataset.view === s.page + s.section
     stop?.()
     root.innerHTML = chassis(e, s, home)
-    root.dataset.view = s.page + s.section
-    if (same) root.querySelectorAll('.platte').forEach((el, i) => (el.scrollTop = at[i] || 0))
     dialog = root.querySelector('dialog')
     stop = previews(root, e.gear)
-    if (e.storageError) say('Spielstand nicht lesbar. Es wird nichts gespeichert.')
+    resize()
+    if (e.storageError) error('Spielstand nicht lesbar. Speichern ist ausgeschaltet.')
   }
-  function say(text) {
-    clearTimeout(note)
-    root.querySelector('.hinweis')?.remove()
-    const el = document.createElement('p')
-    el.className = 'hinweis'
-    el.setAttribute('role', 'status')
-    el.textContent = text
-    root.append(el)
-    note = setTimeout(() => el.remove(), 3200)
+  function resize() {
+    if (!root.hidden)
+      root.firstElementChild.style.zoom = Math.min(
+        1.55,
+        Math.max(0.65, innerWidth / 860),
+        Math.max(0.65, innerHeight / 667),
+      )
   }
-  function ask(title, text, action, yes) {
-    dialog.innerHTML = `<h2>${title}</h2><p>${text}</p><div><button class="still">Abbrechen</button><button class="start">${action}</button></div>`
-    const [no, go] = dialog.querySelectorAll('button')
-    no.onclick = () => dialog.close()
-    go.onclick = () => {
+  window.addEventListener('resize', resize)
+  function modal(title, body, action = 'OK', confirm, kind = '') {
+    dialog.className = kind
+    dialog.innerHTML =
+      '<div class="dockTitle">' +
+      title +
+      '<button aria-label="Schließen">×</button></div><article>' +
+      body +
+      '</article><button class="confirm">' +
+      action +
+      '</button>'
+    dialog.querySelector('.dockTitle button').onclick = () => dialog.close()
+    dialog.querySelector('.confirm').onclick = () => {
+      const n = Number(dialog.querySelector('select')?.value || 1)
       dialog.close()
-      yes()
+      confirm?.(n)
     }
     dialog.showModal()
   }
+  const error = (text) => modal('System', text)
+  const success = (text) => modal('System', '<i>✓</i>' + text, 'OK', null, 'success')
   function transact(change, ok) {
     const before = JSON.stringify(e)
     navigator.locks.request('flight-' + home + testing, { ifAvailable: true }, (lock) => {
-      if (!lock) return say('Dein Schiff ist gerade im Flug. Kehre erst zurück.')
+      if (!lock) return error('Kehre erst mit dem Schiff in den Hangar zurück.')
       read()
       if (JSON.stringify(e) !== before) {
         render()
-        return say('Der Spielstand hat sich geändert. Bitte noch einmal.')
+        return error('Der Spielstand hat sich geändert. Bitte noch einmal versuchen.')
       }
-      const valid = change(e),
-        saved = valid && saveGear(e, home)
+      const valid = change(e)
+      const saved = valid && saveGear(e, home)
       read()
       render()
-      if (!valid) say('Das geht gerade nicht. Prüfe Platz und Guthaben.')
-      else if (!saved) say('Speichern fehlgeschlagen.')
-      else if (ok) say(ok)
+      if (!valid) error('Das geht gerade nicht. Prüfe Guthaben, Platz und Art des Teils.')
+      else if (!saved) error('Der Spielstand konnte nicht gespeichert werden.')
+      else if (ok) success(ok)
     })
   }
+  function quantity(max, ammo) {
+    const values = (ammo ? [10, 50, 100, 500, 1000, 5000, 10000] : [1, 5, 10]).filter((n) => n < max)
+    return (
+      '<select aria-label="Menge">' +
+      values.map((n) => '<option value="' + n + '">' + fmt(n) + '</option>').join('') +
+      '<option value="' +
+      max +
+      '">Maximum (' +
+      fmt(max) +
+      ')</option></select>'
+    )
+  }
   function buy() {
-    const list = products(e, s.section),
-      it = list[Math.min(s.index, list.length - 1)],
-      max = maximum(e, it)
-    if (!max || it.owned || it.preview) return
-    const n = isAmmo(it.id) ? Math.min(s.amount || 100, max) : 1
-    const done = () => transact((v) => purchase(v, it.id, n), (n > 1 ? fmt(n) + ' × ' : '') + it.name + ' gekauft')
-    if (it.ship) ask(it.name + ' kaufen?', it.name + ' ersetzt dein jetziges Schiff. Teile ohne Platz kommen ins Lager.', 'Kaufen', done)
-    else done()
+    const it = products(e, s.section)[s.index],
+      max = it.preview ? 0 : maximum(e, it)
+    if (it.owned || it.preview) return
+    if (!max) return error('Dafür reicht dein Guthaben oder der Platz nicht.')
+    const ammo = isAmmo(it.id)
+    modal(
+      'Kaufen',
+      art(it.id) +
+        '<b>' +
+        it.name +
+        '</b><p>' +
+        it.description +
+        '</p>' +
+        (ammo
+          ? 'Wie viele Stück?'
+          : it.ship
+            ? 'Es ersetzt dein jetziges Schiff. Teile ohne Platz kommen ins Lager. Preis:'
+          : 'Preis:') +
+        '<p class="total"></p>' +
+        (ammo ? quantity(max, true) : ''),
+      'Kaufen',
+      (n) =>
+        transact((v) => purchase(v, it.id, n), '<b>' + it.name + '</b><p>gekauft</p>'),
+      'buy',
+    )
+    const select = dialog.querySelector('select')
+    const update = () => {
+      const n = Number(select?.value || 1)
+      dialog.querySelector('.total').innerText =
+        (n * it.price).toLocaleString('de-DE') + ' ' + it.unit
+    }
+    if (select) select.onchange = update
+    update()
   }
-  function boost(ore, key) {
-    transact((v) => {
-      const old = stats(v.gear).shield
-      if (!upgrade(v.gear.profile, ore, key, 1)) return false
-      if (old) v.pilotShield *= stats(v.gear).shield / old
-      return true
-    }, ores[ore] + ' eingesetzt')
-  }
-  function install(v, address) {
-    const item = available(v.gear).find((it) => 'store:' + it.id === address)
-    if (!item) return false
-    const set = v.gear.sets[v.gear.active]
-    if (s.mode === 'drohnen') return set.drones.some((bay, i) => bay?.includes(null) && move(v, address, 'bay' + i + ':' + bay.indexOf(null)))
-    return move(v, address, item.group + ':' + set[item.group].indexOf(null))
+  function apply(id, key) {
+    const n = e.gear.profile.hold[id]
+    if (!n) return error('Wähle zuerst einen Rohstoff, den du besitzt.')
+    modal('Veredeln', ores[id] + ' → ' + { laser: 'Laser', rocket: 'Raketen', speed: 'Antrieb', shield: 'Schild' }[key] + quantity(n, false), 'Veredeln', (count) =>
+      transact((v) => {
+        const old = stats(v.gear).shield
+        if (!upgrade(v.gear.profile, id, key, count)) return false
+        if (old) v.pilotShield *= stats(v.gear).shield / old
+        return true
+      }),
+    )
   }
   function launch() {
-    if (e.storageError) return say('Spielstand nicht lesbar.')
+    if (e.storageError) return error('Spielstand nicht lesbar.')
     if (flight && !flight.closed) return flight.focus()
     flight = window.open('./flight.html?home=' + home + (testing ? '&test=hangar' : ''), '_blank')
-    if (!flight) return say('Bitte erlaube Pop-ups, damit sich das Flugfenster öffnen kann.')
+    if (!flight) return error('Erlaube Pop-ups für diese Seite, damit das Flugfenster aufgeht.')
     clearInterval(watch)
     watch = setInterval(() => {
-      if (!flight.closed) return
-      clearInterval(watch)
-      if (!root.hidden) {
-        read()
-        render()
+      if (flight.closed) {
+        clearInterval(watch)
+        if (!root.hidden) {
+          read()
+          render()
+        }
       }
     }, 400)
   }
@@ -103,41 +144,83 @@ export function createHangar(root, logout) {
     const b = event.target.closest('button')
     if (!b || b.disabled || b.closest('dialog')) return
     const d = b.dataset
-    if ('start' in d) return launch()
-    if ('logout' in d) return logout()
-    if ('buy' in d) return buy()
-    if ('accept' in d) return transact((v) => mission(v.gear.profile, s.job))
-    if (d.config) return transact((v) => switchSet(v, +d.config))
-    if (d.slot) {
-      if (b.draggable) transact((v) => (d.slot.startsWith('store:') ? install(v, d.slot) : move(v, d.slot, 'store')))
+    if ('scroll' in d) {
+      const list = root.querySelector('.products')
+      list.scrollTop = list.scrollTop ? 0 : list.scrollHeight
       return
     }
-    if (d.sell === 'all')
+    if ('start' in d) return launch()
+    if ('logout' in d) return logout()
+    if ('full' in d) return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
+    if (d.page || d.section) {
+      s.page = d.page || s.page
+      s.section = d.section || (s.page === 'Lab' ? 'Refining' : 'Overview')
+      s.mode = s.section === 'Equipment' ? 'Spaceship' : 'Ship'
+      s.index = 0
+      s.ore = null
+    } else if (d.mode) s.mode = d.mode
+    else if (d.config) return transact((v) => switchSet(v, +d.config))
+    else if (d.slot) {
+      if (!b.draggable) return
       return transact((v) => {
-        v.gear.profile.hold.forEach((n, i) => sell(v.gear.profile, i, n))
-        return true
-      }, 'Alles verkauft')
-    if (d.sell) return transact((v) => sell(v.gear.profile, +d.sell, v.gear.profile.hold[d.sell]), ores[d.sell] + ' verkauft')
-    if (d.produce) {
-      const [id, n] = d.produce.split(':').map(Number)
-      return transact((v) => refine(v.gear.profile, id, n), fmt(n) + ' × ' + ores[id] + ' hergestellt')
-    }
-    if (d.boost) return boost(+d.boost.split(':')[0], d.boost.split(':')[1])
-    if (d.page) s.page = d.page
-    else if (d.section) Object.assign(s, { section: d.section, index: 0 })
-    else if (d.mode) s.mode = d.mode
-    else if (d.product) s.index = +d.product
-    else if (d.amount) s.amount = +d.amount
+        if (!d.slot.startsWith('store:')) return move(v, d.slot, 'store')
+        const item = available(v.gear).find((it) => it.id === +d.slot.split(':')[1])
+        if (!item) return false
+        const set = v.gear.sets[v.gear.active]
+        if (s.mode === 'Drones')
+          return set.drones.some(
+            (bay, i) =>
+              bay && bay.includes(null) && move(v, d.slot, 'bay' + i + ':' + bay.indexOf(null)),
+          )
+        return move(v, d.slot, item.group + ':' + set[item.group].indexOf(null))
+      })
+    } else if (d.product) {
+      if (s.index === +d.product && products(e, s.section)[s.index].price && !products(e, s.section)[s.index].ship) return buy()
+      s.index = +d.product
+      const offset = root.querySelector('.products').scrollTop
+      render()
+      root.querySelector('.products').scrollTop = offset
+      return
+    } else if ('buy' in d) return buy()
     else if (d.job) s.job = +d.job
+    else if ('accept' in d) return transact((v) => mission(v.gear.profile, s.job))
+    else if (d.sell) {
+      const p = e.gear.profile
+      if (d.sell === 'all') {
+        const worth = p.hold.reduce((sum, n, i) => sum + n * orePrices[i], 0)
+        return modal('Alles verkaufen', 'Das ganze Erz für ' + fmt(worth) + ' Credits verkaufen?', 'Verkaufen', () =>
+          transact((v) => {
+            v.gear.profile.hold.forEach((n, i) => sell(v.gear.profile, i, n))
+            return true
+          }),
+        )
+      }
+      const id = +d.sell,
+        max = p.hold[id]
+      if (!max) return
+      return modal(
+        ores[id] + ' verkaufen',
+        fmt(orePrices[id]) + ' Credits pro Stück<br>' + quantity(max, false),
+        'Verkaufen',
+        (n) => transact((v) => sell(v.gear.profile, id, n)),
+      )
+    } else if (d.info)
+      return modal(ores[d.info], d.info === '6' ? formula(5) : formula(d.info === '2' ? 4 : 3))
+    else if (d.produce) {
+      const id = +d.produce,
+        max = capacity(e.gear.profile, id)
+      if (!max) return modal('Du brauchst für ' + ores[id], formula(id))
+      return modal(ores[id] + ' herstellen', quantity(max, false), 'Herstellen', (n) =>
+        transact((v) => refine(v.gear.profile, id, n)),
+      )
+    } else if (d.ore) s.ore = +d.ore
+    else if (d.target) return apply(s.ore, d.target)
     else return
     render()
-    root.querySelector(Object.entries(d).map(([k, v]) => `[data-${k}="${v}"]`)[0])?.focus({ preventScroll: true })
-    // On phones the details sit below the shelf.
-    if ((d.product || d.job) && innerWidth <= 820) root.querySelector('.pruefstand, .befehl').scrollIntoView({ block: 'start' })
   }
   root.ondragstart = (event) => {
-    drag = event.target.closest?.('[data-slot]')?.dataset.slot
-    event.dataTransfer.setData('text/plain', drag || '')
+    drag = event.target.dataset
+    event.dataTransfer.setData('text/plain', drag.slot || drag.ore || '')
   }
   root.ondragend = () => (drag = null)
   root.ondragover = (event) => {
@@ -145,10 +228,15 @@ export function createHangar(root, logout) {
   }
   root.ondrop = (event) => {
     event.preventDefault()
-    const from = drag,
-      to = event.target.closest('[data-slot],[data-store]')?.dataset
+    const dst = event.target.closest('[data-slot],[data-target],[data-store]')?.dataset,
+      src = drag
     drag = null
-    if (from && to) transact((v) => move(v, from, to.slot && !to.slot.startsWith('store') ? to.slot : 'store'))
+    if (!dst || !src) return
+    if (src.ore && dst.target) return apply(+src.ore, dst.target)
+    if (src.slot && !dst.target)
+      return transact((v) =>
+        move(v, src.slot, dst.slot?.startsWith('store') || !dst.slot ? 'store' : dst.slot),
+      )
   }
   window.addEventListener('storage', (event) => {
     if (!root.hidden && (!flight || flight.closed) && event.key?.endsWith('.' + home) && !dialog.open) {
@@ -159,14 +247,13 @@ export function createHangar(root, logout) {
   return {
     show(key) {
       home = key
-      s = { page: 'werft', section: 'uebersicht', mode: 'schiff', job: 0, index: 0, amount: 100 }
+      s = { page: 'Hangar', section: 'Overview', mode: 'Ship', job: 0, index: 0 }
       read()
       root.hidden = false
       render()
     },
     hide() {
       clearInterval(watch)
-      clearTimeout(note)
       stop?.()
       root.hidden = true
       root.replaceChildren()

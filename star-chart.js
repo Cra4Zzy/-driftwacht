@@ -1,4 +1,4 @@
-import {sectors} from './daten.js?v=108';
+import {sectors} from './daten.js?v=109';
 // The chart is drawn from the sector data. New maps and gates appear by themselves.
 export const routes=()=>Object.entries(sectors).flatMap(([from,s])=>s.gates.filter(g=>from<g.to).map(g=>[from,g.to]));
 export function mapArt(here){
@@ -14,7 +14,7 @@ export function mapArt(here){
 }
 export function createChart(root){
  const dialog=document.createElement('dialog');
- dialog.className='karte';
+ dialog.className='portal-map';
  dialog.setAttribute('aria-label','Sternenkarte');
  root.append(dialog);
  const close=()=>{if(dialog.open)dialog.close()};

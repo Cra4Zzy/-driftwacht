@@ -4,23 +4,23 @@
 body{margin:0;background:#020609;color:#f6fafc;font-family:'Segoe UI',Arial,sans-serif}
 button{color:inherit;font:inherit;background:transparent;cursor:pointer;border:none;padding:0;text-transform:uppercase;touch-action:manipulation}
 button:focus-visible{outline:2px solid white;outline-offset:-3px}
-#wahl svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55}
 #wahl{height:100vh;height:100dvh;min-height:540px;overflow:hidden;position:relative;isolation:isolate;background:#060c12;--dx:0px;--dy:0px;--active:38%;--pos:50%;--tone:var(--blue)}
 #wahl[data-home=mars]{--pos:19%;--tone:var(--red)}
 #wahl[data-home=venus]{--pos:81%;--tone:var(--green)}
-#wahl header{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:clamp(20px,4.2vh,58px) 3vw 7vh;background:linear-gradient(#020509de,transparent);pointer-events:none}
-.brand,.tools,#wahl h1{display:flex;align-items:center}
+header{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:clamp(20px,4.2vh,58px) 3vw 7vh;background:linear-gradient(#020509de,transparent);pointer-events:none}
+.brand,.tools,h1{display:flex;align-items:center}
 .brand{text-transform:uppercase;font-size:clamp(14px,1.31vw,30px);letter-spacing:.25em;font-weight:650;gap:.56em}
 .brand svg{width:2em;stroke:none}
-#wahl h1{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;gap:1em;font-size:clamp(16px,1.78vw,40px);margin:0;text-transform:uppercase;letter-spacing:.19em;font-weight:500;text-shadow:0 3px 9px #000}
-#wahl h1:before,#wahl h1:after{content:'';width:4.7vw;height:1px;background:linear-gradient(90deg,transparent,#ffffff9c)}
-#wahl h1:after{transform:rotate(180deg)}
+h1{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;gap:1em;font-size:clamp(16px,1.78vw,40px);margin:0;text-transform:uppercase;letter-spacing:.19em;font-weight:500;text-shadow:0 3px 9px #000}
+h1:before,h1:after{content:'';width:4.7vw;height:1px;background:linear-gradient(90deg,transparent,#ffffff9c)}
+h1:after{transform:rotate(180deg)}
 .tools{pointer-events:auto;gap:8px}
 .tools button{width:42px;height:42px;display:grid;place-items:center;background:#060b102b;border:1px solid #ffffff36;clip-path:polygon(0 0,100% 0,100% 80%,80% 100%,0 100%)}
 .tools svg{width:21px}
 .tools button:hover{background:#ffffff24}
 #motion[aria-pressed=false] path+path,#motion[aria-pressed=true] path:first-child{display:none}
-#wahl nav{display:flex;height:100%}
+nav{display:flex;height:100%}
 .home{position:relative;flex:1 0 0;transition:flex .62s cubic-bezier(.22,.75,.22,1);min-width:0;isolation:isolate;overflow:hidden;--tint:var(--red);--crop:0%}
 .home[data-planet=erde]{--tint:var(--blue);--crop:50%}
 .home[data-planet=venus]{--tint:var(--green);--crop:100%}
@@ -55,7 +55,7 @@ button:focus-visible{outline:2px solid white;outline-offset:-3px}
 @keyframes sheen{25%,100%{transform:translateX(100%)}}
 #wahl.still * ,#wahl.still *:after{animation:none;transition:none}
 #orion{position:fixed;inset:0;overflow:hidden;touch-action:none;outline:0;background:black;cursor:crosshair;user-select:none}
-#orion>canvas{display:block;width:100%;height:100%}
+#orion canvas{display:block;width:100%;height:100%}
 @media(min-aspect-ratio: 19/10){
  .portrait{top:32%}
  .home[aria-pressed=true] .caption{top:53%}
@@ -71,11 +71,11 @@ button:focus-visible{outline:2px solid white;outline-offset:-3px}
 }
 @media(max-aspect-ratio:1/1),(max-width:720px){
  #wahl{min-height:575px}
- #wahl header{align-items:flex-start;padding:16px 5vw 46px}
+ header{align-items:flex-start;padding:16px 5vw 46px}
  .brand{height:36px;font-size:15px}
  .tools button{height:36px;width:36px}
- #wahl h1{top:clamp(62px,8.5vh,100px);font-size:clamp(15px,4.2vw,24px);letter-spacing:.14em}
- #wahl nav{align-items:flex-start;justify-content:center;padding-top:max(48dvh,276px)}
+ h1{top:clamp(62px,8.5vh,100px);font-size:clamp(15px,4.2vw,24px);letter-spacing:.14em}
+ nav{align-items:flex-start;justify-content:center;padding-top:max(48dvh,276px)}
  .home,.home[aria-pressed=true]{flex:1;position:static;isolation:auto;overflow:visible;height:12vh;min-height:75px}
  .home+.home{border:0}
  .home:before,.home[aria-pressed=true]:after{display:none}
@@ -95,7 +95,7 @@ button:focus-visible{outline:2px solid white;outline-offset:-3px}
 }
 @media(max-height:540px) and (min-width:721px){
  #wahl{min-height:390px}
- #wahl header{padding:9px 2vw}
+ header{padding:9px 2vw}
  .caption svg{width:31px}
  .caption strong{font-size:26px}
  .caption small{font-size:9px}
@@ -110,9 +110,37 @@ button:focus-visible{outline:2px solid white;outline-offset:-3px}
 @media(max-aspect-ratio:1/1),(max-width:720px){#decision{gap:3.5vh}}
 @media(max-height:700px){#decision{gap:2.4vh}}
 
+/* Only the visible instruments intercept pointer events in the flight sector. */
+#orion .hud{position:absolute;inset:0;pointer-events:none}
+#orion .hud > :is(button,div){position:absolute;pointer-events:auto;cursor:default}
+#orion .hud > button{cursor:pointer;appearance:none;border-radius:0}
+@media (hover:hover){
+ #orion .hud > button:hover{background:#96deff18;box-shadow:inset 0 0 0 1px #bdeaff70}
+}
+#orion .hud > button:active{background:#ffbf4436}
 @font-face{
  font-family:"Chakra Petch";
  src:url("assets/hud/chakra-petch-600.woff") format("woff");
  font-weight:600;
  font-display:swap;
 }
+#orion .hud > button[data-action="navigate"]{
+ z-index:1;cursor:crosshair;background:transparent;box-shadow:none
+}
+
+#orion .hud .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* The flight chart is modal and uses the plates of the cockpit. */
+#orion .portal-map{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,120dvh,860px);max-height:94dvh;overflow:hidden;color:#eef4f7;cursor:default;
+ border:3px solid;border-color:#a3b1ba #2a353d #0c1116 #53626a;background:linear-gradient(#28343c,#0d1318 46px);box-shadow:0 0 0 2px #000,0 14px 60px #000c;font:600 15px "Chakra Petch",Arial,sans-serif}
+#orion .portal-map::backdrop{background:#0008}
+.portal-map header{all:unset;display:flex;justify-content:space-between;align-items:center;height:42px;padding:0 6px 0 16px;letter-spacing:.08em;text-transform:uppercase;color:#9aeaff;border-bottom:1px solid #000}
+.portal-map header button{appearance:none;width:34px;height:30px;font:600 20px/1 Arial,sans-serif;color:#eef4f7;cursor:pointer;border:1px solid #05080a;background:linear-gradient(#475b6b,#1b2c38);box-shadow:inset 0 1px #9db3c1}
+.portal-map header button:is(:hover,:focus-visible){color:#ffd46c;outline:none;box-shadow:inset 0 0 8px #ffbf4488}
+.portal-map svg{display:block;width:100%;height:auto;background:#04080c url(assets/orion/a02.webp) center/cover;background-blend-mode:luminosity}
+.portal-map line{stroke:#ffb84a;stroke-width:3;stroke-dasharray:10 7}
+.portal-map path{fill:#16222bee;stroke:#8ea3b1;stroke-width:1.6}
+.portal-map .here path{stroke:#ffb84a;fill:#3a2a12ee}
+.portal-map text{fill:#fff;font-size:21px;text-anchor:middle}
+.portal-map .sub{font-size:10.5px;fill:#aebec9}
+.portal-map .mark{font-size:14px;fill:#ffd46c}

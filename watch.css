@@ -1,0 +1,811 @@
+/* Reference artwork in a shared 860 × 667 coordinate space. */
+#hangar .shell {
+  background: black;
+}
+.watchHead {
+  position: relative;
+  height: 237px;
+  background: url(assets/watch/bridge.webp) center/100% 100%;
+}
+.deckBody {
+  position: relative;
+  height: 420px;
+}
+#hangar :is(.watchHead, .watchRail, .watchOverview) button {
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  text-shadow: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  position: relative;
+  cursor: pointer;
+}
+#hangar :is(.watchHead, .watchRail, .watchOverview) button:enabled:is(:hover, :focus-visible) {
+  background: #d7faff22;
+  box-shadow: inset 0 0 8px #aff9;
+}
+.watchHead nav {
+  position: absolute;
+  left: 314px;
+  top: 96px;
+  width: 524px;
+  height: 70px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+.watchHead [aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 28%;
+  width: 44%;
+  height: 2px;
+  background: #d9ffff;
+  box-shadow: 0 0 6px 1px #85dfff;
+}
+#hangar .watchHead > button {
+  position: absolute;
+  left: 787px;
+  top: 39px;
+  width: 54px;
+  height: 20px;
+}
+#hangar .watchHead > [data-full] {
+  top: 63px;
+}
+#hangar .watchHead [data-start] {
+  left: 617px;
+  top: 184px;
+  width: 222px;
+  height: 49px;
+}
+.balances {
+  position: absolute;
+  left: 433px;
+  top: 41.5px;
+  display: grid;
+  grid-template: repeat(3, 11.6px) / 120px 139px;
+  grid-auto-flow: column;
+  text-align: right;
+  font: 10px/11.6px Plate;
+  color: #301f0d;
+  text-shadow: 0 1px 1px #ffdb9470;
+}
+.watchRail,
+.blankRail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 237px;
+  background: url(assets/watch/rail.webp) center/100% 100%;
+  display: grid;
+  grid-template-rows: repeat(9, 1fr);
+  padding: 13px 62px 20px 40px;
+}
+.blankRail {
+  background-image: url(assets/watch/blank.webp);
+}
+.watchRail [aria-pressed='true']:after,
+.watchRail button:is(:hover, :focus-visible):after {
+  position: absolute;
+  content: '';
+  left: 10px;
+  top: calc(50% - 4px);
+  width: 3px;
+  height: 3px;
+  background: #fff2b6;
+  box-shadow:
+    5px 0 #fff2b6,
+    0 5px #fff2b6,
+    5px 5px #fff2b6;
+  filter: drop-shadow(0 0 4px gold);
+}
+.watchRail button:is(:hover, :focus-visible):after {
+  background: #7affff;
+  box-shadow:
+    5px 0 cyan,
+    0 5px cyan,
+    5px 5px cyan;
+  filter: drop-shadow(0 0 4px cyan);
+  animation: flash 0.45s alternate infinite;
+}
+@keyframes flash {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .watchRail button:hover:after {
+    animation: none;
+  }
+}
+.deckBody > .pane {
+  left: 236px;
+  top: 0;
+  width: 598px;
+  height: 420px;
+  border: 7px ridge #73787f;
+  outline: 3px solid #131516;
+  outline-offset: -10px;
+  padding: 13px;
+}
+.watchOverview {
+  position: absolute;
+  inset: 0 0 0 231px;
+  background: url(assets/watch/ship.webp) center/100% 100%;
+  font: 11.5px Console;
+}
+.watchOverview nav {
+  position: absolute;
+  top: 18.8%;
+  height: 6.5%;
+  left: 8.5%;
+  width: 37%;
+  display: flex;
+  gap: 4px;
+}
+.watchOverview nav button {
+  flex: 1;
+}
+.reading,
+.watchOverview b {
+  color: #ebcc83;
+  font: inherit;
+}
+.reading {
+  position: absolute;
+  right: 50.9%;
+  transform: translateY(-50%);
+}
+.droneRows,
+.droneCount {
+  position: absolute;
+  left: 8.6%;
+  width: 41.5%;
+  padding: 4px 6px;
+  background: linear-gradient(90deg, #050708, #102b3c);
+  border: 1px solid #716042;
+}
+.droneRows {
+  top: 26%;
+  bottom: 6%;
+}
+.droneCount {
+  bottom: 0;
+}
+.watchOverview b {
+  float: right;
+}
+.watchOverview:has(.droneRows) nav button:last-child {
+  box-shadow: inset 0 0 7px #ffd571 !important;
+}
+.deckBody .shop {
+  left: 237px;
+  top: 0;
+  width: 623px;
+  height: 420px;
+  background: url(assets/watch/shop.webp) center/100% 100%;
+}
+.shop .products {
+  left: 20px;
+  top: 13px;
+  width: 241px;
+  height: 392px;
+  padding: 4px 8px 4px 4px;
+  grid-auto-rows: 125px;
+  scrollbar-width: thin;
+}
+#hangar .shop .products button {
+  height: 125px;
+}
+#hangar .shop .card {
+  background-image: url(assets/watch/cards.webp);
+  background-size: 203% 307%;
+  padding: 0;
+  border: none;
+}
+.card.sample {
+  width: 136px;
+  height: 139px;
+  margin: 6px auto;
+}
+#hangar .shop .scanner {
+  left: 325px;
+  top: 5px;
+  width: 273px;
+  height: 252px;
+}
+.scanner .plate {
+  height: 100%;
+  background: center/100% 100%;
+}
+.plate.bot {
+  background-image: url(assets/watch/bot.webp);
+}
+.plate.bomb {
+  background-image: url(assets/watch/bomb.webp);
+}
+#hangar .shop .description {
+  left: 335px;
+  top: 325px;
+  width: 254px;
+  height: 95px;
+  background: radial-gradient(ellipse at 54% 60%, #ffdb91, #c18849);
+  padding: 6px 9px;
+  font: 12px Console;
+}
+#hangar .shop .description p {
+  font: 700 11.5px/1.1 Display;
+  margin: 4px auto;
+}
+#hangar .shop .description button {
+  height: 18px;
+  margin: auto;
+  font: 11px Console;
+  padding: 0;
+}
+.missions {
+  position: absolute;
+  inset: 0 0 0 204px;
+  background: url(assets/watch/jobs.webp) center/100% 100%;
+  font: 700 12px/1.45 Display;
+}
+.jobList,
+.orders {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.jobList {
+  left: 3.8%;
+  width: 29%;
+}
+.jobList video {
+  margin: 57px 0 22px;
+  width: 100%;
+  display: block;
+  height: 116px;
+  object-fit: cover;
+}
+#hangar [data-job] {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 37px;
+  text-align: left;
+  background: var(--steel);
+  border: 2px outset #444;
+  font: 10px Console;
+}
+[data-job] i {
+  border: 1px solid #aaa;
+  margin-right: 5px;
+  font: 18px/23px Console;
+  text-align: center;
+  width: 24px;
+}
+#hangar [data-job][aria-pressed='true'] {
+  background: linear-gradient(#736a55, #161616);
+}
+.orders {
+  left: 35.8%;
+  width: 59%;
+}
+.orders section {
+  position: absolute;
+  width: 100%;
+  background: var(--carbon);
+  padding: 9px;
+  box-shadow: inset 1px 2px 6px black;
+  top: 14%;
+  height: 23%;
+  overflow: auto;
+}
+.orders section:nth-child(2) {
+  top: 42%;
+  height: 42.5%;
+}
+.orders section:nth-child(3) {
+  top: 92%;
+  width: 73%;
+  height: 8%;
+  padding: 4px;
+  font-size: 10px;
+}
+.orders {
+  display: flex;
+  align-items: end;
+  justify-content: end;
+}
+#hangar [data-accept] {
+  width: 25%;
+  height: 8%;
+  background: var(--steel);
+  font: 11px Console;
+}
+#hangar dialog.buy {
+  padding: 0;
+  border: none;
+  aspect-ratio: 431/567;
+  width: min(94vw, 40vh);
+  font: 700 min(4.5vw, 1.9vh) Display;
+  background: url(assets/watch/dialog.webp) center/100% 100%;
+  overflow: hidden;
+}
+.buy .dockTitle {
+  background: none;
+  color: transparent;
+  text-shadow: none;
+  padding: 0;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9%;
+}
+.buy .dockTitle:after {
+  display: none;
+}
+#hangar .buy .dockTitle button {
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: transparent;
+  text-shadow: none;
+  height: 90%;
+  width: 12%;
+}
+#hangar dialog.buy article {
+  position: absolute;
+  inset: 17% 5% 16%;
+  margin: 0;
+  min-height: 0;
+  border: 0;
+  padding: 4% 2%;
+  line-height: 1.2;
+}
+#hangar dialog.buy .confirm {
+  position: absolute;
+  left: 26%;
+  width: 48%;
+  min-width: 0;
+  top: 85%;
+  height: 7%;
+  font: min(3.2vw, 1.4vh) Console;
+  text-transform: uppercase;
+  background: var(--steel);
+  padding: 0;
+}
+.buy small {
+  color: #ffd47d;
+}
+.scanner .plate {
+  display: block;
+  width: 100%;
+}
+.orders section {
+  left: 0;
+}
+.orders section:nth-child(3) {
+  top: 91.6%;
+  height: 8.4%;
+  line-height: 1.15;
+}
+#hangar .shop:has(.plate) .description p {
+  line-height: 1.2;
+}
+#hangar .shop:has(.card) .products [data-product='6'] {
+  background: url(assets/watch/bomb.webp) center/100% 100%;
+  color: transparent;
+  text-shadow: none;
+}
+#hangar .shop:has(.card) .products [data-product='6'] small {
+  opacity: 0;
+}
+#hangar .moreCards {
+  position: absolute;
+  left: 260px;
+  top: 380px;
+  width: 18px;
+  height: 22px;
+  background: var(--steel);
+  font: 16px Console;
+}
+/* Ore exchange and turntable overview for hulls without a painted plate. */
+.info .deal {
+  display: grid;
+  grid-template-columns: 1fr 70px 80px 92px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 2px;
+  border-bottom: 1px solid #3b4046;
+}
+.info .deal > :nth-child(2),
+.info .deal > :nth-child(3) {
+  text-align: right;
+}
+.info .deal button {
+  white-space: nowrap;
+  padding-inline: 4px;
+}
+.info .deal button:disabled {
+  opacity: 0.35;
+}
+.hull {
+  display: grid;
+  grid-template-columns: 252px 1fr;
+  gap: 14px;
+  height: 100%;
+}
+.hull p {
+  margin: 0;
+  padding: 4px 6px;
+  border-bottom: 1px solid #3f4a52;
+}
+.hull b {
+  float: right;
+  color: #f4d276;
+  font-weight: inherit;
+}
+.hull h2 {
+  margin: 8px 0 6px;
+}
+.hull canvas {
+  width: 100%;
+  height: auto;
+  align-self: center;
+}
+
+/* German labels sit on small plates above the painted ones. */
+#hangar .watchRail button span {
+  position: absolute;
+  inset: 8px 3px 8px 27px;
+  display: flex;
+  align-items: center;
+  padding-left: 5px;
+  font: 15px/1 Plate;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #e9edf0;
+  text-shadow: 0 1px 2px #000;
+  background: radial-gradient(ellipse at 62% 50%, #4b5058, #2f3339 62%, #202327);
+  box-shadow: 0 0 5px 2px #24272c;
+}
+#hangar .watchRail button:is([aria-pressed='true'], :hover) span {
+  color: #ffe08e;
+}
+#hangar .watchHead nav button span {
+  position: absolute;
+  inset: auto 3px 3px;
+  height: 14px;
+  font: 700 10.5px/14px Display;
+  color: #0a1420;
+  text-shadow: 0 1px 0 #fff;
+  background: linear-gradient(#e2f2ff, #bfe0fa 70%, #d5efff);
+}
+#hangar .watchHead > :is([data-logout], [data-full]) {
+  font: 700 10px/18px Display;
+  color: #0a1420;
+  text-shadow: 0 1px 0 #fff;
+  background: linear-gradient(#fff 0 12%, #a9c6de 18%, #e9f7ff 45%, #92bddd 85%);
+  border: 1px solid #41637d;
+  border-radius: 2px;
+}
+.balances {
+  left: 424px;
+  top: 38px;
+  width: 351px;
+  height: 40px;
+  padding: 2px 8px;
+  grid-template: repeat(3, 12px) / 1fr 1fr;
+  column-gap: 18px;
+  background: linear-gradient(95deg, #ffe0a2, #dca55c 45%, #c58f4c 72%, #ffd996);
+  box-shadow: inset 0 1px 5px #3a210a99;
+  font: 11.5px/12px Plate;
+  letter-spacing: 0.3px;
+}
+.balances span {
+  display: flex;
+  justify-content: space-between;
+  text-transform: uppercase;
+}
+.balances i,
+.balances b {
+  font-style: normal;
+  font-weight: 400;
+}
+/* Rendered stills of modules, rounds and ships. */
+#hangar .sym {
+  display: block;
+  background-size: 600% 400%;
+  background-position: 40% 0;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+#hangar .hullsym {
+  background-position: 40% 66.67%;
+}
+#hangar .k2sym {
+  background-size: 400% 400%;
+  background-position: 66.67% 66.67%;
+}
+#hangar .shop .products button {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+#hangar .shop .products button span {
+  font: 700 12.5px/22px Display;
+  letter-spacing: 0.4px;
+}
+.shop .products .sym {
+  width: 92px;
+  margin-top: -7px;
+  filter: brightness(1.2) drop-shadow(0 4px 4px #000a);
+}
+.shop .products .hullsym {
+  width: 116px;
+  margin-top: -20px;
+}
+.shop .products em {
+  position: absolute;
+  right: 5px;
+  top: 24px;
+  font: 700 11px/16px Display;
+  padding: 0 5px;
+  color: #fff3cf;
+  background: #a4611bdd;
+  border: 1px solid #ffc472;
+}
+#hangar .shop .scanner canvas {
+  width: 196px;
+  height: 196px;
+  margin: -8px auto 0;
+  cursor: grab;
+  touch-action: none;
+  filter: brightness(1.15) drop-shadow(0 8px 8px #0009);
+}
+#hangar .shop .scanner:has([data-model='phoenix'], [data-model='liberator'], [data-model='nostromo'], [data-model='bigboy'], [data-model='k2']) canvas {
+  width: 262px;
+  height: 262px;
+  margin: -42px auto 0 6px;
+}
+#hangar .shop .description {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#hangar .shop .description p {
+  margin: 0 auto;
+  font: 700 11.5px/1.18 Display;
+}
+#hangar [data-slot] {
+  position: relative;
+  overflow: hidden;
+}
+#hangar [data-slot] .sym {
+  width: 100%;
+  filter: brightness(1.25);
+}
+#hangar [data-slot] span {
+  position: absolute;
+  inset: auto 0 0;
+  font: 700 7.5px/9px Display;
+  background: #000a;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+.summe {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: flex;
+  gap: 14px;
+  font: 700 12px Display;
+}
+.summe b,
+.hull b {
+  color: #ffd98a;
+}
+/* Ship status beside the large turntable. */
+.hull {
+  grid-template-columns: 236px 1fr;
+}
+.hull > div:first-child {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.hull p {
+  font: 700 12px/16px Display;
+  padding: 4px 6px 5px;
+}
+.hull small {
+  display: block;
+  color: #aab4bc;
+  font: 600 11px/13px 'Chakra Petch';
+}
+.hull h3 {
+  margin: 10px 0 2px;
+  font: 700 12.5px Display;
+  text-transform: uppercase;
+  color: #9adfff;
+}
+.hull h2 {
+  font: 700 18px Display;
+}
+.hull .mitbild {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hull .mitbild .sym {
+  width: 34px;
+}
+.hull .mitbild b {
+  margin-left: auto;
+}
+.balken {
+  display: block;
+  height: 5px;
+  margin-top: 3px;
+  border: 1px solid #000;
+  box-shadow: 0 1px 0 #555b;
+  background: linear-gradient(90deg, var(--t, #ffb84a) var(--w), #14181b var(--w));
+}
+.gruen {
+  --t: #6fd93c;
+}
+.blau {
+  --t: #2ec2ff;
+}
+.rot {
+  --t: #ff4a35;
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: 3px ridge #6d747b;
+  box-shadow: inset 0 0 34px #000;
+  background:
+    radial-gradient(ellipse at 50% 58%, #35506499, transparent 62%),
+    url(assets/orion/earth-a01.webp) 30% 60%/auto 118% no-repeat,
+    #04070a;
+}
+.stage strong {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  top: 10px;
+  font: 24px/1 Console;
+  text-transform: uppercase;
+}
+.hull .stage canvas {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: 50%;
+  transform: translateY(-48%);
+  cursor: grab;
+  touch-action: none;
+  filter: brightness(1.12) drop-shadow(0 16px 14px #000c);
+}
+.info .konto {
+  grid-template-columns: 1fr 1fr;
+}
+.tasten {
+  margin: 0;
+}
+.tasten div {
+  display: flex;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid #3b4046;
+  font: 700 12.5px/1.3 Display;
+}
+.tasten dt {
+  width: 130px;
+  color: #ffd98a;
+}
+.tasten dd {
+  margin: 0;
+}
+/* Job board */
+.missions h3 {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  font: 700 13px/16px Display;
+  background: #313234;
+  padding: 0 8px 0 2px;
+  left: 3.8%;
+  top: 7.4%;
+  min-width: 90px;
+}
+.missions h3:nth-of-type(2) {
+  left: 35.8%;
+}
+.missions h3:nth-of-type(3) {
+  left: 35.8%;
+  top: 87.6%;
+}
+.jobList {
+  display: flex;
+  flex-direction: column;
+}
+.jobList img {
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+  margin: 57px 0 8px;
+}
+.jobList > div {
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+#hangar [data-job] {
+  height: 31px;
+  font: 700 11px Display;
+}
+.orders .zahl {
+  float: right;
+  color: #ffd98a;
+}
+#hangar [data-accept]:disabled {
+  opacity: 0.6;
+}
+#hangar dialog.buy .dockTitle {
+  color: #fff;
+  font: 700 min(5vw, 2.2vh)/1 Display;
+  height: 8.6%;
+  display: flex;
+  align-items: center;
+}
+#hangar dialog.buy .dockTitle:before {
+  content: 'Kaufen';
+  position: absolute;
+  left: 1.5%;
+  top: 12%;
+  bottom: 14%;
+  width: 80%;
+  padding-left: 1.5%;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(#17191b, #2f3235);
+}
+#hangar dialog.buy .dockTitle {
+  color: transparent;
+}
+#hangar dialog.buy .dockTitle:before {
+  color: #fff;
+}
+#hangar dialog .sym {
+  width: 46%;
+  margin: 0 auto;
+  filter: brightness(1.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  #hangar canvas {
+    cursor: default;
+  }
+}
+.balances { left: 419px; width: 358px; padding-left: 12px; }
+#hangar .watchHead > :is([data-logout], [data-full]) { font-size: 9px; }
+.info .deal { grid-template-columns: 1fr 60px 80px 118px; }
+.missions h3 { top: 6.2%; line-height: 22px; }
+.missions h3:nth-of-type(3) { top: 86.8%; }
+#hangar .shop .products button:has(.sym) span { white-space: nowrap; font-size: min(12.5px, 11.5px); letter-spacing: 0; }
+#hangar .orders section:nth-child(3) { font-size: 9.5px; padding: 2px 5px; }
+.info:has(.tasten) { padding-block: 6px; }
+.info h2 { margin: 10px 0 6px; }
+#hangar .sockets,
+#hangar .store .sockets { grid-template-columns: repeat(auto-fill, 46px); gap: 3px; }
+#hangar [data-slot] { width: 46px; height: 46px; }
+#hangar [data-slot] span { font-size: 7.6px; letter-spacing: -0.1px; line-height: 10px; }
+#hangar .equipment section { padding: 6px 5px 9px; border-bottom-width: 3px; }
+#hangar .drone { grid-template-columns: 86px 46px auto; }
+#hangar .drone canvas { width: 86px; }

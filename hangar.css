@@ -1,0 +1,1247 @@
+@font-face {
+  font-family: Plate;
+  src: url(assets/ui/anton.woff2);
+}
+@font-face {
+  font-family: Console;
+  src: url(assets/ui/russo-one.woff2);
+}
+@font-face {
+  font-family: Readout;
+  src: url(assets/ui/orbitron.woff2);
+}
+#hangar {
+  --steel: linear-gradient(#656a70, #191c21 10%, #383e43 53%, #121317 90%, #676c6e);
+  --ice: linear-gradient(#fff 0 10%, #adc7e1 17%, #e0f8ff 53%, #97bfe5 80%, #e3feff 87%, #8fbad8);
+  --amber: linear-gradient(90deg, #ffdfa4, #ffce82 22%, #bb813e 70%, #ffdfa1);
+  --carbon: repeating-linear-gradient(135deg, #fff1 0, transparent 3px 6px), #292a2d;
+  background: black;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: safe center;
+  overflow: auto;
+  font:
+    11px Console,
+    Arial,
+    sans-serif;
+  text-shadow: 1px 1px 2px black;
+  scrollbar-color: #71757b #16171a;
+}
+#hangar button {
+  font: inherit;
+  text-shadow: inherit;
+}
+#hangar button:disabled {
+  cursor: default;
+}
+#hangar button:enabled:hover {
+  filter: brightness(1.22);
+}
+#hangar .shell {
+  background: url(assets/ui/hull.svg?v=13) center/100% 100% no-repeat;
+  width: 860px;
+  height: 667px;
+}
+.bridge,
+.console {
+  position: relative;
+}
+.bridge {
+  height: 227px;
+}
+.badge {
+  position: absolute;
+  left: 62px;
+  top: 0;
+  width: 285px;
+}
+.lcd,
+.description {
+  background: var(--amber);
+  box-shadow:
+    inset 0 2px 6px #21160cee,
+    inset 0 -2px 4px #fff9;
+  text-shadow: none;
+  color: #402608;
+}
+.lcd {
+  position: absolute;
+  left: 414px;
+  top: 33px;
+  width: 345px;
+  height: 35px;
+  display: grid;
+  grid-template-columns: 68px 63px 60px 75px;
+  grid-template-rows: repeat(3, 10px);
+  grid-auto-flow: column;
+  padding: 2px 8px;
+  font:
+    800 11.6px/10px Condensed,
+    Plate;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.lcd b {
+  font-weight: inherit;
+  text-align: right;
+  padding-right: 14px;
+}
+.lcd span:nth-child(-n + 5) {
+  grid-column: 1;
+}
+.lcd b:nth-child(-n + 6) {
+  grid-column: 2;
+}
+.lcd span:nth-child(n + 7) {
+  grid-column: 3;
+}
+.lcd b:nth-child(n + 8) {
+  grid-column: 4;
+}
+.links,
+.mainbar {
+  position: absolute;
+  display: grid;
+  color: #060e17;
+  text-shadow: 0 1px 1px #fff;
+}
+.links {
+  left: 770px;
+  top: 31px;
+  gap: 3px;
+  width: 53px;
+  font:
+    800 12px Condensed,
+    Plate;
+  letter-spacing: 0.6px;
+}
+.links button,
+.mainbar button,
+[data-start] {
+  background: var(--ice);
+  box-shadow:
+    inset 0 0 3px 1px #335777,
+    inset 0 0 6px white,
+    0 1px 3px black;
+}
+.links button {
+  height: 21px;
+}
+.mainbar {
+  top: 88px;
+  left: 313px;
+  width: 510px;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  background: #1a222e;
+  font: 10px Console;
+}
+.mainbar button {
+  height: 71px;
+  position: relative;
+}
+.mainbar svg {
+  width: 49px;
+  height: 49px;
+  margin: auto auto 3px;
+  fill: #030509;
+  stroke: none;
+}
+.mainbar button:first-child svg {
+  transform: rotate(-25deg);
+}
+.mainbar button:after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 12px;
+  right: 12px;
+  height: 4px;
+  background: #1a1d24;
+  border: 1px inset #75828c;
+}
+.mainbar [aria-pressed='true']:after {
+  background: #a9e3fa;
+  box-shadow: 0 0 6px #acdcff;
+}
+.bridge strong {
+  position: absolute;
+  top: 197px;
+  left: 312px;
+  font:
+    700 13px Display,
+    Console;
+}
+#hangar [data-start] {
+  position: absolute;
+  right: 37px;
+  top: 175px;
+  width: 180px;
+  height: 44px;
+  text-align: right;
+  padding-right: 10px;
+  font:
+    700 28px Display,
+    Console;
+  text-shadow:
+    1px 2px 2px #000,
+    -1px -1px 2px #555;
+  background: linear-gradient(130deg, transparent 65%, #fff5 65% 75%, transparent 75%), var(--ice);
+}
+[data-start] canvas {
+  position: absolute;
+  width: 103px;
+  top: -30px;
+  left: -32px;
+  filter: drop-shadow(2px 3px 2px #000a);
+}
+.console {
+  height: 440px;
+}
+.rail {
+  position: absolute;
+  left: 48px;
+  top: 20px;
+  width: 132px;
+  height: 325px;
+  background: linear-gradient(#47494c, #16181b 38%, #101115);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#hangar .rail button {
+  height: 32px;
+  text-align: left;
+  background: radial-gradient(ellipse, #535960, transparent 80%), var(--steel);
+  box-shadow:
+    inset 1px 2px 5px #000,
+    0 1px 1px #888;
+  border-radius: 4px;
+  padding-left: 9px;
+  font: 11px Plate;
+  letter-spacing: 0.45px;
+}
+.lamps {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  position: relative;
+  vertical-align: middle;
+  top: -3px;
+  margin-right: 13px;
+  background: currentColor;
+  color: #ffd880;
+  box-shadow:
+    5px 0,
+    0 5px,
+    5px 5px;
+  filter: drop-shadow(0 0 3px #ffae00);
+}
+[aria-pressed='true'] .lamps {
+  color: #ffff9f;
+  filter: drop-shadow(2px 2px 3px yellow) drop-shadow(0 0 4px orange);
+}
+.rail button:is(:hover, :focus-visible) .lamps {
+  color: #67eaff;
+  filter: drop-shadow(1px 1px 3px cyan);
+  animation: signal 0.72s steps(2) infinite alternate;
+}
+@keyframes signal {
+  to {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail button:hover .lamps {
+    animation: none;
+  }
+}
+.pane,
+.overview {
+  position: absolute;
+  top: 24px;
+  left: 259px;
+  width: 537px;
+  height: 388px;
+  background: var(--carbon);
+  padding: 8px;
+  overflow: auto;
+  box-shadow: inset 1px 2px 6px black;
+}
+.overview {
+  background:
+    url(assets/ui/limb.svg) 231px 103px/474px 474px no-repeat,
+    linear-gradient(100deg, #000 6%, #0006 99%),
+    url(assets/orion/earth-a01.webp) center/cover;
+  overflow: hidden;
+}
+.overview h2 {
+  position: absolute;
+  top: 19px;
+  right: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font: 22px Console;
+  margin: 0;
+}
+.overview small {
+  display: block;
+  font: 13px Readout;
+  letter-spacing: 2px;
+}
+.overview canvas {
+  position: absolute;
+  right: -15px;
+  top: 43px;
+  width: 284px;
+}
+.tele {
+  position: absolute;
+  top: 55px;
+  left: 9px;
+  width: 255px;
+}
+#hangar .tele button {
+  width: 43%;
+  text-align: left;
+  padding: 5px;
+  margin-right: 4px;
+  background: linear-gradient(100deg, #000, #173243);
+  clip-path: polygon(0 0, 90% 0, 100% 50%, 100% 100%, 0 100%);
+  border: 1px solid #676343;
+}
+.tele [aria-pressed='true'],
+.tele b,
+.info b {
+  color: #f4d276;
+}
+.tele p {
+  margin: 0;
+  padding: 7px;
+  background: linear-gradient(90deg, #020405e8 28%, #173b4cd9);
+  border-bottom: 1px solid #6d704e;
+  position: relative;
+}
+.tele p:nth-of-type(5) {
+  padding-bottom: 22px;
+}
+.tele p:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 58%;
+  width: 12px;
+  height: 8px;
+  transform: skewX(44deg);
+  border-left: 1px solid #6d704e;
+}
+.tele b,
+.info b {
+  float: right;
+  font-weight: inherit;
+}
+.pane button,
+dialog button,
+.description button {
+  background: var(--steel);
+  border: 1px outset #565a60;
+  padding: 4px 10px;
+}
+#hangar :is(.configs, .switch) button {
+  width: 132px;
+  text-align: left;
+  background: repeating-linear-gradient(135deg, #171719 0 4px, #080809 4px 8px);
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+  border-top: 2px solid #a2a3a5;
+  margin-right: 4px;
+  padding: 2px 9px;
+}
+.configs {
+  background: linear-gradient(transparent 46%, #101010 47%);
+}
+.equipment {
+  display: grid;
+  grid-template-columns: 315px 197px;
+  gap: 9px;
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+#hangar .switch button {
+  height: 32px;
+  margin-bottom: 6px;
+}
+.store,
+.racks,
+.quests section {
+  background: var(--carbon);
+  box-shadow: inset 1px 2px 5px #050506;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.store {
+  height: 340px;
+}
+.racks {
+  height: 302px;
+}
+.equipment section {
+  padding: 9px 5px 14px;
+  border-bottom: 5px solid #66666a;
+}
+.sockets {
+  display: grid;
+  grid-template-columns: repeat(8, 33px);
+  gap: 3px;
+  margin-top: 5px;
+}
+.store .sockets {
+  grid-template-columns: repeat(5, 32px);
+}
+#hangar [data-slot] {
+  background: repeating-linear-gradient(135deg, #191a1c 0 2px, #242529 2px 4px);
+  border: 1px solid #86898c;
+  box-shadow: inset 1px 2px 3px black;
+  padding: 0;
+  width: 100%;
+  height: 33px;
+  overflow-wrap: anywhere;
+  font: 8px Console;
+}
+#hangar [data-slot][draggable='true'] {
+  background: radial-gradient(#707880, #292a2d);
+  cursor: grab;
+}
+.drone {
+  display: grid;
+  grid-template-columns: 72px 33px auto;
+  gap: 6px;
+  margin-top: 5px;
+}
+.drone canvas {
+  width: 72px;
+  border: 1px solid grey;
+}
+.shop {
+  position: absolute;
+  left: 233px;
+  top: 2px;
+  width: 610px;
+  height: 410px;
+  background: url(assets/ui/bay.svg?v=13) center/cover;
+}
+.products {
+  position: absolute;
+  left: 14px;
+  top: 11px;
+  width: 230px;
+  height: 325px;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  padding: 3px 10px;
+}
+.products button {
+  position: relative;
+  height: 103px;
+  padding-bottom: 80px;
+  background: radial-gradient(#d3d8df66, transparent 72%), var(--carbon);
+  letter-spacing: 0.6px;
+}
+.products button[aria-pressed='true'] {
+  box-shadow: inset 0 0 9px #aeeaff88;
+}
+.products small,
+.targets small {
+  position: absolute;
+  left: 3%;
+  bottom: 3px;
+  width: 94%;
+  background: #0008;
+  padding: 3px;
+  font: 10px Console;
+}
+.scanner {
+  position: absolute;
+  left: 320px;
+  width: 256px;
+  height: 210px;
+  top: 1px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse, #60728a44, #19212d55), linear-gradient(#acdcff25 1px, transparent 1px),
+    linear-gradient(90deg, #acdcff25 1px, transparent 1px), #37414d;
+  background-size:
+    100% 100%,
+    16px 16px,
+    16px 16px;
+  box-shadow: inset 0 0 16px #000;
+}
+.scanner h2 {
+  margin: 7px 0 0;
+  font: 19px Console;
+  text-transform: uppercase;
+}
+.scanner canvas {
+  display: block;
+  margin: auto;
+  width: 151px;
+}
+.description {
+  position: absolute;
+  left: 326px;
+  top: 276px;
+  width: 240px;
+  height: 122px;
+  text-align: center;
+  padding: 11px;
+  font-size: 12px;
+}
+.description button {
+  color: white;
+  width: 115px;
+  text-shadow: 1px 1px black;
+}
+.quests {
+  display: grid;
+  grid-template-columns: 165px auto;
+  gap: 15px;
+  font-size: 13px;
+  padding: 5px;
+}
+.quests video {
+  display: block;
+  width: 100%;
+  height: 100px;
+  border: 5px inset #4c5153;
+  background: repeating-linear-gradient(#182527 0 2px, #101819 2px 4px);
+  margin: 7px 0 12px;
+}
+#hangar .quests [data-job] {
+  width: 100%;
+  height: 34px;
+  text-align: left;
+  font: 11px Console;
+  text-transform: none;
+  padding: 3px;
+}
+.quests section {
+  padding: 10px;
+  margin: 6px 0 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  min-height: 56px;
+}
+.quests section:nth-child(2) {
+  height: 135px;
+}
+.quests [data-accept] {
+  float: right;
+}
+.info {
+  padding: 15px 32px;
+  font-size: 14px;
+}
+.info button {
+  margin-right: 5px;
+}
+.lab {
+  display: grid;
+  grid-template-columns: 385px 124px;
+  gap: 12px;
+  text-align: center;
+}
+.ores {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.ore,
+.lab section,
+.update button,
+.targets button {
+  box-shadow:
+    inset 0 0 6px black,
+    0 0 3px #ddd;
+  background: linear-gradient(120deg, #17191c, #2b2c2e, #090a0d);
+  border: 2px ridge #777;
+  padding: 6px;
+  position: relative;
+  text-transform: uppercase;
+}
+.ore {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
+}
+.ore:nth-child(4),
+.ore:nth-child(5) {
+  grid-column: span 3;
+}
+.ore:nth-child(6) {
+  grid-column: span 4;
+}
+.lab section {
+  height: 118px;
+  margin-bottom: 6px;
+  font-size: 10px;
+  text-transform: none;
+}
+.update,
+.targets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.update > * {
+  height: 105px;
+  padding: 8px;
+}
+.targets button {
+  height: 155px;
+}
+.targets strong {
+  display: block;
+  text-align: right;
+  margin-top: 45px;
+  font-size: 20px;
+}
+.pane footer {
+  text-align: center;
+  margin-top: 16px;
+}
+#hangar .pane button[aria-pressed='true'] {
+  color: #ffdc81;
+}
+#hangar dialog {
+  width: min(450px, 96vw);
+  padding: 0 0 13px;
+  color: white;
+  background: linear-gradient(#202224, #313133 90%, #080809 92%, #a57620 94%, #17191b 96%, #898f96);
+  border: 2px outset #52575b;
+  box-shadow: 0 10px 24px #000;
+  text-align: center;
+  font-size: 14px;
+}
+#hangar dialog.buy {
+  width: min(310px, 96vw);
+}
+#hangar dialog::backdrop {
+  background: #0008;
+}
+.dockTitle {
+  padding: 6px 10px 18px;
+  text-align: left;
+  background: var(--steel);
+  position: relative;
+}
+.dockTitle:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: repeating-linear-gradient(120deg, #090909 0 40px, #9c761c 40px 80px);
+  box-shadow: inset 0 2px 4px #fff5;
+}
+.dockTitle button {
+  float: right;
+  padding: 0;
+  width: 23px;
+}
+#hangar article {
+  padding: 24px 12px;
+  background: radial-gradient(ellipse at 20% 0, #484c51, transparent 50%), #181818;
+  margin: 9px;
+  border: 2px inset #424446;
+  line-height: 1.55;
+}
+.buy article {
+  min-height: 240px;
+}
+#hangar select {
+  display: block;
+  margin: 20px auto 0;
+  color-scheme: light;
+  width: 85%;
+  font: 16px Console;
+}
+.confirm {
+  width: 140px;
+  margin-bottom: 8px;
+}
+.success i {
+  display: inline-block;
+  background: radial-gradient(#95bd00, #235908);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  color: #ffdc48;
+  width: 55px;
+  font: 40px Console;
+  margin-right: 15px;
+  vertical-align: middle;
+}
+#hangar .lcd :nth-child(6n + 1),
+#hangar .lcd :nth-child(6n + 2) {
+  grid-row: 1;
+}
+#hangar .lcd :nth-child(6n + 3),
+#hangar .lcd :nth-child(6n + 4) {
+  grid-row: 2;
+}
+#hangar .lcd :nth-child(6n + 5),
+#hangar .lcd :nth-child(6n + 6) {
+  grid-row: 3;
+}
+#hangar dialog.buy {
+  margin: auto;
+  transform: translateX(clamp(-95px, calc(155px - 50vw), 0px));
+}
+#hangar .scanner {
+  overflow: hidden;
+}
+#hangar .scanner canvas {
+  position: relative;
+  z-index: 1;
+}
+/* Type by surface: instrument panel, stamped labels and reading text. */
+#hangar {
+  --copy: 600 12px/1.28 'Chakra Petch', Arial, sans-serif;
+  --carbon:
+    repeating-linear-gradient(135deg, #fff0 0, #ffffff07 3px, #00000008 4px 6px),
+    linear-gradient(112deg, #37383c, #2c2d31 68%, #393a3d);
+  --amber:
+    radial-gradient(ellipse at 46% 50%, #ffda91, transparent 71%),
+    linear-gradient(90deg, #ac7137, #f3bf75 28%, #f1ba6e 68%, #bd8543);
+  --ice:
+    linear-gradient(135deg, #fff5, transparent 42%, #c7e9ff80 64%, #fbffff54),
+    linear-gradient(#fff 0 12%, #9fb5cf 15%, #ecf7ff 42%, #84afd7 80%, #e0fdff 84%, #a2cae4 94%, #6393ba);
+  text-shadow: 0 1px 1.3px #050506;
+}
+#hangar .lcd {
+  background:
+    radial-gradient(ellipse at 94% 50%, #ffdfa288, transparent 35%),
+    linear-gradient(95deg, #ffe6af, #bb7f38 55%, #c69150 78%, #ffdfa4);
+  color: #472c11;
+  font:
+    800 11.6px/10px Condensed,
+    Plate;
+  letter-spacing: 0.38px;
+  padding-left: 7px;
+  grid-template-columns: 71px 63px 58px 84px;
+}
+.lcd span:after {
+  content: ':';
+}
+.mainbar {
+  font:
+    700 11.5px/1 Display,
+    Console;
+  letter-spacing: 0.15px;
+}
+.mainbar button:first-child svg {
+  transform: none;
+}
+.mainbar svg {
+  width: 53px;
+  height: 50px;
+}
+#hangar .rail button {
+  font:
+    800 12.2px/1 Condensed,
+    Plate;
+  letter-spacing: 0.35px;
+  background:
+    radial-gradient(ellipse, #61666c 1%, #3b3e43 40%, transparent 77%),
+    linear-gradient(#16171a, #2c2f35 64%, #0b0c0e);
+  box-shadow:
+    inset 0 2px 6px #000,
+    inset 0 -2px 3px #0009,
+    0 1px 1px #999;
+  border: 1px solid #141516;
+}
+.rail .lamps {
+  margin-right: 18px;
+  width: 2.5px;
+  height: 2.5px;
+}
+#hangar .tele button {
+  text-transform: none;
+  font: 11px Console;
+}
+.tele .lamps {
+  display: none;
+}
+.tele p {
+  padding: 5px 7px;
+  border: 0;
+  background: linear-gradient(90deg, #030405eb 22%, #091925ec 62%, #1e4156db);
+  font:
+    700 12px/15px Display,
+    Console;
+  color: #dadcdf;
+}
+.tele p:after {
+  inset: 0;
+  transform: none;
+  width: auto;
+  height: 9px;
+  border: none;
+  clip-path: polygon(0 0, 64% 0, 68% 84%, 100% 84%, 100% 100%, 68% 100%, 64% 14%, 0 14%);
+  background: #998455a6;
+}
+.tele p:nth-of-type(5) {
+  padding-bottom: 17px;
+}
+.tele p:nth-of-type(9) {
+  padding-bottom: 12px;
+}
+.tele b {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+}
+.overview h2 {
+  right: 31px;
+  top: 18px;
+  transform: scaleX(1.13);
+  transform-origin: right;
+  font: 22px/1 Console;
+}
+.overview small {
+  font: 14px/1.2 'Chakra Petch';
+  letter-spacing: 3.1px;
+}
+.overview canvas {
+  filter: brightness(1.24) drop-shadow(0 5px 6px #0007);
+  width: 296px;
+  top: 29px;
+  right: -21px;
+}
+#hangar .configs button {
+  white-space: nowrap;
+  width: 135px;
+  font:
+    700 11px/14px Display,
+    Console;
+  padding: 1px 5px;
+  letter-spacing: 0.05px;
+}
+.configs .lamps {
+  margin-right: 6px;
+  top: -1px;
+  box-shadow: none;
+}
+#hangar .configs button[aria-pressed='true'],
+#hangar .switch button[aria-pressed='true'] {
+  color: white;
+}
+#hangar .switch button {
+  font:
+    700 12px Display,
+    Console;
+}
+.equipment {
+  font: 11px Console;
+}
+.drone > div:last-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #b1b2b5;
+  text-transform: none;
+  font: 600 11px 'Chakra Petch';
+}
+.drone span {
+  border: 1px inset #828282;
+  background: #10101270;
+  padding: 0 3px;
+}
+.drone canvas {
+  background: #1b1b1d;
+}
+.drone [data-slot] + [data-slot] {
+  margin-top: 5px;
+}
+.shop {
+  top: 0;
+}
+.scanner {
+  top: 6px;
+  left: 318px;
+  width: 261px;
+  height: 206px;
+  background:
+    radial-gradient(ellipse, #6a748040, transparent 70%),
+    url(assets/ui/grid.svg) center/100% 100%,
+    #3b4550;
+}
+.scanner h2 {
+  font: 600 20px/1 'Chakra Petch';
+  letter-spacing: 0.25px;
+}
+.scanner small {
+  display: block;
+  font: 600 14px 'Chakra Petch';
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.scanner canvas {
+  width: 137px;
+}
+.scanner b {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  font: 600 14px 'Chakra Petch';
+}
+.products {
+  width: 235px;
+  gap: 4px;
+  padding: 3px 12px;
+}
+#hangar .products button {
+  font: 11px Readout;
+  letter-spacing: 1px;
+}
+.description {
+  top: 275px;
+  height: 123px;
+  left: 325px;
+  width: 243px;
+}
+.description p {
+  font: var(--copy);
+  margin: 7px 0;
+}
+#hangar .description button {
+  position: absolute;
+  bottom: 10px;
+  left: 25%;
+}
+.quests section {
+  font: var(--copy);
+  color: #dddfe3;
+}
+.quests section b {
+  font: 11px Console;
+  color: #f5f5f5;
+  line-height: 2;
+}
+#hangar .quests [data-job] {
+  font:
+    700 11.5px Display,
+    Console;
+  background: linear-gradient(#71706c, #34312e 33%, #171719 80%, #060609);
+  box-shadow: inset 0 1px #fff5;
+}
+.quests [data-job] i {
+  display: inline-block;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px inset #aaa;
+  width: 26px;
+  margin-right: 5px;
+  font: 20px/24px Arial;
+  background: #1a1b1c88;
+}
+.quests video {
+  box-shadow:
+    0 1px 1px #aaa,
+    0 2px 5px black;
+}
+.ore {
+  border: 3px ridge #777b80;
+  background: radial-gradient(ellipse at 74% 44%, #2b2c2e, #090a0d);
+  box-shadow:
+    inset 1px 2px 5px black,
+    2px 3px 4px black;
+  letter-spacing: 0.55px;
+}
+.ore small {
+  font: 600 10px/1.2 'Chakra Petch';
+  color: #c6c7ca;
+  text-transform: none;
+  text-align: right;
+}
+.ore b {
+  font:
+    700 13px Display,
+    Console;
+}
+.ores {
+  gap: 7px 10px;
+  grid-template-rows: repeat(3, 1fr);
+}
+.ore:is(:first-child, :nth-child(2)):after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 14px;
+  height: 23px;
+  width: 4px;
+  background: #bfffff;
+  box-shadow:
+    0 0 6px #5ddbff,
+    0 30px #bfffff,
+    0 30px 6px #5ddbff,
+    0 60px #bfffff,
+    0 60px 6px #5ddbff;
+  border-radius: 4px;
+}
+#hangar .ore button {
+  padding: 2px 8px;
+  font: 9.5px Console;
+  letter-spacing: 0.4px;
+}
+.lab section {
+  border: 0;
+  background: linear-gradient(#080809, #171718, #101011);
+  border-radius: 7px;
+  font: 10px Console;
+  text-transform: uppercase;
+}
+.lab section p {
+  font: 600 11px/1.3 'Chakra Petch';
+  text-transform: none;
+  color: #ccc;
+  margin: 8px 0;
+}
+.update,
+.targets {
+  background: linear-gradient(120deg, #44454a, #0e0e10 60%, #292a2e);
+  padding: 8px;
+  border: 3px ridge #797a7f;
+  box-shadow: 2px 4px 4px #0008;
+}
+.update p {
+  font: var(--copy);
+  margin: 5px 0;
+}
+.update > div {
+  padding: 3px;
+  text-transform: uppercase;
+}
+#hangar .targets button,
+#hangar .update button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  height: 100px;
+  background: var(--carbon);
+  border: 2px inset #555;
+}
+#hangar .targets button {
+  height: 143px;
+  font: 15px Console;
+  background: repeating-linear-gradient(135deg, #000 0 3px, #292929 3px 6px);
+}
+.targets strong {
+  align-self: end;
+  background: var(--steel);
+  padding: 2px 9px;
+  margin-top: 50px;
+}
+.targets small {
+  line-height: 21px;
+  background: var(--steel);
+}
+.pane:has(.update) h3 {
+  margin: 10px 5px 5px;
+  text-transform: uppercase;
+}
+#hangar dialog {
+  font: 600 clamp(14px, 2vh, 20px)/1.2 'Chakra Petch';
+  width: min(95vw, 73vh);
+  padding-bottom: 1.75vh;
+}
+#hangar dialog.buy {
+  width: min(94vw, 40vh);
+  transform: translateX(max(calc(20vh - 49vw), -8vh));
+}
+#hangar dialog.buy::backdrop {
+  background: #0001;
+}
+#hangar dialog article {
+  line-height: 1.2;
+  padding: 3vh 1.2vh;
+  color: #d4d4d6;
+  min-height: 14vh;
+}
+#hangar .buy article {
+  min-height: 35vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+#hangar article p {
+  margin: 1vh 0;
+}
+#hangar article b {
+  color: #fff;
+  font: 1em Console;
+}
+#hangar dialog .confirm {
+  width: 18vh;
+  min-width: 120px;
+  font: clamp(12px, 1.55vh, 17px) Readout;
+  letter-spacing: 1px;
+}
+#hangar select {
+  font: 600 clamp(15px, 2.1vh, 21px) 'Chakra Petch';
+  height: 1.7em;
+  margin: 1vh auto 0;
+}
+.dockTitle {
+  padding-bottom: 2vh;
+}
+.dockTitle:after {
+  height: 1.4vh;
+}
+#hangar .success article {
+  text-align: left;
+  min-height: 18vh;
+  padding: 2vh;
+}
+.success i {
+  float: left;
+  margin-right: 5vh;
+}
+@font-face {
+  font-family: Condensed;
+  font-weight: 800;
+  font-display: swap;
+  src: url(assets/ui/barlow-condensed-800.woff2) format('woff2');
+}
+@font-face {
+  font-family: Display;
+  font-weight: 700;
+  font-display: swap;
+  src: url(assets/ui/play-700.woff2) format('woff2');
+}
+#hangar .mainbar button {
+  background:
+    radial-gradient(ellipse at 50% 36%, #fff9, transparent 58%),
+    linear-gradient(90deg, #54779888, transparent 8% 92%, #45638b99),
+    linear-gradient(#fff 0 11%, #a2bbcc 15%, #f3fcff 43%, #8ab5de 81%, #dbf8ff 85% 92%, #81a8c9);
+  box-shadow:
+    inset 0 1px 2px #fff,
+    0 1px 3px #010811;
+  border: 1px solid #708196;
+  text-shadow: 0 1px 0 #faffff;
+  transition: filter 0.12s;
+}
+#hangar .mainbar button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 -3px 6px #9ae9ff,
+    inset 0 0 4px #436284;
+}
+.mainbar svg {
+  filter: drop-shadow(0 0.65px 0.15px #f4fbff);
+  fill: #000104;
+}
+.mainbar button:after {
+  border-radius: 1px;
+  background: linear-gradient(#11161a, #494c54, #03050b);
+  border: 1px inset #646973;
+}
+.mainbar [aria-pressed='true']:after {
+  background: linear-gradient(#fff, #8bedff, #78b3dc);
+  box-shadow: 0 0 5px #8cd7ff;
+}
+#hangar .mainbar button:enabled:hover {
+  filter: brightness(1.09);
+}
+#hangar .rail button {
+  padding-left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 3px;
+  text-shadow: 0 1px 2px #020507;
+  box-shadow:
+    inset 0 2px 6px #000,
+    inset 0 -2px 4px #0009,
+    0 1px 1px #999,
+    0 -1px 1px #eee2;
+}
+#hangar .rail .lamps {
+  width: 10px;
+  height: 10px;
+  display: block;
+  margin: 0;
+  top: 0;
+  box-shadow: none;
+  background: radial-gradient(circle, #fffbd4 0 11%, currentColor 23%, #ffffff12 48%, transparent 56%) 0
+    0/5px 5px;
+}
+#hangar .rail [aria-pressed='true'] .lamps {
+  filter: drop-shadow(0 0 2px #fe0) drop-shadow(0 0 5px #ffae00);
+}
+#hangar .rail button:is(:hover, :focus-visible) .lamps {
+  filter: drop-shadow(0 0 2px #6ff) drop-shadow(0 0 4px #00d9ff);
+}
+#hangar .lcd b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#hangar .lcd {
+  grid-template-columns: 74px 63px 58px 84px;
+}
+#hangar .description {
+  font:
+    700 12px Display,
+    Console;
+}
+#hangar .description p {
+  font:
+    700 11.75px/1.26 Display,
+    Console;
+  letter-spacing: 0.12px;
+}
+#hangar .scanner h2 {
+  font:
+    700 20px/1.12 Display,
+    Console;
+}
+#hangar .scanner small {
+  font:
+    700 14.5px Display,
+    Console;
+}
+#hangar .scanner b {
+  font:
+    700 14px Display,
+    Console;
+}
+#hangar .products small {
+  font:
+    700 11px/1.24 Display,
+    Console;
+  letter-spacing: 0.18px;
+}
+#hangar .equipment section {
+  font:
+    700 11.6px Display,
+    Console;
+}
+#hangar .products button {
+  background:
+    repeating-linear-gradient(135deg, #fff1, transparent 2px 5px),
+    radial-gradient(ellipse at 45% 51%, #81868c 0, #44494f 55%, #2d3238 90%);
+}
+#hangar .products button:disabled {
+  opacity: 0.66;
+}
+#hangar .products button:enabled:not(:has(small:not(:empty))) small {
+  display: none;
+}
+#hangar [data-start] {
+  letter-spacing: 0.45px;
+}

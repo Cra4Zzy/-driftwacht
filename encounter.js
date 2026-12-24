@@ -1,12 +1,12 @@
-import {shotPower,advanceJobs,factor} from './hangar/profile.js?v=108';
+import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=109';
 // Laser rounds of one kind, by default of the selected one.
 export const rounds=(e,id=e.gear.profile?.round||'ammo')=>id==='ammo'?e.ammo:e.gear.profile[id];
 export const allRounds=e=>Object.keys(ammunition).reduce((sum,id)=>sum+rounds(e,id),0);
-import {createGear,stats,credits,hullOf,support} from './equipment.js?v=108';
-import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed} from './daten.js?v=108';
-import {spawn} from './flight.js?v=108';
-import {protectedAt,atStation} from './station.js?v=108';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=108';
+import {createGear,stats,credits,hullOf,support} from './equipment.js?v=109';
+import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=109';
+import {spawn} from './flight.js?v=109';
+import {protectedAt,atStation} from './station.js?v=109';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=109';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;
@@ -16,7 +16,7 @@ function laser(damage,random){
  return {age:0,miss,damage:miss?0:damage};
 }
 function pilotState(){
- return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,reload:0,kills:0,
+ return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,reload:0,cloaked:false,cloakWait:0,kills:0,
   pilotShield:0,ammo:0};
 }
 export const recovered='Schiff geborgen';
@@ -51,8 +51,18 @@ export function toggleAttack(e,p){
  if(!load.cost)return 'Kein Laser montiert';
  if(rounds(e)<load.cost)return 'Zu wenig Munition';
  if(Math.hypot(m.x-p.x,m.y-p.y)>range)return 'Ziel außer Reichweite';
- e.attacking=true;
+ e.attacking=true;e.cloaked=false;
  return 'Laser aktiv';
+}
+// Hostile ships lose a cloaked pilot. The first shot ends the cloak.
+export function cloak(e){
+ if(!support(e.gear).cloak)return 'Kein Tarnmodul montiert';
+ if(e.cloaked){e.cloaked=false;return 'Tarnung beendet'}
+ if(e.attacking)return 'Keine Tarnung während des Angriffs';
+ if(e.cloakWait>0)return 'Tarnung lädt noch '+Math.ceil(e.cloakWait)+' s';
+ e.cloaked=true;e.cloakWait=cloakPause;e.interest=null;
+ for(const m of e.mobs)m.provoked=false;
+ return 'Tarnung aktiv';
 }
 
 export function selectRound(e,id){
@@ -76,10 +86,10 @@ export function launch(e,p,random=e.random){
  const distance=Math.hypot(m.x-p.x,m.y-p.y);
  if(distance>type.range)return 'Ziel außer Reichweite';
  const [low,high]=type.damage,boost=profile.boost.rocket;
- const power=(low+random()*(high-low))*factor(profile,'rocket');
+ const power=(low+random()*(high-low))*factor(profile,'rocket')*boosted(profile,'b-schaden');
  if(boost?.left>0)boost.left--;
  profile.rockets[profile.rocket]--;
- e.reload=rocketReload;
+ e.reload=e.reloadTime=rocketReload*support(e.gear).reload;e.cloaked=false;
  m.missile={...laser(Math.round(power),random),kind:profile.rocket,x:p.x,y:p.y,time:Math.max(.12,distance/rocketSpeed)};
  m.disengageAt=m.time+retaliationTime;
  if(!m.provoked){m.provoked=true;m.counter=.4}
@@ -126,7 +136,8 @@ export function step(e,p,dt,random=Math.random){
   const {hull}=hullOf(e.gear),dock=atStation(p)?hull*recovery.station:0;
   e.pilotHull=Math.min(hull,e.pilotHull+(support(e.gear).repair/60+dock)*dt);
  }
- noticePilot(e,p,dt,safe);
+ noticePilot(e,p,dt,safe||e.cloaked);
+ if(!e.cloaked)e.cloakWait=Math.max(0,(e.cloakWait||0)-dt);
  e.cooldown=Math.max(0,e.cooldown-dt);e.reload=Math.max(0,(e.reload||0)-dt);
  let message;
  for(const m of e.mobs){
@@ -135,7 +146,8 @@ export function step(e,p,dt,random=Math.random){
   const hp=m.hp;
   if(impacts(m,dt,e)|strike(m,dt)&&hp){
    if(e.selected===m)selectTarget(e,null);
-   const {reward}=npcs[m.type],profile=e.gear.profile;
+   const {profile}=e.gear,reward={...npcs[m.type].reward};
+   reward.xp=Math.round(reward.xp*boosted(profile,'b-ep'));reward.honor=Math.round(reward.honor*boosted(profile,'b-ehre'));
    e.kills++;
    for(const key of Object.keys(reward))profile[key]+=reward[key];
    const done=advanceJobs(e,m.type==='streuner'?'kill':m.type);

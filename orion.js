@@ -1,22 +1,22 @@
-import {loadGear,saveGear,hullOf,testing,switchSet,stats,support,credits} from './equipment.js?v=108';
-import {sectors,ores,orePrices,jumpSeconds,rocketReload,ships} from './daten.js?v=108';
-import {createGates} from './gates.js?v=108';
+import {loadGear,saveGear,hullOf,testing,switchSet,stats,support,credits} from './equipment.js?v=109';
+import {sectors,ores,orePrices,jumpSeconds,rocketReload,ships} from './daten.js?v=109';
+import {createGates} from './gates.js?v=109';
 export {atlas};
-import {fittings} from './fittings.js?v=108';
-import {drawSky,resetSkyTexture} from './sky.js?v=108';
-import {drawTractor} from './tractor.js?v=108';
-import {createWake} from './effects.js?v=108';
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=108';
-import {createField,createOreView,tickField,cargo} from './ore.js?v=108';
-import {createStation,protectedAt,atStation,gateAt,sectorOf} from './station.js?v=108';
-import {createStreuner} from './streuner.js?v=108';
-import {advanceJobs,journal,visit,waypoint,level,sell} from './hangar/profile.js?v=108';
-import {rounds,recovered,launch,selectRound,selectRocket} from './encounter.js?v=108';
-import {createHUD} from './hud.js?v=108';
-import {pose,tail,drawShip,loadShip,shipPixels} from "./ship.js?v=108";
-import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=108';
-import {createStars} from './stars.js?v=108';
-import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=108';
+import {fittings} from './fittings.js?v=109';
+import {drawSky,resetSkyTexture} from './sky.js?v=109';
+import {drawTractor} from './tractor.js?v=109';
+import {createWake} from './effects.js?v=109';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=109';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=109';
+import {createStation,protectedAt,atStation,gateAt,sectorOf} from './station.js?v=109';
+import {createStreuner} from './streuner.js?v=109';
+import {advanceJobs,journal,visit,waypoint,level,sell} from './hangar/profile.js?v=109';
+import {rounds,recovered,launch,selectRound,selectRocket,cloak} from './encounter.js?v=109';
+import {createHUD} from './hud.js?v=109';
+import {pose,tail,drawShip,loadShip,shipPixels} from "./ship.js?v=109";
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=109';
+import {createStars} from './stars.js?v=109';
+import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=109';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
@@ -46,6 +46,14 @@ function act(action){
  const [name,id]=action.split(':'),e=npc.state,g=e.gear;
  if(name==='exit')return leaveFlight();
  if(name==='jump')return startJump();
+ if(name==='cloak'){sync(cloak(e));return paint()}
+ if(name==='repair'){
+  if(!support(g).repair)return sync('Kein Reparaturroboter montiert');
+  if(e.pilotHull>=hullOf(g).hull)return sync('Die Hülle ist unbeschädigt');
+  if(e.attacking||e.mobs.some(m=>m.provoked))return sync('Keine Reparatur im Gefecht');
+  pointer=null;pilot.goal=null;loot.target=null;field.target=null;
+  sync('Roboter repariert, solange das Schiff steht');return paint();
+ }
  if(name==='target'){npc.target();sync();return paint()}
  if(name==='laser')return fire();
  if(name==='rocket'){sync(launch(e,pilot));save();return wake()}
@@ -71,7 +79,9 @@ function act(action){
 }
 // Rounds that are not counted by the standard battery.
 const elite=()=>{const p=npc.state.gear.profile;return p.sab+p.mcb25+p.mcb50};
+const mending=()=>{const e=npc.state;return e.pilotHull<hullOf(e.gear).hull&&!pilot.goal&&!e.attacking&&!e.mobs.some(m=>m.provoked)};
 function status(){
+ if(npc.state.cloaked)return 'Getarnt';
  const e=npc.state,{hull}=hullOf(e.gear);
  if(e.attacking)return 'Im Gefecht';
  if(atStation(pilot))return e.pilotHull<hull?'Station repariert':'Schutzzone';
@@ -81,12 +91,14 @@ function status(){
 }
 // Hand the current state to the display. message goes to the log, important ones to the centre too.
 function sync(message,important=false){
- const e=npc.state,g=e.gear,p=g.profile,hull=hullOf(g),now=level(p.xp),load=cargo(field);
+ const e=npc.state,g=e.gear,p=g.profile,kit=support(g),hull=hullOf(g),now=level(p.xp),load=cargo(field);
  const floor=now>1?10000*2**(now-2):0,next=10000*2**(now-1);
  hud.show({sector:pilot.sector,level:now,progress:(p.xp-floor)/(next-floor),experience:p.xp,honor:p.honor,credits:credits(e),uridium:p.uri,
-  ship:hull.name,shield:e.pilotShield,maxShield:stats(g).shield,hull:e.pilotHull,maxHull:hull.hull,cargo:load.cargo,maxCargo:load.limit,
-  rounds:{ammo:e.ammo,mcb25:p.mcb25,mcb50:p.mcb50,sab:p.sab},round:p.round,rockets:p.rockets,rocket:p.rocket,reload:e.reload/rocketReload,
-  attacking:e.attacking,gate:gateAt(pilot)?.to||'',docked:atStation(pilot),config:g.active,jobs:journal(p),target:e.selected,status:status()});
+  ship:hull.name,speed:stats(g).speed,hold:[...field.hold],shield:e.pilotShield,maxShield:stats(g).shield,hull:e.pilotHull,maxHull:hull.hull,maxAmmo:hull.ammo,maxRockets:hull.rockets,cargo:load.cargo,maxCargo:load.limit,
+  rounds:{ammo:e.ammo,mcb25:p.mcb25,mcb50:p.mcb50,sab:p.sab},round:p.round,rockets:p.rockets,rocket:p.rocket,reload:e.reload/(e.reloadTime||rocketReload),
+  attacking:e.attacking,gate:gateAt(pilot)?.to||'',docked:atStation(pilot),config:g.active,jobs:journal(p),status:status(),
+  target:e.selected&&{type:e.selected.type,shield:e.selected.shield,hp:e.selected.hp,distance:Math.hypot(e.selected.x-pilot.x,e.selected.y-pilot.y)},
+  repair:kit.repairType,repairing:!!kit.repair&&mending(),cloak:kit.cloak,cloaked:!!e.cloaked,cloakWait:Math.ceil(e.cloakWait||0)});
  hud.log(message,important);
 }
 function startJump(){
@@ -201,8 +213,10 @@ function paint(idle=false){
  if(trail(ctx,pilot,pilot,w,h,s,pixels/dpr/16,nx-1.6*dx,ny-1.6*dy,performance.now()/1000,throttle>.12&&!!pilot.goal))animated=true;
  if(drawTractor(ctx,field.target?field:loot,pilot,w,h,s,pixels/dpr,orientation,
     field.target?ore:boxes,performance.now(),reduceMotion?.matches))animated=true;
+ ctx.save();if(npc.state.cloaked)ctx.globalAlpha=.32;
  drawShip(ctx,atlas,pilot,pixels,throttle);
  fittings(ctx,npc.state.gear,pilot.heading,pixels,atlas.barrels);
+ ctx.restore();
  npc.drawShots(ctx,w,h,pixels/dpr);
  if(flash>0||jump){
   const power=jump?Math.max(0,(jump.time/jumpSeconds-.55)/.45):flash;
@@ -264,7 +278,7 @@ function tick(now){
  const pickup=tickField(field,pilot,dt);
  if(pickup){sync(pickup);if(pickup.startsWith('+1 '))audio.play('signal',.36)}
  for(const text of visit(npc.state,pilot,unit))sync(/^\d+\/\d+$/.test(text)?'Wegpunkt '+text+' erreicht':'Auftrag erledigt: '+text,true);
- if(attacking||message||npc.state.reload||npc.state.selected||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)sync(message,/^\+/.test(message||''));
+ if(attacking||message||npc.state.reload||npc.state.cloaked||npc.state.selected||pilotShield!==npc.state.pilotShield||pilotHull!==npc.state.pilotHull)sync(message,/^\+/.test(message||''));
  else if(now-shown>250){shown=now;sync()}
  if(tickLoot(loot,field,pilot,dt)){
   sync(loot.got.map((n,i)=>n?'+'+n+' '+ores[i]:'').filter(Boolean).join('   '));

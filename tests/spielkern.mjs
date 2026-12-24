@@ -49,7 +49,7 @@ setShip(e,'phoenix');
 assert.equal(e.gear.sets[0].lasers.length,1);assert.equal(available(e.gear).length,1);assert.equal(e.gear.inventory.length,3);
 for(const id of Object.keys(ships)){
  setShip(e,id);assert.equal(e.pilotHull,ships[id].hull);
- assert.doesNotMatch(chassis(e,{page:'werft',section:'uebersicht',mode:'schiff',index:0,job:0,amount:100},'erde'),/undefined|NaN/);
+ assert.doesNotMatch(chassis(e,{page:'Hangar',section:'Overview',mode:'schiff',index:0,job:0,amount:100},'erde'),/undefined|NaN/);
 }
 
 // Earnings of the previous format are converted once.

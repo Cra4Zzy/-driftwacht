@@ -1,17 +1,17 @@
-import { loadShip, drawShip } from '../ship.js?v=108'
-import { fittings } from '../fittings.js?v=108'
-import { ships, modules, ammunition, rockets, drones } from '../daten.js?v=108'
+import { loadShip, drawShip } from '../ship.js?v=109'
+import { fittings } from '../fittings.js?v=109'
+import { ships, modules, ammunition, rockets, drones, boosters } from '../daten.js?v=109'
 // Add a rendered turntable per catalogue id: {url, columns, frames, seconds}.
 // Sheets contain equally sized transparent square frames in row-major order.
 export const sheets = new Map(
-  [...Object.keys(modules), ...Object.keys(ammunition), ...Object.keys(rockets), ...Object.keys(drones)].map((id) => [
+  [...Object.keys(modules), ...Object.keys(ammunition), ...Object.keys(rockets), ...Object.keys(drones), ...Object.keys(boosters)].map((id) => [
     id,
-    { url: 'assets/module/' + id + '.webp', columns: 6, frames: 24, seconds: 10 },
+    { url: 'assets/module/' + id + '.webp?v=2', columns: 6, frames: 24, seconds: 10 },
   ]),
 )
 const hulls = (id) => !!ships[id]?.sprite
 for (const id of Object.keys(ships))
-  if (ships[id].sprite && id !== 'k2') sheets.set(id, { url: 'assets/ships/buehne-' + id + '.webp', columns: 6, frames: 24, seconds: 16 })
+  if (ships[id].sprite && id !== 'k2') sheets.set(id, { url: 'assets/ships/buehne-' + id + '.webp?v=2', columns: 6, frames: 24, seconds: 16 })
 export function previews(root, gear) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let frame,

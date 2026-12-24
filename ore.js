@@ -1,7 +1,7 @@
-import {collect} from './loot.js?v=108';
-import {width,height} from './flight.js?v=108';
-import {station} from './station.js?v=108';
-import {ships,sectors,ores,home} from './daten.js?v=108';
+import {collect} from './loot.js?v=109';
+import {width,height} from './flight.js?v=109';
+import {station} from './station.js?v=109';
+import {ships,sectors,ores,home} from './daten.js?v=109';
 
 const names=ores;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

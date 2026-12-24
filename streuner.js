@@ -1,9 +1,9 @@
-import {mounts} from './fittings.js?v=108';
-import {createWake,shot,missile} from './effects.js?v=108';
-import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=108';
-import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=108';
-import {respawnDelay} from './traffic.js?v=108';
-import {npcs} from './daten.js?v=108';
+import {mounts} from './fittings.js?v=109';
+import {createWake,shot,missile} from './effects.js?v=109';
+import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=109';
+import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=109';
+import {respawnDelay} from './traffic.js?v=109';
+import {npcs} from './daten.js?v=109';
 // Only machines leave an engine plume.
 const burning=new Set(['streuner']);
 

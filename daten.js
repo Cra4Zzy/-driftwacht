@@ -8,15 +8,15 @@ const ship=(name,price,unit,hull,speed,lasers,generators,extras,cargo,ammo,rocke
 // sprite: cell width in sixteenths of the K2 cell. Points are [forward, side, up].
 export const ships=Object.freeze({
  phoenix:ship('Phoenix',0,'Credits',4000,320,1,1,1,100,2000,100,
-  {span:8,cell:384,nozzles:[[-2.7,0,.03,.62]],mounts:[[3,0,-.42]]}),
+  {span:8,cell:384,nozzles:[[-2.72,0,.02,.68]],mounts:[[2.8,0,-.52]]}),
  yamato:ship('Yamato',16000,'Credits',8000,340,2,2,1,200,4000,200),
  defcom:ship('Defcom',32000,'Credits',12000,280,3,5,2,300,8000,400),
  liberator:ship('Liberator',64000,'Credits',16000,300,4,6,2,400,10000,500,
-  {span:10,cell:448,nozzles:[[-3.65,2.45,-.05,.55],[-3.5,.5,.05,.55],[-3.5,-.5,.05,.55],[-3.65,-2.45,-.05,.55]],
+  {span:10,cell:448,nozzles:[[-3.65,2.45,-.05,.56],[-3.5,.5,.05,.56],[-3.5,-.5,.05,.56],[-3.65,-2.45,-.05,.56]],
    mounts:[[3,2.98,-.12],[3,-2.98,-.12]]}),
  piranha:ship('Piranha',80000,'Credits',32000,320,5,7,2,500,12000,600),
  nostromo:ship('Nostromo',100000,'Credits',64000,340,6,8,2,600,14000,700,
-  {span:14.5,cell:512,nozzles:[[-4.75,2.35,.12,.66],[-4.85,.62,.1,.58],[-4.85,-.62,.1,.58],[-4.75,-2.35,.12,.66]],
+  {span:14.5,cell:512,nozzles:[[-4.75,2.35,.14,.68],[-4.85,.62,.1,.6],[-4.85,-.62,.1,.6],[-4.75,-2.35,.14,.68]],
    mounts:[[1.35,2.6,-.1],[1.35,-2.6,-.1],[-.3,5.25,.05],[-.3,-5.25,.05]]}),
  bigboy:ship('Bigboy',200000,'Credits',128000,260,7,15,3,700,18000,900,
   {span:14,cell:512,nozzles:[[-5.6,1.25,.1,.95],[-5.55,0,.5,.75],[-5.6,-1.25,.1,.95]],
@@ -54,7 +54,18 @@ export const modules={
  shield:shield('SG3N-B02',10000,.8,10000,'Uridium'),
  repair:repair('REP-1',5000,10000,'Credits'),
  rep2:repair('REP-2',20000,2000,'Uridium'),
- rep3:repair('REP-3',50000,5000,'Uridium')
+ rep3:repair('REP-3',50000,5000,'Uridium'),
+ rok:{name:'ROK-T01',label:'Raketen laden doppelt so schnell',group:'extras',reload:.5,price:10000,unit:'Uridium'},
+ tarn:{name:'Tarnmodul',label:'Gegner verlieren dich, bis du schießt',group:'extras',cloak:true,price:500,unit:'Uridium'}
+};
+export const cloakPause=30; // seconds until the next use, own value
+// Time runs in real hours, also while docked. Several purchases add up.
+export const boosterHours=10;
+export const boosters={
+ 'b-schaden':{name:'Schaden-Booster',text:'Laser und Raketen machen 10 % mehr Schaden.',factor:1.1,price:10000,unit:'Uridium'},
+ 'b-schild':{name:'Schild-Booster',text:'25 % mehr Schildstärke.',factor:1.25,price:10000,unit:'Uridium'},
+ 'b-ep':{name:'EP-Booster',text:'10 % mehr Erfahrung für jeden Abschuss.',factor:1.1,price:10000,unit:'Uridium'},
+ 'b-ehre':{name:'Ehre-Booster',text:'10 % mehr Ehre für jeden Abschuss.',factor:1.1,price:10000,unit:'Uridium'}
 };
 // factor: damage per laser. leech: drains the shield instead of the hull.
 export const ammunition={

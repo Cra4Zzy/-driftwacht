@@ -1,4 +1,4 @@
-import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets } from '../daten.js?v=108'
+import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets, boosters, boosterHours } from '../daten.js?v=109'
 export { ores, jobs, recipes, level }
 export function fresh(ship = 'k2') {
   return {
@@ -17,6 +17,7 @@ export function fresh(ship = 'k2') {
     rockets: { r310: 0, plt26: 0, plt21: 0 },
     rocket: 'r310',
     boost: {},
+    booster: {},
   }
 }
 export function restore(p) {
@@ -29,6 +30,7 @@ export function restore(p) {
   p.round ??= p.useSab ? 'sab' : 'ammo'
   p.rockets ??= { r310: 0, plt26: 0, plt21: 0 }
   p.rocket ??= 'r310'
+  p.booster ??= {}
   delete p.useSab
   const natural = (n) => Number.isSafeInteger(n) && n >= 0
   if (
@@ -48,6 +50,7 @@ export function restore(p) {
     throw Error('Profile')
   for (const [id, q] of Object.entries(p.active))
     if (!natural(+id) || !jobs[id]?.steps[q.stage] || !natural(q.count)) throw Error('Mission')
+  for (const [key, until] of Object.entries(p.booster)) if (!boosters[key] || !natural(until)) throw Error('Booster')
   for (const [key, b] of Object.entries(p.boost))
     if (
       !['laser', 'rocket', 'speed', 'shield'].includes(key) ||
@@ -158,11 +161,16 @@ export function factor(p, key) {
   if (!b || b.left <= (laser ? 0 : Date.now())) return 1
   return laser ? (b.ore === 3 ? 1.15 : 1.3) : b.ore === 4 ? 1.1 : 1.2
 }
+export const boosterLeft = (p, id, now = Date.now()) => Math.max(0, (p?.booster?.[id] || 0) - now)
+export const boosted = (p, id) => (boosterLeft(p, id) ? boosters[id].factor : 1)
+export function boostFor(p, id, n = 1, now = Date.now()) {
+  p.booster[id] = Math.max(now, p.booster[id] || 0) + n * boosterHours * 3600000
+}
 export function shotPower(e, load) {
   const p = e.gear.profile,
     b = p?.boost.laser,
     n = Math.min(load.cost, b?.left || 0)
   const damage = load.damage * (1 + (n / load.cost) * (factor(p, 'laser') - 1))
   if (n) b.left -= n
-  return Math.round(damage * ammunition[p?.round || 'ammo'].factor)
+  return Math.round(damage * ammunition[p?.round || 'ammo'].factor * boosted(p, 'b-schaden'))
 }

@@ -1,5 +1,5 @@
-import {sectorOf} from './station.js?v=108';
-import {gateRadius} from './daten.js?v=108';
+import {sectorOf} from './station.js?v=109';
+import {gateRadius} from './daten.js?v=109';
 // The ring is a rendered sprite, sixteen model units wide. The field inside is drawn live.
 export const ringSize=620;
 const inner=4.45/16,flat=.7;
@@ -9,7 +9,7 @@ export function createGates(refresh){
  return {
   // charge runs from 0 to 1 while the pilot's ship is being sent through.
   draw(c,p,w,h,s,time,charge=0){
-   if(!image.src)image.src='assets/orion/tor.webp';
+   if(!image.src)image.src='assets/orion/tor.webp?v=2';
    let visible=false;
    for(const gate of sectorOf(p).gates){
     const x=w/2+(gate.x-p.x)*s,y=h/2+(gate.y-p.y)*s,size=ringSize*s;

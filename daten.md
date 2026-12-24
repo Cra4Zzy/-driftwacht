@@ -16,6 +16,7 @@ Alle Werte stehen in `daten.js`. Maßstab ist der Stand von September 2010.
 
 - Raketen: Untergrenze des Schadens, Reichweite in Einheiten (470, 600, 760), Nachladezeit 2 Sekunden, Fluggeschwindigkeit. Belegt sind Höchstschaden, Preis und die Reihenfolge kurz, mittel, weit.
 - Auftrag „Kopf der Bande“, die Daueraufträge und die Levelgrenzen der Aufträge.
+- Raketenautomat ROK-T01 (halbe Nachladezeit), Tarnmodul (30 Sekunden Pause) und die vier Booster (10 oder 25 Prozent, 10 Stunden, 10.000 Uridium) samt Preisen.
 - Das Radar zeigt Gegner im Umkreis von 2.600 Einheiten.
 - Untergrenze des Schadens bei Lordakia und den Boss-Varianten. Belegt ist nur der Höchstwert.
 - Flugtempo der NPCs: 96 Einheiten für den Streuner, die übrigen im Verhältnis ihrer Katalogwerte.

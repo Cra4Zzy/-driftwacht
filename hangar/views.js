@@ -1,241 +1,441 @@
-import { hullOf, available, stats, support, credits } from '../equipment.js?v=108'
-import { ships, modules, ammunition, rockets, orePrices, uridium, title, level as levelOf } from '../daten.js?v=108'
-import { rounds } from '../encounter.js?v=108'
-import { catalogue, maximum, isAmmo } from '../hangar-catalog.js?v=108'
-import { jobs, ores, recipes, capacity, stepText } from './profile.js?v=108'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=109'
+import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=109'
+import { allRounds } from '../encounter.js?v=109'
+import { catalogue } from '../hangar-catalog.js?v=109'
+import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=109'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
-export const pages = { werft: 'Werft', auftraege: 'Aufträge', handel: 'Handel', labor: 'Labor', hilfe: 'Hilfe' }
-// Shipyard sections with their shelf in the catalogue.
-export const sections = {
-  uebersicht: ['Übersicht'],
-  ausruestung: ['Ausrüstung'],
-  schiffe: ['Schiffe', 'Ships'],
-  drohnen: ['Drohnen', 'Drones'],
-  waffen: ['Laser', 'Weapons'],
-  munition: ['Munition', 'Ammunition'],
-  generatoren: ['Generatoren', 'Engines'],
-  extras: ['Extras', 'Extras'],
+// Page and section ids stay fixed, only the labels are shown.
+export const tabs = { Home: 'Start', Hangar: 'Hangar', Trade: 'Handel', Lab: 'Labor', Clan: 'Clan', Credits: 'Konto', Quests: 'Aufträge', Help: 'Hilfe' }
+export const side = {
+  Overview: 'Übersicht',
+  Equipment: 'Ausrüstung',
+  Ships: 'Schiffe',
+  Drones: 'Drohnen',
+  Weapons: 'Laser',
+  Ammunition: 'Munition',
+  Engines: 'Generatoren',
+  Extras: 'Extras',
+  Booster: 'Booster',
 }
-const money = (item, n = 1) =>
-  item.price ? (item.price * n).toLocaleString('de-DE') + ' ' + (item.unit === 'Credits' ? 'Credits' : uridium) : 'kostenlos'
-const art = (id) => `<i class="sym" style="background-image:url(assets/module/${id}.webp)"></i>`
-const model = (id, size = 640) => `<canvas width="${size}" height="${size}" data-model="${id}"></canvas>`
-const bar = (label, value, max, note = fmt(value), was) =>
-  `<div class="wert"><span>${label}</span><s style="--w:${Math.min(100, (100 * value) / max)}%${was === undefined ? '' : `;--m:${Math.min(100, (100 * was) / max)}%`}"${was === undefined ? '' : ' class="mit"'}></s><b>${note}</b></div>`
-export const products = (e, section) => catalogue(e)[sections[section][1]]
-
+// Still view of a rendered module. Ships have their own sheets.
+export const art = (id) =>
+  id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp)"></i>' :
+  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/' +
+  (ships[id] ? 'ships/buehne-' : 'module/') + id + '.webp?v=2)"></i>'
+const model = (id) => '<canvas width="640" height="640" data-model="' + id + '"></canvas>'
+const lights = '<i class="lamps"></i>'
+export const button = (key, value, label, on = false) =>
+  '<button data-' + key + '="' + value + '" aria-pressed="' + on + '">' + label + '</button>'
+const bar = (key, names, active) => Object.entries(names).map(([id, n]) => button(key, id, lights + n, id === active)).join('')
 export function chassis(e, s, home) {
-  const p = e.gear.profile
+  const p = e.gear.profile,
+    xp = p.xp
   const data = [
-    ['Level', levelOf(p.xp)],
-    ['Erfahrung', fmt(p.xp)],
+    ['Schiff', hullOf(e.gear).name],
+    ['Erfahrung', fmt(xp)],
+    ['Level', level(xp)],
     ['Ehre', fmt(p.honor)],
     ['Credits', fmt(credits(e))],
     [uridium, fmt(p.uri)],
   ]
-  return `<div class="halle">
-  <header class="platte kopfleiste">
-   <div class="marke">${title}<small>Werft ${{ mars: 'Mars', erde: 'Erde', venus: 'Venus' }[home] || ''}</small></div>
-   <nav aria-label="Bereiche">${Object.entries(pages)
-     .map(([id, label]) => `<button data-page="${id}" aria-pressed="${s.page === id}"><i></i>${label}</button>`)
-     .join('')}</nav>
-   <dl>${data.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-   <div class="ab"><button data-start class="start">Starten</button><button data-logout class="still">Abmelden</button></div>
-  </header>
-  <main class="flur ${s.page}">${
-    s.page === 'werft'
-      ? `<nav class="platte regal" aria-label="Werft">${Object.entries(sections)
-          .map(([id, [label]]) => `<button data-section="${id}" aria-pressed="${s.section === id}"><i></i>${label}</button>`)
-          .join('')}</nav>`
-      : ''
-  }${view(e, s)}</main></div><dialog></dialog>`
+
+  const rail =
+    s.page === 'Hangar'
+      ? '<nav class="watchRail">' +
+        Object.entries(side).map(([id, n]) => button('section', id, '<span>' + n + '</span>', s.section === id)).join('') +
+        '</nav>'
+      : '<div class="blankRail">' +
+        (s.page === 'Lab'
+          ? '<div class="rail">' + bar('section', { Refining: 'Raffinerie', Update: 'Veredeln' }, s.section) + '</div>'
+          : '') +
+        '</div>'
+  return (
+    '<div class="shell"><div class="watchHead" aria-label="' + title + '"><div class="balances">' +
+    data.map(([k, v]) => '<span><i>' + k + '</i><b>' + v + '</b></span>').join('') +
+    '</div><button data-logout>Abmelden</button><button data-full>Vollbild</button><nav>' +
+    Object.entries(tabs).map(([id, t]) => button('page', id, '<span>' + t + '</span>', s.page === id)).join('') +
+    '</nav><button data-start title="' +
+    hullOf(e.gear).name +
+    ' · ' +
+    home +
+    '">Start</button></div><div class="deckBody">' +
+    rail +
+    view(e, s) +
+    '</div></div><dialog></dialog>'
+  )
 }
+const panel = (html) => '<div class="pane">' + html + '</div>'
 function view(e, s) {
-  if (s.page === 'auftraege') return quests(e, s)
-  if (s.page === 'handel') return trade(e)
-  if (s.page === 'labor') return lab(e, s)
-  if (s.page === 'hilfe') return help()
-  if (s.section === 'uebersicht') return overview(e)
-  if (s.section === 'ausruestung') return equipment(e, s)
-  return shop(e, s)
+  const p = e.gear.profile
+  if (s.page === 'Lab') return panel(lab(p, s))
+  if (s.page === 'Quests') return quests(p, s)
+  if (s.page === 'Home') return panel(home(e))
+  if (s.page === 'Hangar') {
+    if (s.section === 'Equipment') return panel(equipment(e, s))
+    if (s.section !== 'Overview') return shop(e, s)
+    return overview(e, s)
+  }
+  const pages = {
+    Trade: trade(p),
+    Clan: '<h2>Clan</h2><p>Clans brauchen einen gemeinsamen Spielserver. Solange jeder für sich fliegt, bleibt dieser Bereich geschlossen.</p>',
+    Credits:
+      '<h2>Kontoauszug</h2>' +
+      [
+        ['Startguthaben', fmt(e.startCredits)],
+        ['Verdient', '+' + fmt(p.credits)],
+        ['Ausgegeben', '−' + fmt(e.spent)],
+        ['Kontostand', fmt(credits(e)) + ' Credits'],
+        [uridium, fmt(p.uri)],
+      ]
+        .map(([k, v]) => '<div class="deal konto"><span>' + k + '</span><span>' + v + '</span></div>')
+        .join(''),
+    Help:
+      '<h2>Flugsteuerung</h2><dl class="tasten">' +
+      [
+        ['Klick, Halten', 'Fliegen, Erz und Kisten einsammeln'],
+        ['Klick auf Gegner, T', 'Ziel wählen'],
+        ['Strg', 'Laserangriff an und aus'],
+        ['Leertaste', 'Rakete abfeuern'],
+        ['1 bis 4', 'Lasermunition'],
+        ['5 bis 7', 'Raketentyp'],
+        ['C', 'Konfiguration wechseln'],
+        ['J', 'Torsprung'],
+        ['X', 'Tarnung'],
+        ['H, V', 'An der Station: Hangar, Erz verkaufen'],
+      ]
+        .map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>')
+        .join('') +
+      '</dl><h2>Ausrüstung</h2><p>Klicke ein Teil an oder ziehe es in einen Platz. Jede Konfiguration wird einzeln bestückt.</p>',
+  }
+  return panel('<div class="info">' + pages[s.page] + '</div>')
 }
-function overview(e) {
+function trade(p) {
+  const worth = p.hold.reduce((sum, n, i) => sum + n * orePrices[i], 0)
+  return (
+    '<h2>Erzbörse</h2>' +
+    ores
+      .map(
+        (name, i) =>
+          '<div class="deal"><span>' + name + '</span><span>' + fmt(p.hold[i]) + '</span><span>' +
+          (orePrices[i] ? fmt(orePrices[i]) + ' C.' : '–') +
+          '</span>' +
+          (orePrices[i]
+            ? '<button data-sell="' + i + '"' + (p.hold[i] ? '' : ' disabled') + '>Verkaufen</button>'
+            : '<span></span>') +
+          '</div>',
+      )
+      .join('') +
+    '<div class="deal total"><span>Gesamt</span><span></span><span>' + fmt(worth) + ' C.</span><button data-sell="all"' +
+    (worth ? '' : ' disabled') +
+    '>Alles verkaufen</button></div>'
+  )
+}
+const boosterList = (p) =>
+  Object.keys(boosters)
+    .filter((id) => boosterLeft(p, id))
+    .map((id) => '<p>' + boosters[id].name + '<b>noch ' + Math.ceil(boosterLeft(p, id) / 3600000) + ' h</b></p>')
+    .join('')
+const jobRows = (p) =>
+  Object.entries(p.active)
+    .map(([id, q]) => '<p><b>' + fmt(q.count) + ' / ' + fmt(jobs[id].steps[q.stage][1]) + '</b>' + jobs[id].name + '<small>' + stepText(jobs[id].steps[q.stage], jobs[id]) + '</small></p>')
+    .join('')
+function home(e) {
+  const p = e.gear.profile,
+    now = level(p.xp),
+    from = now > 1 ? 10000 * 2 ** (now - 2) : 0,
+    to = 10000 * 2 ** (now - 1)
+  return (
+    '<div class="hull"><div><h2>Willkommen zurück</h2><p>Level ' + now + '<b>' + fmt(p.xp) + ' / ' + fmt(to) + ' EP</b><s class="balken" style="--w:' +
+    (100 * (p.xp - from)) / (to - from) + '%"></s></p><p>Abschüsse<b>' + fmt(e.kills) + '</b></p><h3>Aktive Aufträge</h3>' +
+    (jobRows(p) || '<p>Keine</p>') +
+    '<button data-page="Quests">Aufträge ansehen</button><h3>Booster</h3>' +
+    (boosterList(p) || '<p>Keine aktiv</p>') +
+    '</div><div class="stage">' + model(p.ship) + '<strong>' + hullOf(e.gear).name + '</strong></div></div>'
+  )
+}
+function overview(e, s) {
   const g = e.gear,
+    set = g.sets[g.active],
     p = g.profile,
-    hull = hullOf(g),
     a = stats(g),
+    hull = hullOf(g),
+    b = set.drones.filter(Boolean),
     absorb = a.shield ? Math.round(support(g).absorption * 100) : 0,
-    bays = g.sets[g.active].drones.filter(Boolean)
-  const active = Object.entries(p.active)
-  return `<section class="platte buehne gross"><h1>${hull.name}</h1>${model(p.ship, 1024)}</section>
-  <section class="platte daten"><h2>Zustand</h2>
-   ${bar('Hülle', e.pilotHull, hull.hull, fmt(e.pilotHull) + ' / ' + fmt(hull.hull))}
-   ${bar('Schild', e.pilotShield, a.shield || 1, a.shield ? fmt(e.pilotShield) + ' / ' + fmt(a.shield) : 'keiner')}
-   ${bar('Laderaum', p.hold.slice(0, 6).reduce((x, y) => x + y, 0), hull.cargo, fmt(p.hold.slice(0, 6).reduce((x, y) => x + y, 0)) + ' / ' + fmt(hull.cargo))}
-   ${bar('Munition', Object.keys(ammunition).reduce((n, id) => n + rounds(e, id), 0), hull.ammo, fmt(Object.keys(ammunition).reduce((n, id) => n + rounds(e, id), 0)) + ' / ' + fmt(hull.ammo))}
-   ${bar('Raketen', Object.values(p.rockets).reduce((x, y) => x + y, 0), hull.rockets, fmt(Object.values(p.rockets).reduce((x, y) => x + y, 0)) + ' / ' + fmt(hull.rockets))}
-   <h2>Konfiguration ${g.active + 1}</h2>
-   <dl class="liste"><div><dt>Laser</dt><dd>${a.cost} von ${hull.lasers}</dd></div><div><dt>Schaden pro Schuss</dt><dd>${fmt(a.damage)}</dd></div>
-   <div><dt>Tempo</dt><dd>${a.speed}</dd></div><div><dt>Treffer auf Schild / Hülle</dt><dd>${absorb} / ${100 - absorb} %</dd></div>
-   <div><dt>Drohnen</dt><dd>${bays.length} von ${hull.drones}</dd></div><div><dt>Abschüsse</dt><dd>${fmt(e.kills)}</dd></div></dl>
-   <h2>Aufträge</h2>${
-     active.length
-       ? `<ul class="kurz">${active.map(([id, q]) => `<li>${jobs[id].name}<b>${q.count}/${jobs[id].steps[q.stage][1]}</b></li>`).join('')}</ul>`
-       : '<p>Kein Auftrag aktiv.</p><button data-page="auftraege" class="still">Aufträge ansehen</button>'
-   }</section>`
+    of = (n, max) => fmt(n) + ' / ' + fmt(max),
+    sum = (o) => Object.values(o).reduce((x, y) => x + y, 0)
+  const gauge = (k, n, max, tint) =>
+    '<p>' + k + '<b>' + of(n, max) + '</b><s class="balken ' + tint + '" style="--w:' + (max ? Math.min(100, (100 * n) / max) : 0) + '%"></s></p>'
+  const rows =
+    s.mode === 'Drones'
+      ? b
+          .map((d, i) => '<p class="mitbild">' + art(d.length === 1 ? 'flax' : 'iris') + (d.length === 1 ? 'Flax' : 'Iris') + ' ' + (i + 1) + '<b>' + d.filter(Boolean).length + ' / ' + d.length + '</b></p>')
+          .join('') || '<p>Noch keine Drohnen</p><button data-section="Drones">Drohnen kaufen</button>'
+      : gauge('Hülle', e.pilotHull, hull.hull, 'gruen') +
+        gauge('Schild', e.pilotShield, a.shield, 'blau') +
+        gauge('Lasermunition', allRounds(e), hull.ammo, 'rot') +
+        gauge('Raketen', sum(p.rockets), hull.rockets, 'gelb') +
+        gauge('Laderaum', sum(p.hold.slice(0, 6)), hull.cargo, 'gelb') +
+        [
+          ['Laser', set.lasers.filter(Boolean).length + ' / ' + hull.lasers],
+          ['Schaden pro Schuss', fmt(a.damage)],
+          ['Tempo', a.speed],
+          ['Generatoren', set.generators.filter(Boolean).length + ' / ' + hull.generators],
+          ['Treffer Schild / Hülle', absorb + ' / ' + (100 - absorb) + ' %'],
+          ['Drohnen', b.length + ' / ' + hull.drones],
+        ]
+          .map(([k, v]) => '<p>' + k + '<b>' + v + '</b></p>')
+          .join('') +
+        boosterList(p)
+  return panel(
+    '<div class="hull"><div>' +
+      bar('mode', { Ship: 'Schiff', Drones: 'Drohnen' }, s.mode) +
+      rows +
+      '</div><div class="stage"><strong>' + hull.name + '</strong>' + model(p.ship) + '</div></div>',
+  )
 }
 function slot(address, item) {
-  const name = item?.name || (address.startsWith('store') ? 'Leerer Lagerplatz' : 'Freier Platz')
-  return `<button class="platz${item ? ' voll' : ''}" data-slot="${address}" draggable="${!!item}" title="${name}${item ? ' · ' + item.label : ''}" aria-label="${name}">${item ? art(item.type) + `<span>${item.name}</span>` : ''}</button>`
+  return (
+    '<button data-slot="' +
+    address +
+    '" draggable="' +
+    !!item +
+    '" title="' +
+    (item ? item.name + ' · ' + item.label : 'Freier Platz') +
+    '" aria-label="' +
+    (item?.name || 'Freier Platz') +
+    '">' +
+    (item ? art(item.type) + '<span>' + item.name + '</span>' : '') +
+    '</button>'
+  )
 }
-const groups = { lasers: 'Laser', generators: 'Generatoren', extras: 'Extras' }
 function equipment(e, s) {
   const g = e.gear,
     set = g.sets[g.active],
-    stock = available(g),
-    a = stats(g)
-  const row = (key, list) => `<div class="plaetze">${list.map((it, i) => slot(key + ':' + i, it)).join('')}</div>`
-  const fitted =
-    s.mode === 'drohnen'
-      ? set.drones
-          .map((d, i) =>
-            d
-              ? `<section class="bucht">${art(d.length === 2 ? 'iris' : 'flax')}<div><h3>Drohne ${i + 1}</h3>${row('bay' + i, d)}</div></section>`
-              : '',
-          )
-          .join('') || '<p>Du hast noch keine Drohnen. Im Regal „Drohnen“ gibt es welche.</p>'
-      : Object.entries(groups)
-          .map(([key, label]) => `<h3>${label}<small>${set[key].filter(Boolean).length} von ${set[key].length}</small></h3>${row(key, set[key])}`)
-          .join('')
-  const shelf = Object.entries(groups)
-    .map(([key, label]) => {
-      const list = stock.filter((it) => it.group === key)
-      return `<h3>${label}<small>${list.length}</small></h3><div class="plaetze">${list.map((it) => slot('store:' + it.id, it)).join('') || slot('store', null)}</div>`
-    })
-    .join('')
-  return `<section class="platte bord"><header class="schalter"><div>${[0, 1]
-    .map((i) => `<button data-config="${i}" aria-pressed="${g.active === i}">Konfiguration ${i + 1}</button>`)
-    .join('')}</div><div>${[
-    ['schiff', hullOf(g).name],
-    ['drohnen', 'Drohnen'],
-  ]
-    .map(([id, l]) => `<button data-mode="${id}" aria-pressed="${s.mode === id}">${l}</button>`)
-    .join('')}</div></header>${fitted}
-   <footer class="summe"><span>Schaden <b>${fmt(a.damage)}</b></span><span>Schild <b>${fmt(a.shield)}</b></span><span>Tempo <b>${a.speed}</b></span></footer></section>
-  <section class="platte lager" data-store><h2>Lager</h2>${shelf}<p>Klicke oder ziehe ein Teil, um es ein- oder auszubauen.</p></section>`
-}
-const best = (key) => Math.max(...Object.values(ships).map((s) => s[key]))
-function details(e, it) {
-  if (it.ship) {
-    const n = ships[it.id],
-      o = hullOf(e.gear)
-    return [['Hülle', 'hull'], ['Tempo', 'speed'], ['Laser', 'lasers'], ['Generatoren', 'generators'], ['Extras', 'extras'], ['Laderaum', 'cargo'], ['Raketen', 'rockets']]
-      .map(([l, k]) => bar(l, n[k], best(k), fmt(n[k]), o[k]))
-      .join('') + '<p class="legende">Der Strich zeigt dein jetziges Schiff.</p>'
+    stock = available(g)
+  const rack = (key, list, title) =>
+    '<section>' +
+    title +
+    '<div class="sockets">' +
+    list
+      .map((i, n) => slot(key === 'store' ? (i ? 'store:' + i.id : 'store') : key + ':' + n, i))
+      .join('') +
+    '</div></section>'
+  let left = '',
+    right = ''
+  for (const [key, title] of Object.entries({
+    lasers: 'Laser',
+    generators: 'Generatoren',
+    extras: 'Extras',
+  })) {
+    left += rack(key, set[key], title + ' ' + set[key].filter(Boolean).length + ' / ' + set[key].length)
+    const list = stock.filter((it) => it.group === key)
+    while (!list.length || list.length % 3) list.push(null)
+    right += rack('store', list, title)
   }
-  const peer = (key) => Math.max(...Object.values(modules).map((m) => m[key] || 0)),
-    m = modules[it.id]
-  if (m?.damage) return bar('Schaden', m.damage, peer('damage'))
-  if (m?.speed) return bar('Tempo', m.speed, peer('speed'), '+' + m.speed)
-  if (m?.shield) return bar('Schild', m.shield, peer('shield')) + bar('Fängt ab', m.absorb * 100, 100, m.absorb * 100 + ' %')
-  if (m?.repair) return bar('HP pro Minute', m.repair, peer('repair'))
-  if (rockets[it.id]) return bar('Schaden bis', rockets[it.id].damage[1], 4000) + bar('Reichweite', rockets[it.id].range, 760)
-  if (ammunition[it.id]) return bar(ammunition[it.id].leech ? 'Schildraub' : 'Schaden', ammunition[it.id].factor, 3, '× ' + ammunition[it.id].factor)
-  return ''
+  if (s.mode === 'Drones')
+    left =
+      set.drones
+        .map((d, i) =>
+          d
+            ? '<section>' +
+              (i + 1) +
+              ' · ' +
+              (d.length === 2 ? 'Iris' : 'Flax') +
+              '<div class="drone">' +
+              model(d.length === 2 ? 'iris' : 'flax') +
+              '<div>' +
+              d.map((it, j) => slot('bay' + i + ':' + j, it)).join('') +
+              '</div><div><span>Schaden ' +
+              fmt(d.reduce((n, it) => n + (it?.damage || 0), 0)) +
+              '</span><span>Schild ' +
+              fmt(d.reduce((n, it) => n + (it?.shield || 0), 0)) +
+              '</span></div></div></section>'
+            : '',
+        )
+        .join('') || '<section>Drohnen 0 / 8<br><button data-section="Drones">Drohnen kaufen</button></section>'
+  return (
+    '<div class="configs">' +
+    [0, 1]
+      .map((i) => button('config', i, lights + 'Konfiguration ' + (i + 1), g.active === i))
+      .join('') +
+    '</div><div class="equipment"><div><div class="switch">' +
+    bar('mode', { Spaceship: 'Schiff', Drones: 'Drohnen' }, s.mode) +
+    '</div><div class="racks">' +
+    left +
+    '</div></div><div class="store" data-store>' +
+    right +
+    '</div></div><div class="summe"><span>Schaden <b>' + fmt(stats(g).damage) + '</b></span><span>Schild <b>' + fmt(stats(g).shield) +
+    '</b></span><span>Tempo <b>' + stats(g).speed + '</b></span></div>'
+  )
 }
-// Say what is missing instead of only refusing.
-function lack(e, it) {
-  const wallet = it.unit === 'Credits' ? credits(e) : e.gear.profile.uri
-  if (wallet < it.price) return 'Dir fehlen ' + (it.price - wallet).toLocaleString('de-DE') + ' ' + (it.unit === 'Credits' ? 'Credits' : uridium)
-  return isAmmo(it.id) ? 'Magazin ist voll' : 'Kein Platz mehr'
+
+export const products = (e, section) => catalogue(e)[section]
+const kind = (it) => {
+  const m = modules[it.id]
+  if (it.ship) return 'Hülle ' + fmt(ships[it.id].hull)
+  if (ammunition[it.id]) return 'Laserbatterie'
+  if (rockets[it.id]) return 'Rakete'
+  if (it.booster) return 'Booster'
+  if (!m) return 'Drohne'
+  return m.damage ? 'Laserkanone' : m.speed ? 'Antrieb' : m.shield ? 'Schildgenerator' : m.repair ? 'Reparaturroboter' : 'Modul'
 }
-const owned = (e, it) =>
-  it.ship ? '' : isAmmo(it.id) ? (it.rocket ? e.gear.profile.rockets[it.id] : rounds(e, it.id)) : modules[it.id] ? e.gear.inventory.filter((m) => m.type === it.id).length : e.gear.sets[0].drones.filter((d) => d?.length === (it.id === 'iris' ? 2 : 1)).length
-export const amounts = (max, step) => [...new Set([...[10, 100, 500, 1000, 5000].filter((n) => n < max && n % step === 0), max])].filter((n) => n > 0)
+function owned(e, it) {
+  const p = e.gear.profile
+  if (it.ship || it.booster) return ''
+  const n = it.id === 'ammo' ? e.ammo : ammunition[it.id] ? p[it.id] : rockets[it.id] ? p.rockets[it.id]
+    : modules[it.id] ? e.gear.inventory.filter((i) => i.type === it.id).length
+    : e.gear.sets[0].drones.filter((d) => d?.length === (it.id === 'iris' ? 2 : 1)).length
+  return n ? '<em>' + fmt(n) + '</em>' : ''
+}
 function shop(e, s) {
   const items = products(e, s.section),
-    it = items[Math.min(s.index, items.length - 1)],
-    max = maximum(e, it),
-    ammo = isAmmo(it.id),
-    n = ammo ? Math.min(s.amount || 100, max) || 0 : 1
-  const have = owned(e, it)
-  const label = it.owned ? 'Dein Schiff' : it.preview ? 'In Entwicklung' : !max ? lack(e, it) : 'Kaufen für ' + money(it, n)
-  return `<section class="platte auslage"><div class="karten">${items
-    .map(
-      (x, i) =>
-        `<button class="karteikarte${x.preview ? ' bald' : ''}" data-product="${i}" aria-pressed="${x === it}"><strong>${x.name}</strong>${x.ship ? (x.preview ? '<em>?</em>' : model(x.id, 256)) : art(x.id)}<span>${x.owned ? 'Dein Schiff' : x.preview ? 'In Entwicklung' : money(x)}</span></button>`,
-    )
-    .join('')}</div></section>
-  <section class="platte pruefstand"><h1>${it.name}</h1><div class="buehne">${it.preview ? '<em>?</em>' : model(it.id)}</div>
-   <p>${it.ship ? (it.preview ? 'Dieses Schiff bekommt gerade noch sein Modell.' : 'Ersetzt dein jetziges Schiff. Was nicht mehr passt, kommt ins Lager.') : it.description}</p>${details(e, it)}
-   ${have !== '' ? `<p class="besitz">Im Besitz: <b>${fmt(have)}</b></p>` : ''}
-   ${ammo && max ? `<div class="menge" role="group" aria-label="Menge">${amounts(max, it.price % 1 ? 2 : 1).map((v) => `<button data-amount="${v}" aria-pressed="${v === n}">${v === max ? 'Max. ' : ''}${fmt(v)}</button>`).join('')}</div>` : ''}
-   <button data-buy class="start"${max && !it.owned && !it.preview ? '' : ' disabled'}>${label}</button></section>`
+    it = items[s.index]
+  const cost = (i, compact = false) =>
+    i.owned ? 'Im Einsatz' : i.preview ? 'In Arbeit' : i.price ? i.price.toLocaleString('de-DE') + ' ' + (compact ? i.unit[0] + '.' : i.unit) : 'Kostenlos'
+  return (
+    '<div class="shop"><div class="products">' +
+    Array.from({ length: Math.max(6, items.length + (items.length % 2)) }, (_, i) =>
+      items[i]
+        ? button(
+            'product',
+            i,
+            '<span>' + items[i].name + '</span>' + (items[i].preview ? '' : art(items[i].id)) + owned(e, items[i]) + '<small>' + cost(items[i], true) + '</small>',
+            s.index === i,
+          )
+        : '<button disabled></button>',
+    ).join('') +
+    '</div>' +
+    (items.length > 6 ? '<button class="moreCards" data-scroll aria-label="Weitere Artikel">↕</button>' : '') +
+    '<div class="scanner">' +
+    (it ? '<h2>' + it.name + '</h2><small>' + kind(it) + '</small>' + model(it.id) + '<b>' + cost(it) + '</b>' : '') +
+    '</div><div class="description">' +
+    (it
+      ? '<p>' + it.description + '</p>' + (!it.owned && !it.preview ? '<button data-buy>Kaufen</button>' : '')
+      : '') +
+    '</div></div>'
+  )
 }
-const rewardLabel = { xp: 'EP', honor: 'Ehre', credits: 'Credits', uri: uridium, ammo: 'Schuss ' + ammunition.ammo.name }
-function quests(e, s) {
-  const p = e.gear.profile,
-    now = levelOf(p.xp),
-    j = jobs[s.job],
+function quests(p, s) {
+  const j = jobs[s.job],
     q = p.active[s.job],
     done = p.done.includes(s.job),
-    locked = now < j.level,
-    full = !q && Object.keys(p.active).length >= 3
-  return `<section class="platte auslage"><h2>Aufträge<small>${Object.keys(p.active).length} von 3 aktiv</small></h2><div class="akten">${jobs
-    .map((x, i) => {
-      const state = p.done.includes(i) ? 'erledigt' : p.active[i] ? 'aktiv' : now < x.level ? 'ab Level ' + x.level : x.repeat ? 'wiederholbar' : 'offen'
-      return `<button data-job="${i}" aria-pressed="${i === s.job}" class="${state.startsWith('ab ') ? 'gesperrt' : state}"><i></i>${x.name}<small>${state}</small></button>`
-    })
-    .join('')}</div></section>
-  <section class="platte befehl"><h1>${j.name}</h1><p>${j.text}</p><h2>Ziele</h2><ol>${j.steps
-    .map((st, i) => {
-      const count = done || q?.stage > i ? st[1] : q?.stage === i ? q.count : 0
-      return `<li class="${count >= st[1] ? 'fertig' : q?.stage === i ? 'jetzt' : ''}">${stepText(st, j)}<b>${count} / ${st[1]}</b></li>`
-    })
-    .join('')}</ol><h2>Belohnung</h2><ul class="lohn">${Object.entries(j.reward)
-    .map(([k, v]) => `<li><b>${fmt(v)}</b>${rewardLabel[k]}</li>`)
-    .join('')}</ul>
-   <button data-accept class="start"${done || locked || full ? ' disabled' : ''}>${done ? 'Erledigt' : locked ? 'Ab Level ' + j.level : q ? 'Auftrag abbrechen' : full ? 'Höchstens drei zugleich' : 'Annehmen'}</button></section>`
+    locked = level(p.xp) < j.level
+  return (
+    '<div class="missions"><h3>Aufträge</h3><h3>Übersicht</h3><h3>Belohnung</h3><div class="jobList"><img src="assets/watch/monitor.webp" alt=""><div>' +
+    jobs
+      .map((it, i) =>
+        button(
+          'job',
+          i,
+          '<i aria-hidden="true">' +
+            (p.done.includes(i) ? '✓' : level(p.xp) < it.level ? '·' : p.active[i] ? '◆' : ['✧', '⌖', '◇'][i % 3]) +
+            '</i>' +
+            it.name,
+          i === s.job,
+        ),
+      )
+      .join('') +
+    '</div></div><div class="orders"><section>' +
+    '<b>' +
+    j.name +
+    '</b><br>' +
+    j.text +
+    '</section><section>' +
+    j.steps
+      .map(
+        ([kind, n], i) =>
+          '<p>' +
+          (i + 1) +
+          '. ' +
+          stepText([kind, n], j) +
+          '<b class="zahl">' +
+          (done || q?.stage > i ? n : q?.stage === i ? q.count : 0) +
+          ' / ' +
+          n +
+          '</b></p>',
+      )
+      .join('') +
+    '</section><section>' +
+    Object.entries(j.reward)
+      .map(([k, v]) => fmt(v) + ' ' + ({ xp: 'EP', uri: uridium, ammo: ammunition.ammo.name, honor: 'Ehre', credits: 'Credits' }[k] || k))
+      .join(' · ') +
+    '</section>' +
+    (done
+      ? '<button data-accept disabled>Erledigt</button>'
+      : locked
+        ? '<button data-accept disabled>Ab Level ' + j.level + '</button>'
+        : '<button data-accept>' + (q ? 'Abbrechen' : 'Annehmen') + '</button>') +
+    '</div></div>'
+  )
 }
-const stone = (i) => `<i class="erz e${i}"></i>`
-function trade(e) {
-  const p = e.gear.profile,
-    worth = p.hold.reduce((sum, n, i) => sum + n * orePrices[i], 0)
-  return `<section class="platte breit"><h1>Erzbörse</h1><p>Verkaufe, was in deinem Laderaum liegt. Im Flug geht das auch direkt an der Station.</p><table><thead><tr><th>Erz</th><th>Im Laderaum</th><th>Preis pro Stück</th><th>Wert</th><th></th></tr></thead><tbody>${ores
-    .map(
-      (name, i) =>
-        `<tr><td>${stone(i)}${name}</td><td>${fmt(p.hold[i])}</td><td>${orePrices[i] ? fmt(orePrices[i]) + ' Credits' : 'nicht handelbar'}</td><td>${orePrices[i] ? fmt(p.hold[i] * orePrices[i]) : '–'}</td><td><button data-sell="${i}" class="still"${p.hold[i] && orePrices[i] ? '' : ' disabled'}>Verkaufen</button></td></tr>`,
+function lab(p, s) {
+  const tile = (i) =>
+    '<div class="ore">' +
+    ores[i] +
+    (recipes[i] ? '<small>' + formula(i) + '</small>' : '') +
+    '<b>[' +
+    fmt(p.hold[i]) +
+    ']</b>' +
+    (recipes[i] ? button('produce', i, 'Herstellen') : button('info', i, 'Verwendung')) +
+    '</div>'
+  if (s.section === 'Update')
+    return (
+      '<div class="update"><div>Rohstoffe<p>Wähle einen Rohstoff und klicke auf ein Teil.</p></div>' +
+      [3, 4, 5]
+        .map(
+          (i) =>
+            '<button draggable="true" data-ore="' +
+            i +
+            '" aria-pressed="' +
+            (s.ore === i) +
+            '">' +
+            ores[i] +
+            '<p>' +
+            p.hold[i] +
+            '</p></button>',
+        )
+        .join('') +
+      '</div><h3>Ausrüstung veredeln</h3><div class="targets">' +
+      Object.entries({ laser: 'Laser', rocket: 'Raketen', speed: 'Antrieb', shield: 'Schild' })
+        .map(([key, label]) => {
+          const b = p.boost[key],
+            timed = ['speed', 'shield'].includes(key)
+          return (
+            '<button data-target="' +
+            key +
+            '">' +
+            (timed
+              ? Math.max(0, Math.ceil(((b?.left || 0) - Date.now()) / 60000)) + ' Min.'
+              : (b?.left || 0) + ' Schuss') +
+            '<strong>↧</strong><small>' +
+            label +
+            '</small></button>'
+          )
+        })
+        .join('') +
+      '</div><footer>Prometid +15 % · Duranium +10 % · Promerium +30 % / +20 %</footer>'
     )
-    .join('')}</tbody></table><button data-sell="all" class="start"${worth ? '' : ' disabled'}>${worth ? 'Alles verkaufen für ' + fmt(worth) + ' Credits' : 'Laderaum ist leer'}</button></section>`
+  return (
+    '<div class="lab"><div class="ores">' +
+    ores.map((_, i) => tile(i)).join('') +
+    '</div><div>' +
+    [3, 4, 5]
+      .map(
+        (i) =>
+          '<section>' +
+          ores[i] +
+          '<p>' +
+          formula(i) +
+          '</p>' +
+          ['Feuerkraft +15 %', 'Generatoren +10 %', 'Feuerkraft +30 %<br>Generatoren +20 %'][i - 3] +
+          '</section>',
+      )
+      .join('') +
+    '</div></div>'
+  )
 }
-const uses = { laser: 'Laser', rocket: 'Raketen', speed: 'Antrieb', shield: 'Schilde' }
-export const effect = (ore, key) => (['laser', 'rocket'].includes(key) ? { 3: 15, 5: 30 } : { 4: 10, 5: 20 })[ore]
-function lab(e, s) {
-  const p = e.gear.profile
-  const left = (key) => {
-    const b = p.boost[key]
-    if (!b) return 'nicht verstärkt'
-    const n = ['laser', 'rocket'].includes(key) ? b.left : Math.ceil((b.left - Date.now()) / 60000)
-    return n > 0 ? `+${effect(b.ore, key)} % für ${fmt(n)} ${['laser', 'rocket'].includes(key) ? 'Schuss' : 'Minuten'}` : 'nicht verstärkt'
-  }
-  return `<section class="platte raffinerie"><h1>Raffinerie</h1><div class="rohstoff">${[0, 1, 2, 6].map((i) => `<span>${stone(i)}${ores[i]}<b>${fmt(p.hold[i])}</b></span>`).join('')}</div>${[3, 4, 5]
-    .map((i) => {
-      const max = capacity(p, i)
-      return `<article>${stone(i)}<div><h3>${ores[i]}<small>${fmt(p.hold[i])} vorhanden</small></h3><p>${Object.entries(recipes[i])
-        .map(([id, n]) => `<span class="${p.hold[id] >= n ? '' : 'fehlt'}">${n} ${ores[id]}</span>`)
-        .join(' + ')}</p></div><button data-produce="${i}:1" class="still"${max ? '' : ' disabled'}>1 herstellen</button><button data-produce="${i}:${max}" class="still"${max > 1 ? '' : ' disabled'}>Alle (${fmt(max)})</button></article>`
-    })
-    .join('')}</section>
-  <section class="platte tuning"><h1>Verstärken</h1><p>Eine Einheit reicht für 10 Schuss oder 10 Minuten.</p>${Object.entries(uses)
-    .map(
-      ([key, label]) =>
-        `<article><div><h3>${label}</h3><p>${left(key)}</p></div>${[3, 4, 5]
-          .filter((i) => effect(i, key))
-          .map((i) => `<button data-boost="${i}:${key}" class="still"${p.hold[i] ? '' : ' disabled'}>${stone(i)}+${effect(i, key)} %</button>`)
-          .join('')}</article>`,
-    )
-    .join('')}</section>`
-}
-function help() {
-  return `<section class="platte breit"><h1>So kommst du voran</h1><ol class="weg"><li><b>Auftrag annehmen.</b> Unter „Aufträge“ warten Credits und ${uridium}.</li><li><b>Starten und kämpfen.</b> Verlasse den Schutzkreis der Station, wähle mit T ein Ziel und schieße mit Strg. Die Leertaste feuert Raketen.</li><li><b>Fracht einsammeln.</b> Klicke auf Kisten und Erz. Volle Laderäume leerst du an der Station mit V.</li><li><b>Aufrüsten.</b> Mehr Laser brauchen ein größeres Schiff. Der Liberator ist der erste große Schritt.</li><li><b>Weiter hinaus.</b> Das Sprungtor unten rechts auf A-01 führt zu stärkeren Gegnern und wertvollerer Fracht.</li></ol></section>`
+export function formula(i) {
+  return Object.entries(recipes[i])
+    .map(([id, n]) => ores[id] + ' × ' + n)
+    .join('<br>')
 }

@@ -1,6 +1,7 @@
-import { credits, hullOf, setShip } from './equipment.js?v=108'
-import { allRounds } from './encounter.js?v=108'
-import { ships, modules, ammunition, rockets, drones } from './daten.js?v=108'
+import { credits, hullOf, setShip } from './equipment.js?v=109'
+import { allRounds } from './encounter.js?v=109'
+import { boostFor, boosterLeft } from './hangar/profile.js?v=109'
+import { ships, modules, ammunition, rockets, drones, boosters, boosterHours } from './daten.js?v=109'
 const n = (value) => value.toLocaleString('de-DE')
 const blurb = (m) =>
   m.damage
@@ -9,6 +10,10 @@ const blurb = (m) =>
       ? 'Antrieb. Erhöht das Tempo um ' + m.speed + '.'
       : m.shield
         ? 'Schildgenerator. ' + n(m.shield) + ' Schildstärke, fängt ' + m.absorb * 100 + ' % des Schadens ab.'
+        : m.reload
+        ? 'Ladeautomat. Raketen laden in der halben Zeit nach.'
+        : m.cloak
+        ? 'Gegner verlieren dich aus den Augen, bis du schießt. Im Flug mit X schalten.'
         : 'Repariert ' + n(m.repair) + ' Hülle pro Minute, solange das Schiff stillsteht und nicht kämpft.'
 const group = (test) =>
   Object.entries(modules)
@@ -60,8 +65,16 @@ export function catalogue(e) {
       })),
     ],
     Engines: group((m) => m.speed || m.shield),
-    Extras: group((m) => m.repair),
-    Booster: [],
+    Extras: group((m) => m.group === 'extras'),
+    Booster: Object.entries(boosters).map(([id, b]) => {
+      const left = boosterLeft(g.profile, id)
+      return {
+        id,
+        ...b,
+        booster: true,
+        description: b.text + ' Läuft ' + boosterHours + ' Stunden.' + (left ? ' Noch ' + Math.ceil(left / 3600000) + ' h aktiv.' : ''),
+      }
+    }),
   }
 }
 export const isAmmo = (id) => !!ammunition[id] || !!rockets[id]
@@ -69,7 +82,7 @@ export function maximum(e, item) {
   const p = e.gear.profile
   if (item.preview || item.owned || (!item.price && !item.ship)) return 0
   const wallet = item.unit === 'Credits' ? credits(e) : p.uri
-  if (item.ship) return Number(wallet >= item.price)
+  if (item.ship || item.booster) return Number(wallet >= item.price)
   const space = item.rocket
     ? hullOf(e.gear).rockets - Object.values(p.rockets).reduce((a, b) => a + b, 0)
     : isAmmo(item.id)
@@ -90,7 +103,8 @@ export function purchase(e, id, n) {
   if (item.unit === 'Credits') e.spent += item.price * n
   else p.uri -= item.price * n
   if (item.ship) return setShip(e, id)
-  if (id === 'ammo') e.ammo += n
+  if (item.booster) boostFor(p, id, n)
+  else if (id === 'ammo') e.ammo += n
   else if (item.rocket) p.rockets[id] += n
   else if (ammunition[id]) p[id] += n
   else if (['iris', 'flax'].includes(id)) {

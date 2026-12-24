@@ -16,23 +16,35 @@ ITEMS={'lf1':('kanone',0,AMBER),'mp1':('kanone',1,GREEN),'lf2':('kanone',2,RED),
  **{n:('schild',i,c) for i,(n,c) in enumerate([('a01',GREEN),('a02',CYAN),('a03',GOLD),('b01',VIOLET),('shield',ICE)])},
  'repair':('roboter',0,GREEN),'rep2':('roboter',1,AMBER),'rep3':('roboter',2,CYAN),
  'ammo':('zellen',0,AMBER),'mcb25':('zellen',1,GREEN),'mcb50':('zellen',2,RED),'sab':('zellen',3,CYAN),
- 'r310':('rakete',0,RED),'plt26':('rakete',1,GOLD),'plt21':('rakete',2,ICE),'flax':('drohne',1,CYAN),'iris':('drohne',2,AMBER)}
+ 'r310':('rakete',0,RED),'plt26':('rakete',1,GOLD),'plt21':('rakete',2,ICE),'flax':('drohne',1,CYAN),'iris':('drohne',2,AMBER),
+ 'rok':('rechner',0,RED),'tarn':('rechner',1,VIOLET),'b-schaden':('kapsel',0,RED),'b-schild':('kapsel',1,CYAN),'b-ep':('kapsel',2,GREEN),'b-ehre':('kapsel',3,GOLD)}
 if name in ITEMS:SPEC[name]=(4,24,.5,256)
 SPAN,FRAMES,PROJ,CELL=SPEC[name]
 # Large showroom views: BUEHNE=1 gives 24 views from a lower camera.
-if os.getenv('BUEHNE'):SPAN,FRAMES,PROJ,CELL=SPAN*.98,24,.5,640
+if os.getenv('BUEHNE'):SPAN,FRAMES,PROJ,CELL=SPAN*{'phoenix':.84,'liberator':.96,'nostromo':.95,'bigboy':.9}[name],24,.5,640
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene
 S.render.engine='CYCLES';S.cycles.device='CPU'
 S.cycles.samples=int(os.getenv('SAMPLES',24))
 S.render.use_persistent_data=True
-S.cycles.max_bounces=2;S.cycles.diffuse_bounces=1;S.cycles.glossy_bounces=2
-S.cycles.use_denoising=False
+S.cycles.max_bounces=3;S.cycles.diffuse_bounces=1;S.cycles.glossy_bounces=3
+HULL=name in ('phoenix','liberator','nostromo','bigboy','tor')
+S.cycles.use_denoising=HULL;S.cycles.denoiser='OPENIMAGEDENOISE'
 S.render.film_transparent=True
 S.render.resolution_x=S.render.resolution_y=int(os.getenv('SIZE',CELL))
 S.view_settings.view_transform='Standard'
 S.view_settings.exposure=.1 if name in ITEMS else -.5
 S.world=b.data.worlds.new('space');S.world.color=(.13,.135,.15)
+if HULL:
+ # A dock ceiling with light strips. Bare metal needs something to reflect.
+ S.view_settings.exposure=.12
+ S.world.use_nodes=True;W=S.world.node_tree;wn=W.nodes.new;wl=W.links.new
+ tc=wn('ShaderNodeTexCoord');sp=wn('ShaderNodeSeparateXYZ');wl(tc.outputs['Generated'],sp.inputs[0])
+ cr=wn('ShaderNodeValToRGB');wl(sp.outputs[2],cr.inputs[0]);cr.color_ramp.interpolation='EASE'
+ E=cr.color_ramp.elements;E[0].position=0;E[0].color=(.012,.013,.016,1);E[1].position=1;E[1].color=(.2,.22,.26,1)
+ for at,v in [(.12,(.05,.045,.04)),(.2,(.4,.37,.33)),(.27,(.05,.055,.065)),(.5,(.07,.08,.1)),(.56,(.62,.66,.72)),(.63,(.08,.09,.11)),(.84,(.1,.11,.13)),(.9,(.75,.78,.82))]:
+  e=E.new(at);e.color=(*v,1)
+ wl(cr.outputs[0],W.nodes['Background'].inputs[0]);W.nodes['Background'].inputs[1].default_value=.75
 rnd=random.Random(name)
 def link(o):S.collection.objects.link(o);return o
 root=link(b.data.objects.new('root',None))
@@ -73,6 +85,54 @@ def mat(title,rgb,metal=.6,rough=.4,glow=0,panel=0,clear=0):
  L(tone.outputs[0],ao.inputs['Color']);L(ao.outputs['Color'],p['Base Color'])
  L(bump.outputs[0],p['Normal'])
  return m
+def worn(title,rgb,metal=.35,rough=.5,panel=.5,rust=.3,chips=.4):
+ """Used hull paint: two seam grids, rivets, bare metal on chips, rust, streaks along the hull."""
+ m=b.data.materials.new(title);m.use_nodes=True;T=m.node_tree;N=T.nodes.new;L=T.links.new
+ p=T.nodes.get('Principled BSDF').inputs;at=N('ShaderNodeTexCoord').outputs['Object']
+ def noise(scale,detail=5,stretch=None,rough=.6):
+  n=N('ShaderNodeTexNoise');n.inputs['Scale'].default_value=scale;n.inputs['Detail'].default_value=detail;n.inputs['Roughness'].default_value=rough
+  if stretch:
+   k=N('ShaderNodeMapping');k.inputs['Scale'].default_value=stretch;L(at,k.inputs['Vector']);L(k.outputs[0],n.inputs['Vector'])
+  else:L(at,n.inputs['Vector'])
+  return n.outputs[0]
+ def band(v,a,c,lo=0,hi=1):
+  r=N('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP'
+  for k,x in zip(('From Min','From Max','To Min','To Max'),(a,c,lo,hi)):r.inputs[k].default_value=x
+  L(v,r.inputs['Value']);return r.outputs[0]
+ def mix(fac,a,c,mode='MIX'):
+  x=N('ShaderNodeMix');x.data_type='RGBA';x.blend_type=mode
+  if isinstance(fac,(int,float)):x.inputs[0].default_value=fac
+  else:L(fac,x.inputs[0])
+  for i,v in ((6,a),(7,c)):
+   if isinstance(v,tuple):x.inputs[i].default_value=(*v,1)
+   else:L(v,x.inputs[i])
+  return x.outputs[2]
+ def calc(op,a,c):
+  x=N('ShaderNodeMath');x.operation=op
+  for i,v in enumerate((a,c)):
+   if isinstance(v,(int,float)):x.inputs[i].default_value=v
+   else:L(v,x.inputs[i])
+  return x.outputs[0]
+ def seams(size,mortar,off,spread):
+  q=N('ShaderNodeTexBrick');q.offset=off;q.offset_frequency=2;q.squash=.6;q.squash_frequency=3
+  for k,v in {'Scale':1/size,'Mortar Size':mortar,'Mortar Smooth':.1,'Brick Width':1.7,'Row Height':.8}.items():q.inputs[k].default_value=v
+  q.inputs['Color1'].default_value=(1+spread,)*3+(1,);q.inputs['Color2'].default_value=(1-spread,)*3+(1,);q.inputs['Mortar'].default_value=(.2,.19,.18,1)
+  L(at,q.inputs['Vector']);return q
+ big,fine=seams(panel,.014,.37,.13),seams(panel*.43,.012,.21,.07)
+ col=mix(1,tuple(rgb),big.outputs['Color'],'MULTIPLY');col=mix(.62,col,fine.outputs['Color'],'MULTIPLY')
+ col=mix(band(noise(1.7,7),.3,.72,0,.55),col,tuple(c*.42 for c in rgb))
+ streak=band(noise(2.2,4,(.35,4.5,4.5)),.52,.75,0,.6);col=mix(streak,col,(.035,.03,.026))
+ corr=band(noise(3.3,9,rough=.72),.66-.22*rust,.76-.18*rust,0,.9);col=mix(corr,col,mix(noise(14,4),(.09,.032,.012),(.26,.1,.035)))
+ bare=band(noise(7.5,10,(.8,1.6,1.6),.78),.7-.15*chips,.725-.15*chips);col=mix(bare,col,(.36,.36,.37))
+ ao=N('ShaderNodeAmbientOcclusion');ao.inputs['Distance'].default_value=.45;ao.samples=6
+ dirt=band(ao.outputs['AO'],.35,.95,.0,1);col=mix(dirt,(.018,.016,.015),col)
+ L(col,p['Base Color']);L(calc('MULTIPLY',bare,.55),p['Metallic']);p['Metallic'].default_value=metal
+ L(calc('ADD',calc('ADD',rough,calc('MULTIPLY',corr,.3)),calc('MULTIPLY',bare,-.22)),p['Roughness'])
+ dots=N('ShaderNodeTexVoronoi');dots.inputs['Scale'].default_value=1/.085;dots.inputs['Randomness'].default_value=0;L(at,dots.inputs['Vector'])
+ h=calc('ADD',calc('MULTIPLY',big.outputs['Fac'],-1),calc('MULTIPLY',fine.outputs['Fac'],-.6))
+ h=calc('ADD',h,calc('MULTIPLY',band(dots.outputs['Distance'],.12,.26,1,0),.16));h=calc('ADD',h,calc('MULTIPLY',bare,-.22));h=calc('ADD',h,calc('MULTIPLY',noise(26,3),.16))
+ bump=N('ShaderNodeBump');bump.inputs['Strength'].default_value=.55;bump.inputs['Distance'].default_value=.02;L(h,bump.inputs['Height']);L(bump.outputs[0],p['Normal'])
+ return m
 steel=mat('steel',(.19,.2,.225),.8,.33,panel=.5)
 dark=mat('gunmetal',(.055,.058,.068),.7,.4,panel=.42)
 void=mat('recess',(.012,.012,.016),.5,.6)
@@ -82,6 +142,10 @@ glass=mat('canopy',(.01,.02,.035),.2,.06,clear=1)
 warm=mat('warm lamp',(1,.62,.25),glow=5)
 white=mat('white lamp',(1,.96,.85),glow=4)
 blue=mat('throat',(.05,.3,.9),glow=1.5)
+if HULL:
+ steel=worn('steel',(.2,.2,.21),panel=.4,rust=.25,chips=.6);dark=worn('gunmetal',(.055,.056,.062),panel=.34,rust=.15,chips=.45)
+ edge=mat('edge',(.3,.295,.29),.8,.42);alloy=mat('alloy',(.4,.39,.38),.85,.36);burnt=worn('burnt',(.12,.085,.06),panel=.3,rust=.7,chips=.5)
+ hot=mat('plasma',(.55,.85,1),glow=7);halo=mat('halo',(.04,.28,1),glow=1.1);brass=mat('brass',(.36,.2,.07),.85,.4)
 
 def mesh(verts,faces,m,bevel=.022,trim=True,smooth=.6):
  d=b.data.meshes.new('part');d.from_pydata([tuple(v) for v in verts],[],faces);d.update()
@@ -128,7 +192,113 @@ def pipe(pts,r,m):
  s=c.splines.new('BEZIER');s.bezier_points.add(len(pts)-1)
  for q,xyz in zip(s.bezier_points,pts):q.co=xyz;q.handle_left_type=q.handle_right_type='AUTO'
  o=link(b.data.objects.new('pipe',c));o.parent=ship;c.materials.append(m)
+def bunch(parts,m):
+ """Many small solids in one mesh."""
+ v,f=[],[]
+ for a,c in parts:
+  k=len(v);v+=a;f+=[tuple(i+k for i in q) for q in c]
+ if v:mesh(v,f,m,bevel=0,trim=False,smooth=.5)
+CUBE=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+def solid(o,u,v,n,l,w,h,taper=.86):
+ """Box on a surface point o with tangents u, v and normal n."""
+ q=[(-l,-w),(l,-w),(l,w),(-l,w)]
+ return ([tuple(o+u*a/2+v*c/2-n*.03) for a,c in q]+[tuple(o+u*a/2*taper+v*c/2*taper+n*h) for a,c in q],CUBE)
+def armour(rows,paints,y=0,p=.8,nx=9,na=14,gap=.035,high=.055,x0=None,x1=None,skip=.08):
+ """Real plates over a body: every panel has its own height, tone and gaps."""
+ lo,hi=rows[0][0] if x0 is None else x0,rows[-1][0] if x1 is None else x1
+ g=lambda t:(1 if t>=0 else -1)*abs(t)**p
+ def at(x,a,h):
+  for q,r in zip(rows,rows[1:]):
+   if x<=r[0]+1e-9:break
+  t=max(0,min(1,(x-q[0])/(r[0]-q[0])));_,w,d,z=[(1-t)*u+t*v for u,v in zip(q,r)]
+  return (x,y+(w+h)*g(cos(a)),z+(d+h)*g(sin(a)))
+ out={}
+ x=lo
+ while x<hi-.05:
+  dx=min((hi-lo)/nx*rnd.uniform(.6,1.45),hi-x);j=0
+  while j<na//2:
+   span=min(rnd.choice([1,1,1,2]),na//2-j);lift=rnd.uniform(.012,high);m=rnd.choices(range(len(paints)),[8,2,1][:len(paints)])[0]
+   if rnd.random()>skip:
+    for s in (1,-1):
+     # Panels run from the crown down both flanks.
+     a0,a1=pi/2-s*(j*2*pi/na+gap),pi/2-s*((j+span)*2*pi/na-gap)
+     V=[];K=5
+     for h in (lift,-.05):
+      for i in range(K):
+       for k in range(K):V.append(at(x+gap*.8+(dx-gap*1.6)*i/(K-1),a0+(a1-a0)*k/(K-1),h))
+     F=[(i*K+k,(i+1)*K+k,(i+1)*K+k+1,i*K+k+1) for i in range(K-1) for k in range(K-1)]
+     rim=[k for k in range(K)]+[i*K+K-1 for i in range(1,K)]+[(K-1)*K+k for k in range(K-2,-1,-1)]+[i*K for i in range(K-2,0,-1)]
+     F+=[(c,a,a+K*K,c+K*K) for a,c in zip(rim,rim[1:]+rim[:1])]
+     if s<0:F=[q[::-1] for q in F]
+     out.setdefault(m,[]).append((V,F))
+   j+=span
+  x+=dx
+ for m,parts in out.items():bunch(parts,paints[m])
+def dress(count,paint,seed=1,size=1,area=None,mirror=True):
+ """Hatches, vents, boxes and ribs, set on the finished hull by ray casting."""
+ from mathutils.bvhtree import BVHTree
+ r=random.Random(name+str(seed));b.context.view_layer.update();dg=b.context.evaluated_depsgraph_get();V,F,ok=[],[],[]
+ inv=ship.matrix_world.inverted()
+ for o in S.objects:
+  if o.type!='MESH':continue
+  e=o.evaluated_get(dg);d=e.to_mesh();k=len(V);M=inv@o.matrix_world
+  V+=[M@v.co for v in d.vertices]
+  for q in d.polygons:F.append([i+k for i in q.vertices]);ok.append(d.materials[q.material_index].name.split('.')[0] in ('paint','mark','steel','patch'))
+  e.to_mesh_clear()
+ tree=BVHTree.FromPolygons(V,F);X=[v.x for v in V];Y=[v.y for v in V]
+ x0,x1,y1=min(X),max(X),max(Y)
+ if area:x0,x1,y1=area
+ out={}
+ def put(m,part):out.setdefault(m,[]).append(part)
+ made=tries=0
+ while made<count and tries<count*12:
+  tries+=1;x,y=r.uniform(x0,x1),r.uniform(0,y1);way=r.random();kind=r.random();q=[r.random() for _ in range(6)];some=False
+  for s in (1,-1) if mirror else (r.choice((1,-1)),):
+   if way<.72:o,d=Vector((x,y*s,20)),Vector((0,0,-1))
+   else:
+    zz=r.uniform(-.3,1.2) if s==1 or not mirror else zz
+    o,d=Vector((x,20*s,zz)),Vector((0,-s,0))
+   hit,n,i,_=tree.ray_cast(o,d)
+   if hit is None or not ok[i]:continue
+   u=(Vector((1,0,0))-n*n.x)
+   if u.length<.5:continue
+   u.normalize();v=n.cross(u)*s;some=True
+   L,W=size*(.12+.32*q[0]),size*(.08+.2*q[1])
+   if kind<.3: # hatch: frame, lid, handle
+    put('dark',solid(hit,u,v,n,L*1.16,W*1.2,.02));put('paint',solid(hit,u,v,n,L,W,.045,.94));put('alloy',solid(hit+u*L*.22,u,v,n,.03,W*.4,.07))
+   elif kind<.52: # vent with slats
+    put('steel',solid(hit,u,v,n,L*1.1,W*1.25,.03,.95));c=3+int(q[2]*4)
+    for k in range(c):put('dark' if k%2 else 'alloy',solid(hit+u*L*((k+.5)/c-.5),u,v,n,L/c*.62,W,.055))
+   elif kind<.74: # equipment stack
+    put('dark',solid(hit,u,v,n,L*.8,W,.05+.06*q[2]));put('steel',solid(hit+u*L*.15+v*W*.1,u,v,n,L*.35,W*.5,.1+.12*q[3]));put('alloy',solid(hit-u*L*.25,u,v,n,.05,.05,.12+.08*q[4]))
+   elif kind<.9: # conduit along the hull
+    for k in (-1,0,1)[:1+int(q[2]*3)]:put('alloy' if k else 'brass',solid(hit+v*k*.05,u,v,n,L*1.5,.028,.035,.99))
+    for e in (-.5,.5):put('dark',solid(hit+u*L*1.5*e,u,v,n,.07,.19,.06))
+   else: # bolt row
+    for k in range(5):put('alloy',solid(hit+u*(k-2)*.07,u,v,n,.028,.028,.035))
+  made+=some
+ look={'dark':dark,'steel':steel,'alloy':alloy,'brass':brass,'paint':paint}
+ for m,parts in out.items():bunch(parts,look[m])
+def cone(x0,x1,y,z,r0,r1,m,n=36):
+ """Open double-walled ring, so one can look inside."""
+ f=lambda x,r:[(x,y+r*cos(2*pi*j/n),z+r*sin(2*pi*j/n)) for j in range(n)]
+ rings=[f(x0,r0),f(x1,r1),f(x1,r1*.88),f(x0,r0*.88)];v=[p for q in rings for p in q]
+ mesh(v,[(i*n+j,((i+1)%4)*n+j,((i+1)%4)*n+(j+1)%n,i*n+(j+1)%n) for i in range(4) for j in range(n)],m,bevel=0,trim=False)
+def thruster(x,y,z,r,l,shell):
+ tube(x+r*.25,x+l,y,z,r,shell,r*.84)
+ for i in range(4):cone(x+l*(.26+i*.19),x+l*(.31+i*.19),y,z,r*1.09,r*1.05,alloy if i%2 else steel)
+ cone(x-r*.95,x+r*.3,y,z,r*.86,r*1.04,burnt);cone(x-r*.55,x-r*.42,y,z,r*1.0,r*1.02,alloy);cone(x-r*.2,x-r*.08,y,z,r*1.1,r*1.11,steel)
+ tube(x-r*.02,x+r*.3,y,z,r*.86,void,bevel=0)
+ tube(x-r*.05,x,y,z,r*.62,halo,bevel=0,trim=False);tube(x-r*.09,x-r*.03,y,z,r*.3,hot,bevel=0,trim=False)
+ blades,petals,ram=[],[],[]
+ for j in range(14):
+  a=2*pi*j/14;e=Vector((0,cos(a),sin(a)));t=Vector((0,-sin(a),cos(a)));X=Vector((1,0,0));c=Vector((x,y,z))
+  blades.append(solid(c+e*r*.52-X*r*.1,e,t,-X,r*.52,.05*r,.03,1))
+  petals.append(solid(c+e*r*.93-X*r*.62,X,t,e,r*.62,r*.27,.055*r,.9))
+  if j%2:ram.append(solid(c+e*r*1.02+X*r*.05,X,t,e,r*.75,r*.07,.11*r,1))
+ bunch(blades,void);bunch(petals,burnt);bunch(ram,alloy)
 def engine(x,y,z,r,l,shell):
+ if HULL:return thruster(x,y,z,r,l,shell)
  tube(x,x+l,y,z,r,shell,r*.86)
  for i in range(3):tube(x+l*(.12+i*.27),x+l*(.18+i*.27),y,z,r*1.06,alloy)
  tube(x-r*.75,x+.02,y,z,r*.7,dark,r*.94)
@@ -150,77 +320,85 @@ def canopy(rows,ribs):
  for x,w,h,z in ribs:loft([ring(x+d,w,h,z,p=.95) for d in (-.045,.045)],edge,bevel=0)
 
 def phoenix():
- paint=mat('paint',(.3,.305,.3),.4,.42,panel=.46);mark=mat('mark',(.4,.085,.012),.3,.42,panel=.46)
- body([(-2.1,.5,.42,0),(-1.3,.72,.52,.05),(.2,.7,.5,.06),(1.4,.48,.4,0),(2.5,.24,.23,-.08),(3.15,.07,.08,-.13)],paint)
- body([(-2.0,.3,.22,.55),(-1.2,.36,.3,.6),(-.2,.3,.22,.58),(.2,.16,.08,.5)],mark)
- canopy([(-.05,.1,.05,.5),(.35,.33,.27,.45),(1.0,.31,.27,.35),(1.65,.18,.16,.23),(1.95,.05,.05,.15)],[(.38,.345,.285,.45),(1.0,.325,.285,.35)])
- plate([(1.0,.5),(-.2,2.5),(-.95,3.0),(-1.55,2.95),(-1.45,.55)],-.13,.17,paint,(1,-1),lift=-.05)
- plate([(.62,.75),(-.28,2.2),(-.62,2.2),(-.2,.75)],.045,.06,mark,(1,-1),lift=-.05)
- plate([(-.75,.8),(-1.05,2.6),(-1.4,2.6),(-1.35,.8)],.045,.05,dark,(1,-1),lift=-.05)
- plate([(-1.35,.35),(-2.35,1.15),(-2.75,1.15),(-2.3,.35)],.25,.11,paint,(1,-1),lift=.38)
+ # A patched work boat: blunt cabin, one tired engine, a tank on one side and crates on the other.
+ paint=worn('paint',(.23,.215,.17),panel=.5,rust=.85,chips=.75);mark=worn('mark',(.34,.2,.045),panel=.45,rust=.7,chips=.9);patch=worn('patch',(.2,.075,.045),panel=.4,rust=.6,chips=.5)
+ hull=[(-2.0,.62,.5,0),(-1.5,.82,.6,.03),(.7,.82,.6,.03),(1.5,.72,.5,-.04),(2.15,.52,.34,-.14),(2.35,.4,.22,-.18)]
+ body(hull,dark,p=.42);armour(hull,[paint,patch,mark],p=.42,nx=8,na=16,high=.06,x0=-1.95,x1=2.2,skip=.1)
+ plate([(.55,-.5),(1.45,-.42),(1.45,.42),(.55,.5)],.55,.34,paint);plate([(.62,-.42),(1.32,-.35),(1.32,.35),(.62,.42)],.87,.08,mark)
+ for y in (-.27,0,.27):box(1.47,y,.73,.04,.2,.2,glass,bevel=.01,trim=False)
  for s in (1,-1):
-  tube(-1.95,.55,3.0*s,-.2,.17,steel,.12);tube(.5,1.0,3.0*s,-.2,.06,alloy)
-  tube(-.85,.75,.78*s,.02,.27,dark,.3);tube(.72,.8,.78*s,.02,.24,void)
-  pipe([(-1.7,.45*s,.42),(-1.1,.66*s,.48),(-.4,.6*s,.5)],.05,alloy)
- engine(-2.35,0,.03,.5,.95,steel)
- greebles(-1.7,-.5,.42,.62,.42,5,.15);lamp(-1.45,2.95,-.1,warm);lamp(2.35,0,.16)
- gun(1.35,0,-.42,1.6,.08)
+  for x in (.8,1.12):box(x,.475*s,.72,.22,.05,.18,glass,bevel=.01,trim=False)
+  plate([(.25,.8),(-.35,1.95),(-1.25,1.95),(-1.5,.8)],-.16,.12,paint,(s,));plate([(-.1,.95),(-.45,1.75),(-.75,1.75),(-.75,.95)],-.03,.05,mark if s>0 else patch,(s,))
+  plate([(-.5,1.9),(-.35,2.02),(-1.25,2.02),(-1.35,1.9)],-.3,.42,steel,(s,));box(-1.6,1.45*s,-.08,.5,.3,.1,steel)
+  pipe([(-1.75,.5*s,.62),(-1.0,.68*s,.7),(.1,.6*s,.68),(.5,.5*s,.62)],.05,alloy);pipe([(-1.8,.36*s,.66),(-.9,.5*s,.75),(0,.42*s,.72)],.035,brass)
+  tube(-.9,1.0,.5*s,-.62,.07,steel)
+ body([(-1.05,.05,.05,.08),(-.95,.27,.27,.08),(.55,.27,.27,.08),(.68,.05,.05,.08)],worn('patch',(.3,.29,.26),rust=.8,chips=.6),y=1.12,p=.95)
+ for x in (-.7,-.2,.3):cone(x,x+.09,1.12,.08,.3,.3,steel)
+ for x,l,h in ((-.75,.5,.34),(-.2,.42,.26),(.25,.36,.38)):box(x,-1.08,h/2-.05,l,.42,h,patch if h>.35 else dark);box(x,-1.08,h-.03,l*.9,.06,.05,alloy)
+ box(-.65,0,.68,1.0,.5,.16,steel);box(-.8,.02,.8,.42,.3,.14,dark);tube(-.35,-.2,-.05,.82,.15,alloy)
+ tube(-1.5,-1.35,.38,.72,.12,burnt);pipe([(-1.2,-.3,.7),(-1.22,-.31,1.25)],.018,alloy);pipe([(-1.35,-.2,.7),(-1.38,-.2,1.0)],.018,alloy)
+ engine(-2.3,0,.02,.56,.95,steel);lamp(2.2,.3,.06);lamp(-1.2,1.98,.14,warm)
+ gun(1.2,0,-.52,1.5,.075);dress(70,paint,size=.8,mirror=False)
 
 def liberator():
- paint=mat('paint',(.3,.285,.22),.35,.45,panel=.6);mark=mat('mark',(.022,.075,.17),.35,.38,panel=.6)
- body([(-2.9,.95,.5,0),(-1.8,1.25,.72,.05),(.4,1.2,.72,.05),(1.7,.92,.6,0),(2.9,.62,.42,-.08),(3.5,.38,.22,-.14)],paint,p=.55)
- plate([(-2.4,-.55),(.5,-.55),(1.0,-.3),(1.0,.3),(.5,.55),(-2.4,.55)],.72,.24,mark)
- plate([(-2.0,-.32),(-.3,-.32),(-.3,.32),(-2.0,.32)],.96,.2,steel)
- canopy([(1.0,.15,.08,.62),(1.35,.45,.33,.5),(2.1,.42,.31,.36),(2.75,.22,.17,.24)],[(1.4,.465,.345,.5),(1.75,.455,.335,.43),(2.1,.435,.325,.36)])
+ paint=worn('paint',(.27,.25,.17),panel=.62,rust=.45,chips=.6);mark=worn('mark',(.03,.09,.19),panel=.6,rust=.3,chips=.6);patch=worn('patch',(.17,.165,.14),panel=.5,rust=.5,chips=.5)
+ hull=[(-2.9,.95,.5,0),(-1.8,1.25,.72,.05),(.4,1.2,.72,.05),(1.7,.92,.6,0),(2.9,.62,.42,-.08),(3.5,.38,.22,-.14)]
+ body(hull,dark,p=.5);armour(hull,[paint,patch,mark],p=.5,nx=10,na=16,x1=3.3)
+ plate([(-2.4,-.55),(.5,-.55),(1.0,-.3),(1.0,.3),(.5,.55),(-2.4,.55)],.74,.2,mark);plate([(-2.0,-.32),(-.3,-.32),(-.3,.32),(-2.0,.32)],.94,.2,steel)
+ for k in range(6):box(-1.85+k*.28,0,1.17,.14,.5,.08,dark)
+ canopy([(1.0,.15,.08,.62),(1.35,.45,.33,.5),(2.1,.42,.31,.36),(2.75,.22,.17,.24)],[(1.4,.465,.345,.5),(1.75,.455,.335,.43),(2.1,.435,.325,.36),(2.45,.33,.25,.3)])
  for s in (1,-1):
-  body([(-3.1,.34,.34,-.05),(-2.2,.52,.5,-.05),(.6,.5,.48,-.05),(1.9,.32,.34,-.08),(2.5,.12,.14,-.1)],paint,y=2.45*s,p=.6)
-  plate([(-1.9,.28),(.4,.28),(.7,0),(.4,-.28),(-1.9,-.28)],.42,.1,mark) if 0 else None
-  box(-.8,2.45*s,.5,2.2,.5,.12,mark);box(-1.9,2.45*s,.5,.5,.6,.2,dark)
-  for x in (-1.7,.35):box(x,1.75*s,0,.75,1.2,.34,dark);box(x,1.75*s,.2,.5,1.0,.1,alloy)
-  engine(-3.35,2.45*s,-.05,.42,.8,steel);engine(-3.2,.5*s,.05,.42,.7,steel)
-  gun(1.1,2.98*s,-.12,1.9,.08);pipe([(-2.5,.95*s,.55),(-1.2,1.15*s,.68),(.5,1.02*s,.66)],.06,alloy)
-  plate([(-1.2,2.9),(-2.0,3.75),(-2.6,3.75),(-2.3,2.9)],-.05,.12,paint,(s,))
- greebles(-2.5,.3,.65,1.0,.62,11,.2);greebles(-1.8,-.6,0,.22,1.14,4,.18);lamp(2.95,0,.3);lamp(-2.4,3.72,.1,warm)
+  pod=[(-3.0,.36,.36,-.05),(-2.2,.52,.5,-.05),(.6,.5,.48,-.05),(1.9,.32,.34,-.08),(2.5,.12,.14,-.1)]
+  body(pod,dark,y=2.45*s,p=.55);armour(pod,[paint,patch,mark],y=2.45*s,p=.55,nx=8,na=12,x1=2.2)
+  box(-.8,2.45*s,.5,2.0,.42,.1,mark);box(-1.95,2.45*s,.5,.5,.6,.2,dark)
+  for x in (-1.7,.35):
+   box(x,1.75*s,0,.75,1.2,.34,dark);box(x,1.75*s,.2,.5,1.0,.08,steel)
+   for k in (-.2,0,.2):pipe([(x+k,1.05*s,.3),(x+k,1.75*s,.38),(x+k,2.2*s,.3)],.04,alloy if k else brass)
+  engine(-3.3,2.45*s,-.05,.44,.8,steel);engine(-3.15,.5*s,.05,.44,.7,steel)
+  gun(1.1,2.98*s,-.12,1.9,.08);pipe([(-2.5,.95*s,.6),(-1.2,1.15*s,.75),(.5,1.02*s,.72)],.06,alloy);pipe([(-2.5,.82*s,.66),(-1.2,.98*s,.8),(.4,.9*s,.77)],.035,brass)
+  plate([(-1.2,2.9),(-2.0,3.75),(-2.6,3.75),(-2.3,2.9)],-.05,.12,paint,(s,));plate([(-1.6,3.0),(-2.05,3.5),(-2.3,3.5),(-2.15,3.0)],.07,.04,mark,(s,))
+ dress(130,paint);lamp(2.95,0,.3);lamp(-2.4,3.72,.1,warm)
 
 def nostromo():
- paint=mat('paint',(.13,.14,.16),.55,.38,panel=.66);mark=mat('mark',(.2,.012,.014),.4,.34,panel=.66)
- body([(-4.2,.75,.5,0),(-3.0,1.15,.75,.05),(-.8,.95,.7,.05),(1.6,.62,.5,.02),(3.0,.6,.45,0),(3.6,.5,.36,-.03)],paint,p=.6)
- plate([(3.1,-1.55),(4.3,-1.2),(4.95,-.5),(4.95,.5),(4.3,1.2),(3.1,1.55),(2.55,.7),(2.55,-.7)],-.28,.42,paint)
- plate([(3.25,-1.15),(4.15,-.9),(4.6,-.35),(4.6,.35),(4.15,.9),(3.25,1.15)],.14,.12,mark)
- canopy([(3.15,.2,.08,.3),(3.45,.48,.3,.24),(4.1,.4,.26,.2),(4.6,.16,.12,.14)],[(3.5,.495,.315,.24),(4.05,.42,.275,.2)])
+ paint=worn('paint',(.13,.137,.15),panel=.66,rust=.25,chips=.6);mark=worn('mark',(.21,.02,.018),panel=.6,rust=.3,chips=.65);patch=worn('patch',(.19,.19,.195),panel=.5,rust=.35,chips=.6)
+ hull=[(-4.2,.75,.5,0),(-3.0,1.15,.75,.05),(-.8,.95,.7,.05),(1.6,.62,.5,.02),(3.0,.6,.45,0),(3.6,.5,.36,-.03)]
+ body(hull,dark,p=.55);armour(hull,[paint,patch,mark],p=.55,nx=9,na=16,x1=-.3)
+ plate([(3.1,-1.55),(4.3,-1.2),(4.95,-.5),(4.95,.5),(4.3,1.2),(3.1,1.55),(2.55,.7),(2.55,-.7)],-.28,.42,paint);plate([(3.25,-1.15),(4.15,-.9),(4.6,-.35),(4.6,.35),(4.15,.9),(3.25,1.15)],.14,.12,mark)
+ canopy([(3.15,.2,.08,.3),(3.45,.48,.3,.24),(4.1,.4,.26,.2),(4.6,.16,.12,.14)],[(3.5,.495,.315,.24),(3.8,.465,.295,.22),(4.05,.42,.275,.2),(4.35,.29,.2,.17)])
  for s in (1,-1):
-  plate([(-.2,.8),(-1.3,3.6),(-2.2,5.1),(-3.6,5.3),(-3.4,3.4),(-3.6,.9)],-.1,.2,paint,(s,),lift=.03)
-  plate([(-.75,1.3),(-1.55,3.4),(-1.95,3.4),(-1.4,1.3)],.12,.08,mark,(s,),lift=.03)
-  plate([(-2.2,1.4),(-2.3,3.3),(-3.1,3.3),(-3.1,1.4)],.12,.09,dark,(s,),lift=.03)
-  greebles(-3.0,-2.4,1.6,3.1,.24,6,.2,(s,))
-  tube(-4.0,-1.4,5.25*s,.05,.2,steel,.15);tube(-1.45,-.3,5.25*s,.05,.07,alloy)
-  engine(-4.35,2.35*s,.12,.52,1.5,steel);engine(-4.5,.62*s,.1,.46,.9,steel)
-  gun(-1.0,2.6*s,-.1,2.3,.1);pipe([(-3.4,.75*s,.72),(-1.4,.72*s,.74),(1.4,.42*s,.5)],.07,alloy)
- for x in (-.2,.5,1.2,1.9):loft([ring(x+d,.98-.11*x,.76-.09*x,.03,p=.6) for d in (0,.2)],steel,bevel=.02)
- plate([(-3.8,-.45),(-1.0,-.38),(-.6,0),(-1.0,.38),(-3.8,.45)],.75,.3,mark)
- plate([(-3.4,-.07),(-2.0,-.05),(-2.9,.05),(-3.4,.07)],1.0,.55,dark)
- greebles(-3.4,-.8,.5,.95,.68,9,.2);lamp(4.6,.62,.2);lamp(-2.9,5.2,.3,warm)
+  plate([(-.2,.8),(-1.3,3.6),(-2.2,5.1),(-3.6,5.3),(-3.4,3.4),(-3.6,.9)],-.1,.2,dark,(s,),lift=.03)
+  for k in range(5):
+   # Overlapping wing armour, one strake behind the other.
+   y0,y1=1.0+k*.82,1.0+k*.82+.76;x=lambda y,t:(-.35-.42*(y-.8))*(1-t)+(-3.45-.02*y)*t
+   for i in range(4):
+    t0,t1=i/4+.012,(i+1)/4-.012;q=[(x(y0,t0),y0),(x(y1,t0),y1),(x(y1,t1),y1),(x(y0,t1),y0)]
+    plate(q,.1,rnd.uniform(.03,.1),mark if i==0 and k in (1,2) else rnd.choice([paint,paint,patch]),(s,),lift=.03)
+  tube(-4.0,-1.4,5.25*s,.05,.24,steel,.18);tube(-1.45,-.3,5.25*s,.05,.07,alloy)
+  for x in (-3.4,-2.8,-2.2):cone(x,x+.14,5.25*s,.05,.29,.28,alloy)
+  engine(-4.3,2.35*s,.14,.56,1.6,steel);engine(-4.45,.62*s,.1,.48,.9,steel)
+  gun(-1.0,2.6*s,-.1,2.3,.1);pipe([(-3.4,.75*s,.78),(-1.4,.72*s,.82),(1.4,.42*s,.56)],.07,alloy);pipe([(-3.4,.9*s,.7),(-1.4,.85*s,.72),(1.0,.55*s,.55)],.04,brass)
+ for i in range(8):x=-.35+i*.36;loft([ring(x+d,.98-.11*x,.76-.09*x,.03,p=.6) for d in (0,.14)],steel if i%2 else dark,bevel=.02)
+ plate([(-3.8,-.45),(-1.0,-.38),(-.6,0),(-1.0,.38),(-3.8,.45)],.75,.3,mark);plate([(-3.4,-.07),(-2.0,-.05),(-2.9,.05),(-3.4,.07)],1.0,.55,dark)
+ dress(170,paint,size=1.15);lamp(4.6,.62,.2);lamp(-2.9,5.2,.35,warm)
 
 def bigboy():
- paint=mat('paint',(.33,.27,.13),.3,.47,panel=.72);mark=mat('mark',(.09,.095,.1),.5,.4,panel=.72)
- body([(-4.6,1.7,.8,0),(-3.0,2.35,1.05,.05),(.6,2.3,1.05,.05),(2.6,1.7,.85,0),(4.2,1.0,.5,-.1),(4.9,.6,.25,-.18)],paint,p=.45)
- plate([(-4.0,-1.25),(1.2,-1.25),(2.3,-.7),(2.3,.7),(1.2,1.25),(-4.0,1.25)],1.02,.3,mark)
- plate([(-3.5,-.85),(-.5,-.85),(0,-.45),(0,.45),(-.5,.85),(-3.5,.85)],1.32,.32,paint)
- plate([(-3.1,-.5),(-1.5,-.5),(-1.5,.5),(-3.1,.5)],1.64,.3,steel)
- canopy([(1.9,.25,.1,.98),(2.25,.62,.4,.82),(3.2,.55,.36,.55),(3.95,.25,.2,.36)],[(2.3,.64,.415,.82),(2.75,.615,.395,.68),(3.2,.565,.375,.55)])
+ paint=worn('paint',(.3,.225,.085),panel=.72,rust=.55,chips=.7);mark=worn('mark',(.095,.097,.1),panel=.7,rust=.4,chips=.7);patch=worn('patch',(.2,.17,.11),panel=.6,rust=.6,chips=.6)
+ hull=[(-4.6,1.7,.8,0),(-3.0,2.35,1.05,.05),(.6,2.3,1.05,.05),(2.6,1.7,.85,0),(4.2,1.0,.5,-.1),(4.9,.6,.25,-.18)]
+ body(hull,dark,p=.42);armour(hull,[paint,patch,mark],p=.42,nx=11,na=20,high=.09,gap=.045,x1=4.6)
+ plate([(-4.0,-1.25),(1.2,-1.25),(2.3,-.7),(2.3,.7),(1.2,1.25),(-4.0,1.25)],1.04,.28,mark);plate([(-3.5,-.85),(-.5,-.85),(0,-.45),(0,.45),(-.5,.85),(-3.5,.85)],1.32,.3,paint);plate([(-3.1,-.5),(-1.5,-.5),(-1.5,.5),(-3.1,.5)],1.62,.28,steel)
+ canopy([(1.9,.25,.1,.98),(2.25,.62,.4,.82),(3.2,.55,.36,.55),(3.95,.25,.2,.36)],[(2.3,.64,.415,.82),(2.75,.615,.395,.68),(3.2,.565,.375,.55),(3.55,.42,.3,.45)])
  for s in (1,-1):
   for i,x in enumerate((-3.0,-1.1,.8)):
-   body([(x-.85,.7,.7,-.1),(x-.7,.84,.84,-.1),(x+.7,.84,.84,-.1),(x+.85,.7,.7,-.1)],mark if i==1 else paint,y=3.2*s,p=.5)
-   box(x,3.2*s,.78,1.1,.5,.16,dark);box(x,3.2*s,.88,.5,.22,.1,alloy)
-  box(-1.1,2.45*s,-.1,5.0,.4,.6,steel);box(-1.1,4.02*s,-.1,5.0,.16,.5,dark)
-  plate([(1.65,2.6),(3.1,2.75),(3.1,3.3),(1.65,3.95)],-.5,.75,paint,(s,))
-  engine(-5.0,1.25*s,.1,.78,1.0,steel)
-  gun(2.4,3.05*s,.25,2.0,.12);gun(2.6,1.55*s,-.35,1.8,.1)
-  pipe([(-4.0,1.5*s,1.05),(-1.5,1.9*s,1.1),(.8,1.7*s,1.05)],.1,alloy)
- engine(-5.05,0,.5,.62,1.0,steel)
- greebles(-3.8,1.0,1.35,2.0,1.0,16,.26);greebles(-3.3,-.6,.55,.8,1.62,6,.2)
- for x in (-2.8,-2.3,-1.8):tube(x,x+.2,0,1.98,.2,alloy)
- lamp(4.1,.55,.3,white,.09);lamp(-3.6,4.02,.3,warm,.09)
+   pod=[(x-.85,.7,.7,-.1),(x-.7,.84,.84,-.1),(x+.7,.84,.84,-.1),(x+.85,.7,.7,-.1)]
+   body(pod,dark,y=3.2*s,p=.45);armour(pod,[mark,patch,paint] if i==1 else [paint,patch,mark],y=3.2*s,p=.45,nx=3,na=14,high=.08)
+   box(x,3.2*s,.8,.9,.5,.16,dark);box(x,3.2*s,.9,.5,.22,.1,alloy)
+   for k in (-.3,.3):pipe([(x+k,2.2*s,.95),(x+k,2.6*s,1.0),(x+k,3.0*s,.86)],.06,alloy)
+  box(-1.1,2.45*s,-.1,5.0,.4,.6,steel);box(-1.1,4.02*s,-.1,5.0,.16,.5,dark);plate([(1.65,2.6),(3.1,2.75),(3.1,3.3),(1.65,3.95)],-.5,.75,paint,(s,))
+  engine(-5.0,1.25*s,.1,.8,1.0,steel);gun(2.4,3.05*s,.25,2.0,.12);gun(2.6,1.55*s,-.35,1.8,.1)
+  pipe([(-4.0,1.5*s,1.15),(-1.5,1.9*s,1.2),(.8,1.7*s,1.15)],.1,alloy);pipe([(-4.0,1.34*s,1.2),(-1.5,1.68*s,1.24),(.8,1.5*s,1.18)],.05,brass)
+ engine(-5.05,0,.5,.64,1.0,steel)
+ for x in (-2.8,-2.3,-1.8):tube(x,x+.2,0,1.96,.2,alloy)
+ dress(200,paint,size=1.3);lamp(4.1,.55,.3,white,.09);lamp(-3.6,4.02,.3,warm,.09)
 
 def lordakia():
  # A grown vessel: ribbed carapace, three pairs of curved feelers, a lit core.
@@ -251,15 +429,16 @@ def lordakia():
 
 def tor():
  # Standing ring, open side up. The game draws the energy field inside.
- paint=mat('paint',(.17,.175,.19),.6,.36,panel=.7);mark=mat('mark',(.42,.2,.04),.4,.4,panel=.7)
+ paint=worn('paint',(.16,.165,.175),panel=.7,rust=.45,chips=.65);mark=worn('mark',(.42,.21,.04),panel=.6,rust=.6,chips=.85);patch=worn('patch',(.1,.1,.108),panel=.5,rust=.4,chips=.5)
  n=24
+ for k,r in enumerate((5.0,5.42,5.9)):pipe([(r*cos(2*pi*j/36),r*sin(2*pi*j/36),.62) for j in range(37)],(.07,.05,.09)[k],(alloy,brass,steel)[k])
  for i in range(n):
   a=2*pi*i/n;w=pi/n*.93
   def seg(r0,r1,z,h,m,k=1,**q):
    p=[(r*cos(a+t*w*k),r*sin(a+t*w*k)) for r,t in [(r0,-1),(r1,-1),(r1,1),(r0,1)]]
    plate(p,z,h,m,bevel=.05,**q)
   seg(4.7,6.2,-.5,.9,paint);seg(4.45,4.75,-.3,.62,steel)
-  seg(5.05,5.8,.4,.22,mark if i%6==0 else dark,.8)
+  seg(5.05,5.8,.4,.22,mark if i%6==0 else patch,.8)
   if i%2==0:seg(6.15,6.55,-.3,.55,steel,.7)
   r=5.42;box(r*cos(a),r*sin(a),.68,.28,.28,.14,alloy)
   q=4.5;box(q*cos(a),q*sin(a),.36,.13,.13,.1,blue,trim=False,bevel=.01)
@@ -269,6 +448,7 @@ def tor():
    p=[(r*c+u*c-v*s,r*s+u*s+v*c) for u,v in [(-l/2,-.75),(l/2,-.55),(l/2,.55),(-l/2,.75)]]
    plate(p,-.65,h,m,bevel=.07)
   box(7.05*c,7.05*s,1.12,.22,.22,.16,warm,trim=False)
+ dress(420,paint,size=1.5)
 def leucht(rgb,k=3.2):return mat('glow',rgb,glow=k)
 def kanone(n,rgb):
  paint=mat('paint',[(.2,.21,.2),(.17,.2,.16),(.2,.13,.1),(.14,.16,.21)][n],.5,.38,panel=.5);hot=leucht(rgb)
@@ -350,6 +530,25 @@ def rakete(n,rgb):
    loft([[(x,c*t+u,s*t+v) for x,t in q] for u,v in side],steel,bevel=.01)
  if n==2:
   for s in (1,-1):tube(-l*.9,.1,s*(r+.13),0,.1,dark);tube(.1,.3,s*(r+.13),0,.1,mark,.02)
+def rechner(n,rgb):
+ paint=mat('paint',[(.23,.12,.08),(.13,.12,.18)][n],.5,.4,panel=.45);glow=leucht(rgb,2.4)
+ box(0,0,-.55,2.2,1.5,.34,dark);box(0,0,-.3,1.9,1.25,.2,paint)
+ for k in range(9):box(-.72+k*.18,0,.02,.07,1.05,.5,steel if k%3 else alloy)
+ for s in (1,-1):
+  box(0,.74*s,-.35,1.7,.12,.5,paint);box(.95*s,.45,-.1,.16,.2,.8,steel);box(.95*s,-.45,-.1,.16,.2,.8,steel)
+  pipe([(-.8,.62*s,-.2),(-.3,.7*s,.42),(.3,.7*s,.42),(.8,.62*s,-.2)],.055,alloy)
+ if n:
+  for k in range(3):tube(-.5+k*.45,-.3+k*.45,0,.5,.36,dark);tube(-.3+k*.45,-.06+k*.45,0,.5,.27,glow,trim=False,bevel=0)
+ else:box(0,0,.36,.9,.62,.18,dark);box(0,0,.47,.5,.3,.07,glow,trim=False,bevel=.01);[box(-.3+k*.3,.42*s,.36,.12,.16,.12,alloy) for k in range(3) for s in (1,-1)]
+def kapsel(n,rgb):
+ paint=mat('paint',[(.27,.09,.06),(.09,.17,.22),(.11,.2,.1),(.27,.2,.07)][n],.45,.42,panel=.4);glow=leucht(rgb,2.2)
+ z=lambda r,h:[(r*cos(2*pi*k/28),r*sin(2*pi*k/28),h) for k in range(28)]
+ loft([z(.95,-1.15),z(.95,-.85)],dark);loft([z(.8,-.85),z(.8,-.6)],paint);loft([z(.42,-.6),z(.42,.62)],glow,trim=False,bevel=0)
+ for k in range(5):loft([z(.56,-.5+k*.24),z(.56,-.41+k*.24)],alloy)
+ loft([z(.8,.6),z(.84,.85),z(.5,1.08)],paint);loft([z(.28,1.05),z(.28,1.25)],dark)
+ for k in range(4):
+  a=pi/4+k*pi/2;c,s=cos(a),sin(a);box(.74*c,.74*s,0,.2,.2,1.5,steel);box(.88*c,.88*s,-1.0,.3,.3,.32,dark)
+ pipe([(.3,.2,1.1),(.8,.35,.95),(.92,.3,.2),(.85,.25,-.7)],.06,alloy)
 def drohne(n,rgb):
  paint=mat('paint',(.24,.26,.28) if n==1 else (.26,.2,.12),.45,.38,panel=.5);hot=leucht(rgb)
  plate([(-.9,-.3),(.3,-.42),(1.1,-.12),(1.1,.12),(.3,.42),(-.9,.3)],-.12,.34,paint);box(.55,0,.27,.5,.3,.14,dark);box(1.1,0,.03,.06,.2,.1,hot,trim=False,bevel=.01)

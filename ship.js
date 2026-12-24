@@ -1,4 +1,4 @@
-import {ships} from './daten.js?v=108';
+import {ships} from './daten.js?v=109';
 const count=64;
 const projection=.7, elevation=Math.sqrt(1-projection**2);
 const tau=2*Math.PI;
@@ -64,7 +64,7 @@ export function loadShip(refresh,id='k2'){
  if(id!=='k2'){
   const preview=new Image();
   preview.onload=refresh;
-  preview.src='assets/ships/'+id+'.webp';
+  preview.src='assets/ships/'+id+'.webp?v=2';
   return {id,preview,pages:[]};
  }
  const preview=new Image(),barrels=new Image(),pages=[];

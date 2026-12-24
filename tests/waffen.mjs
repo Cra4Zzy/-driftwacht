@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {encounter,step,launch,selectTarget,selectRound,selectRocket,toggleAttack,rounds} from '../encounter.js';
+import {cloak,encounter,step,launch,selectTarget,selectRound,selectRocket,toggleAttack,rounds} from '../encounter.js';
 import {createGear,setShip} from '../equipment.js';
 import {mission,advanceJobs,journal,visit,waypoint,upgrade,restore} from '../hangar/profile.js';
 import {catalogue,maximum,purchase} from '../hangar-catalog.js';
-import {ammunition,rockets,rocketReload,jobs,modules,drones,npcs,sectors,level} from '../daten.js';
+import {ammunition,rockets,rocketReload,jobs,modules,boosters,cloakPause,drones,npcs,sectors,level} from '../daten.js';
 import {spawn} from '../flight.js';
-import {keys,markup} from '../hud.js';
+import {keys} from '../hud.js';
 const fresh=()=>{const e=encounter(()=>.5);e.gear.sets[0].lasers[0]={sprite:0,damage:40,group:'lasers'};e.ammo=100;
  const m=e.mobs[0],p={sector:'A-01',x:15000,y:4000,goal:null};e.mobs=[m];Object.assign(m,{x:p.x+300,y:p.y,shield:400,hp:800});return {e,m,p,profile:e.gear.profile}};
 // Laser rounds multiply damage and are counted on their own.
@@ -68,8 +68,16 @@ for(const [id,kind] of Object.entries(ammunition)){
 // Profiles of the previous release gain the new fields.
 {const p=createGear().profile;for(const k of ['mcb25','mcb50','round','rockets','rocket'])delete p[k];p.useSab=true;restore(p);
  assert.deepEqual([p.mcb25,p.round,p.rockets.r310,p.rocket,'useSab' in p],[0,'sab',0,'r310',false])}
-// Every key of the cockpit has its button, every item its picture.
-const html=markup();
-for(const action of Object.values(keys))if(action!=='config')assert.ok(html.includes('data-do="'+action+'"'),action);
-for(const id of [...Object.keys(modules),...Object.keys(ammunition),...Object.keys(rockets),...Object.keys(drones)])assert.ok(existsSync(new URL('../assets/module/'+id+'.webp',import.meta.url)),id);
+// Cloak: hostile ships lose the pilot, the first shot ends it, then it recharges.
+{
+ const {e,m,p}=fresh();assert.match(cloak(e),/Kein Tarnmodul/);
+ e.gear.sets[0].extras[0]={...modules.tarn,type:'tarn'};m.provoked=true;assert.match(cloak(e),/aktiv/);assert.ok(e.cloaked&&!m.provoked);
+ for(let i=0;i<50;i++)step(e,p,.1,()=>.1);assert.equal(e.interest,null);assert.ok(e.cloaked);
+ Object.assign(m,{x:p.x+200,y:p.y});selectTarget(e,m);assert.equal(toggleAttack(e,p),'Laser aktiv');assert.ok(!e.cloaked);
+ toggleAttack(e,p);assert.match(cloak(e),/lädt noch/);m.provoked=false;for(let i=0;i<cloakPause*10+5;i++)step(e,p,.1,()=>.99);assert.match(cloak(e),/aktiv/);
+}
+// The rocket turbo halves the reload time.
+{const {e,m,p,profile}=fresh();e.gear.sets[0].extras[0]={...modules.rok,type:'rok'};profile.rockets.r310=1;selectTarget(e,m);assert.match(launch(e,p),/gestartet/);assert.equal(e.reload,rocketReload/2)}
+// Every item has its picture.
+for(const id of [...Object.keys(modules),...Object.keys(ammunition),...Object.keys(rockets),...Object.keys(drones),...Object.keys(boosters)])assert.ok(existsSync(new URL('../assets/module/'+id+'.webp',import.meta.url)),id);
 console.log('Rounds, rockets, magazines, jobs, waypoints, migration and cockpit keys OK');

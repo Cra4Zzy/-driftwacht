@@ -1,5 +1,5 @@
-import {fresh,restore,factor} from './hangar/profile.js?v=108';
-import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=108';
+import {fresh,restore,factor,boosted} from './hangar/profile.js?v=109';
+import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=109';
 export {modules};
 export const k2=ships.k2, lf1=modules.lf1;
 export const hullOf=g=>ships[g.profile.ship];
@@ -59,12 +59,13 @@ export function stats(g){
   if(item?.damage)weapons.push(item);
  }
  return {slots:weapons.map(w=>w.sprite),cost:weapons.length,
-  damage:weapons.reduce((sum,w)=>sum+w.damage,0),color:'red',speed:Math.round(speed*factor(g.profile,'speed')),shield:Math.round(shield*factor(g.profile,'shield'))};
+  damage:weapons.reduce((sum,w)=>sum+w.damage,0),color:'red',speed:Math.round(speed*factor(g.profile,'speed')),shield:Math.round(shield*factor(g.profile,'shield')*boosted(g.profile,'b-schild'))};
 }
 export function support(g){
  const items=Object.values(rows(g.sets[g.active])).flat().filter(Boolean);
  const shields=items.filter(i=>i.shield);
- return {repair:items.find(i=>i.repair)?.repair||0,
+ return {repair:items.find(i=>i.repair)?.repair||0,repairType:items.find(i=>i.repair)?.type,
+  reload:items.find(i=>i.reload)?.reload||1,cloak:items.some(i=>i.cloak),
   absorption:shields.length?shields.reduce((s,i)=>s+i.absorb,0)/shields.length:1};
 }
 export function switchSet(e,index){
@@ -195,7 +196,7 @@ export function loadGear(e,home,test=false){
      }
     }
     g.active=i;
-    if(!valid(set)||!Number.isFinite(charge)||charge<0||charge>Math.round(stats(g).shield*1.2))return false;
+    if(!valid(set)||!Number.isFinite(charge)||charge<0||charge>Math.round(stats(g).shield*1.5))return false;
     set.charge=Math.min(charge,stats(g).shield);
    }
   }

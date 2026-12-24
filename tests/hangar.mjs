@@ -12,7 +12,7 @@ import {
   shotPower,
   journal,
 } from '../hangar/profile.js'
-import { chassis, pages, sections } from '../hangar/views.js'
+import { chassis, tabs as pages, side as sections } from '../hangar/views.js'
 import { encounter, step, selectTarget, toggleAttack } from '../encounter.js'
 const store = new Map()
 globalThis.localStorage = { getItem: (k) => store.get(k), setItem: (k, v) => store.set(k, v) }
@@ -27,8 +27,8 @@ const g = e.gear,
 p.uri = 0
 assert.equal(g.inventory.length, 0)
 for (const page of Object.keys(pages))
-  for (const section of page === 'werft' ? Object.keys(sections) : [''])
-    for (const mode of ['schiff', 'drohnen']) {
+  for (const section of page === 'Hangar' ? Object.keys(sections) : [''])
+    for (const mode of ['Ship', 'Spaceship', 'Drones']) {
       const html = chassis(e, { page, section, index: 0, mode, job: 0, amount: 100 }, 'erde')
       assert.doesNotMatch(html, /undefined|NaN|\[object/)
       assert.match(html, /data-start/)
@@ -87,6 +87,15 @@ assert.equal(stats(other.gear).damage, 40)
 assert.deepEqual(other.gear.profile, p)
 assert.deepEqual(other.gear.sets[1].drones[1], [null, null])
 assert.equal(credits(other), credits(e))
+// Boosters add up in time and raise shield, damage and rewards.
+const before = stats(g).shield
+p.uri += 50000
+assert.equal(maximum(e, catalogue(e).Booster[0]), 1)
+const plain = shotPower(e, { cost: 1, damage: 100 })
+for (const id of ['b-schaden', 'b-schaden', 'b-schild', 'b-ep']) assert.ok(purchase(e, id, 1))
+assert.ok(p.booster['b-schaden'] - Date.now() > 19 * 3600000)
+assert.equal(shotPower(e, { cost: 1, damage: 100 }), Math.round(plain * 1.1))
+assert.equal(stats(g).shield, Math.round(before * 1.25))
 console.log('Hangar, purchases, drones, refining, boosts, SAB and jobs OK')
 assert.deepEqual(routes(), [['A-01', 'A-02']])
 for (const id of Object.keys(sectors)) assert.match(mapArt(id), new RegExp('class="here"[^]*' + id))
