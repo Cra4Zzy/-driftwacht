@@ -1,5 +1,5 @@
-import {station,sectorOf} from './station.js?v=103';
-import {width,height,unit,clamp} from './flight.js?v=103';
+import {station,sectorOf} from './station.js?v=104';
+import {width,height,unit,clamp} from './flight.js?v=104';
 
 // The map spans the whole sector. Neither flight zoom nor pixel density enters
 // the conversion between a click in CSS pixels and an absolute destination.

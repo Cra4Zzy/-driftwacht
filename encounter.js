@@ -1,10 +1,10 @@
-import {shotPower,advanceJobs} from './hangar/profile.js?v=103';
+import {shotPower,advanceJobs} from './hangar/profile.js?v=104';
 export const rounds=e=>e.gear.profile?.useSab?e.gear.profile.sab:e.ammo;
-import {createGear,stats,credits,hullOf,support} from './equipment.js?v=103';
-import {npcs,home,recovery,uridium,startShip} from './daten.js?v=103';
-import {spawn} from './flight.js?v=103';
-import {protectedAt,atStation} from './station.js?v=103';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=103';
+import {createGear,stats,credits,hullOf,support} from './equipment.js?v=104';
+import {npcs,home,recovery,uridium,startShip} from './daten.js?v=104';
+import {spawn} from './flight.js?v=104';
+import {protectedAt,atStation} from './station.js?v=104';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=104';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;

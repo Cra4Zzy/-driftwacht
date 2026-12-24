@@ -68,9 +68,9 @@ const npc=(name,art,scale,hull,shield,damage,speed,xp,honor,credits,uri,cargo)=>
  Object.freeze({name,art,scale,hull,shield,damage,speed,reward:{xp,honor,credits,uri},cargo});
 export const npcs=Object.freeze({
  streuner:npc('Streuner','streuner',1,800,400,[10,20],270,400,2,400,1,[10,10]),
- lordakia:npc('Lordakia','lordakia',1.08,2000,2000,[60,80],320,800,4,800,2,[20,20,20]),
+ lordakia:npc('Lordakia','lordakia',1.23,2000,2000,[60,80],320,800,4,800,2,[20,20,20]),
  'boss-streuner':npc('Boss Streuner','streuner',1.45,3200,1600,[60,80],270,1600,8,1600,4,[40,40,10]),
- 'boss-lordakia':npc('Boss Lordakia','lordakia',1.55,8000,8000,[260,350],320,3200,16,3200,8,[80,80,80,10,0,0,1])
+ 'boss-lordakia':npc('Boss Lordakia','lordakia',1.77,8000,8000,[260,350],320,3200,16,3200,8,[80,80,80,10,0,0,1])
 });
 export const uridium='Uridium';
 

@@ -1,4 +1,4 @@
-import {shipPixels} from './ship.js?v=103';
+import {shipPixels} from './ship.js?v=104';
 
 export const projection=.78, count=128;
 const tau=2*Math.PI;

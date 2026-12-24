@@ -1,7 +1,7 @@
-import { hullOf, available, stats, support, credits } from '../equipment.js?v=103'
-import { ships, modules, orePrices, uridium, npcs } from '../daten.js?v=103'
-import { catalogue } from '../hangar-catalog.js?v=103'
-import { jobs, ores, recipes, level } from './profile.js?v=103'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=104'
+import { ships, modules, orePrices, uridium, npcs } from '../daten.js?v=104'
+import { catalogue } from '../hangar-catalog.js?v=104'
+import { jobs, ores, recipes, level } from './profile.js?v=104'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
 export const tabs = ['Home', 'Hangar', 'Trade', 'Lab', 'Clan', 'Credits', 'Quests', 'Help']
 export const side = [

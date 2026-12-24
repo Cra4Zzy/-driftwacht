@@ -1,6 +1,6 @@
-import { loadShip, drawShip } from '../ship.js?v=103'
-import { fittings } from '../fittings.js?v=103'
-import { ships } from '../daten.js?v=103'
+import { loadShip, drawShip } from '../ship.js?v=104'
+import { fittings } from '../fittings.js?v=104'
+import { ships } from '../daten.js?v=104'
 // Add a rendered turntable per catalogue id: {url, columns, frames, seconds}.
 // Sheets contain equally sized transparent square frames in row-major order.
 export const sheets = new Map()

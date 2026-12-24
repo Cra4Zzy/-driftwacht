@@ -1,5 +1,5 @@
-import {sectorOf} from './station.js?v=103';
-import {gateRadius} from './daten.js?v=103';
+import {sectorOf} from './station.js?v=104';
+import {gateRadius} from './daten.js?v=104';
 // The ring is a rendered sprite, sixteen model units wide. The field inside is drawn live.
 export const ringSize=620;
 const inner=4.45/16,flat=.7;

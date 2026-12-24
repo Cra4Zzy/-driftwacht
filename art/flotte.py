@@ -8,7 +8,7 @@ name,out=sys.argv[1],os.path.abspath(sys.argv[2])
 only=list(map(int,sys.argv[3:]))
 #        span  frames projection cell
 SPEC={'phoenix':(8,64,.7,384),'liberator':(10,64,.7,448),'nostromo':(14.5,64,.7,512),'bigboy':(14,64,.7,512),
-      'lordakia':(14,128,.78,512),'tor':(16,1,.7,1536)}
+      'lordakia':(16,128,.78,512),'tor':(16,1,.7,1536)}
 SPAN,FRAMES,PROJ,CELL=SPEC[name]
 b.ops.wm.read_factory_settings(use_empty=True)
 S=b.context.scene

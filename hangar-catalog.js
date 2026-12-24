@@ -1,5 +1,5 @@
-import { credits, hullOf, setShip } from './equipment.js?v=103'
-import { ships, modules, ammunition, drones } from './daten.js?v=103'
+import { credits, hullOf, setShip } from './equipment.js?v=104'
+import { ships, modules, ammunition, drones } from './daten.js?v=104'
 const n = (value) => value.toLocaleString('de-DE')
 const many = (count, word) => count + ' ' + word + (count === 1 ? '' : 's')
 const blurb = (m) =>
