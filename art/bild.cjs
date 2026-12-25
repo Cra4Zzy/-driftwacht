@@ -45,7 +45,7 @@ const server = http.createServer((q, r) => {
       views: ids.map((q, i) => { const [id, a, span] = q.split('@'); return { id, size, x: (i % cols) * size, y: Math.floor(i / cols) * size, angle: a ? +a : angle, proj, over: 2, span: span ? +span : undefined } }) })
   }
   if (job === 'items') {
-    const ids = args.length ? args : fs.readdirSync(root + '/assets/modelle').map((f) => f.slice(0, -4)).filter((id) => !id.startsWith('tor'))
+    const ids = args.length ? args : fs.readdirSync(root + '/assets/modelle').map((f) => f.slice(0, -4)).filter((id) => !/^(tor|erz)/.test(id))
     for (const id of ids) await save(root + '/assets/module/' + id + '.webp', { width: 384, height: 384, type: 'image/webp', quality: 0.93, views: [{ id, size: 384, x: 0, y: 0, angle: 0.41, proj: 0.5, over: 3, expo: 1.4 }] })
     console.log(ids.length, 'Bilder')
   }

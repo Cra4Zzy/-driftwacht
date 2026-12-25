@@ -62,19 +62,16 @@ def cradle(f,x0,x1,w=.5,z=-.95):
  for x in (x0,x1):
   f.box(x,0,z,.14,w*2,.08,STEEL)
   for s in f.pair():f.blade([(x,w,z),(x,w*.72,z+.34)],.1,.08,IRON,up=V(1,0,0))
-@part('g1010',paint=(0.108,0.1008,0.0828,0,.25,.5,.5,.6),**tint(AMBER))
 def _(f):
  # One small bell, a pump and a tank.
  cradle(f,-.4,.75,.42);f.nozzle(-.55,0,0,.46,.85);f.turn([(.25,.3),(.3,.44),(.95,.44),(1.1,.32),(1.25,.1)],PAINT,n=12)
  f.box(.55,0,.5,.5,.34,.2,IRON);f.rod(.35,.75,0,.66,.11,STEEL);f.pipe([(.8,0,.6),(1.2,0,.52),(1.24,0,.1)],.06,BRASS)
  for s in f.pair():f.pipe([(-.2,.36,.2),(.3,.56,.22),(.8,.5,.05)],.05,ALU)
-@part('g2010',paint=(0.072,0.0828,0.0936,0,.35,.45,.5,.5),**tint(AMBER))
 def _(f):
  # Two bells under one manifold.
  cradle(f,-.3,.7,.62)
  for s in f.pair():f.nozzle(-.6,.48,-.08,.4,.95);f.pipe([(.2,.48,.3),(.45,.3,.55),(.7,.1,.6)],.07,BRASS);f.turn([(.3,.3),(.34,.36),(.9,.36),(1.15,.14)],PAINT,.48,-.08,12)
  f.turn([(-.25,.12),(-.18,.26),(.95,.26),(1.05,.12)],IRON,0,.52,14);[f.hoop(x,x+.05,.2,.3,ALU,0,.52,18) for x in (-.05,.35,.75)];f.lamp(.2,0,.82,.05,GLOW)
-@part('g3210',paint=(0.1224,0.0828,0.036,0,.3,.42,.5,.45),**tint(SUN))
 def _(f):
  # Ring turbine: wide duct with a bladed wheel.
  cradle(f,-.35,.4,.62,-1.18);f.hoop(-.62,-.5,.8,1.0,ALU,n=40);f.hoop(-.52,.4,.86,1.06,PAINT,n=40);f.hoop(.38,.5,.78,1.0,STEEL,n=40)
@@ -84,7 +81,6 @@ def _(f):
  for i in f.ring(12,start=.1):f.box(-.05,0,1.09,.62,.16,.09,IRON if i%3 else STEEL,.02)
  f.turn([(-.75,.05),(-.55,.18),(-.3,.27),(.2,.3),(.6,.22),(.85,.08)],IRON,n=20);f.turn([(-.8,.03),(-.74,.09)],CORE,n=12);f.hoop(-.12,-.05,.2,.31,GOLD)
  for i in f.ring(3,start=.5):f.pipe([(.55,0,.24),(.75,0,.6),(.45,0,.98)],.06,BRASS)
-@part('g3310',paint=(0.0612,0.0612,0.0648,0,.5,.42,.45,.4),**tint(SUN))
 def _(f):
  # Three bells in a truss.
  cradle(f,-.2,.75,.6,-1.0)
@@ -92,7 +88,6 @@ def _(f):
  f.turn([(-.2,.12),(-.1,.2),(.6,.2),(.95,.3),(1.2,.26),(1.3,.12)],IRON,n=12)
  for x in (-.1,.45):
   for i in f.ring(3,start=pi/3):f.box(x,0,.42,.12,.9,.07,STEEL)
-@part('g6900',paint=(0.0288,0.036,0.0468,0,.5,.36,.4,.3),**tint(CYAN,2.1))
 def _(f):
  # Ion drive: coils around a bare light column.
  cradle(f,-.8,.95,.46,-.92);f.rod(-1.25,1.0,0,0,.14,CORE);f.rod(-1.15,.95,0,0,.2,GLOW,n=16)
@@ -100,7 +95,6 @@ def _(f):
  for i in f.ring(4,start=pi/4):f.blade([(-1.35,0,.62),(-.9,0,.68),(.8,0,.68),(1.15,0,.52)],[.1,.16,.16,.12],.1,PAINT)
  f.hoop(-1.42,-1.24,.36,.72,IRON,n=32);f.hoop(-1.47,-1.4,.42,.62,ALU,n=32);f.turn([(.95,.62),(1.0,.68),(1.3,.6),(1.5,.36),(1.62,.2)],IRON,n=16)
  for i in f.ring(8):f.box(1.18,0,.64,.24,.08,.07,STEEL)
-@part('engine',paint=(0.054,0.0576,0.07056,0,.45,.4,.45,.3),**tint(ICE,2.3,.8))
 def _(f):
  # Vector drive: large bell between four moving vanes, four small jets.
  cradle(f,-.1,1.0,.6,-1.12);f.nozzle(-.8,0,0,.66,1.3,PAINT,petals=20)
@@ -109,7 +103,6 @@ def _(f):
  for i in f.ring(4):f.nozzle(-.25,0,.86,.17,.6,STEEL,petals=8);f.pipe([(.35,0,.86),(.75,0,.8),(1.0,0,.5)],.06,BRASS)
  f.segments([(.55,.62,.6,0),(1.2,.66,.62,0),(1.6,.42,.4,0)],[IRON,PAINT],n=3,face=[(cos(a*pi/4+pi/8),sin(a*pi/4+pi/8)) for a in range(8)]);f.turn([(1.6,.3),(1.75,.3),(1.8,.2)],ALU)
 # ------------------------------------------------------------------ drones
-@part('flax',paint=(0.1224,0.1224,0.1296,0,.4,.42,.45,.35),**tint(CYAN,2))
 def _(f):
  # Hunter's eye between two crescent blades.
  f.turn([(-.7,.12),(-.55,.3),(-.1,.42),(.3,.4),(.55,.28)],IRON,n=12);f.turn([(.5,.27),(.62,.25),(.72,.16),(.76,.05)],GLOW,n=20);f.hoop(.42,.56,.24,.36,ALU,n=24)
@@ -119,7 +112,6 @@ def _(f):
   f.blade([(.75,1.06,.12),(.1,1.17,.15),(-.55,1.02,.12)],[.06,.12,.06],.05,STEEL)
   for x in (.25,-.2):f.pipe([(x,.3,.05),(x-.02,.7,.14),(x,1.05,.06)],.05,STEEL)
   f.nozzle(-.6,.3,-.05,.13,.4,STEEL,petals=8);f.barrel(.4,1.6,.46,-.14,.045)
-@part('iris',paint=(0.1224,0.0828,0.0252,0,.35,.4,.5,.45),**tint(SUN,2))
 def _(f):
  # Aperture of eight overlapping blades around a lens.
  with f.at(ry=-pi/2+.0):pass

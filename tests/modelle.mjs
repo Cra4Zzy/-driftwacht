@@ -10,7 +10,7 @@ for(const id of ids){
  assert.ok(existsSync(new URL('assets/module/'+id+'.webp',root)),id);
  const raw=gunzipSync(readFileSync(new URL('assets/modelle/'+id+'.bin',root))),n=raw.readUInt32LE(0),head=JSON.parse(raw.toString('utf8',4,4+n));
  const size=head.wide?4:2,start=4+n+head.vertices*16;
- assert.equal((4+n)%4,0,id);assert.equal(raw.length,start+head.indices*size,id);assert.equal(head.base.length,64);assert.equal(head.kind.length,64);
+ assert.equal((4+n)%4,0,id);assert.equal(raw.length,start+head.indices*size,id);assert.equal(head.base.length,76);assert.equal(head.kind.length,76);
  for(let i=start;i<raw.length;i+=size)assert.ok((size===4?raw.readUInt32LE(i):raw.readUInt16LE(i))<head.vertices,id);
  shapes.add(head.vertices+'/'+head.indices);
 }

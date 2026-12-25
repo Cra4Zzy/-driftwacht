@@ -1,5 +1,5 @@
-import {sectorOf} from './station.js?v=112';
-import {gateRadius,gateStyle} from './daten.js?v=112';
+import {sectorOf} from './station.js?v=113';
+import {gateRadius,gateStyle} from './daten.js?v=113';
 // Standing gates. The ring lies flatter than the ships, seen from almost straight above. The body is a picture, its light is live.
 // `over` holds the parts that ships pass below.
 export const gateSize=590, gateSpan=21.5; // width of the pictures in model units
@@ -35,7 +35,7 @@ export function createGates(refresh,style=gateStyle){
  return {
   // charge runs from 0 to 1 while the pilot's ship is being sent through.
   draw(c,p,w,h,s,time,charge=0){
-   if(!body.src){body.src='assets/orion/'+image+'.webp?v=2';if(roof)roof.src='assets/orion/'+over+'.webp?v=2'}
+   if(!body.src){body.src='assets/orion/'+image+'.webp?v=3';if(roof)roof.src='assets/orion/'+over+'.webp?v=3'}
    const t=time/1000;
    return each(p,w,h,s,(x,y,size,gate,near)=>{
     c.save();c.translate(x,y);c.imageSmoothingQuality='high';

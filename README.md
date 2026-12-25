@@ -8,10 +8,12 @@
 - `hud.js` und `deck.js` bilden das Cockpit auf der gezeichneten Leiste `assets/hud/deck.webp`. `trayOf()` in `hud.js` legt fest, was in den Feldern unter Laserwahl, Raketenwahl und Extras liegt. Die Taste Torsprung klappt nur am Sprungtor auf.
 - `hangar.js`, `hangar/views.js`, `hangar.css` und `watch.css` bilden den Hangar auf den Bildern in `assets/watch`.
 - `sync()` in `orion.js` übergibt den Spielzustand ans Cockpit, `act()` nimmt jeden Knopf und jede Taste entgegen. Die Tastenbelegung steht in `hud.js` unter `keys`.
-- Schiffe, Module, Munition, Drohnen, Booster und das Sprungtor sind eigene Modelle. `python3 art/modelle.py [id ...]` baut sie aus `art/teile1.py`, `art/teile2.py` und `art/schiffe.py` nach `assets/modelle` (braucht `pip install bpy numpy`).
+- Schiffe, Module, Munition, Drohnen, Booster und das Sprungtor sind eigene Modelle. `python3 art/modelle.py [id ...]` baut sie aus `art/teile1.py`, `art/teile2.py`, `art/munition.py`, `art/antriebe.py` und `art/schiffe.py` nach `assets/modelle` (braucht `pip install bpy numpy`).
 - `hangar/modell.js` zeichnet diese Modelle mit WebGL 2, `hangar/preview.js` dreht sie im Hangar. `node art/bild.cjs` druckt mit demselben Zeichner die Flugbilder (`ships`), Produktbilder (`items`) und Sprungtore (`gate`).
 - Es gibt drei Sprungtore. `gateStyle` in `daten.js` wählt `ring`, `klaue` oder `bahn`. Der Ring wird fast senkrecht von oben gezeigt (`proj` in `gates.js` und `art/bild.cjs`). `dock.js` ist die Stationskonsole im Flug.
 - Station, Sternenkarte und Erzbörse bestehen aus gerenderten Stahlteilen: `python3 art/konsole.py [teil ...]` baut Rahmen, Kammern, Tasten und Schilder nach `assets/konsole`, `konsole.css` setzt sie zusammen, `kammer.js` liefert die Erzkammer.
+- Der Goliath K2 liegt nur als 64 fertige Ansichten vor. `python3 art/goliath-drehung.py` berechnet, wohin jeder Punkt von Ansicht zu Ansicht wandert, `hangar/drehbild.js` dreht ihn damit scharf.
+- `art/buehne.py` malt den blauen Projektionsraum hinter den Modellen, `python3 art/konsole.py raffinerie veredeln` die Hallen des Labors, `python3 art/erz.py hoehle` die Erze in ihrer Höhle.
 - Erze sind gerenderte Mineralien: `python3 art/erz.py bilder` für Station, Börse und Labor, `python3 art/erz.py flug <Arbeitsordner>` für die drehenden Brocken im Flug.
 - Nur die Lordakia kommt noch aus `art/flotte.py` (Blender) und `art/flotte-pack.sh`, der Himmel von A-02 aus `art/himmel.py`.
 - Vor jeder Veröffentlichung `node werkzeug/stempel.mjs <Nummer>` ausführen, damit Browser alle Module gemeinsam erneuern.

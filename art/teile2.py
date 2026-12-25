@@ -4,7 +4,8 @@ from form import *
 up=pi/2
 def base(f,z=-1.0,r=.72,n=8,m=IRON):
  with f.at(0,0,z,ry=-pi/2,rz=0):f.turn([(0,r),(.05,r+.06),(.13,r+.06),(.18,r*.92),(.3,r*.74),(.34,r*.62)],m,n=n,phase=pi/n)
- for i in f.ring(n,axis='z',start=pi/n):f.box(r*.86,0,z+.17,.16,.18,.1,STEEL,.02,ALU)
+ for i in f.ring(n,axis='z',start=pi/n):f.box(r*.86,0,z+.17,.16,.18,.1,STEEL,.02,ALU);f.box(r*.98,0,z+.09,.05,.2,.07,HAZARD if i%4==0 else COAL,.01,STEEL)
+ with f.at(0,0,z,ry=-pi/2):f.crust(.20,.36,r*.66,14,1,.09,7,glow=.12)
 def stand(f,z=0):
  """Turns the x axis upright: lathe parts stand."""
  return f.at(0,0,z,ry=-pi/2)
@@ -20,6 +21,11 @@ def _(f):
   f.rod(-.05,.55,0,0,.05,ALU);f.turn([(.5,.05),(.58,.14),(.7,.14),(.8,.02)],CORE,n=16);f.hoop(.2,.24,.3,.36,GLOW)
   for i in f.ring(3):f.pipe([(.2,0,.88),(.5,0,.4),(.58,0,.12)],.025,STEEL)
  for s in f.pair():f.pipe([(-.5,.2,-.8),(-.5,.3,-.3),(-.2,.16,.0)],.05,BRASS)
+ with stand(f):f.crust(-.66,-.18,.22,8,3,.08,2);f.coil(-.2,.0,.18,.02,BRASS,3)
+ with f.at(0,0,.12,ry=-1.05):
+  for i in f.ring(12,start=pi/12):f.box(.26,0,.965,.1,.16,.05,(IRON,HAZARD,CIRCUIT)[i%3],.012,ALU);f.box(.02,0,.70,.03,.12,.12,CIRCUIT,.006,STEEL)
+  f.band(-.12,.38,.08,IRON,10);f.crust(-.42,-.14,.18,8,2,.08,3)
+ for s in f.pair():f.hose([(-.42,.34,-.78),(-.62,.36,-.35),(-.34,.2,.02)],.05,COAL);f.cables([(-.5,.1,-.7),(-.6,.14,-.3),(-.28,.08,.08)],.018,4,.04)
 @part('a02',paint=(.07,.09,.115,0,.45,.4,.4,.4),**tint(CYAN))
 def _(f):
  # Two coil columns with a light bridge.
@@ -32,6 +38,10 @@ def _(f):
    for i in f.ring(4,start=pi/4):f.blade([(-.72,0,.42),(.62,0,.42)],.08,.06,STEEL)
  f.pipe([(0,-.5,.9),(0,-.25,1.12),(0,.25,1.12),(0,.5,.9)],.07,IRON);f.pipe([(0,-.42,-.35),(0,0,-.2),(0,.42,-.35)],.05,CORE);f.box(0,0,-.72,.6,.42,.3,PAINT);f.box(.31,0,-.7,.03,.26,.1,GLOW,.01,GLOW)
  for y in (-.2,0,.2):f.rod(-.45,-.3,y,-.68,.06,ALU)
+ for s in f.pair():
+  with f.at(0,.62,0,ry=-pi/2):f.crust(.54,.70,.38,12,1,.06,1,glow=.15);f.band(-.62,.40,.09,IRON,10);f.band(.50,.34,.07,IRON,10);f.turn([(.94,.08),(1.02,.08),(1.04,.03)],GLOW,n=16)
+  f.hose([(.42,.62,-.62),(.56,.40,-.3),(.42,.12,-.55)],.05,COAL);f.hose([(-.42,.62,-.62),(-.56,.40,-.2),(-.3,.1,-.55)],.05,COAL);f.box(.62,.0,-.79,.12,.5,.04,HAZARD,.01);f.box(-.1,.62,-.77,.95,.80,.04,MESH,.01,STEEL)
+ f.box(.30,0,-.86,.2,.36,.06,CIRCUIT,.01,ALU);f.cables([(0,-.4,.84),(.1,-.2,1.0),(.1,.2,1.0),(0,.4,.84)],.018,5,.05)
 @part('a03',paint=(.16,.105,.04,0,.45,.36,.4,.35),**tint(SUN,2))
 def _(f):
  # Stacked discs, light between the plates.
@@ -42,6 +52,11 @@ def _(f):
    x=-.72+i*.31;f.turn([(x,r*.7),(x+.04,r),(x+.13,r),(x+.19,r*.74)],PAINT if i%2==0 else IRON,n=40);f.hoop(x+.05,x+.12,r-.02,r+.035,ALU,n=48)
   f.turn([(.75,.34),(.85,.3),(1.0,.12),(1.15,.05)],STEEL)
   for i in f.ring(3,start=.2):f.blade([(-.85,0,.92),(-.2,0,.9),(.4,0,.7),(.85,0,.34)],[.16,.14,.12,.08],.08,IRON)
+ with stand(f):
+  for i,r in enumerate((.86,.8,.72,.62,.5)):x=-.72+i*.31;f.crust(x+.17,x+.27,r*.62,16,1,.07,i,glow=.0)
+  for i in f.ring(3,start=.2+pi/3):f.hose([(-.8,0,.84),(-.1,.06,.90),(.5,0,.60),(.78,0,.30)],.04,COAL)
+  for i in f.ring(3,start=.2):f.box(-.5,0,1.0,.4,.09,.05,CIRCUIT,.01,ALU);f.box(.05,0,.92,.3,.08,.05,HAZARD,.01,ALU)
+  f.band(.80,.33,.08,IRON,10);f.turn([(1.1,.09),(1.2,.07),(1.24,.02)],GLOW,n=16)
 @part('b01',paint=(.05,.045,.07,0,.55,.36,.35,.35),**tint(VIOLET,2))
 def _(f):
  # Standing ring with a floating crystal.
@@ -52,6 +67,10 @@ def _(f):
   f.turn([(-.62,.01),(-.1,.3),(.05,.3),(.68,.01)],GLOW,n=6);f.turn([(-.4,.01),(0,.14),(.45,.01)],CORE,n=6)
  for a in (-.2,pi/2,pi+.2):f.pipe([(0,.86*cos(a),.86*sin(a)),(0,.5*cos(a),.5*sin(a))],.05,ALU,r2=.012)
  for s in f.pair():f.pipe([(0,.34,-1.0),(.18,.5,-.85),(.1,.6,-.66)],.05,BRASS)
+ for i,a in enumerate(np.linspace(-1.0,pi+1.0,9)):
+  with f.at(0,cos(a),sin(a),rx=a-pi/2):f.box(0,0,.18,.2,.16,.08,(IRON,CIRCUIT,HAZARD)[i%3],.015,ALU);f.box(.17,0,.0,.05,.18,.14,CIRCUIT if i%2 else STEEL,.01,ALU)
+ for s in f.pair():f.hose([(-.1,.42,-1.0),(-.28,.86,-.86),(-.2,1.16,-.3)],.05,COAL);f.cables([(.1,.3,-.95),(.26,.6,-.85),(.2,.85,-.5)],.018,4,.04)
+ with stand(f):f.crust(-.98,-.74,.16,8,1,.08,3,glow=.2)
 @part('shield',paint=(.055,.06,.075,0,.55,.34,.4,.3),**tint(ICE,2.2,.75))
 def _(f):
  # Caged star: two crossing rings and four claws.
@@ -61,8 +80,9 @@ def _(f):
  for t in (.42,-.42):
   with f.at(rx=t,rz=.3+t):f.scales([(.92*cos(a),.92*sin(a),0) for a in np.linspace(0,2*pi,17)],.1,.17,[PAINT,IRON],20,edge=ALU)
  for i in f.ring(4,axis='z',start=pi/4):f.blade([(.55,0,-1.0),(.98,0,-.72),(1.14,0,-.15),(1.0,0,.42),(.66,0,.8)],[.26,.26,.22,.16,.05],[.16,.16,.13,.1,.04],PAINT,edge=ALU);f.box(1.1,0,-.45,.12,.1,.34,GOLD,.02)
+ for i in f.ring(4,axis='z',start=pi/4):f.hose([(.62,.12,-1.0),(1.0,.14,-.62),(1.06,.12,-.1)],.045,COAL);f.box(1.215,0,-.2,.05,.13,.4,CIRCUIT,.01,ALU);f.box(1.13,0,.22,.1,.24,.1,STEEL,.02,ALU);f.box(.66,0,.80,.07,.07,.07,GLOW,.01,GLOW)
+ for i in f.ring(4,axis='z'):f.pipe([(.5,0,-1.0),(.42,0,-.7),(.12,0,-.45)],.045,BRASS);f.box(.62,0,-.97,.26,.2,.12,IRON,.03,ALU)
 # ------------------------------------------------------------------ ammunition
-@part('ammo',paint=(.12,.115,.09,0,.3,.5,0,.5),**tint(AMBER))
 def _(f):
  # Belt of slim cells.
  for i in range(7):
@@ -72,7 +92,6 @@ def _(f):
   if i<6:
    z2=.16*sin((i+1)*.9)
    for x in (-.68,.12):f.blade([(x,y+.1,z-.1),(x,y+.22,z2-.1)],.12,.06,STEEL)
-@part('mcb25',paint=(.045,.075,.05,0,.4,.42,.35,.45),**tint(GREEN))
 def _(f):
  # Hexagonal battery with a carrying frame.
  with stand(f):
@@ -81,7 +100,6 @@ def _(f):
   for i in f.ring(6,start=pi/6):f.box(-.3,0,.56,.34,.34,.06,COAL,.02);f.box(.27,0,.56,.34,.34,.06,COAL,.02)
   f.turn([(.9,.3),(1.0,.3),(1.04,.22)],BRASS,n=20)
  for s in f.pair():f.pipe([(0,.62,.72),(0,.66,1.12),(0,.3,1.24),(0,-.02,1.24)],.055,ALU)
-@part('mcb50',paint=(.14,.03,.02,0,.35,.4,.35,.4),**tint(RED,2.2))
 def _(f):
  # Single large plasma shell in a lifting cradle.
  f.turn([(-1.35,.2),(-1.28,.38),(-.95,.5),(-.85,.5)],PAINT,n=36);f.rod(-.9,.5,0,0,.36,GLOW,n=36);f.rod(-.9,.5,0,0,.2,CORE)
@@ -90,7 +108,6 @@ def _(f):
  f.turn([(.6,.5),(.75,.48),(1.1,.3),(1.38,.08),(1.4,.02)],PAINT,n=36);f.hoop(.82,.88,.4,.47,GOLD,n=36)
  for x in (-.55,.25):f.blade([(x,-.75,-.72),(x,-.55,-.45),(x,0,-.6),(x,.55,-.45),(x,.75,-.72)],.14,.1,IRON,up=V(1,0,0))
  for s in f.pair():f.blade([(-.95,.75,-.78),(.65,.75,-.78)],.14,.1,IRON)
-@part('sab',paint=(.05,.065,.085,0,.5,.38,.35,.35),**tint(CYAN,2.1))
 def _(f):
  # Siphon: crystal shard between two forks.
  f.segments([(-1.35,.26,.2,0),(-1.1,.44,.32,0),(-.6,.44,.32,0),(-.4,.3,.24,0)],[PAINT,IRON],n=3);[f.hoop(-1.12+i*.14,-1.07+i*.14,.3,.5,STEEL,n=10) for i in range(4)]

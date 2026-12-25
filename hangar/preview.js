@@ -1,7 +1,8 @@
-import { loadShip, drawShip } from '../ship.js?v=112'
-import { fittings } from '../fittings.js?v=112'
-import { ships } from '../daten.js?v=112'
-import { model, paint as paintModel } from './modell.js?v=112'
+import { loadShip, drawShip } from '../ship.js?v=113'
+import { fittings } from '../fittings.js?v=113'
+import { ships } from '../daten.js?v=113'
+import { turntable } from './drehbild.js?v=113'
+import { model, paint as paintModel } from './modell.js?v=113'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
 // evenly and follows the pointer. The Goliath exists only as printed views.
 const turn = 15 // seconds per round
@@ -10,7 +11,8 @@ export function previews(root, gear) {
   let frame,
     last = 0,
     slow = 0,
-    over = 1.5
+    over = 1.5,
+    goliath
   const views = Array.from(root.querySelectorAll('canvas[data-model]'), (canvas) => {
     const id = canvas.dataset.model
     if (ships[id] && !ships[id].sprite) return
@@ -44,28 +46,14 @@ export function previews(root, gear) {
       if (v.model?.vertexData) return void paintModel(ctx, v.model, size, { angle, proj: 0.5, over, expo: 1.4 })
       // Without WebGL 2 the printed picture stands in.
       if (v.model === null || v.model?.failed) {
-        v.still ||= Object.assign(new Image(), { onload: () => paint(v), src: 'assets/module/' + id + '.webp?v=3' })
+        v.still ||= Object.assign(new Image(), { onload: () => paint(v), src: 'assets/module/' + id + '.webp?v=4' })
         if (v.still.naturalWidth) ctx.drawImage(v.still, 0, 0, size, size)
       }
       return
     }
-    // 64 printed views, blended into their neighbours.
-    const at = angle * 64,
-      part = at - Math.floor(at),
-      atlas = atlasOf(id)
-    for (const [i, alpha] of [
-      [Math.floor(at), 1],
-      [Math.floor(at) + 1, part],
-    ]) {
-      if (alpha < 0.02) continue
-      // pose() foreshortens the course, so feed it the matching screen direction.
-      const a = (i / 64) * 2 * Math.PI,
-        heading = Math.atan2(-Math.cos(a) * 0.7, Math.sin(a))
-      ctx.globalAlpha = alpha
-      drawShip(ctx, atlas, { heading }, size, 0)
-      fittings(ctx, gear, heading, size, atlas.barrels)
-    }
-    ctx.globalAlpha = 1
+    goliath ||= turntable(printed(gear), Object.assign(new Image(), { onload: () => redraw?.(), src: 'assets/ships/k2-weg.webp?v=1' }))
+    const atlas = atlasOf(id)
+    goliath(ctx, angle, size, atlas.pages.filter(Boolean).length + ' ' + !!atlas.barrels.naturalWidth)
   }
   function rotate(t) {
     const dt = Math.min(0.1, (t - last) / 1000 || 0)
@@ -98,6 +86,21 @@ export function previews(root, gear) {
 const scaleOf = (el) => {
   const w = el.getBoundingClientRect?.().width
   return w && el.clientWidth ? Math.max(0.5, w / el.clientWidth) : 1
+}
+// One of the 64 printed views with its guns, drawn on a canvas of its own.
+const printed = (gear) => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 768, height: 768 }),
+    ctx = canvas.getContext('2d')
+  return (i) => {
+    // pose() foreshortens the course, so feed it the matching screen direction.
+    const a = (i / 64) * 2 * Math.PI,
+      heading = Math.atan2(-Math.cos(a) * 0.7, Math.sin(a)),
+      atlas = atlasOf('k2')
+    ctx.clearRect(0, 0, 768, 768)
+    drawShip(ctx, atlas, { heading }, 768, 0)
+    fittings(ctx, gear, heading, 768, atlas.barrels)
+    return canvas
+  }
 }
 const cache = new Map()
 function atlasOf(id) {

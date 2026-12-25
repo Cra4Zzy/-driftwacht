@@ -12,7 +12,7 @@ const fragment = `#version 300 es
 precision highp float;precision highp sampler3D;precision highp sampler2DShadow;
 in vec3 vP,vN,vW;in vec4 vS;in float vA;flat in int vM;out vec4 color;
 uniform mat3 turn;uniform vec3 eye;uniform sampler3D noise;uniform sampler2DShadow shade;
-uniform vec4 base[16];uniform vec4 kind[16];uniform float glowOnly,time,grain,expo;
+uniform vec4 base[19];uniform vec4 kind[19];uniform float glowOnly,time,grain,expo;
 const vec3 KEY=normalize(vec3(-.5,-.22,.84)),RIM=normalize(vec3(.62,.72,.3)),FILL=normalize(vec3(.75,-.6,.28));
 float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 p){return texture(noise,p).r;}
@@ -37,16 +37,23 @@ void main(){
  vec3 a=abs(n);vec2 uv=a.z>a.x&&a.z>a.y?q.xy:a.y>a.x?q.xz:q.yz;
  vec3 rgb=b.rgb*(.74+.52*(big*.4+mid*.6));float rough=k.y+(mid-.5)*.18+(fine-.5)*.16,metal=k.x,seam=0.,tone=1.,lit=0.;
  if(k.z>0.){
-  vec2 cell=uv/vec2(k.z*1.7,k.z);float row=floor(cell.y);cell.x+=hash(vec3(row,3.,7.))*3.;
+  vec2 cell=uv/vec2(k.z*2.3,k.z);float row=floor(cell.y);cell.x+=hash(vec3(row,3.,7.))*3.;
   float col=floor(cell.x);float h=hash(vec3(col,row,float(vM)));
-  vec2 f=fract(cell),sz=vec2(k.z*1.7,k.z);
+  vec2 f=fract(cell),sz=vec2(k.z*2.3,k.z);
   if(h>.52){f.x=fract(f.x*2.);sz.x*=.5;h=fract(h*7.+floor(cell.x*2.)*.37);} else if(h<.2){f.y=fract(f.y*2.);sz.y*=.5;h=fract(h*9.+floor(cell.y*2.)*.41);}
-  vec2 e=min(f,1.-f)*sz;float d=min(e.x,e.y),w=max(fwidth(uv.x)+fwidth(uv.y),.004)*.6;
-  float t=.0042/grain;seam=(1.-smoothstep(t,t+w*1.5,d));lit=smoothstep(t,t*1.6+w,d)*(1.-smoothstep(t*2.4+w,t*3.+w*2.,d))*step(f.y,.5)*.8;
+  vec2 e=min(f,1.-f)*sz;float d=min(min(e.x,e.y),h>.36?(e.x+e.y)*.7071-.045/grain:9.),w=max(fwidth(uv.x)+fwidth(uv.y),.004)*.6;
+  float t=.0026/grain;seam=(1.-smoothstep(t,t+w*1.5,d));lit=smoothstep(t,t*1.6+w,d)*(1.-smoothstep(t*2.4+w,t*3.+w*2.,d))*step(f.y,.5)*.8;
   tone=.84+.3*h;
   vec2 rv=abs(e-.055);float dots=length(vec2(d-.032/grain,abs(fract(max(e.x,e.y)/.09*grain)-.5)*.09/grain));
   lit+=(1.-smoothstep(.004/grain,.007/grain+w,dots))*.5*step(.5,h);
  }
+ vec3 spark=vec3(0);
+ if(vM==16){float w=fwidth(uv.x+uv.y)*3.+.01,x=fract((uv.x+uv.y)*3.2*grain);rgb=mix(rgb,vec3(.012),smoothstep(.5-w,.5+w,x)*(1.-smoothstep(1.-w,1.,x)));}
+ if(vM==17){ // printed lanes, some of them live
+  vec2 g=uv*14.*grain,id=floor(g),f=fract(g)-.5;float h=hash(vec3(id,3.)),w=fwidth(g.x)+fwidth(g.y),bend=h<.35?abs(f.y):h<.62?abs(f.x):h<.82?abs(length(f-vec2(.5))-.5):abs(length(f+vec2(.5))-.5);
+  float lane=1.-smoothstep(.06,.09+w,bend),pad=(1.-smoothstep(.15,.19+w,length(f)))*step(.74,hash(vec3(id,9.)));float on=max(lane,pad)*(1.-smoothstep(.35,1.2,w));
+  rgb=mix(rgb,vec3(.20,.12,.05),on*.7);metal=mix(metal,.9,on);spark=base[11].rgb*on*(step(.4,hash(vec3(floor(id/3.),5.)))*1.5+.12);}
+ if(vM==18){vec2 g=uv*15.*grain;g.x+=mod(floor(g.y),2.)*.5;float w=fwidth(g.x)+fwidth(g.y);float hole=1.-smoothstep(.27,.33+w,length(fract(g)-.5));rgb*=1.-.93*hole*(1.-smoothstep(.8,2.,w));}
  rgb*=tone;
  // Chips on ridges, scratches along the plates, soot in the corners.
  float worn=k.w*(.55+.9*smoothstep(.35,.75,big));
@@ -56,6 +63,7 @@ void main(){
  rgb=mix(rgb,vec3(.36,.355,.37),chip*.75);metal=mix(metal,.95,chip);rough=mix(rough,.3,chip*.7);
  float soot=smoothstep(.30,.78,vA+(mid-.5)*.35);rgb*=mix(.2,1.,soot);
  float rust=smoothstep(.60,.74,big*.4+fine*.35+grit*.25)*k.w*k.w*1.6*(1.-chip);rgb=mix(rgb,vec3(.13,.052,.022)*(.6+fine),min(.8,rust));rough=mix(rough,.8,rust);metal*=1.-rust*.8;
+ float oil=smoothstep(.56,.72,n3(vec3(q.x*.9,q.y*.9,q.z*.16)+.55))*step(.01,k.w)*.62;rgb=mix(rgb,vec3(.016,.014,.012),oil*(1.-chip));rough=mix(rough,.34,oil*.6);
  rgb=mix(rgb,rgb*.22,seam*.8);rough=mix(rough,.8,seam);
  vec3 g=vec3(n3(q*1.7+vec3(.712,.7,.7)),n3(q*1.7+vec3(.7,.712,.7)),n3(q*1.7+vec3(.7,.7,.712)))-fine;
  vec3 N=normalize(turn*(n-g*(.25+.75*k.y)));
@@ -70,7 +78,7 @@ void main(){
  c+=f0*(vec3(3.6,3.5,3.35)*ggx(N,eye,KEY,rough)*lightIn+vec3(1.4,1.55,1.85)*ggx(N,eye,RIM,rough)*ao+vec3(.9,.8,.7)*ggx(N,eye,FILL,rough)*ao);
  c+=(f0+(1.-rough)*fres*.6)*room(R,rough)*2.1*ao;
  c+=f0*lit*.55*(.3+lightIn);
- c*=expo*.92;c=mix(c,c*c*1.35,.28);c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
+ c+=spark*(.5+.5*vA);c*=expo*.92;c=mix(c,c*c*1.35,.28);c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
  color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);
 }`
 
@@ -175,7 +183,7 @@ export function model(id, ready) {
     if (!setup()) return null
     m = { waiting: new Set() }
     loaded.set(id, m)
-    read('assets/modelle/' + id + '.bin?v=1').then(
+    read('assets/modelle/' + id + '.bin?v=2').then(
       (d) => {
         Object.assign(m, d)
         for (const f of m.waiting) f()

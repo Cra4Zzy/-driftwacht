@@ -1,9 +1,9 @@
-import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=112'
-import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=112'
-import { mission, capacity, refine, sell, upgrade, ores } from './hangar/profile.js?v=112'
-import { orePrices, ships } from './daten.js?v=112'
-import { chassis, products, fmt, formula, art } from './hangar/views.js?v=112'
-import { previews } from './hangar/preview.js?v=112'
+import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=113'
+import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=113'
+import { mission, capacity, refine, sell, upgrade, ores } from './hangar/profile.js?v=113'
+import { orePrices, ships } from './daten.js?v=113'
+import { chassis, products, fmt, formula, art } from './hangar/views.js?v=113'
+import { previews } from './hangar/preview.js?v=113'
 export function createHangar(root, logout) {
   let home, e, s, stop, flight, watch, drag, dialog
   const read = () => {

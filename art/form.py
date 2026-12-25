@@ -4,7 +4,7 @@ import json,gzip,struct,random
 import numpy as np
 from math import pi,cos,sin,sqrt,atan2
 from contextlib import contextmanager
-IRON,COAL,OLIVE,DRAB,STEEL,ALU,RIM,GOLD,GLASS,PAINT,MARK,GLOW,CORE,LAMP,BRASS,SKIN=range(16)
+IRON,COAL,OLIVE,DRAB,STEEL,ALU,RIM,GOLD,GLASS,PAINT,MARK,GLOW,CORE,LAMP,BRASS,SKIN,HAZARD,CIRCUIT,MESH=range(19)
 #        r    g    b   light  metal rough plate wear
 LOOK={IRON:(.060,.060,.070,0,.72,.38,.42,.35),COAL:(.018,.017,.020,0,.55,.52,0,.1),
  OLIVE:(.125,.122,.082,0,.18,.58,.62,.45),DRAB:(.075,.072,.050,0,.3,.55,.5,.4),
@@ -12,7 +12,8 @@ LOOK={IRON:(.060,.060,.070,0,.72,.38,.42,.35),COAL:(.018,.017,.020,0,.55,.52,0,.
  GOLD:(.50,.33,.12,0,.92,.27,0,.12),GLASS:(.012,.016,.022,0,.4,.09,0,0),
  PAINT:(.12,.118,.09,0,.2,.52,.6,.5),MARK:(.22,.035,.02,0,.1,.5,.5,.6),
  GLOW:(.1,.5,1,1.7,0,1,0,0),CORE:(.55,.85,1,3.2,0,1,0,0),LAMP:(1,.93,.78,2.2,0,1,0,0),
- BRASS:(.30,.17,.07,0,.9,.33,0,.2),SKIN:(.10,.10,.112,0,.6,.42,.9,.4)}
+ BRASS:(.30,.17,.07,0,.9,.33,0,.2),SKIN:(.10,.10,.112,0,.6,.42,.9,.4),
+ HAZARD:(.30,.15,.014,0,.3,.45,0,.8),CIRCUIT:(.016,.02,.026,0,.5,.32,0,.1),MESH:(.10,.10,.11,0,.85,.35,0,.2)}
 V=lambda *p:np.array(p,float)
 def flow(P,k=4):
  """Catmull-Rom through the points, k steps per span."""
@@ -169,6 +170,45 @@ class Form:
     if i%2:s.pipe([(x,w*.06,h+.08*k),(x+.02,y,h+.13*k),(x+.03*k,w*.96,z-.02)],.018*k,ALU if i%4==1 else STEEL,7)
     if i%3==0:s.box(x,w*q.uniform(.75,.95),z+.03*k,.05*k,.06*k,.07*k,RIM,.01*k,RIM)
  def lamp(s,x,y,z,k=.05,m=LAMP):s.box(x,y,z,k*1.9,k*1.9,k*.8,COAL,.01);s.box(x,y,z+k*.5,k,k,k*.5,m,.008,m)
+ # ---- small mechanics
+ def hose(s,pts,r,m=COAL,step=None):
+  """Corrugated hose with cuffs at both ends."""
+  Z=flow(pts,24);L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Z,axis=0),axis=1))];n=max(6,int(L[-1]/(step or r*.62)))*2;P=[np.array([np.interp(t*L[-1],L,Z[:,j]) for j in range(3)]) for t in np.linspace(0,1,n+1)];rows=[];u=None
+  for i,p in enumerate(P):
+   d=unit(P[min(i+1,n)]-P[max(i-1,0)])
+   if u is None:u=unit(np.cross(d,V(0,0,1) if abs(d[2])<.9 else V(0,1,0)))
+   u=unit(u-d*np.dot(u,d));w=np.cross(d,u);R=r if i%2 else r*.72;rows.append([p+R*(u*cos(2*pi*j/10)+w*sin(2*pi*j/10)) for j in range(10)])
+  s.loft(rows,m)
+  for a,b in ((0,3),(n,n-3)):s.pipe([P[a],P[b]],r*1.28,STEEL,10)
+ def cables(s,pts,r=.02,n=5,spread=.05,ms=(COAL,BRASS,STEEL,MARK,COAL)):
+  """Loose bundle: every strand sags a little differently."""
+  for k in range(n):
+   o=np.array([s.r.uniform(-1,1) for _ in range(3)])*spread;s.pipe([np.asarray(p,float)+o*(.35 if i in(0,len(pts)-1) else 1)+np.array([0,0,-spread*s.r.random()*(0<i<len(pts)-1)]) for i,p in enumerate(pts)],r*s.r.uniform(.7,1.2),ms[k%len(ms)],7)
+ def band(s,x,r,w=.1,m=IRON,n=8,t=.045,bolt=ALU,start=0):
+  """Bolted ring around the x axis."""
+  s.hoop(x-w/2,x+w/2,r-t,r+t,m,n=36)
+  for i in s.ring(n,start=start):s.box(x,0,r+t+.008,w*.42,w*.42,.03,bolt,.008,bolt)
+ def coil(s,x0,x1,r,t,m=BRASS,turns=6,phase=0):s.pipe([(x0+(x1-x0)*i/(turns*8),r*cos(phase+i*pi/4),r*sin(phase+i*pi/4)) for i in range(turns*8+1)],t,m,7)
+ def vent(s,x,y,z,l,w,h=.06,n=5,m=IRON):
+  s.box(x,y,z,l,w,h,m,.018,ALU);s.box(x,y,z+h*.5,l*.84,w*.8,.012,COAL,.003,COAL)
+  for i in range(n):s.box(x-l*.36+l*.72*i/(n-1),y,z+h*.62,l*.055,w*.78,.03,STEEL,.006)
+ def crust(s,x0,x1,r,n=12,rows=5,rise=.1,seed=1,arc=(0,1),fill=.82,k=1,glow=.05):
+  """Dense machinery around a drum: housings, plates, vents, pipes, lamps. arc in turns."""
+  q=random.Random(s.id+'c%s'%seed);L=(x1-x0)/rows
+  for j in range(n):
+   a=2*pi*(arc[0]+(arc[1]-arc[0])*(j+.5)/n);W=2*pi*(arc[1]-arc[0])*r/n;i=0
+   with s.at(rx=a):
+    while i<rows:
+     c=min(rows-i,q.choice((1,1,2,3)));x=x0+L*(i+c/2);l=L*c*.86;h=rise*q.uniform(.35,1.15);i+=c;t=q.random()
+     if t>fill:s.pipe([(x-l*.5,0,r+rise*.3),(x,W*.1,r+rise*.75),(x+l*.5,0,r+rise*.3)],.022*k,q.choice((ALU,BRASS,COAL,STEEL)),7);continue
+     m=q.choice((IRON,IRON,STEEL,PAINT,COAL,PAINT));w=W*q.uniform(.55,.92);s.box(x,0,r+h/2-.02,l,w,h+.04,m,.016*k,q.choice((STEEL,ALU,STEEL)))
+     t=q.random();z=r+h+.005
+     if t<.2:[s.box(x-l*.3+l*.6*e/3,0,z,l*.07,w*.7,.025*k,COAL if m!=COAL else STEEL,.005) for e in range(4)]
+     elif t<.38:s.box(x,0,z,l*.55,w*.5,.03*k,CIRCUIT,.006,STEEL)
+     elif t<.38+glow:s.box(x,0,z,min(l*.4,.08*k),min(w*.4,.05*k),.03*k,GLOW,.006,GLOW)
+     elif t<.62:
+      for e in (-1,1):s.box(x+e*l*.34,e*w*.28,z,.035*k,.035*k,.025*k,RIM,.006,RIM)
+     elif t<.8:s.pipe([(x-l*.42,-w*.2,z+.01),(x+l*.42,-w*.2,z+.01)],.018*k,q.choice((ALU,BRASS)),7)
  # ---- export
  def save(s,folder,rays=28,reach=.35):
   from mathutils.bvhtree import BVHTree
@@ -200,7 +240,7 @@ class Form:
    ao[i]=sm/rays
   scale=float(np.abs(Q).max())*1.0001;v=np.zeros(len(Q),dtype=[('p','<i2',4),('n','i1',4),('i','u1',4)])
   v['p'][:,:3]=np.round(Q/scale*32767);v['n'][:,:3]=np.round(NN*127);v['i'][:,0]=MM;v['i'][:,1]=np.clip(ao*255,0,255)
-  wide=len(Q)>65535;look=[s.look[i] for i in range(16)]
+  wide=len(Q)>65535;look=[s.look[i] for i in range(len(LOOK))]
   head=dict(vertices=len(Q),indices=int(T.size),wide=wide,unit=scale,radius=rad,flat=flat,low=float(lo),high=float(hi),span=2.05*rad,grain=s.grain,
    base=[c for l in look for c in l[:4]],kind=[c for l in look for c in l[4:]],glows=bool(np.isin(mt,[GLOW,CORE,LAMP]).any()))
   h=json.dumps(head).encode();h+=b' '*(-len(h)%4)

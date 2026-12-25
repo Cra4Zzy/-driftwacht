@@ -1,9 +1,9 @@
-import { chamber, nameplate } from '../kammer.js?v=112'
-import { hullOf, available, stats, support, credits } from '../equipment.js?v=112'
-import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=112'
-import { allRounds } from '../encounter.js?v=112'
-import { catalogue } from '../hangar-catalog.js?v=112'
-import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=112'
+import { chamber, nameplate, glow } from '../kammer.js?v=113'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=113'
+import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=113'
+import { allRounds } from '../encounter.js?v=113'
+import { catalogue } from '../hangar-catalog.js?v=113'
+import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=113'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
 // Page and section ids stay fixed, only the labels are shown.
 export const tabs = { Home: 'Start', Hangar: 'Hangar', Trade: 'Handel', Lab: 'Labor', Clan: 'Clan', Credits: 'Konto', Quests: 'Aufträge', Help: 'Hilfe' }
@@ -20,8 +20,8 @@ export const side = {
 }
 // Still view of a rendered module. Ships have their own sheets.
 export const art = (id) =>
-  id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp)"></i>' :
-  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + id + '.webp?v=' + (id.startsWith('erz-') ? 4 : 3) + ')"></i>'
+  id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp?v=2)"></i>' :
+  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + id + '.webp?v=' + 4 + ')"></i>'
 const model = (id) => '<canvas width="96" height="96" data-model="' + id + '"></canvas>'
 const lights = '<i class="lamps"></i>'
 export const button = (key, value, label, on = false) =>
@@ -358,70 +358,38 @@ function quests(p, s) {
     '</div></div>'
   )
 }
+const gains = { 3: ['Feuerkraft +15 %'], 4: ['Generatoren +10 %'], 5: ['Feuerkraft +30 %', 'Generatoren +20 %'] }
+const cave = (i) => '--erz:' + glow[i] + ';--bild:url(assets/module/hoehle-' + i + '.webp?v=1)'
+// Which ore fits which part, see upgrade() in profile.js.
+const fits = (ore, key) => (['speed', 'shield'].includes(key) ? [4, 5] : [3, 5]).includes(ore)
 function lab(p, s) {
-  const tile = (i) =>
-    '<div class="ore">' +
-    art('erz-' + i) +
-    ores[i] +
-    (recipes[i] ? '<small>' + formula(i) + '</small>' : '') +
-    '<b>[' +
-    fmt(p.hold[i]) +
-    ']</b>' +
-    (recipes[i] ? button('produce', i, 'Herstellen') : button('info', i, 'Verwendung')) +
-    '</div>'
-  if (s.section === 'Update')
-    return (
-      '<div class="update"><div>Rohstoffe<p>Wähle einen Rohstoff und klicke auf ein Teil.</p></div>' +
-      [3, 4, 5]
-        .map(
-          (i) =>
-            '<button draggable="true" data-ore="' +
-            i +
-            '" aria-pressed="' +
-            (s.ore === i) +
-            '">' +
-            art('erz-' + i) +
-            ores[i] +
-            '<p>' +
-            p.hold[i] +
-            '</p></button>',
-        )
-        .join('') +
-      '</div><h3>Ausrüstung veredeln</h3><div class="targets">' +
-      Object.entries({ laser: 'Laser', rocket: 'Raketen', speed: 'Antrieb', shield: 'Schild' })
-        .map(([key, label]) => {
-          const b = p.boost[key],
-            timed = ['speed', 'shield'].includes(key)
-          return (
-            '<button data-target="' +
-            key +
-            '">' +
-            (timed
-              ? Math.max(0, Math.ceil(((b?.left || 0) - Date.now()) / 60000)) + ' Min.'
-              : (b?.left || 0) + ' Schuss') +
-            '<strong>↧</strong><small>' +
-            label +
-            '</small></button>'
-          )
-        })
-        .join('') +
-      '</div><footer>Prometid +15 % · Duranium +10 % · Promerium +30 % / +20 %</footer>'
-    )
+  if (s.section === 'Update') return refining(p, s)
+  const cell = (name, i) =>
+    '<div class="zelle' + (i > 3 ? ' breit' : '') + '" style="' + cave(i) + '"><b>' + name + '</b><em>' + fmt(p.hold[i]) + '</em>' +
+    (recipes[i] ? '<small>' + formula(i) + '</small><u>' + gains[i].join(' · ') + '</u>' : '') +
+    '<button class="taste" ' + (recipes[i] ? 'data-produce="' + i + '">Herstellen' : 'data-info="' + i + '">Verwendung') + '</button></div>'
+  // Raw ores and Xenomit above, the three products below.
+  return '<div class="labor">' + nameplate('Raffinerie') + [0, 1, 2, 6].map((i) => cell(ores[i], i)).join('').replaceAll(' breit', '') + [3, 4, 5].map((i) => cell(ores[i], i).replace('"zelle"', '"zelle breit"')).join('') + '</div>'
+}
+function refining(p, s) {
+  const bays = { laser: ['Laser', 'lf3'], rocket: ['Raketen', 'plt26'], speed: ['Antrieb', 'engine'], shield: ['Schild', 'shield'] }
   return (
-    '<div class="lab"><div class="ores">' +
-    ores.map((_, i) => tile(i)).join('') +
-    '</div><div>' +
+    '<div class="veredeln">' + nameplate('Veredeln') + '<div class="vorrat">' +
     [3, 4, 5]
-      .map(
-        (i) =>
-          '<section>' +
-          ores[i] +
-          '<p>' +
-          formula(i) +
-          '</p>' +
-          ['Feuerkraft +15 %', 'Generatoren +10 %', 'Feuerkraft +30 %<br>Generatoren +20 %'][i - 3] +
-          '</section>',
-      )
+      .map((i) => '<button draggable="true" data-ore="' + i + '" aria-pressed="' + (s.ore === i) + '"' + (p.hold[i] ? '' : ' class="leer"') + ' style="' + cave(i) + '"><b>' + ores[i] + '</b><em>' + fmt(p.hold[i]) + '</em>' + gains[i].join('<br>') + '</button>')
+      .join('') +
+    '</div><p>' + (s.ore == null ? 'Erz wählen, dann ein Bauteil anklicken' : ores[s.ore] + ' gewählt. Jetzt ein leuchtendes Bauteil anklicken') + '</p><div class="buchten">' +
+    Object.entries(bays)
+      .map(([key, [label, id]]) => {
+        const b = p.boost[key],
+          timed = ['speed', 'shield'].includes(key),
+          left = timed ? Math.max(0, Math.ceil(((b?.left || 0) - Date.now()) / 60000)) : b?.left || 0,
+          tone = s.ore != null && fits(s.ore, key) ? s.ore : left ? b.ore : null
+        return (
+          '<button data-target="' + key + '" class="' + (s.ore == null ? '' : fits(s.ore, key) ? 'passt' : 'falsch') + '"' + (tone == null ? '' : ' style="--erz:' + glow[tone] + '"') + '><i style="background-image:url(assets/module/' + id + '.webp?v=4)"></i><u style="transform:scaleX(' + Math.min(1, left / (timed ? 120 : 1000)).toFixed(3) + ')"></u><s>' +
+          (left ? ores[b.ore] + ' ' + fmt(left) + (timed ? ' Min.' : '') : 'Leer') + '</s><b>' + label + '</b></button>'
+        )
+      })
       .join('') +
     '</div></div>'
   )

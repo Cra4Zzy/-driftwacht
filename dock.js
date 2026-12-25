@@ -1,5 +1,5 @@
-import {orePrices} from './daten.js?v=112';
-import {chamber,nameplate} from './kammer.js?v=112';
+import {orePrices} from './daten.js?v=113';
+import {chamber,nameplate} from './kammer.js?v=113';
 // Station console inside the flight view: ore chambers and ways into the hangar.
 const ways=[['Hangar:Ships','Schiffe','liberator'],['Hangar:Weapons','Laser','lf3'],['Hangar:Ammunition','Munition','mcb50'],['Hangar:Engines','Generatoren','engine'],['Hangar:Drones','Drohnen','flax'],['Hangar:Extras','Extras','rep2'],['Lab:Refining','Labor','erz-5'],['Quests:Overview','Aufträge','b-ehre']];
 const fmt=n=>Math.round(n).toLocaleString('de-DE');
@@ -9,7 +9,7 @@ export function dockMarkup({profile,credits,load}){
  return edges+nameplate('Station')+'<div class="stand"><section><div class="kammern">'+
   profile.hold.map((n,i)=>orePrices[i]?chamber(i,n):'').join('')+
   '</div><div class="rohr"><i style="transform:scaleX('+Math.min(1,load.cargo/load.limit).toFixed(3)+')"></i><span>Laderaum '+fmt(load.cargo)+' / '+fmt(load.limit)+'</span></div></section><section><div class="wege">'+
-  ways.map(([to,name,id])=>'<button data-go="'+to+'"><i style="background-image:url(assets/module/'+id+'.webp?v='+(id.startsWith('erz')?4:3)+')"></i><b>'+name+'</b></button>').join('')+
+  ways.map(([to,name,id])=>'<button data-go="'+to+'"><i style="background-image:url(assets/module/'+id+'.webp?v='+4+')"></i><b>'+name+'</b></button>').join('')+
   '</div><p class="konto">Credits<b>'+fmt(credits)+'</b></p><button class="hebel" data-sell="alle"'+(total?'':' disabled')+'>'+(total?'Alles verkaufen · '+fmt(total)+' C.':'Laderaum leer')+'</button></section></div>';
 }
 export function createDock(root,{state,sell,go}){

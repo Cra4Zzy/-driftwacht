@@ -1,5 +1,6 @@
 """Raw ores as real minerals: dark matrix rock with cloudy, fractured crystal (Blender Cycles, CPU).
 python3 art/erz.py bilder [kind ...]     shop pictures assets/module/erz-<n>.webp
+python3 art/erz.py hoehle [kind ...]     the ore in its cave, assets/module/hoehle-<n>.webp, for laboratory and chambers
 python3 art/erz.py flug <work folder>    48 turning views of three pieces for both kinds found in flight"""
 import bpy as b,os,sys,random
 import numpy as np
@@ -128,6 +129,62 @@ def build(i,seed,detail=7,flight=False):
  for j in range(10):
   a=r.uniform(0,2*pi);q=r.uniform(.55,1.0);solid(rays(r,9,.05,.13),rock if j%3 else ore,(q*cos(a),q*sin(a),r.uniform(-.35,.25)),.02,seed+j,4)
  return stone
+def gem(k,clear=.6,own=.22):
+ """Fresh crystal for the cave pictures: clearer, smoother, lit from inside."""
+ m=mineral(k);p=m.node_tree.nodes['Principled BSDF'];L=m.node_tree.links
+ if not k[4]:
+  p.inputs['Transmission Weight'].default_value=clear;p.inputs['Subsurface Weight'].default_value=.45;p.inputs['Coat Weight'].default_value=.6;p.inputs['Coat Roughness'].default_value=.05
+  L.new(p.inputs['Base Color'].links[0].from_socket,p.inputs['Emission Color']);p.inputs['Emission Strength'].default_value=own
+ for l in list(p.inputs['Roughness'].links):L.remove(l)
+ p.inputs['Roughness'].default_value=.10 if not k[4] else .2
+ for n in m.node_tree.nodes:
+  if n.type=='BUMP':n.inputs['Strength'].default_value*=.38
+ return m
+def facet(planes,mat,at,bevel=.012):
+ """Exact crystal from its faces, edges slightly worn."""
+ from scipy.spatial import HalfspaceIntersection,ConvexHull
+ N=np.array([p[0] for p in planes],float);N/=np.linalg.norm(N,axis=1)[:,None];D=np.array([p[1] for p in planes]);P=HalfspaceIntersection(np.c_[N,-D],np.zeros(3)).intersections;P=P[np.unique(np.round(P,5),axis=0,return_index=True)[1]];F=[]
+ for n,d in zip(N,D):
+  q=np.where(np.abs(P@n-d)<1e-4)[0]
+  if len(q)<3:continue
+  c=P[q].mean(0);u=P[q[0]]-c;u/=np.linalg.norm(u)+1e-9;v=np.cross(n,u);F.append(q[np.argsort(np.arctan2((P[q]-c)@v,(P[q]-c)@u))].tolist())
+ m=b.data.meshes.new('gem');m.from_pydata((P+np.array(at)).tolist(),[],F);m.materials.append(mat);m.update();o=link(b.data.objects.new('gem',m));o.parent=stone;w=o.modifiers.new('b','BEVEL');w.width=bevel;w.segments=2;w.limit_method='ANGLE';w.angle_limit=.3
+HERO=['block','nadel','wuerfel','klinge','saeule','tropfen','splitter']
+def cluster(i,r,seed,ore,at=(0,0,0),k=1,n=22,detail=6):
+ """Crystals growing out of one spot, every kind with a habit of its own."""
+ h=HERO[i]
+ for j in range(n):
+  big=j<4;d=np.array([r.gauss(0,.75),r.gauss(-.1,.55),abs(r.gauss(.95,.35))]) if not j==0 else np.array([.08,-.05,1.]);d/=np.linalg.norm(d);R=upright(d)@spin(r,tilt=.18);foot=np.array([r.gauss(0,.42),r.gauss(0,.34),0])*(0 if j==0 else 1)
+  def prism(w,l,sides,tip,flat=1,skew=.0):
+   q=r.uniform(0,3);pl=[((cos(q+a*2*pi/sides),sin(q+a*2*pi/sides)/flat,0),w*r.uniform(.86,1.1)) for a in range(sides)]+[((cos(q+a*2*pi/tip+.3)*1.0,sin(q+a*2*pi/tip+.3),r.uniform(.8,1.5)),l*r.uniform(.52,.66)) for a in range(tip)]+[((0,0,-1),l*.4)];return pl,l
+  if h=='block':pl,l=prism(r.uniform(.15,.27)*(1.35 if big else 1),r.uniform(.6,1.0)*(1.35 if big else 1),5,3)
+  elif h=='nadel':pl,l=prism(r.uniform(.07,.13)*(1.5 if big else 1),r.uniform(.8,1.3)*(1.35 if big else 1),6,6)
+  elif h=='saeule':pl,l=prism(r.uniform(.13,.21)*(1.4 if big else 1),r.uniform(.55,1.0)*(1.4 if big else 1),6,1)
+  elif h=='klinge':pl,l=prism(r.uniform(.13,.21)*(1.3 if big else 1),r.uniform(1.0,1.5)*(1.3 if big else 1),4,2,2.4)
+  elif h=='splitter':pl,l=prism(r.uniform(.13,.24)*(1.4 if big else 1),r.uniform(.6,1.2)*(1.3 if big else 1),3,2,1.4)
+  elif h=='wuerfel':
+   w=r.uniform(.15,.30)*(1.45 if big else 1);R=spin(r);pl=[(q,w*r.uniform(.9,1.1)) for q in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))];l=.5
+  else:
+   w=r.uniform(.2,.38)*(1.35 if big else 1);pl=rays(r,13,w*.8,w,(1,1,1.25));l=.55
+  turn_=turn([(q,e*k) for q,e in pl],R);facet(turn_,ore,np.array(at)+k*(foot+d*l*(.42 if h not in('wuerfel','tropfen') else r.uniform(.4,1.3))),(.012 if h!='tropfen' else .03)*k)
+def cave(i):
+ """Hero cluster on a rock floor, more of it out of focus behind, coloured light and dust."""
+ global stone
+ k=KIND[i];r=random.Random('hoehle%d'%i);stone=link(b.data.objects.new('stone',None));rock,ore=matrix(tuple(c*.35 for c in k[0])),gem(k)
+ n=200;g=np.linspace(-7,7,n);X,Y=np.meshgrid(g,g);P=np.c_[X.ravel(),Y.ravel(),np.zeros(n*n)];z=fbm(P,i+3,7,.55)*1.25+np.abs(fbm(P,i+9,5,1.3))*.5+np.maximum(0,P[:,1]-1.6)**1.35*.52-np.exp(-(P[:,0]**2+P[:,1]**2)/2.2)*.1;P[:,2]=z-z[np.argmin(P[:,0]**2+P[:,1]**2)]-.12
+ f=[(a*n+c,a*n+c+1,(a+1)*n+c+1,(a+1)*n+c) for a in range(n-1) for c in range(n-1)];m=b.data.meshes.new('g');m.from_pydata(P.tolist(),[],f);m.materials.append(rock);o=link(b.data.objects.new('ground',m));o.parent=stone
+ h=lambda x,y:P[np.argmin((P[:,0]-x)**2+(P[:,1]-y)**2),2]
+ cluster(i,r,i*50,ore,(0,0,0),1.05,24,6)
+ for j in range(16):
+  a=r.uniform(0,2*pi);q=r.uniform(.8,1.5);x,y=q*cos(a),q*sin(a)*.8;solid(rays(r,12,.10,.26),rock if j%4 else ore,(x,y,h(x,y)+.05),.03,j,5,.02)
+ for x,y,s in ((-2.5,1.7,.6),(2.7,1.5,.55),(-1.3,3.2,.6),(1.9,3.5,.7),(-3.9,3.0,.8),(4.0,3.2,.8),(-1.75,-1.0,.30),(1.65,-.9,.26)):cluster(i,r,int(x*70+900),ore,(x,y,h(x,y)),s,9,5)
+ col=tuple(min(1,c*1.5+.03) for c in k[0]) if i!=6 else (.35,.42,1);e=max(col);col=tuple(c/e for c in col)
+ for pos,power,size,c in [((-2.6,-3.2,5.2),520,.8,(1,.95,.88)),((3.6,2.4,2.6),460,1.0,tuple(.45+.55*x for x in col)),((0,3.4,1.0),170,2.2,col),((-3.8,1.0,1.4),90,1.0,col),((.6,-3.2,.5),60,1.5,tuple(.5+.5*x for x in col))]:
+  l=link(b.data.objects.new('l',b.data.lights.new('l','AREA')));l.location=pos;l.rotation_euler=(Vector((0,0,.3))-Vector(pos)).to_track_quat('-Z','Y').to_euler();l.data.energy=power;l.data.size=size;l.data.color=c;l.parent=stone
+ for j in range(13): # drifting sparks
+  m=b.data.materials.get('spark%d'%i) or b.data.materials.new('spark%d'%i);m.use_nodes=True;q=m.node_tree.nodes['Principled BSDF'];q.inputs['Emission Color'].default_value=(*[.3+.7*c for c in col],1);q.inputs['Emission Strength'].default_value=14
+  b.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=r.uniform(.005,.012),location=(r.uniform(-2.6,2.6),r.uniform(-1.6,3),r.uniform(.1,2.3)));o=b.context.object;o.data.materials.append(m);o.parent=stone
+ return col
 cam=link(b.data.objects.new('cam',b.data.cameras.new('c')));S.camera=cam;cam.data.type='ORTHO'
 from mathutils import Vector
 def look(pos,scale):cam.location=pos;cam.rotation_euler=(-Vector(pos)).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
@@ -135,6 +192,18 @@ for pos,power,size,col in [((-3.4,-3.0,5.6),420,1.5,(1,.96,.9)),((4.6,2.8,2.6),3
  l=link(b.data.objects.new('l',b.data.lights.new('l','AREA')));l.location=pos;l.rotation_euler=(-Vector(pos)).to_track_quat('-Z','Y').to_euler();l.data.energy=power;l.data.size=size;l.data.color=col
 def clear():
  for o in [o for o in S.objects if o.type in ('MESH','EMPTY')]:b.data.objects.remove(o)
+if job=='hoehle':
+ for o in [o for o in S.objects if o.type=='LIGHT']:b.data.objects.remove(o)
+ S.cycles.samples=int(os.getenv('SAMPLES',72));S.cycles.max_bounces=8;S.cycles.transmission_bounces=8;S.render.film_transparent=True;S.render.resolution_x,S.render.resolution_y=640,480;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA'
+ cam.data.type='PERSP';cam.data.lens=62;cam.location=(0,-6.6,2.5);cam.rotation_euler=(Vector((0,0,.62))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.dof.use_dof=True;cam.data.dof.focus_distance=(Vector((0,-.35,.6))-cam.location).length;cam.data.dof.aperture_fstop=.16;S.view_settings.exposure=.6
+ from PIL import Image
+ for i in map(int,args or range(7)):
+  for o in list(S.objects):
+   if o!=cam:b.data.objects.remove(o)
+  c=cave(i);S.render.filepath='/tmp/hoehle-%d.png'%i;b.ops.render.render(write_still=True);im=np.asarray(Image.open(S.render.filepath).convert('RGBA')).astype(np.float32)/255;H,Wd=im.shape[:2];y,x=np.mgrid[0:H,0:Wd]
+  far=np.exp(-(((x-Wd/2)/(Wd*.42))**2+((y-H*.18)/(H*.5))**2))[...,None]*np.array(c)*.62+np.array([.012,.014,.018]);out=im[...,:3]*im[...,3:]+far*(1-im[...,3:]);out+=(1-out)*np.exp(-(((x-Wd/2)/(Wd*.55))**2+((y-H*.40)/(H*.22))**2))[...,None]*np.array(c)*.10
+  out*=1-.55*(((x-Wd/2)/(Wd*.72))**2+((y-H/2)/(H*.72))**2)[...,None].clip(0,1);grey=out.mean(2,keepdims=True);out=(grey+(out-grey)*1.22).clip(0,1);out=(out*out*(3-2*out))*.62+out*.30;Image.fromarray((out.clip(0,1)*255).astype(np.uint8)).save(os.getenv('OUT',root+'/assets/module')+'/hoehle-%d.webp'%i,quality=88,method=6);print('Bild',i,flush=True)
+ sys.exit()
 if job=='bilder':
  S.render.resolution_x=S.render.resolution_y=384;S.render.image_settings.file_format='WEBP';S.render.image_settings.quality=94;S.render.image_settings.color_mode='RGBA'
  look((0,-7.4,5.4),2.95)

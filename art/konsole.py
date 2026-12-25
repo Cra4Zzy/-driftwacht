@@ -218,5 +218,65 @@ def rohr():
  frame(.30,.075,w-.6,.35,.04,.04,.14,STEEL,.012)
  for i in range(1,8):box(.36+i*(w-.72)/8-.012,.10,.024,.30,.05,.155,PALE,.006)
  keep(shot('rohr',w,h),'rohr')
-parts=dict(rahmen=rahmen,boden=boden,kammer=kammer,taste=taste,bucht=bucht,schild=schild,rohr=rohr)
+def halle(kind):
+ """Machine hall behind laboratory and workshop: z towards the viewer, seen in perspective, deep and out of focus."""
+ r=random.Random(kind);hot=kind=='raffinerie';glow=AMBER if hot else CYAN;other=CYAN if hot else AMBER
+ lava=light('lava',(1,.13,.004) if hot else (.0,.20,1),.85 if hot else 1.1);suns=[o for o in S.objects if o.type=='LIGHT']
+ for o in suns:o.hide_render=True
+ bg.inputs['Strength'].default_value=.42
+ for ix in range(-7,8): # back wall
+  for iy in range(-3,5):
+   z=r.choice((-6,-6,-5.8,-5.6));box(ix*1.2+.02,iy*1.2+.02,1.16,1.16,z-.3,z,r.choice((DARK,IRON,DARK,STEEL)),.03,.08)
+   if r.random()<.4:[box(ix*1.2+.2,iy*1.2+.2+k*.13,.8,.06,z,z+.05,IRON,.01) for k in range(6)]
+   if r.random()<.13:box(ix*1.2+.3,iy*1.2+.55,.6,.09,z,z+.05,r.choice((glow,other)),.01)
+ for x in (-6.4,-4.7,4.7,6.4): # upright tanks with hoops and hoses
+  tank=r.uniform(.55,.72);z=-3.6;pipe([(x,-4,z),(x,3.2,z)],tank,r.choice((STEEL,DARK)))
+  for y in (-2.6,-1.4,-.2,1.0,2.2):pipe([(x-tank*1.12*cos(a*pi/10),y,z+tank*1.12*sin(a*pi/10)) for a in range(11)],.06,PALE,.05);[bolt(x+q*tank*.6,y,z+tank*.92,.05) for q in (-1,1)]
+  box(x-.10,-1.2,.2,1.6,z+tank*.7,z+tank*1.03,glow,.03)
+ for y,z,q,m in ((2.7,-3.0,.22,STEEL),(3.1,-3.6,.14,BRASS),(2.25,-3.4,.10,RUBBER),(-2.3,-3.2,.18,DARK),(-2.7,-2.8,.26,STEEL)):
+  pipe([(-9,y,z),(9,y,z)],q,m,ribs=.12 if m is RUBBER else None)
+  for x in range(-8,9,2):box(x-.12,y-q*1.35,.24,q*2.7,z-q,z+q*1.15,PALE if m is STEEL else IRON,.03)
+ for i in range(9):x=r.uniform(-7,7);pipe([(x,4,-4.4),(x,r.uniform(.6,2),-4.4),(x+r.choice((-1,1))*r.uniform(.6,1.6),r.uniform(-.4,.5),-4.2),(x+r.choice((-1,1))*r.uniform(.4,1),-4,-4.2)],r.uniform(.05,.11),r.choice((RUBBER,BRASS,STEEL)),.5)
+ # centre piece: smelter or forming ring
+ n=72;disc(0,.15,[(2.35,-5.2),(2.35,-4.3),(2.2,-4.1),(1.86,-4.1),(1.78,-4.3),(1.74,-5.0)],STEEL,n);disc(0,.15,[(1.76,-5.0),(1.2,-4.95),(.0,-4.9)],lava,n);disc(0,.15,[(1.80,-4.02),(1.80,-3.86),(1.62,-3.80),(1.52,-3.86),(1.50,-4.1)],BRASS if hot else PALE,n)
+ for i in range(16):
+  a=i*pi/8;bolt(2.03*cos(a),.15+2.03*sin(a),-4.1,.07);c,q=cos(a+.2),sin(a+.2)
+  if i%4==0:slab([(2.5*c-.16*q,.15+2.5*q+.16*c),(1.45*c-.08*q,.15+1.45*q+.08*c),(1.45*c+.08*q,.15+1.45*q-.08*c),(2.5*c+.16*q,.15+2.5*q-.16*c)],-4.1,-3.7,HAZARD if i%4==0 else DARK,.03)
+ if hot:
+  for k in range(26):a=r.uniform(0,6.3);q=r.uniform(0,1.5);x,y=q*cos(a),.15+q*sin(a);w=r.uniform(.12,.42);slab([(x+w*cos(e*pi/3+a)*r.uniform(.6,1.1),y+w*sin(e*pi/3+a)*r.uniform(.6,1.1)) for e in range(6)],-4.94,-4.84,IRON,.02)
+ else:
+  for i in range(3): # manipulators reaching into the ring
+   a=i*2*pi/3+.5;p=[(3.1*cos(a),.15+3.1*sin(a),-3.4),(2.3*cos(a+.35),.15+2.3*sin(a+.35),-2.9),(1.1*cos(a+.1),.15+1.1*sin(a+.1),-3.2),(.55*cos(a),.15+.55*sin(a),-3.9)]
+   for (u,v),q in zip(zip(p,p[1:]),(.22,.16,.09)):pipe([u,v],q,PALE if q>.2 else STEEL);disc(v[0],v[1],[(q*1.6,v[2]-q),(q*1.6,v[2]+q*1.1),(q*1.1,v[2]+q*1.4)],HAZARD if q>.1 else DARK,30)
+ pipe([(-9,-2.0,-1.5),(9,-2.0,-1.5)],.05,PALE);pipe([(-9,-2.45,-1.5),(9,-2.45,-1.5)],.04,PALE);[pipe([(x,-3.6,-1.5),(x,-2.0,-1.5)],.05,PALE) for x in (-7,-4.6,-2.3,0,2.3,4.6,7)];box(-9,-3.7,18,.35,-3,-1.3,DARK,.03);[box(-9+i*.62,-3.33,.3,.1,-1.34,-1.28,HAZARD,.005) for i in range(30)]
+ b.ops.mesh.primitive_plane_add(size=40,location=(0,0,-7));b.context.object.data.materials.append(IRON);col=(1,.42,.12) if hot else (.25,.6,1)
+ def area(p,at,power,size,c):
+  l=link(b.data.objects.new('hl',b.data.lights.new('hl','AREA')));l.location=p;l.rotation_euler=(Vector(at)-Vector(p)).to_track_quat('-Z','Y').to_euler();l.data.energy=power;l.data.size=size;l.data.color=c
+ area((0,.1,-3.4),(0,.1,-9),14,2.2,col);area((0,.15,-4.6),(0,.15,5),420,2.6,col);area((-5,6,2),(-1,0,-5),1500,1.6,(.78,.88,1));area((7,3,0),(2,0,-5),900,1.2,(1,.75,.5) if not hot else (.45,.7,1));area((0,-5,-1),(0,0,-5),70,3,col)
+ cam.data.type='PERSP';cam.data.lens=34;cam.location=(0,.1,5.4);cam.rotation_euler=(0,0,0);cam.data.dof.use_dof=True;cam.data.dof.focus_distance=9.6;cam.data.dof.aperture_fstop=.25
+ k=float(os.getenv('KLEIN',1));R.resolution_x,R.resolution_y=round(1196*k),round(840*k);R.filepath='/tmp/halle.png';b.ops.render.render(write_still=True);im=Image.open(R.filepath).convert('RGB')
+ g=im.point(lambda x:max(0,x-120)*2);
+ for q,e in ((8,.5),(40,.75)):im=ImageChops.screen(im,g.filter(ImageFilter.GaussianBlur(q*k)).point(lambda x:int(x*e)))
+ keep(im,'halle-'+kind,82)
+ for o in [o for o in S.objects if o.name.startswith('hl')]:b.data.objects.remove(o)
+ for o in suns:o.hide_render=False
+ cam.rotation_euler=(0,0,0);cam.data.type='ORTHO';cam.data.dof.use_dof=False;bg.inputs['Strength'].default_value=1
+def zelle():
+ """Steel surround for the pictures of the laboratory, 9 slices, corners .3."""
+ w=1.6;frame(.01,.01,w-.02,w-.02,.10,0,.14,STEEL,.022,.13);frame(.085,.085,w-.17,w-.17,.035,.0,.09,DARK,.01,.10)
+ for x in (.12,w-.12):
+  for y in (.12,w-.12):box(x-.10,y-.10,.2,.2,.04,.20,PALE,.022,.05);bolt(x,y,.20,.034)
+ for p in (.8,):lamp(p,.055,.26,.035,.14,AMBER);lamp(p,w-.055,.26,.035,.14,CYAN)
+ keep(shot('zelle',w,w),'zelle')
+def bay():
+ """Work bay 1.5 x 2.2 for the parts to be refined: clamps, pit, gauge slot, readout."""
+ w,h=1.5,2.2;box(.02,.02,w-.04,h-.04,0,.05,IRON,.02,.14);frame(.03,.03,w-.06,h-.06,.09,0,.20,STEEL,.028,.14);frame(.14,.72,1.22,1.34,.05,.0,.13,DARK,.015,.14)
+ [box(.22,.84+i*.19,1.06,.07,-.22,-.16,DARK,.012) for i in range(6)]
+ for x,d in ((.12,1),(1.38,-1)):
+  for y in (1.02,1.72):box(min(x,x+d*.26),y-.08,.26,.16,.05,.24,HAZARD,.025);box(min(x+d*.22,x+d*.34),y-.05,.12,.10,.08,.20,PALE,.02);bolt(x+d*.08,y,.24,.03)
+ box(.14,.44,1.22,.22,.02,.07,BLACK,0);frame(.11,.41,1.28,.28,.035,.0,.13,PALE,.012,.04);[box(.14+i*1.22/10-.006,.44,.012,.22,.06,.10,DARK,.003) for i in range(1,10)]
+ slab([(.16,.12),(1.34,.12),(1.40,.20),(1.40,.36),(.10,.36),(.10,.20)],.02,.15,DARK,.02,.02);lamp(.75,2.10,.42,.045,.20,CYAN);pipe([(.10,.05,.12),(1.4,.05,.12)],.03,BRASS)
+ for x in (.16,1.34):bolt(x,2.06,.20,.032)
+ keep(shot('bay',w,h),'bay')
+parts=dict(rahmen=rahmen,boden=boden,kammer=kammer,taste=taste,bucht=bucht,schild=schild,rohr=rohr,zelle=zelle,bay=bay,raffinerie=lambda:halle('raffinerie'),veredeln=lambda:halle('veredeln'))
 for n in sys.argv[1:] or parts:clear();parts[n]()
