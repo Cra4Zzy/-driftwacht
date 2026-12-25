@@ -1,7 +1,7 @@
-import {createChart} from './star-chart.js?v=109';
-import {createMinimap} from './minimap.js?v=109';
-import {drawDeck,layout,initialState,number} from './deck.js?v=109';
-import {ammunition,rockets,npcs} from './daten.js?v=109';
+import {createChart} from './star-chart.js?v=110';
+import {createMinimap} from './minimap.js?v=110';
+import {drawDeck,layout,initialState,number} from './deck.js?v=110';
+import {ammunition,rockets,npcs} from './daten.js?v=110';
 
 // Every key of the flight deck. Keys are matched in lower case.
 export const keys={' ':'rocket',control:'laser',t:'target',c:'config',j:'jump',h:'hangar',v:'sell',x:'cloak',m:'chart',i:'help',
@@ -30,9 +30,9 @@ export function activate(state,id,label,compact){
 }
 // The six keys above the well decide what lies in the well.
 export function trayOf(kind,s,options,image){
- const art=(id,view=2)=>({image:image(id),view});
+ const art=id=>({image:image(id)});
  if(kind==='laser')return Object.entries(ammunition).map(([id,a],i)=>({action:'round:'+id,label:a.name,title:a.name+' laden ('+(i+1)+')',count:number(s.rounds[id]),on:s.round===id,off:!s.rounds[id],toggle:true,...art(id)}));
- if(kind==='rocket')return Object.entries(rockets).map(([id,r],i)=>({action:'arm:'+id,label:r.name,title:r.name+' wählen ('+(i+5)+')',count:number(s.rockets[id]),on:s.rocket===id,off:!s.rockets[id],toggle:true,...art(id,3)}));
+ if(kind==='rocket')return Object.entries(rockets).map(([id,r],i)=>({action:'arm:'+id,label:r.name,title:r.name+' wählen ('+(i+5)+')',count:number(s.rockets[id]),on:s.rocket===id,off:!s.rockets[id],toggle:true,...art(id)}));
  return [
   {action:'repair',label:'REP',title:'Reparaturroboter',count:s.repair?s.repairing?'aktiv':'bereit':'fehlt',on:s.repairing,off:!s.repair,...art(s.repair||'repair')},
   {action:'cloak',label:'TARN',title:'Tarnung (X)',count:s.cloak?s.cloaked?'aktiv':s.cloakWait?s.cloakWait+' s':'bereit':'fehlt',on:s.cloaked,off:!s.cloak,toggle:true,...art('tarn')},
@@ -59,7 +59,7 @@ export function createHUD(sector,sky,flyTo,act,options){
  const images=new Map(),controls=new Map();
  let current,state,timer,later,density,latest,seen='',painted=0;
  function image(id){
-  if(!images.has(id)){const i=new Image();i.onload=soon;i.src='assets/module/'+id+'.webp?v=2';images.set(id,i)}
+  if(!images.has(id)){const i=new Image();i.onload=soon;i.src='assets/module/'+id+'.webp?v=3';images.set(id,i)}
   return images.get(id);
  }
  function refresh(){

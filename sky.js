@@ -1,5 +1,5 @@
-import {width,height,viewHeight} from './flight.js?v=109';
-import {sectors,home} from './daten.js?v=109';
+import {width,height,viewHeight} from './flight.js?v=110';
+import {sectors,home} from './daten.js?v=110';
 
 // The same projection is used for the cockpit and the radar. All positions are
 // sector coordinates, independent of resolution, aspect ratio and zoom.

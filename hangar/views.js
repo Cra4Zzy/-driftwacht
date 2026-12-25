@@ -1,8 +1,8 @@
-import { hullOf, available, stats, support, credits } from '../equipment.js?v=109'
-import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=109'
-import { allRounds } from '../encounter.js?v=109'
-import { catalogue } from '../hangar-catalog.js?v=109'
-import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=109'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=110'
+import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=110'
+import { allRounds } from '../encounter.js?v=110'
+import { catalogue } from '../hangar-catalog.js?v=110'
+import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=110'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
 // Page and section ids stay fixed, only the labels are shown.
 export const tabs = { Home: 'Start', Hangar: 'Hangar', Trade: 'Handel', Lab: 'Labor', Clan: 'Clan', Credits: 'Konto', Quests: 'Aufträge', Help: 'Hilfe' }
@@ -20,9 +20,8 @@ export const side = {
 // Still view of a rendered module. Ships have their own sheets.
 export const art = (id) =>
   id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp)"></i>' :
-  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/' +
-  (ships[id] ? 'ships/buehne-' : 'module/') + id + '.webp?v=2)"></i>'
-const model = (id) => '<canvas width="640" height="640" data-model="' + id + '"></canvas>'
+  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + id + '.webp?v=3)"></i>'
+const model = (id) => '<canvas width="96" height="96" data-model="' + id + '"></canvas>'
 const lights = '<i class="lamps"></i>'
 export const button = (key, value, label, on = false) =>
   '<button data-' + key + '="' + value + '" aria-pressed="' + on + '">' + label + '</button>'

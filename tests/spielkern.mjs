@@ -106,7 +106,7 @@ for(const [ship,uri,left] of [['phoenix',900,900],['k2',900,400],['k2',120,0]]){
 for(const [id,{sprite}] of Object.entries(ships))if(sprite&&id!=='k2'){
  const file=readFileSync(new URL('assets/ships/'+id+'.webp',root));
  assert.equal(file.readUIntLE(24,3)+1,sprite.cell*8,id);
- assert.ok(existsSync(new URL('assets/ships/buehne-'+id+'.webp',root)),id);
+ assert.ok(existsSync(new URL('assets/modelle/'+id+'.bin',root)),id);
 }
 for(const {art} of Object.values(npcs))for(const f of [art,...[0,1,2,3].map(i=>art+'-hd-'+i)])assert.ok(existsSync(new URL('assets/npc/'+f+'.webp',root)),f);
 for(const s of Object.values(sectors))assert.ok(existsSync(new URL(s.sky,root)));

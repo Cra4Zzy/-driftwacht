@@ -1,12 +1,12 @@
-import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=109';
+import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=110';
 // Laser rounds of one kind, by default of the selected one.
 export const rounds=(e,id=e.gear.profile?.round||'ammo')=>id==='ammo'?e.ammo:e.gear.profile[id];
 export const allRounds=e=>Object.keys(ammunition).reduce((sum,id)=>sum+rounds(e,id),0);
-import {createGear,stats,credits,hullOf,support} from './equipment.js?v=109';
-import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=109';
-import {spawn} from './flight.js?v=109';
-import {protectedAt,atStation} from './station.js?v=109';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=109';
+import {createGear,stats,credits,hullOf,support} from './equipment.js?v=110';
+import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=110';
+import {spawn} from './flight.js?v=110';
+import {protectedAt,atStation} from './station.js?v=110';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=110';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;

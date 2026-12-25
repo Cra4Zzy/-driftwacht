@@ -1,5 +1,5 @@
-import {drawRadarSky} from './sky.js?v=109';
-import {uridium,ores,home as start} from './daten.js?v=109';
+import {drawRadarSky} from './sky.js?v=110';
+import {uridium,ores,home as start} from './daten.js?v=110';
 // The HUD is drawn on its own surface. All measurements here are CSS pixels.
 // A hit region and its visual are laid out together, independently of flight zoom.
 export function layout(w,h) {
@@ -248,7 +248,7 @@ export function drawDeck(c,sheet,sky,L,state){
   c.save();if(it.off)c.globalAlpha=.45;
   const cx=wide?left+size*.6:left+span/2-(it.glyph?0:span*.1),cy=wide?y+height/2:y+size*.52;
   if(it.glyph)glyph(it.glyph,cx,cy,size*.36,it.on);
-  else if(it.image?.naturalWidth){const q=it.image.naturalWidth/6;c.save();c.filter='brightness(1.35)';c.drawImage(it.image,q*it.view,0,q,q,cx-size*.62,cy-size*.62,size*1.24,size*1.24);c.restore()}
+  else if(it.image?.naturalWidth)c.drawImage(it.image,cx-size*.56,cy-size*.56,size*1.12,size*1.12)
   const f=compact?11:Math.max(10.5,13*s),tint=it.on?gold:ink;
   type(it.count,left+span-5,wide?y+height*.3:y+f*.62,f,tint,'right',wide?span-size*1.2:span*.62);
   type(it.label,wide?left+span-5:left+span/2,wide?y+height*.72:y+height-f*.52,compact?10.5:f*.95,it.on?gold:hint,wide?'right':'center',wide?span-size*1.2:span-4);

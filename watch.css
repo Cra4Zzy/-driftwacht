@@ -86,39 +86,45 @@
 .blankRail {
   background-image: url(assets/watch/blank.webp);
 }
-.watchRail [aria-pressed='true']:after,
-.watchRail button:is(:hover, :focus-visible):after {
+/* The painted amber lamps change colour themselves: this patch only replaces the hue of
+   the picture below. Grey metal has no hue and stays as it is, so no box shows up. */
+.watchRail button:before,
+.watchRail button:after {
   position: absolute;
   content: '';
-  left: 10px;
-  top: calc(50% - 4px);
-  width: 3px;
-  height: 3px;
-  background: #fff2b6;
-  box-shadow:
-    5px 0 #fff2b6,
-    0 5px #fff2b6,
-    5px 5px #fff2b6;
-  filter: drop-shadow(0 0 4px gold);
+  left: 0;
+  top: calc(50% - 15px);
+  width: 27px;
+  height: 30px;
+  opacity: 0;
+  pointer-events: none;
 }
-.watchRail button:is(:hover, :focus-visible):after {
-  background: #7affff;
-  box-shadow:
-    5px 0 cyan,
-    0 5px cyan,
-    5px 5px cyan;
-  filter: drop-shadow(0 0 4px cyan);
-  animation: flash 0.45s alternate infinite;
+.watchRail button:before {
+  background: #1f9dff;
+  mix-blend-mode: hue;
 }
-@keyframes flash {
-  to {
-    opacity: 0.35;
-  }
+.watchRail button:after {
+  background: radial-gradient(closest-side, #aaa 30%, #000);
+  mix-blend-mode: color-dodge;
 }
-@media (prefers-reduced-motion: reduce) {
-  .watchRail button:hover:after {
-    animation: none;
-  }
+.watchRail button[aria-pressed='true']:after,
+.watchRail button:enabled:is(:hover, :focus-visible):after {
+  opacity: 0.55;
+}
+.watchRail button:enabled:is(:hover, :focus-visible):before {
+  opacity: 1;
+}
+#hangar .watchRail button:enabled:is(:hover, :focus-visible) {
+  background: none;
+  filter: none; /* a filter would cut the lamps off from the picture below */
+  box-shadow: none;
+}
+#hangar .watchRail button:enabled:is(:hover, :focus-visible) span {
+  color: #fff;
+}
+#hangar button:enabled:is(:hover, :focus-visible) > .lamps {
+  color: #67eaff;
+  filter: drop-shadow(0 0 3px #19b8ff) drop-shadow(0 0 5px #19b8ff);
 }
 .deckBody > .pane {
   left: 236px;
@@ -516,13 +522,9 @@
 /* Rendered stills of modules, rounds and ships. */
 #hangar .sym {
   display: block;
-  background-size: 600% 400%;
-  background-position: 40% 0;
+  background-size: 100% 100%;
   aspect-ratio: 1;
   pointer-events: none;
-}
-#hangar .hullsym {
-  background-position: 40% 66.67%;
 }
 #hangar .k2sym {
   background-size: 400% 400%;
@@ -541,12 +543,12 @@
 }
 .shop .products .sym {
   width: 92px;
-  margin-top: -7px;
-  filter: brightness(1.2) drop-shadow(0 4px 4px #000a);
+  margin-top: -6px;
+  filter: drop-shadow(0 4px 4px #000a);
 }
 .shop .products .hullsym {
-  width: 116px;
-  margin-top: -20px;
+  width: 118px;
+  margin-top: -22px;
 }
 .shop .products em {
   position: absolute;
@@ -564,12 +566,12 @@
   margin: -8px auto 0;
   cursor: grab;
   touch-action: none;
-  filter: brightness(1.15) drop-shadow(0 8px 8px #0009);
+  filter: none;
 }
-#hangar .shop .scanner:has([data-model='phoenix'], [data-model='liberator'], [data-model='nostromo'], [data-model='bigboy'], [data-model='k2']) canvas {
-  width: 262px;
-  height: 262px;
-  margin: -42px auto 0 6px;
+#hangar .shop .scanner:has([data-model='k2']) canvas {
+  width: 236px;
+  height: 236px;
+  margin: -28px auto -12px;
 }
 #hangar .shop .description {
   display: flex;
@@ -586,7 +588,7 @@
 }
 #hangar [data-slot] .sym {
   width: 100%;
-  filter: brightness(1.25);
+  filter: brightness(1.15);
 }
 #hangar [data-slot] span {
   position: absolute;
@@ -689,7 +691,7 @@
   transform: translateY(-48%);
   cursor: grab;
   touch-action: none;
-  filter: brightness(1.12) drop-shadow(0 16px 14px #000c);
+  filter: none;
 }
 .info .konto {
   grid-template-columns: 1fr 1fr;
