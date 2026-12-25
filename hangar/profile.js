@@ -1,4 +1,4 @@
-import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets, boosters, boosterHours } from '../daten.js?v=111'
+import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets, boosters, boosterHours } from '../daten.js?v=112'
 export { ores, jobs, recipes, level }
 export function fresh(ship = 'k2') {
   return {

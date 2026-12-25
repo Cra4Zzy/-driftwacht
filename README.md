@@ -10,7 +10,9 @@
 - `sync()` in `orion.js` übergibt den Spielzustand ans Cockpit, `act()` nimmt jeden Knopf und jede Taste entgegen. Die Tastenbelegung steht in `hud.js` unter `keys`.
 - Schiffe, Module, Munition, Drohnen, Booster und das Sprungtor sind eigene Modelle. `python3 art/modelle.py [id ...]` baut sie aus `art/teile1.py`, `art/teile2.py` und `art/schiffe.py` nach `assets/modelle` (braucht `pip install bpy numpy`).
 - `hangar/modell.js` zeichnet diese Modelle mit WebGL 2, `hangar/preview.js` dreht sie im Hangar. `node art/bild.cjs` druckt mit demselben Zeichner die Flugbilder (`ships`), Produktbilder (`items`) und Sprungtore (`gate`).
-- Es gibt drei Sprungtore. `gateStyle` in `daten.js` wählt `ring`, `klaue` oder `bahn`. `dock.js` ist das Stationsfenster im Flug.
+- Es gibt drei Sprungtore. `gateStyle` in `daten.js` wählt `ring`, `klaue` oder `bahn`. Der Ring wird fast senkrecht von oben gezeigt (`proj` in `gates.js` und `art/bild.cjs`). `dock.js` ist die Stationskonsole im Flug.
+- Station, Sternenkarte und Erzbörse bestehen aus gerenderten Stahlteilen: `python3 art/konsole.py [teil ...]` baut Rahmen, Kammern, Tasten und Schilder nach `assets/konsole`, `konsole.css` setzt sie zusammen, `kammer.js` liefert die Erzkammer.
+- Erze sind gerenderte Mineralien: `python3 art/erz.py bilder` für Station, Börse und Labor, `python3 art/erz.py flug <Arbeitsordner>` für die drehenden Brocken im Flug.
 - Nur die Lordakia kommt noch aus `art/flotte.py` (Blender) und `art/flotte-pack.sh`, der Himmel von A-02 aus `art/himmel.py`.
 - Vor jeder Veröffentlichung `node werkzeug/stempel.mjs <Nummer>` ausführen, damit Browser alle Module gemeinsam erneuern.
 - Tests: `node --test tests/*.mjs`

@@ -1,7 +1,7 @@
-import { loadShip, drawShip } from '../ship.js?v=111'
-import { fittings } from '../fittings.js?v=111'
-import { ships } from '../daten.js?v=111'
-import { model, paint as paintModel } from './modell.js?v=111'
+import { loadShip, drawShip } from '../ship.js?v=112'
+import { fittings } from '../fittings.js?v=112'
+import { ships } from '../daten.js?v=112'
+import { model, paint as paintModel } from './modell.js?v=112'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
 // evenly and follows the pointer. The Goliath exists only as printed views.
 const turn = 15 // seconds per round

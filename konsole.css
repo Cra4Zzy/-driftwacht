@@ -1,0 +1,95 @@
+/* Station console: steel parts from art/konsole.py. --u is the length of one modelled unit. */
+.portal-map{--u:80px;--band:calc(.5*var(--u));--ecke:calc(1.5*var(--u))}
+#orion .portal-map{position:fixed;inset:0;margin:auto;box-sizing:border-box;padding:calc(.62*var(--u)) var(--band) var(--band);border:0;width:min(96vw,1060px);max-width:none;height:fit-content;max-height:96dvh;overflow:visible;background:none;color:#eef4f7;cursor:default;font:600 14px "Chakra Petch",Arial,sans-serif;filter:drop-shadow(0 18px 30px #000c)}
+#orion .portal-map:not(.station){width:min(94vw,130dvh,900px)}
+#orion .portal-map[open]{display:flex;flex-direction:column}
+#orion .portal-map::backdrop{background:#000a}
+.portal-map:before,.portal-map:after{content:"";position:absolute;inset:0;pointer-events:none}
+.portal-map:before{inset:calc(.22*var(--u));z-index:-1;background:linear-gradient(#0004,#000a),url(assets/konsole/boden.webp) 0 0/calc(2.4*var(--u));box-shadow:inset 0 0 60px #000}
+.portal-map:after{z-index:2;background:
+ url(assets/konsole/rahmen-lo.webp) 0 0/var(--ecke) var(--ecke) no-repeat,url(assets/konsole/rahmen-ro.webp) 100% 0/var(--ecke) var(--ecke) no-repeat,
+ url(assets/konsole/rahmen-lu.webp) 0 100%/var(--ecke) var(--ecke) no-repeat,url(assets/konsole/rahmen-ru.webp) 100% 100%/var(--ecke) var(--ecke) no-repeat;
+}
+/* The edges lie between the corners and repeat in whole pieces. */
+.kante{position:absolute;z-index:1;pointer-events:none}
+.kante.o,.kante.u{left:var(--ecke);right:var(--ecke);height:var(--band)}
+.kante.l,.kante.r{top:var(--ecke);bottom:var(--ecke);width:var(--band)}
+.kante.o{top:0;background:url(assets/konsole/rahmen-o.webp) 0 0/calc(1.8*var(--u)) 100% round}
+.kante.u{bottom:0;background:url(assets/konsole/rahmen-u.webp) 0 0/calc(1.8*var(--u)) 100% round}
+.kante.l{left:0;background:url(assets/konsole/rahmen-l.webp) 0 0/100% calc(1.8*var(--u)) round}
+.kante.r{right:0;background:url(assets/konsole/rahmen-r.webp) 0 0/100% calc(1.8*var(--u)) round}
+.schild{width:calc(4.2*var(--u));aspect-ratio:4.2/.8;display:grid;place-items:center;background:url(assets/konsole/schild.webp) center/100% 100%;filter:drop-shadow(0 4px 5px #000b)}
+.schild b{font:700 calc(.26*var(--u))/1 "Chakra Petch",Display,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffc36a;text-shadow:0 0 10px #ff8a1a99}
+.portal-map>.schild{position:absolute;z-index:3;left:50%;top:calc(-.14*var(--u));translate:-50%}
+#orion .portal-map .zu{appearance:none;position:absolute;z-index:3;right:calc(.02*var(--u));top:calc(.02*var(--u));width:calc(.62*var(--u));height:calc(.62*var(--u));min-width:38px;min-height:38px;padding:0;border:0;cursor:pointer;background:url(assets/konsole/zu.webp) center/100% 100%;color:#fff;font:700 calc(.34*var(--u))/1 Arial,sans-serif;text-shadow:0 0 6px #400,0 0 3px #400}
+.portal-map .zu:is(:hover,:focus-visible){filter:brightness(1.35);outline:none}
+
+/* Ore chamber, sizes in per cent of its own width */
+.kammer{container-type:inline-size;position:relative;aspect-ratio:2/2.5;background:url(assets/konsole/kammer.webp) center/100% 100%}
+.kammer>*{position:absolute}
+.kammer:before{content:"";position:absolute;left:18%;top:9.9%;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 58%,var(--erz),#0000 68%);opacity:0;mix-blend-mode:screen}
+.kammer.voll:before{opacity:.42}
+.kammer i{left:19.5%;top:11.5%;width:61%;aspect-ratio:1;background:center/contain no-repeat;opacity:.42;filter:grayscale(1) brightness(.62)}
+.kammer.voll i{opacity:1;filter:brightness(1.22) drop-shadow(0 2px 3px #000)}
+/* thick glass over the port */
+.kammer:after{content:"";position:absolute;left:17.5%;top:9.5%;width:65%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 34% 20%,#fff5 0,#fff1 17%,#0000 30%),linear-gradient(140deg,#cfe9ff22,#0000 42%);box-shadow:inset 0 0 6cqw #000c}
+.kammer em{z-index:1;right:9%;top:52.5%;min-width:9%;padding:0 3.5%;box-sizing:border-box;text-align:center;font:700 11cqw/1.28 "Chakra Petch",Display,Arial;color:#8fe4ff;background:#05090ddd;border:1px solid #566572;border-radius:2px;text-shadow:0 0 5px #1aa7ff99}
+.kammer:not(.voll) em{color:#6e7a83;text-shadow:none}
+.kammer b{left:13.5%;top:66.6%;font:700 8.3cqw/14cqw "Chakra Petch",Display,Arial;color:#ffc36a;text-shadow:0 0 6px #ff8a1a66}
+.kammer small{right:13.5%;top:66.6%;font:600 7.7cqw/14cqw "Chakra Petch",Display,Arial;color:#c6d3db}
+.kammer:not(.voll) b{color:#9b8a70;text-shadow:none}
+.kammer>span{left:11%;right:11%;top:82%;text-align:center;font:600 8.4cqw/13cqw "Chakra Petch",Display,Arial;color:#8b979f}
+:is(#orion,#hangar) .kammer .taste{position:absolute;left:11%;width:78%;top:81.6%;height:13.2%;min-height:0;padding:0;font-size:9.6cqw}
+
+/* Keys */
+:is(#orion,#hangar) :is(.taste,.hebel){appearance:none;cursor:pointer;margin:0;border:0;box-shadow:none;border-radius:0;text-shadow:0 1px 2px #000;font-family:"Chakra Petch",Display,Arial,sans-serif;font-weight:700;letter-spacing:.02em;text-transform:none}
+:is(#orion,#hangar) .taste{color:#ffd79a;background:url(assets/konsole/taste.webp) center/100% 100%}
+:is(#orion,#hangar) .hebel{display:block;width:100%;min-height:44px;color:#ffcf83;text-shadow:0 0 8px #ff8a1a66,0 1px 2px #000;background:none;border:solid transparent;border-width:0 calc(.62*var(--u));border-image:url(assets/konsole/hebel.webp) 0 124 fill/0 calc(.62*var(--u)) stretch;padding:0 4px;height:calc(.74*var(--u));font-size:calc(.2*var(--u));line-height:1.1}
+:is(#orion,#hangar) :is(.taste,.hebel):enabled:is(:hover,:focus-visible){filter:brightness(1.4) saturate(1.1);outline:none}
+:is(#orion,#hangar) :is(.taste,.hebel):enabled:active{translate:0 1px;filter:brightness(.9)}
+:is(#orion,#hangar) :is(.taste,.hebel):disabled{cursor:default;opacity:1;filter:grayscale(.85) brightness(.55)}
+
+/* Station */
+.station .stand{display:grid;grid-template-columns:1.12fr 1fr;gap:calc(.24*var(--u));overflow:auto;min-height:0;padding:calc(.16*var(--u)) calc(.12*var(--u)) calc(.1*var(--u));scrollbar-color:#55636d #0a0e11}
+.station section{display:flex;flex-direction:column;justify-content:space-between;gap:calc(.12*var(--u));min-width:0}
+.station .kammern{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(.1*var(--u)) 0}
+.station .wege{display:grid;grid-template-columns:1fr 1fr;gap:calc(.09*var(--u))}
+.station .wege button{container-type:inline-size;appearance:none;position:relative;border:0;padding:0;cursor:pointer;aspect-ratio:2.4/.92;background:url(assets/konsole/bucht.webp) center/100% 100%;color:#e8eef2;text-align:left}
+.station .wege i{position:absolute;left:3.5%;top:8%;width:32%;height:84%;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px #000)}
+.station .wege b{position:absolute;left:44%;right:7%;top:26%;height:48%;display:grid;place-items:center;font:700 6.7cqw/1 "Chakra Petch",Arial,sans-serif;text-shadow:0 1px 2px #000}
+.station .wege button:is(:hover,:focus-visible){filter:brightness(1.35);outline:none;color:#ffd47c}
+.station .rohr{position:relative;aspect-ratio:4.8/.5;background:url(assets/konsole/rohr.webp) center/100% 100%}
+.station .rohr i{position:absolute;left:7%;width:86%;top:22%;height:56%;background:linear-gradient(#fff7,#0000 34%,#0005),linear-gradient(90deg,#0b6fb8,#33c3ff);transform-origin:0 0;mix-blend-mode:screen;box-shadow:0 0 9px #28a8ff88}
+.station .rohr span{position:absolute;inset:0;display:grid;place-items:center;font:700 14px/1 "Chakra Petch",Arial;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000}
+.station .konto{display:flex;justify-content:space-between;align-items:center;margin:0;padding:9px 14px;font-size:15px;color:#9fb0bb;background:linear-gradient(#030608,#0a1015);border:2px solid;border-color:#0b0f12 #3a4650 #59666f #12181d;border-radius:3px;box-shadow:inset 0 0 12px #000}
+.station .konto b{font-size:20px;color:#ffc36a;text-shadow:0 0 8px #ff8a1a77}
+
+/* Star chart */
+.portal-map svg{display:block;flex:0 1 auto;min-height:0;width:100%;height:auto;margin-top:calc(.06*var(--u));background:radial-gradient(#0000 40%,#000b),repeating-linear-gradient(0deg,#4fb8ff12 0 1px,#0000 1px 46px),repeating-linear-gradient(90deg,#4fb8ff12 0 1px,#0000 1px 46px),#04080c url(assets/orion/a02.webp) center/cover;box-shadow:inset 0 0 30px #000}
+.portal-map line{stroke:#ffb84a;stroke-width:3;stroke-dasharray:10 7}
+.portal-map path{fill:#16222bee;stroke:#8ea3b1;stroke-width:1.6}
+.portal-map .here path{stroke:#ffb84a;fill:#3a2a12ee}
+#orion .portal-map text{fill:#fff;stroke:none;font:600 21px "Chakra Petch",Arial,sans-serif;text-anchor:middle}
+#orion .portal-map .sub{font-size:10.5px;fill:#b9c8d2}
+#orion .portal-map .mark{font-size:14px;fill:#ffd46c}
+
+/* Ore exchange in the hangar */
+#hangar .pane:has(.boerse){background:linear-gradient(#0003,#0009),url(assets/konsole/boden.webp) 0 0/190px;padding:0}
+.boerse{--u:56px;position:relative;height:100%;padding:0 12px}
+.boerse .schild{margin:0 auto 1px}
+.boerse .kammern{display:grid;grid-template-columns:repeat(4,1fr)}
+.boerse .kasse{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 4px 0 8px;text-align:center}
+.boerse .kasse p{margin:0;padding:8px 4px 9px;font:600 11px/1.3 "Chakra Petch",Display;color:#9fb0bb;background:linear-gradient(#030608,#0a1015);border:2px solid;border-color:#0b0f12 #3a4650 #59666f #12181d;border-radius:3px;box-shadow:inset 0 0 10px #000}
+.boerse .kasse b{display:block;font:700 19px/1.1 "Chakra Petch",Display;color:#ffc36a;text-shadow:0 0 8px #ff8a1a77}
+#hangar .boerse .hebel{--u:46px;height:50px;font-size:12px;border-width:0 24px;border-image-width:0 27px;padding:0}
+
+@media(max-width:1000px),(max-height:660px){.portal-map{--u:62px}}
+@media(max-width:700px){.portal-map{--u:52px}.station .stand{grid-template-columns:1fr}.station .kammern{grid-template-columns:repeat(2,1fr)}.station .wege{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){.kammer.voll:before{animation:glimmen 3.6s ease-in-out infinite alternate}@keyframes glimmen{to{opacity:.62}}}
+
+/* The laboratory shares floor and keys */
+#hangar .pane:has(:is(.lab,.update)){background:linear-gradient(#0003,#0009),url(assets/konsole/boden.webp) 0 0/190px}
+#hangar .ore button{border:0;box-shadow:none;min-width:92px;height:25px;padding:0 12px;font:700 9.5px "Chakra Petch",Display;color:#ffd79a;text-shadow:0 1px 2px #000;background:url(assets/konsole/taste.webp) center/100% 100%}
+#hangar .ore button:is(:hover,:focus-visible){filter:brightness(1.4)}
+/* Low screens scroll, the big key stays in reach */
+@media(max-height:660px){.station .hebel{position:sticky;bottom:0;z-index:1;flex:none}}

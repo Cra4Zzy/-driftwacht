@@ -5,7 +5,7 @@
 .watchHead {
   position: relative;
   height: 237px;
-  background: url(assets/watch/bridge.webp) center/100% 100%;
+  background: url(assets/watch/bridge.webp?v=2) center/100% 100%;
 }
 .deckBody {
   position: relative;
@@ -416,7 +416,7 @@
   background: var(--steel);
   font: 16px Console;
 }
-/* Ore exchange and turntable overview for hulls without a painted plate. */
+/* Turntable overview for hulls without a painted plate. */
 .info .deal {
   display: grid;
   grid-template-columns: 1fr 70px 80px 92px;
@@ -479,14 +479,16 @@
 #hangar .watchRail button:is([aria-pressed='true'], :hover) span {
   color: #ffe08e;
 }
+/* The label is printed on the key itself. */
 #hangar .watchHead nav button span {
   position: absolute;
-  inset: auto 3px 3px;
-  height: 14px;
-  font: 700 10.5px/14px Display;
-  color: #0a1420;
-  text-shadow: 0 1px 0 #fff;
-  background: linear-gradient(#e2f2ff, #bfe0fa 70%, #d5efff);
+  inset: auto 0 6px;
+  font: 700 10.5px/12px Display;
+  color: #070d13;
+}
+#hangar .watchHead nav button[aria-pressed='true'] {
+  background: linear-gradient(#fff6, #fff0 55%);
+  box-shadow: inset 0 0 9px #fffc;
 }
 #hangar .watchHead > :is([data-logout], [data-full]) {
   font: 700 10px/18px Display;
@@ -813,9 +815,6 @@
 #hangar .drone canvas { width: 86px; }
 
 /* Raw ore pictures, hull comparison and the way to the ammunition */
-#hangar .deal > span:first-child { display: flex; align-items: center; }
-#hangar .deal .sym { flex: none; width: 34px; margin: -9px 8px -9px -4px; }
-#hangar .info .deal:not(.konto) { grid-template-columns: 1fr 50px 74px 134px; }
 #hangar dialog .sym.hullsym { width: 34%; margin: -4% auto -3%; }
 .ore .sym { position: absolute; left: 6px; top: 50%; width: 62px; translate: 0 -50%; }
 .ore { position: relative; padding-left: 74px; }
@@ -828,4 +827,3 @@
 .vergleich .weniger { color: #ff8e74; }
 #hangar .shop .zurmunition { position: absolute; left: 24px; bottom: 26px; width: 206px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px Display; z-index: 2; }
 .zurmunition .sym { width: 44px; }
-#hangar .deal [data-sell='all'] { font-size: 11.5px; padding-inline: 4px; }

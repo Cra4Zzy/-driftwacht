@@ -1,7 +1,7 @@
-import {collect} from './loot.js?v=111';
-import {width,height} from './flight.js?v=111';
-import {station} from './station.js?v=111';
-import {ships,sectors,ores,home} from './daten.js?v=111';
+import {collect} from './loot.js?v=112';
+import {width,height} from './flight.js?v=112';
+import {station} from './station.js?v=112';
+import {ships,sectors,ores,home} from './daten.js?v=112';
 
 const names=ores;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -87,7 +87,7 @@ function shine(c,x,y,size,kind,alpha,star){
 
 export function createOreView(){
  const atlas=new Image();
- atlas.src='assets/ore/veins.webp?v=2';
+ atlas.src='assets/ore/veins.webp?v=3';
  const tile=document.createElement('canvas');
  tile.width=tile.height=128;
  const mix=tile.getContext('2d');

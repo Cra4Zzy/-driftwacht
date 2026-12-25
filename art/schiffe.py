@@ -123,15 +123,37 @@ def _(f):
   f.blade(arc(R+1.15,.1),[.2,.55,.7,.75,.7,.55,.2],[.4,.7,.8,.8,.8,.7,.4],IRON if i%2==0 else PAINT,edge=STEEL)
   for a in (-.17,0,.17):
    with f.at((R-.55)*cos(a),(R-.55)*sin(a),.72,rz=a):f.box(0,0,0,.5,.42,.16,IRON,.04,ALU);f.box(-.06,0,.1,.24,.2,.06,GLOW,.02,GLOW)
+  # Fine work on every block: vents, hatches, bolts, a cable loom, warning lamps, masts.
+  for a in np.linspace(-.25,.25,9):
+   with f.at(rz=a):
+    f.box(R+.98,0,.74,.46,.06,.12,COAL,.01,STEEL);f.box(R+1.33-.35*abs(a),0,.42,.16,.2,.2,STEEL,.02,ALU);f.box(R-.18,0,.88,.10,.10,.10,RIM,.02,RIM)
+  for a,l in ((-.21,.5),(-.07,.36),(.08,.62),(.22,.34)):
+   with f.at(rz=a):
+    f.box(R+.34,0,1.12,.42,l,.05,PAINT if i%2 else IRON,.02,ALU);f.box(R+.34,l*.28,1.16,.2,.07,.05,COAL,.01,ALU)
+    for y in (-l*.42,l*.42):
+     for x in (.19,.49):f.box(R+x,y,1.16,.045,.045,.04,RIM,.008,RIM)
+  for k,z,q,m in ((R-.86,.60,.035,BRASS),(R-.78,.66,.03,ALU),(R-.93,.52,.03,COAL)):f.pipe([(k*cos(a)+.02*sin(40*a),k*sin(a),z) for a in np.linspace(-.3,.3,15)],q,m,n=7)
+  for a in (-.24,-.12,.12,.24):
+   with f.at(rz=a):f.box(R-.84,0,.62,.24,.07,.17,STEEL,.02,ALU)
+  for a in (-.285,.285):
+   with f.at(rz=a):f.lamp(R+.36,0,1.04,.075,LAMP);f.lamp(R+1.3,0,.72,.06,GLOW)
+  if i%2==0:
+   with f.at(rz=.13):f.rod(R+1.2,R+2.75,0,.42,.05,STEEL,.02);f.rod(R+2.7,R+3.15,0,.42,.018,RIM,.01);f.box(R+1.7,0,.42,.22,.26,.26,IRON,.03,ALU);f.box(R+2.3,0,.42,.05,.6,.03,ALU,.01,ALU);f.box(R+2.6,0,.42,.05,.4,.03,ALU,.01,ALU);f.lamp(R+3.15,0,.40,.045,GLOW)
+   with f.at(rz=-.13):f.rod(R+1.1,R+1.7,0,.5,.07,STEEL);f.turn([(R+1.5,.10),(R+1.75,.14),(R+1.8,.42),(R+1.92,.52),(R+1.9,.46),(R+1.82,.1)],ALU,0,.5,n=24);f.rod(R+1.8,R+2.15,0,.5,.03,RIM,.015)
   # Bridge between two blocks: pistons and cables in the open gap.
   with f.at(rz=pi/n):
-   for z in (.3,-.1):
-    for k in (-.42,.42):f.rod(-.0,.001,0,0,.001,COAL,n=3) if False else None
    for k,z in ((R-.45,.42),(R+.05,.55),(R+.55,.4)):
     f.pipe([(k,-.75,z),(k,-.2,z)],.15,STEEL);f.pipe([(k,-.3,z),(k,.75,z)],.085,RIM);f.box(k,-.72,z,.34,.16,.34,IRON,.04,ALU);f.box(k,.72,z,.34,.16,.34,IRON,.04,ALU)
    f.pipe([(R+.9,-.8,.3),(R+1.15,0,.75),(R+.9,.8,.3)],.06,BRASS);f.pipe([(R+1.05,-.8,.2),(R+1.35,0,.6),(R+1.05,.8,.2)],.05,ALU);f.pipe([(R-.8,-.8,.2),(R-.75,0,.62),(R-.8,.8,.2)],.05,ALU)
+   f.box(R+.05,0,.08,2.1,.5,.12,COAL,.03,STEEL);f.box(R+.05,0,.86,.5,.34,.10,MARK,.03,ALU);f.lamp(R+.05,0,.94,.07,LAMP)
+   for y in (-.36,-.12,.12,.36):f.pipe([(R-.9,y,.26),(R-.2,y*.8,.34),(R+.9,y,.24)],.035,(BRASS,COAL,STEEL,BRASS)[int((y+.4)*4)%4],n=7)
  for i in f.ring(4,axis='z',start=pi/4):
   # Piers push the wheel against the pull of the field.
   with f.at(R+2.0,0,.05,rz=pi):
-   f.segments([(-1.5,.42,.42,0),(-.9,.72,.66,0),(.7,.78,.72,0),(1.2,.5,.5,0)],[MARK,IRON,PAINT],n=5,lift=(0,.07),gap=.09);f.works(-.9,.8,.6,.68,1,.12,1.3);f.nozzle(-1.75,0,0,.5,.6,IRON,petals=16)
+   f.segments([(-1.5,.42,.42,0),(-.9,.72,.66,0),(.7,.78,.72,0),(1.2,.5,.5,0)],[MARK,IRON,PAINT],n=5,lift=(0,.07),gap=.09);f.works(-.9,.8,.6,.68,1,.12,1.3);f.box(1.15,0,.42,.5,1.5,.14,MARK,.04,ALU)
+   for y in np.linspace(-.62,.62,7):f.box(1.15,y,.5,.4,.07,.04,COAL,.01,COAL)
+   for s in f.pair():
+    f.turn([(-1.0,.05),(-.95,.17),(-.2,.19),(-.1,.06)],BRASS,.84,.28,n=18);f.hoop(-.75,-.7,.16,.22,ALU,.84,.28,n=18);f.hoop(-.4,-.35,.16,.22,ALU,.84,.28,n=18)
+    f.pipe([(-.1,.84,.28),(.5,.95,.5),(1.4,1.25,.5),(1.7,1.5,.35)],.06,COAL,n=9);f.pipe([(.2,.5,.72),(.9,.75,.75),(1.6,.95,.55)],.045,ALU,n=9)
+   f.nozzle(-1.75,0,0,.5,.6,IRON,petals=16)
    for s in f.pair():f.blade([(.5,.6,.0),(-.4,1.25,-.05),(-1.5,1.6,-.1)],[.7,.5,.06],[.2,.16,.05],PAINT,edge=ALU);f.lamp(-.6,1.15,.1,.09)

@@ -49,8 +49,8 @@ const server = http.createServer((q, r) => {
     for (const id of ids) await save(root + '/assets/module/' + id + '.webp', { width: 384, height: 384, type: 'image/webp', quality: 0.93, views: [{ id, size: 384, x: 0, y: 0, angle: 0.41, proj: 0.5, over: 3, expo: 1.4 }] })
     console.log(ids.length, 'Bilder')
   }
-  if (job === 'gate') // standing gates in the projection of the ships
-    for (const [id, angle] of [['tor-ring', 0.06], ['tor-klaue', 0.12], ['tor-bahn', 0.32], ['tor-bahn-oben', 0.32]]) await save(root + '/assets/orion/' + id + '.webp', { width: 1536, height: 1536, type: 'image/webp', quality: 0.9, views: [{ id, size: 1536, x: 0, y: 0, angle, proj: 0.7, over: 2.6, span: 21.5, expo: 0.9 }] })
+  if (job === 'gate') // standing gates; the ring is seen from almost straight above
+    for (const [id, angle, proj, size] of [['tor-ring', 0.06, 0.93, 2048], ['tor-klaue', 0.12, 0.7, 1536], ['tor-bahn', 0.32, 0.7, 1536], ['tor-bahn-oben', 0.32, 0.7, 1536]].filter(([id]) => !args.length || args.includes(id))) await save(root + '/assets/orion/' + id + '.webp', { width: size, height: size, type: 'image/webp', quality: 0.9, views: [{ id, size, x: 0, y: 0, angle, proj, over: 2.6, span: 21.5, expo: id === 'tor-ring' ? 1.12 : 0.9 }] })
   if (job === 'ships') {
     const { ships } = await import('file://' + root + '/daten.js')
     for (const id of args) {

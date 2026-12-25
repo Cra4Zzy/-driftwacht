@@ -1,8 +1,9 @@
-import { hullOf, available, stats, support, credits } from '../equipment.js?v=111'
-import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=111'
-import { allRounds } from '../encounter.js?v=111'
-import { catalogue } from '../hangar-catalog.js?v=111'
-import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=111'
+import { chamber, nameplate } from '../kammer.js?v=112'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=112'
+import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=112'
+import { allRounds } from '../encounter.js?v=112'
+import { catalogue } from '../hangar-catalog.js?v=112'
+import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=112'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
 // Page and section ids stay fixed, only the labels are shown.
 export const tabs = { Home: 'Start', Hangar: 'Hangar', Trade: 'Handel', Lab: 'Labor', Clan: 'Clan', Credits: 'Konto', Quests: 'Aufträge', Help: 'Hilfe' }
@@ -20,7 +21,7 @@ export const side = {
 // Still view of a rendered module. Ships have their own sheets.
 export const art = (id) =>
   id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp)"></i>' :
-  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + id + '.webp?v=3)"></i>'
+  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + id + '.webp?v=' + (id.startsWith('erz-') ? 4 : 3) + ')"></i>'
 const model = (id) => '<canvas width="96" height="96" data-model="' + id + '"></canvas>'
 const lights = '<i class="lamps"></i>'
 export const button = (key, value, label, on = false) =>
@@ -106,27 +107,16 @@ function view(e, s) {
         .join('') +
       '</dl><h2>Ausrüstung</h2><p>Klicke ein Teil an oder ziehe es in einen Platz. Jede Konfiguration wird einzeln bestückt.</p>',
   }
-  return panel('<div class="info">' + pages[s.page] + '</div>')
+  return panel(s.page === 'Trade' ? pages.Trade : '<div class="info">' + pages[s.page] + '</div>')
 }
 function trade(p) {
   const worth = p.hold.reduce((sum, n, i) => sum + n * orePrices[i], 0)
   return (
-    '<h2>Erzbörse</h2>' +
-    ores
-      .map(
-        (name, i) =>
-          '<div class="deal"><span>' + art('erz-' + i) + name + '</span><span>' + fmt(p.hold[i]) + '</span><span>' +
-          (orePrices[i] ? fmt(orePrices[i]) + ' C.' : '–') +
-          '</span>' +
-          (orePrices[i]
-            ? '<button data-sell="' + i + '"' + (p.hold[i] ? '' : ' disabled') + '>Verkaufen</button>'
-            : '<span></span>') +
-          '</div>',
-      )
-      .join('') +
-    '<div class="deal total"><span>Gesamt</span><span></span><span>' + fmt(worth) + ' C.</span><button data-sell="all"' +
+    '<div class="boerse">' + nameplate('Erzbörse') + '<div class="kammern">' +
+    p.hold.map((n, i) => chamber(i, n)).join('') +
+    '<div class="kasse"><p>Ladung wert<b>' + fmt(worth) + '</b>Credits</p><button class="hebel" data-sell="all"' +
     (worth ? '' : ' disabled') +
-    '>Alles verkaufen</button></div>'
+    '>Alles verkaufen</button></div></div></div>'
   )
 }
 const boosterList = (p) =>

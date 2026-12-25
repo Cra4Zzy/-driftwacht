@@ -75,7 +75,7 @@ nav{display:flex;height:100%}
  .brand{height:36px;font-size:15px}
  .tools button{height:36px;width:36px}
  h1{top:clamp(62px,8.5vh,100px);font-size:clamp(15px,4.2vw,24px);letter-spacing:.14em}
- nav{align-items:flex-start;justify-content:center;padding-top:max(48dvh,276px)}
+ #wahl nav{align-items:flex-start;justify-content:center;padding-top:max(48dvh,276px)}
  .home,.home[aria-pressed=true]{flex:1;position:static;isolation:auto;overflow:visible;height:12vh;min-height:75px}
  .home+.home{border:0}
  .home:before,.home[aria-pressed=true]:after{display:none}
@@ -130,35 +130,3 @@ nav{display:flex;height:100%}
 
 #orion .hud .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* The flight chart is modal and uses the plates of the cockpit. */
-#orion .portal-map{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,120dvh,860px);max-height:94dvh;overflow:hidden;color:#eef4f7;cursor:default;
- border:3px solid;border-color:#a3b1ba #2a353d #0c1116 #53626a;background:linear-gradient(#28343c,#0d1318 46px);box-shadow:0 0 0 2px #000,0 14px 60px #000c;font:600 15px "Chakra Petch",Arial,sans-serif}
-#orion .portal-map::backdrop{background:#0008}
-.portal-map header{all:unset;display:flex;justify-content:space-between;align-items:center;height:42px;padding:0 6px 0 16px;letter-spacing:.08em;text-transform:uppercase;color:#9aeaff;border-bottom:1px solid #000}
-.portal-map header button{appearance:none;width:34px;height:30px;font:600 20px/1 Arial,sans-serif;color:#eef4f7;cursor:pointer;border:1px solid #05080a;background:linear-gradient(#475b6b,#1b2c38);box-shadow:inset 0 1px #9db3c1}
-.portal-map header button:is(:hover,:focus-visible){color:#ffd46c;outline:none;box-shadow:inset 0 0 8px #ffbf4488}
-.portal-map svg{display:block;width:100%;height:auto;background:#04080c url(assets/orion/a02.webp) center/cover;background-blend-mode:luminosity}
-.portal-map line{stroke:#ffb84a;stroke-width:3;stroke-dasharray:10 7}
-.portal-map path{fill:#16222bee;stroke:#8ea3b1;stroke-width:1.6}
-.portal-map .here path{stroke:#ffb84a;fill:#3a2a12ee}
-.portal-map text{fill:#fff;font-size:21px;text-anchor:middle}
-.portal-map .sub{font-size:10.5px;fill:#aebec9}
-.portal-map .mark{font-size:14px;fill:#ffd46c}
-
-/* Station window */
-#orion .station{width:min(94vw,820px)}
-.station .stand{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;padding:14px 16px 16px;max-height:calc(94dvh - 48px);overflow:auto;background:repeating-linear-gradient(135deg,#0c1116 0 3px,#10171d 3px 6px)}
-.station h3{margin:0 0 8px;font:600 13px "Chakra Petch",Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#ffbf74}
-.station .erz{display:grid;grid-template-columns:44px 1fr auto 96px;align-items:center;gap:8px;height:44px;margin-bottom:4px;background:linear-gradient(#232e36,#141b21);border:1px solid #05080a;box-shadow:inset 0 1px #46555f}
-.station img{display:block;width:44px;height:44px;object-fit:contain}
-.station span{color:#aebec9;font-size:13px}
-.station button{appearance:none;cursor:pointer;color:#eef4f7;font:600 13px "Chakra Petch",Arial,sans-serif;border:1px solid #05080a;background:linear-gradient(#475b6b,#1b2c38);box-shadow:inset 0 1px #9db3c1;min-height:32px;padding:0 10px}
-.station .erz button{margin-right:6px}
-.station button:enabled:is(:hover,:focus-visible){color:#ffd46c;outline:none;box-shadow:inset 0 0 9px #ffbf4488}
-.station button:disabled{opacity:.42;cursor:default}
-.station p{display:flex;justify-content:space-between;margin:8px 2px}
-.station .alles{width:100%;min-height:38px}
-.station .wege{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.station .wege button{display:flex;align-items:center;gap:8px;height:61px;padding:0 8px;text-align:left}
-.station .wege img{width:54px;height:54px}
-@media(max-width:640px){.station .stand{grid-template-columns:1fr}}

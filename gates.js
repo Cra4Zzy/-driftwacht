@@ -1,22 +1,22 @@
-import {sectorOf} from './station.js?v=111';
-import {gateRadius,gateStyle} from './daten.js?v=111';
-// Standing gates in the projection of the ships. The body is a picture, its light is live.
+import {sectorOf} from './station.js?v=112';
+import {gateRadius,gateStyle} from './daten.js?v=112';
+// Standing gates. The ring lies flatter than the ships, seen from almost straight above. The body is a picture, its light is live.
 // `over` holds the parts that ships pass below.
-export const gateSize=640, gateSpan=21.5; // width of the pictures in model units
-const styles={ring:{angle:.06,image:'tor-ring',light:'#ff5a3a'},klaue:{angle:.12,image:'tor-klaue',light:'#6affc8'},bahn:{angle:.32,image:'tor-bahn',over:'tor-bahn-oben',light:'#ffb45e'}};
+export const gateSize=590, gateSpan=21.5; // width of the pictures in model units
+const styles={ring:{angle:.06,proj:.93,image:'tor-ring',light:'#ff5a3a'},klaue:{angle:.12,image:'tor-klaue',light:'#6affc8'},bahn:{angle:.32,image:'tor-bahn',over:'tor-bahn-oben',light:'#ffb45e'}};
 // Model point to picture units, the counterpart of render() in hangar/modell.js.
-export function spot([x,y,z],angle){
+export function spot([x,y,z],angle,proj=.7){
  const a=Math.PI/2-angle*2*Math.PI,c=Math.cos(a),s=Math.sin(a);
- return [(c*x-s*y)/gateSpan,-((s*x+c*y)*.7+z*Math.sqrt(.51))/gateSpan];
+ return [(c*x-s*y)/gateSpan,-((s*x+c*y)*proj+z*Math.sqrt(1-proj*proj))/gateSpan];
 }
 export function createGates(refresh,style=gateStyle){
- const {angle,image,over,light}=styles[style],body=new Image(),roof=over?new Image():null;
+ const {angle,proj=.7,image,over,light}=styles[style],body=new Image(),roof=over?new Image():null;
  body.onload=refresh;if(roof)roof.onload=refresh;
- const path=(...points)=>points.map(p=>spot(p,angle));
- const jaws=[0,1,2].map(i=>{const a=Math.PI/2+i*2*Math.PI/3+1.36,r=2.75;return spot([r*Math.cos(a),r*Math.sin(a),1.1],angle)});
+ const path=(...points)=>points.map(p=>spot(p,angle,proj));
+ const jaws=[0,1,2].map(i=>{const a=Math.PI/2+i*2*Math.PI/3+1.36,r=2.75;return spot([r*Math.cos(a),r*Math.sin(a),1.1],angle,proj)});
  const rails=[2.38,-2.38].map(y=>path([-6.2,y,.25],[6.6,y*1.15,.35]));
- const rim=Array.from({length:48},(_,i)=>spot([5.15*Math.cos(i*Math.PI/24),5.15*Math.sin(i*Math.PI/24),.5],angle));
- const centre=spot([0,0,.6],angle),mouth=spot([5.6,0,1.2],angle);
+ const rim=Array.from({length:48},(_,i)=>spot([5.15*Math.cos(i*Math.PI/24),5.15*Math.sin(i*Math.PI/24),.5],angle,proj));
+ const centre=spot([0,0,.6],angle,proj),mouth=spot([5.6,0,1.2],angle,proj);
  const glow=(c,x,y,r,color,alpha)=>{
   const g=c.createRadialGradient(x,y,0,x,y,r);
   g.addColorStop(0,'#ffffff');g.addColorStop(.22,color);g.addColorStop(1,color+'00');
@@ -35,7 +35,7 @@ export function createGates(refresh,style=gateStyle){
  return {
   // charge runs from 0 to 1 while the pilot's ship is being sent through.
   draw(c,p,w,h,s,time,charge=0){
-   if(!body.src){body.src='assets/orion/'+image+'.webp?v=1';if(roof)roof.src='assets/orion/'+over+'.webp?v=1'}
+   if(!body.src){body.src='assets/orion/'+image+'.webp?v=2';if(roof)roof.src='assets/orion/'+over+'.webp?v=2'}
    const t=time/1000;
    return each(p,w,h,s,(x,y,size,gate,near)=>{
     c.save();c.translate(x,y);c.imageSmoothingQuality='high';
