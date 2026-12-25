@@ -1,12 +1,12 @@
-import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=113';
+import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=114';
 // Laser rounds of one kind, by default of the selected one.
 export const rounds=(e,id=e.gear.profile?.round||'ammo')=>id==='ammo'?e.ammo:e.gear.profile[id];
 export const allRounds=e=>Object.keys(ammunition).reduce((sum,id)=>sum+rounds(e,id),0);
-import {createGear,stats,credits,hullOf,support} from './equipment.js?v=113';
-import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=113';
-import {spawn} from './flight.js?v=113';
-import {protectedAt,atStation} from './station.js?v=113';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=113';
+import {createGear,stats,credits,hullOf,support} from './equipment.js?v=114';
+import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=114';
+import {spawn} from './flight.js?v=114';
+import {protectedAt,atStation} from './station.js?v=114';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=114';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;
@@ -90,7 +90,7 @@ export function launch(e,p,random=e.random){
  if(boost?.left>0)boost.left--;
  profile.rockets[profile.rocket]--;
  e.reload=e.reloadTime=rocketReload*support(e.gear).reload;e.cloaked=false;
- m.missile={...laser(Math.round(power),random),kind:profile.rocket,x:p.x,y:p.y,time:Math.max(.12,distance/rocketSpeed)};
+ m.missile={...laser(Math.round(power),random),kind:profile.rocket,x:p.x,y:p.y,heading:p.heading||0,ship:profile.ship,rack:e.launches=(e.launches||0)+1,time:Math.max(.12,distance/rocketSpeed)};
  m.disengageAt=m.time+retaliationTime;
  if(!m.provoked){m.provoked=true;m.counter=.4}
  return type.name+' gestartet';
@@ -186,7 +186,7 @@ export function step(e,p,dt,random=Math.random){
   e.cooldown=cooldown;
   const {round}=e.gear.profile,kind=ammunition[round],sab=!!kind.leech;
   if(round==='ammo')e.ammo-=load.cost;else e.gear.profile[round]-=load.cost;
-  m.pulse={...laser(shotPower(e,load),random),sab,heading:p.heading,color:kind.color,slots:[...load.slots]};
+  m.pulse={...laser(shotPower(e,load),random),sab,heading:p.heading,color:kind.color,slots:[...load.slots],salvo:e.salvos=(e.salvos||0)+1};
   m.disengageAt=m.time+retaliationTime;
   if(!m.provoked){m.provoked=true;m.counter=.4}
   if(rounds(e)<load.cost){e.attacking=false;return 'Munition nachladen'}

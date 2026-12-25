@@ -1,6 +1,6 @@
-import {sectors} from './daten.js?v=113';
-import {edges} from './dock.js?v=113';
-import {nameplate} from './kammer.js?v=113';
+import {sectors} from './daten.js?v=114';
+import {edges} from './dock.js?v=114';
+import {nameplate} from './kammer.js?v=114';
 // The chart is drawn from the sector data. New maps and gates appear by themselves.
 export const routes=()=>Object.entries(sectors).flatMap(([from,s])=>s.gates.filter(g=>from<g.to).map(g=>[from,g.to]));
 export function mapArt(here){

@@ -1,7 +1,7 @@
-import {createChart} from './star-chart.js?v=113';
-import {createMinimap} from './minimap.js?v=113';
-import {drawDeck,layout,initialState,number} from './deck.js?v=113';
-import {ammunition,rockets,npcs} from './daten.js?v=113';
+import {createChart} from './star-chart.js?v=114';
+import {createMinimap} from './minimap.js?v=114';
+import {drawDeck,layout,initialState,number} from './deck.js?v=114';
+import {ammunition,rockets,npcs} from './daten.js?v=114';
 
 // Every key of the flight deck. Keys are matched in lower case.
 export const keys={' ':'rocket',control:'laser',t:'target',c:'config',j:'jump',h:'hangar',v:'station',x:'cloak',m:'chart',i:'help',

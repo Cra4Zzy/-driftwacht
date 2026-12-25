@@ -6,25 +6,31 @@
 const ship=(name,price,unit,hull,speed,lasers,generators,extras,cargo,ammo,rockets,sprite=null)=>
  Object.freeze({name,price,unit,hull,speed,lasers,generators,extras,cargo,ammo,rockets,drones:8,sprite});
 // sprite: cell width in sixteenths of the K2 cell. Points are [forward, side, up].
+// sides: muzzles of the side guns, one entry per pair. centre: muzzle of the heavy gun. racks: where rockets leave.
 export const ships=Object.freeze({
  phoenix:ship('Phoenix',0,'Credits',4000,320,1,1,1,100,2000,100,
-  {span:8,cell:384,nozzles:[[-2.42,0,.05,.5]],mounts:[[2.95,0,-.28]]}),
+  {span:8,cell:384,nozzles:[[-2.42,0,.05,.5]],sides:[[2,1.6,.44]],centre:[3.35,0,-.2],racks:[-.22,.12,.86]}),
  yamato:ship('Yamato',16000,'Credits',8000,340,2,2,1,200,4000,200),
  defcom:ship('Defcom',32000,'Credits',12000,280,3,5,2,300,8000,400),
  liberator:ship('Liberator',64000,'Credits',16000,300,4,6,2,400,10000,500,
-  {span:13,cell:512,nozzles:[[-3.72,1.12,.12,.42],[-3.72,-1.12,.12,.42]],
-   mounts:[[4.6,4.32,.05],[4.6,-4.32,.05],[4.2,.18,-.2],[4.2,-.18,-.2]]}),
+  {span:13.6,cell:512,nozzles:[[-3.72,1.12,.12,.42],[-3.72,-1.12,.12,.42]],
+   sides:[[4.65,4.32,.5],[3.95,2.62,.55]],centre:[5.35,0,-.12],racks:[-.66,.36,1.24]}),
  piranha:ship('Piranha',80000,'Credits',32000,320,5,7,2,500,12000,600),
  nostromo:ship('Nostromo',100000,'Credits',64000,340,6,8,2,600,14000,700,
   {span:14.5,cell:512,nozzles:[[-5.02,3.75,.02,.52],[-5.24,.42,.15,.46],[-5.24,-.42,.15,.46],[-5.02,-3.75,.02,.52]],
-   mounts:[[3.9,2.55,.02],[3.9,-2.55,.02],[5,3.42,-.18],[5,-3.42,-.18]]}),
+   sides:[[4.3,2.55,.48],[3.3,1.2,.68]],centre:[6.5,0,-.16],racks:[-1.1,1.12,1.42]}),
  bigboy:ship('Bigboy',200000,'Credits',128000,260,7,15,3,700,18000,900,
   {span:15,cell:512,nozzles:[[-3.98,3.55,.3,.72],[-5.5,2.35,.05,.6],[-4.3,0,.15,.78],[-5.5,-2.35,.05,.6],[-3.98,-3.55,.3,.72]],
-   mounts:[[5.23,1.11,-.08],[5.23,-1.11,-.08],[4.46,2.93,-.08],[4.46,-2.93,-.08]]}),
+   sides:[[5.3,3.05,.62],[5.85,1.42,.62]],centre:[5.95,0,.98],racks:[-1,1.66,1.5]}),
  leonov:ship('Leonov',9000,'Uridium',64000,360,6,6,1,500,6000,300),
  vengeance:ship('Vengeance',30000,'Uridium',180000,360,10,10,2,1000,16000,800),
- k2:ship('Goliath K2',80000,'Uridium',256000,300,15,15,3,1500,32000,1600,{span:16,cell:768})
+ k2:ship('Goliath K2',80000,'Uridium',256000,300,15,15,3,1500,32000,1600,{span:16,cell:768,centre:[3.8,0,.52],racks:[-1.6,.46,2.25]})
 });
+// Visible weapons, after the three looks of the classic: bare, armed, fully armed.
+// The first laser brings one pair of side guns. The second pair needs `second` of the laser
+// slots (and at least three lasers), the heavy centre gun `heavy` of the slots filled with LF-3.
+// Rockets on board bring the launcher. The exact classic limits are unknown, these are own.
+export const armament=Object.freeze({second:.5,least:3,heavy:.5,heavyType:'lf3'});
 // Opening state as shown in overview and equipment screens of a new account.
 export const startShip='phoenix', startCredits=20000, startAmmo=1000, startUridium=2000;
 export const startRockets={r310:20}, startModules=['lf1','a01','repair'];

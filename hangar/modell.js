@@ -183,7 +183,7 @@ export function model(id, ready) {
     if (!setup()) return null
     m = { waiting: new Set() }
     loaded.set(id, m)
-    read('assets/modelle/' + id + '.bin?v=2').then(
+    read('assets/modelle/' + id + '.bin?v=3').then(
       (d) => {
         Object.assign(m, d)
         for (const f of m.waiting) f()
@@ -218,7 +218,9 @@ const norm = (v) => {
   return v.map((x) => x / l)
 }
 // angle: heading in turns, 0 points away from the viewer and grows clockwise.
-export function render(m, { angle = 0, proj = 0.5, size = 512, span, glow = false, expo = 1 }) {
+// show: names of the weapon groups to draw with the bare hull, all when left out.
+// only: draw just these groups, hidden where the hull stands in front of them.
+export function render(m, { angle = 0, proj = 0.5, size = 512, span, glow = false, expo = 1, show, only }) {
   if (!m?.vertexData || !setup()) return null
   upload(m)
   if (surface.width !== size || surface.height !== size) surface.width = surface.height = size
@@ -241,6 +243,11 @@ export function render(m, { angle = 0, proj = 0.5, size = 512, span, glow = fals
   gl.bindVertexArray(m.array)
   gl.enable(gl.DEPTH_TEST)
   const type = m.wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT
+  const bytes = m.wide ? 4 : 2,
+    groups = m.groups || { '': [0, m.indices] },
+    ranges = (names) => (names ? names.map((n) => groups[n]).filter(Boolean) : [[0, m.indices]]),
+    draw = (list) => list.forEach(([start, count]) => gl.drawElements(gl.TRIANGLES, count, type, start * bytes)),
+    seen = ranges(only || (show && ['', ...show]))
   const common = ({ p, at }) => {
     gl.useProgram(p)
     gl.uniformMatrix3fv(at.turn, false, turn)
@@ -252,7 +259,7 @@ export function render(m, { angle = 0, proj = 0.5, size = 512, span, glow = fals
     gl.clear(gl.DEPTH_BUFFER_BIT)
     common(dark)
     gl.uniformMatrix4fv(dark.at.view, false, sun)
-    gl.drawElements(gl.TRIANGLES, m.indices, type, 0)
+    draw(only ? ranges(['', ...only]) : seen)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   }
   gl.viewport(0, 0, size, size)
@@ -274,7 +281,12 @@ export function render(m, { angle = 0, proj = 0.5, size = 512, span, glow = fals
   gl.activeTexture(gl.TEXTURE1)
   gl.bindTexture(gl.TEXTURE_2D, shadow)
   gl.uniform1i(at.shade, 1)
-  gl.drawElements(gl.TRIANGLES, m.indices, type, 0)
+  if (only) {
+    gl.colorMask(false, false, false, false)
+    draw(ranges(['']))
+    gl.colorMask(true, true, true, true)
+  }
+  draw(seen)
   return surface
 }
 // Paints a model with soft light around its lamps onto a 2D canvas.

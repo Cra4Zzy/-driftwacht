@@ -1,4 +1,4 @@
-import {ships} from './daten.js?v=113';
+import {ships} from './daten.js?v=114';
 const count=64;
 const projection=.7, elevation=Math.sqrt(1-projection**2);
 const tau=2*Math.PI;
@@ -59,13 +59,16 @@ export function sourceRect(frame,hd,cell=hd?768:256){
  return [index%columns*cell,Math.floor(index/columns)*cell,cell,cell];
 }
 
-// All ships except the K2 use one sheet with 8 × 8 views.
+// All ships except the K2 use one sheet with 8 × 8 views. Weapons lie in a sheet of their own.
 export function loadShip(refresh,id='k2'){
+ const guns=new Image();
+ guns.onload=refresh;
+ guns.src='assets/ships/'+id+'-waffen.webp?v=1';
  if(id!=='k2'){
   const preview=new Image();
   preview.onload=refresh;
-  preview.src='assets/ships/'+id+'.webp?v=4';
-  return {id,preview,pages:[]};
+  preview.src='assets/ships/'+id+'.webp?v=5';
+  return {id,preview,guns,pages:[]};
  }
  const preview=new Image(),barrels=new Image(),pages=[];
  barrels.onload=refresh;
@@ -80,7 +83,7 @@ export function loadShip(refresh,id='k2'){
   page.src='assets/ships/k2-bare-'+group+'.webp?v=2';
   page.decode().then(()=>{pages[group]=page;refresh()},()=>{});
  }
- return {id,preview,pages,barrels};
+ return {id,preview,guns,pages,barrels};
 }
 
 export function drawShip(ctx,atlas,pilot,pixels,throttle=1){

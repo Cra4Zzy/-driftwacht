@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {encounter,selectTarget,toggleAttack,step,readout} from '../encounter.js';
 import {k2,stats,credits,loadGear,saveGear} from '../equipment.js';
-import {fittings} from '../fittings.js';
+import {loadout} from '../fittings.js';
 import {arm} from './armed.mjs';
 const store=new Map();
 globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
@@ -29,7 +29,7 @@ for(const [i,set] of e.gear.sets.entries()){
  assert.deepEqual(stats(e.gear),{slots:[],damage:0,cost:0,color:'red',speed:300,shield:0});
  assert.equal(toggleAttack(e,p),'Kein Laser montiert');
  step(e,p,.02);assert.ok(!m.pulse);
- fittings(null,e.gear,0,200);
+ assert.equal(loadout(e.gear).pairs,0);
 }
 assert.equal(readout(e).hull,100);
 assert.ok(saveGear(e,'erde'));

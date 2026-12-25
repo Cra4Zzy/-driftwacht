@@ -1,5 +1,5 @@
-import {orePrices} from './daten.js?v=113';
-import {chamber,nameplate} from './kammer.js?v=113';
+import {orePrices} from './daten.js?v=114';
+import {chamber,nameplate} from './kammer.js?v=114';
 // Station console inside the flight view: ore chambers and ways into the hangar.
 const ways=[['Hangar:Ships','Schiffe','liberator'],['Hangar:Weapons','Laser','lf3'],['Hangar:Ammunition','Munition','mcb50'],['Hangar:Engines','Generatoren','engine'],['Hangar:Drones','Drohnen','flax'],['Hangar:Extras','Extras','rep2'],['Lab:Refining','Labor','erz-5'],['Quests:Overview','Aufträge','b-ehre']];
 const fmt=n=>Math.round(n).toLocaleString('de-DE');

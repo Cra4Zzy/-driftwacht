@@ -4,7 +4,7 @@ import {loadGear,saveGear,move,credits,switchSet,stats,available,setShip} from '
 import {purchase} from '../hangar-catalog.js';
 const clear=e=>{e.gear.inventory=[];for(const s of e.gear.sets)for(const k of ['lasers','generators','extras'])s[k].fill(null);e.pilotShield=0};
 const buyLF1=e=>purchase(e,'lf1',1);
-import {mounts,fittings} from '../fittings.js';
+import {mounts,fittings,loadout} from '../fittings.js';
 const db=new Map();
 globalThis.localStorage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
 const e=encounter(),p={x:14800,y:5600},m=e.mobs[0];
@@ -53,26 +53,26 @@ console.log('LF-1 purchase, firing, persistence, rollback, sets and mounts OK');
 
 // Inventory alone must never draw a barrel, even during the preview fallback.
 const calls=[],ctx={canvas:{width:768,height:768},save(){},restore(){},resetTransform(){},drawImage(...args){calls.push(args)}};
-const barrels={naturalWidth:2048};
-const gear={active:0,sets:[{lasers:[]},{lasers:[]}]};
-for(let n=0;n<=5;n++){
- gear.sets[0].lasers=Array(n).fill({type:'lf1'});
+const barrels={naturalWidth:2048},atlas={id:'k2',barrels};
+const gear={active:0,profile:{ship:'k2',rockets:{r310:0}},sets:[{lasers:[]},{lasers:[]}]};
+for(const [n,seen] of [[0,0],[1,2],[7,2],[8,4],[15,4]]){
+ gear.sets[0].lasers=Array(15).fill(null).map((_,i)=>i<n?{type:'lf1',group:'lasers'}:null);
  const frames=new Set();
  for(let i=0;i<64;i++){
   const heading=Math.atan2(-.7*Math.cos(i*Math.PI/32),Math.sin(i*Math.PI/32));
   calls.length=0;
-  fittings(ctx,gear,heading,768,barrels);
-  assert.equal(calls.length,Math.min(n,4));
+  fittings(ctx,loadout(gear),heading,768,atlas);
+  assert.equal(calls.length,seen);
   for(const [j,[image,sx,sy,w,h,x,y]] of calls.entries()){
    assert.equal(image,barrels);
    assert.equal(w,256);assert.equal(h,256);
    assert.equal(sx,i%8*256);assert.equal(sy,(Math.floor(i/8)+(j>=2?8:0))*256);
-   const mount=mounts(n,heading)[j];
+   const mount=mounts(4,heading)[j];
    assert.ok(Math.abs((x+128)-(384+48*mount.x))<1e-6);
    assert.ok(Math.abs((y+128)-(384+48*mount.y))<1e-6);
    frames.add(sx+':'+sy);
   }
  }
- assert.equal(frames.size,n===0?0:n<=2?64:128);
+ assert.equal(frames.size,seen*32);
 }
-gear.active=1;calls.length=0;fittings(ctx,gear,0,768,barrels);assert.equal(calls.length,0);
+gear.active=1;calls.length=0;fittings(ctx,loadout(gear),0,768,atlas);assert.equal(calls.length,0);

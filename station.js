@@ -1,4 +1,4 @@
-import {sectors,home,gateRadius} from './daten.js?v=113';
+import {sectors,home,gateRadius} from './daten.js?v=114';
 // Fixed world coordinates in A-01. The image includes transparent padding.
 export const station=Object.freeze({x:9545,y:6476,size:2280.2,radius:1690});
 export const sectorOf=p=>sectors[p.sector||home];

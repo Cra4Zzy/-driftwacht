@@ -1,7 +1,7 @@
-import { credits, hullOf, setShip } from './equipment.js?v=113'
-import { allRounds } from './encounter.js?v=113'
-import { boostFor, boosterLeft } from './hangar/profile.js?v=113'
-import { ships, modules, ammunition, rockets, drones, boosters, boosterHours } from './daten.js?v=113'
+import { credits, hullOf, setShip } from './equipment.js?v=114'
+import { allRounds } from './encounter.js?v=114'
+import { boostFor, boosterLeft } from './hangar/profile.js?v=114'
+import { ships, modules, ammunition, rockets, drones, boosters, boosterHours } from './daten.js?v=114'
 const n = (value) => value.toLocaleString('de-DE')
 const blurb = (m) =>
   m.damage

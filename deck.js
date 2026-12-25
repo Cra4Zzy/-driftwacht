@@ -1,5 +1,5 @@
-import {drawRadarSky} from './sky.js?v=113';
-import {uridium,ores,home as start} from './daten.js?v=113';
+import {drawRadarSky} from './sky.js?v=114';
+import {uridium,ores,home as start} from './daten.js?v=114';
 // The HUD is drawn on its own surface. All measurements here are CSS pixels.
 // A hit region and its visual are laid out together, independently of flight zoom.
 export function layout(w,h) {

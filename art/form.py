@@ -209,14 +209,24 @@ class Form:
      elif t<.62:
       for e in (-1,1):s.box(x+e*l*.34,e*w*.28,z,.035*k,.035*k,.025*k,RIM,.006,RIM)
      elif t<.8:s.pipe([(x-l*.42,-w*.2,z+.01),(x+l*.42,-w*.2,z+.01)],.018*k,q.choice((ALU,BRASS)),7)
+ # ---- parts that can be shown on their own, and the points where shots leave
+ def group(s,name):
+  from contextlib import contextmanager
+  @contextmanager
+  def g():
+   a=len(s.F);yield;s.__dict__.setdefault('groups',[]).append((name,a,len(s.F)))
+  return g()
+ def tip(s,name,x,y,z):s.__dict__.setdefault('tips',{})[name]=[round(v,3) for v in (x,y,z)]
  # ---- export
  def save(s,folder,rays=28,reach=.35):
   from mathutils.bvhtree import BVHTree
   from mathutils import Vector
-  P=np.concatenate(s.P);tri,mt=[],[]
-  for q,m in zip(s.F,s.M):
-   for j in range(1,len(q)-1):tri.append((q[0],q[j],q[j+1]));mt.append(m)
-  T=np.array(tri);mt=np.array(mt);A=P[T[:,0]];N=np.cross(P[T[:,1]]-A,P[T[:,2]]-A);area=np.linalg.norm(N,axis=1);ok=area>1e-9;T,mt,N,area=T[ok],mt[ok],N[ok],area[ok];U=N/area[:,None]
+  P=np.concatenate(s.P);tri,mt,of=[],[],[];names=['']+sorted({g[0] for g in getattr(s,'groups',[])});belongs=np.zeros(len(s.F),int)
+  for name,a,b in getattr(s,'groups',[]):belongs[a:b]=names.index(name)
+  for i in np.argsort(belongs,kind='stable'): # the bare hull first, then part by part
+   q=s.F[i]
+   for j in range(1,len(q)-1):tri.append((q[0],q[j],q[j+1]));mt.append(s.M[i]);of.append(belongs[i])
+  T=np.array(tri);mt=np.array(mt);of=np.array(of);A=P[T[:,0]];N=np.cross(P[T[:,1]]-A,P[T[:,2]]-A);area=np.linalg.norm(N,axis=1);ok=area>1e-9;T,mt,of,N,area=T[ok],mt[ok],of[ok],N[ok],area[ok];U=N/area[:,None]
   # Smooth only across shallow angles.
   use=[[] for _ in P]
   for i,t in enumerate(T):
@@ -230,12 +240,12 @@ class Form:
   Q=np.array([o[0] for o in out]);NN=np.array([o[1] for o in out]);MM=np.array([o[2] for o in out])
   Q[np.abs(Q)<1e-6]=0;rad=float(np.linalg.norm(Q,axis=1).max());flat=float(np.hypot(Q[:,0],Q[:,1]).max());lo,hi=Q[:,2].min(),Q[:,2].max()
   # Openness of every corner: short rays against the finished model.
-  tree=BVHTree.FromPolygons([tuple(p) for p in P],[tuple(map(int,t)) for t in T]);g=np.random.default_rng(3).normal(size=(rays,3));g/=np.linalg.norm(g,axis=1)[:,None]
+  solid=lambda q:BVHTree.FromPolygons([tuple(p) for p in P],[tuple(map(int,t)) for t in q]);tree=solid(T);bare=solid(T[of==0]) if of.any() and (of==0).any() else tree;home=np.zeros(len(Q),int);home[idx.ravel()]=np.repeat(of,3);g=np.random.default_rng(3).normal(size=(rays,3));g/=np.linalg.norm(g,axis=1)[:,None]
   far=rad*reach;ao=np.zeros(len(Q))
   for i in range(len(Q)):
    p=Vector(Q[i]+NN[i]*rad*.004);n=NN[i];sm=0
    for d in g:
-    e=d+n*1.02;e/=np.linalg.norm(e)+1e-9;h=tree.ray_cast(p,Vector(e),far)[3]
+    e=d+n*1.02;e/=np.linalg.norm(e)+1e-9;h=(tree if home[i] else bare).ray_cast(p,Vector(e),far)[3]
     sm+=1 if h is None else min(1,(h/far))**.7*.8
    ao[i]=sm/rays
   scale=float(np.abs(Q).max())*1.0001;v=np.zeros(len(Q),dtype=[('p','<i2',4),('n','i1',4),('i','u1',4)])
@@ -243,6 +253,7 @@ class Form:
   wide=len(Q)>65535;look=[s.look[i] for i in range(len(LOOK))]
   head=dict(vertices=len(Q),indices=int(T.size),wide=wide,unit=scale,radius=rad,flat=flat,low=float(lo),high=float(hi),span=2.05*rad,grain=s.grain,
    base=[c for l in look for c in l[:4]],kind=[c for l in look for c in l[4:]],glows=bool(np.isin(mt,[GLOW,CORE,LAMP]).any()))
+  if len(names)>1:head['groups']={n:[int(3*np.argmax(of==i)),int(3*(of==i).sum())] for i,n in enumerate(names) if (of==i).any()};head['tips']=getattr(s,'tips',{})
   h=json.dumps(head).encode();h+=b' '*(-len(h)%4)
   raw=struct.pack('<I',len(h))+h+v.tobytes()+idx.astype('<u4' if wide else '<u2').tobytes()
   with open(folder+'/'+s.id+'.bin','wb') as f:f.write(gzip.compress(raw,9,mtime=0))

@@ -25,6 +25,7 @@ Alle Werte stehen in `daten.js`. Maßstab ist der Stand von September 2010.
 - Reicht das Uridium nicht für die Bergung, wird nur der Rest abgezogen.
 - Reicht der Laderaum nicht für eine Kiste, wird das wertvollste Erz zuerst geladen. Der Rest geht verloren.
 - Schussabstand 0,65 Sekunden, Reichweite 470, Trefferquote 80 Prozent, Schildanteil der NPCs 50 Prozent.
+- Sichtbare Waffen (`armament`): Belegt sind nur drei Ausbaustufen am Schiff. Die Grenzen (zweites Rohrpaar ab der Hälfte der Plätze und mindestens drei Lasern, Mittelkanone ab der Hälfte der Plätze mit LF-3, Werfer ab der ersten Rakete) sind eigene Werte.
 
 ## Umbenennen
 

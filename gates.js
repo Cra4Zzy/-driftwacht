@@ -1,5 +1,5 @@
-import {sectorOf} from './station.js?v=113';
-import {gateRadius,gateStyle} from './daten.js?v=113';
+import {sectorOf} from './station.js?v=114';
+import {gateRadius,gateStyle} from './daten.js?v=114';
 // Standing gates. The ring lies flatter than the ships, seen from almost straight above. The body is a picture, its light is live.
 // `over` holds the parts that ships pass below.
 export const gateSize=590, gateSpan=21.5; // width of the pictures in model units

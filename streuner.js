@@ -1,9 +1,9 @@
-import {mounts} from './fittings.js?v=113';
-import {createWake,shot,missile} from './effects.js?v=113';
-import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=113';
-import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=113';
-import {respawnDelay} from './traffic.js?v=113';
-import {npcs} from './daten.js?v=113';
+import {loadout,muzzles,rack} from './fittings.js?v=114';
+import {createWake,shot,missile} from './effects.js?v=114';
+import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=114';
+import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=114';
+import {respawnDelay} from './traffic.js?v=114';
+import {npcs} from './daten.js?v=114';
 // Only machines leave an engine plume.
 const burning=new Set(['streuner']);
 
@@ -148,11 +148,16 @@ export function createStreuner(random=Math.random){
   drawShots(c,w,h,pixels){
    for(const {e,x,y,k} of shots){
     if(e.pulse){
-     const tips=mounts(Math.min(2,e.pulse.slots.length),e.pulse.heading,world.gear.profile.ship).map(m=>[m.tipX*pixels/16,m.tipY*pixels/16]);
+     // The visible guns fire in turn. Without any, the drones fire from around the hull.
+     const salvos=muzzles(loadout(world.gear),e.pulse.heading,world.gear.profile.ship);
+     const tips=salvos.length?salvos[e.pulse.salvo%salvos.length].map(p=>p.map(v=>v*pixels/16)):undefined;
      shot(c,e.pulse,w/2,h/2,x,y,k,false,tips);
     }
     shot(c,e.reply,x,y,w/2,h/2,k,true);
-    if(e.missile)missile(c,e.missile,{x:w/2+(e.missile.x-view.x)*view.scale,y:h/2+(e.missile.y-view.y)*view.scale},{x,y},k);
+    if(e.missile){
+     const [rx,ry]=rack(e.missile.heading,e.missile.ship,e.missile.rack);
+     missile(c,e.missile,{x:w/2+(e.missile.x-view.x)*view.scale+rx*pixels/16,y:h/2+(e.missile.y-view.y)*view.scale+ry*pixels/16},{x,y},k);
+    }
    }
   },
   close(){world=encounter(random);this.forget()}
