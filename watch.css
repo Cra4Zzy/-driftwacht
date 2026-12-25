@@ -771,9 +771,6 @@
 }
 #hangar dialog.buy .dockTitle:before {
   content: 'Kaufen';
-}
-#hangar dialog.buy.fix .dockTitle:before {
-  content: 'Reparieren';
   position: absolute;
   left: 1.5%;
   top: 12%;
@@ -784,6 +781,7 @@
   align-items: center;
   background: linear-gradient(#17191b, #2f3235);
 }
+#hangar dialog.buy.fix .dockTitle:before { content: 'Reparieren'; }
 #hangar dialog.buy .dockTitle {
   color: transparent;
 }
