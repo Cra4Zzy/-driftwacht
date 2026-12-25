@@ -5,13 +5,18 @@
 // Ids stay stable in saved games. Rename freely: only `name` is ever shown.
 const ship=(name,price,unit,hull,speed,lasers,generators,extras,cargo,ammo,rockets,sprite=null)=>
  Object.freeze({name,price,unit,hull,speed,lasers,generators,extras,cargo,ammo,rockets,drones:8,sprite});
-// sprite: cell width in sixteenths of the K2 cell. Points are [forward, side, up].
+// sprite: cell width in sixteenths of the K2 cell. printed: rendered by art/flotte10.py, the hangar turns the prints. Points are [forward, side, up].
 // sides: muzzles of the side guns, one entry per pair. centre: muzzle of the heavy gun. racks: where rockets leave.
 export const ships=Object.freeze({
  phoenix:ship('Phoenix',0,'Credits',4000,320,1,1,1,100,2000,100,
-  {span:8,cell:384,nozzles:[[-2.42,0,.05,.5]],sides:[[2,1.6,.44]],centre:[3.35,0,-.2],racks:[-.22,.12,.86]}),
- yamato:ship('Yamato',16000,'Credits',8000,340,2,2,1,200,4000,200),
- defcom:ship('Defcom',32000,'Credits',12000,280,3,5,2,300,8000,400),
+  {span:7.3,cell:512,printed:true,nozzles:[[-2.85,0,.05,.66],[-1.95,1.62,.02,.2],[-1.95,-1.62,.02,.2]],
+   sides:[[1.83,1.62,.39]],centre:[3.3,0,-.62],racks:[.32,0,.82]}),
+ yamato:ship('Yamato',16000,'Credits',8000,340,2,2,1,200,4000,200,
+  {span:8.6,cell:512,printed:true,nozzles:[[-3.05,1.32,.02,.46],[-3.05,-1.32,.02,.46],[-2.55,0,.05,.28]],
+   sides:[[1.6,1.32,.64]],centre:[3.7,0,-.52],racks:[-1.15,0,.85]}),
+ defcom:ship('Defcom',32000,'Credits',12000,280,3,5,2,300,8000,400,
+  {span:9.6,cell:512,printed:true,nozzles:[[-3.2,2.25,.04,.55],[-3.25,.56,.08,.55],[-3.25,-.56,.08,.55],[-3.2,-2.25,.04,.55]],
+   sides:[[2.65,2.25,.8],[.65,2.25,.86]],centre:[4.2,0,-.66],racks:[-1.07,0,.86]}),
  liberator:ship('Liberator',64000,'Credits',16000,300,4,6,2,400,10000,500,
   {span:13.6,cell:512,nozzles:[[-3.72,1.12,.12,.42],[-3.72,-1.12,.12,.42]],
    sides:[[4.65,4.32,.5],[3.95,2.62,.55]],centre:[5.35,0,-.12],racks:[-.66,.36,1.24]}),
@@ -73,12 +78,13 @@ export const boosters={
  'b-ep':{name:'EP-Booster',text:'10 % mehr Erfahrung für jeden Abschuss.',factor:1.1,price:10000,unit:'Uridium'},
  'b-ehre':{name:'Ehre-Booster',text:'10 % mehr Ehre für jeden Abschuss.',factor:1.1,price:10000,unit:'Uridium'}
 };
+// color: colour of the shot. full: colour once every laser slot of the ship holds an LF-3, as in the classic.
 // factor: damage per laser. leech: drains the shield instead of the hull.
 export const ammunition={
- ammo:{name:'LCB-10',factor:1,price:10,unit:'Credits',color:'red'},
- mcb25:{name:'MCB-25',factor:2,price:.5,unit:'Uridium',color:'green'},
- mcb50:{name:'MCB-50',factor:3,price:1,unit:'Uridium',color:'gold'},
- sab:{name:'SAB-50',factor:2,leech:true,price:1,unit:'Uridium',color:'blue'}
+ ammo:{name:'LCB-10',factor:1,price:10,unit:'Credits',color:'red',full:'blue'},
+ mcb25:{name:'MCB-25',factor:2,price:.5,unit:'Uridium',color:'red',full:'blue'},
+ mcb50:{name:'MCB-50',factor:3,price:1,unit:'Uridium',color:'red',full:'green'},
+ sab:{name:'SAB-50',factor:2,leech:true,price:1,unit:'Uridium',color:'ring',full:'ring'}
 };
 // Upper damage and price are documented, as is the order of the ranges.
 // Lower damage, range in units and reload time are own values.

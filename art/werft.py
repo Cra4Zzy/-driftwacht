@@ -73,6 +73,8 @@ def lathe(prof,mat=STEEL,part='',at=(0,0,0),n=40,glow=None,ribs=0,rib=.0,pitch=0
  V=np.stack([np.broadcast_to(X[:,0][:,None],r.shape),r*np.cos(a),r*np.sin(a)],-1).reshape(-1,3);N=noise((len(X),n) if len(X)>1 else (2,n),12,seed+len(X),4).reshape(-1);C=np.array(mat[:3],F)[None]*(.35+1.3*N[:,None]);G=np.tile(np.array(glow or (0,0,0),F),(len(V),1))
  return mesh('dreh',place(V,at,pitch,yaw),grid(len(X),n,True),C,np.tile([mat[3],mat[4],0],(len(V),1)),G,part)
 # ---- shared machinery
+POINTS={}
+def note(kind,*v):POINTS.setdefault(kind,[]).append([round(float(q),2) for q in v])
 def engine(x,y,z,r,L,seed=1,glow=(.16,.62,1.),power=9,sides=(1,),burnt=1.):
  """Main drive: greebled combustion drum, ringed bell, petals, white hot core. Nozzle mouth at x."""
  s=Skin(x+.42*r,x+L,2*pi*r/2,res=max(70,int(95/max(r,.5)*.8)),seed=seed,half=False);s.H[:]=0;s.put(np.ones(s.H.shape,bool),ARMOR,.8);w=np.full(s.H.shape,255,np.uint8);n=s.nx;W=s.ny

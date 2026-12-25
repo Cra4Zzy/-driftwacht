@@ -171,7 +171,7 @@ class Skin:
   if i<0 or j<0 or i+a>s.nx or j+b>s.ny:return
   q=(im/255.)[...,None]*.8;A=s.C[i:i+a,j:j+b];A[:]=A*(1-q)+np.array(color,F)*q
  # ---- ageing
- def finish(s,tint=(.10,.10,.10),wear=1.,rust=1.):
+ def finish(s,tint=(.10,.10,.10),wear=1.,rust=1.,cloud=1.):
   """Mirror, then age: chipped edges, dirt in the seams, soot streaks, rust."""
   if s.half:
    k=int(round(-s.y0*s.res));f=lambda A:np.concatenate([A[:,k+1:][:,::-1],A[:,k:]],1)
@@ -181,9 +181,9 @@ class Skin:
   fine,mid=rel(.022),rel(.11);n1=noise(S,26,s.seed,6);n2=noise(S,9,s.seed+1,6);n3=noise(S,60,s.seed+2,4);st=noise(S,46,s.seed+3,5,.6,stretch=(9,1))
   ac=(s.accent*smooth((n1*.6+n3*.4-.375-.12*np.clip(fine*30,0,1))/.03+.5))[...,None];s.C=s.C*(1-ac)+np.array(tint,F)*ac*(.75+.5*n2[...,None])
   dirt=np.clip(-mid*9-fine*14,0,1)*s.D;s.C*=(1-.80*dirt)[...,None]
-  soot=smooth((st-.50)/.22)*smooth((n2-.36)/.3)*s.D;s.C*=(1-.42*soot)[...,None];s.R+=.12*soot
-  s.C*=(.74+.52*n2)[...,None]
+  soot=smooth((st-.50)/.22)*smooth((n2-.36)/.3)*s.D;s.C*=(1-.42*cloud*soot)[...,None];s.R+=.12*soot
+  s.C*=(1-.26*cloud+.52*cloud*n2)[...,None]
   ru=smooth((n1*.6+n3*.4-.545)/.07)*np.clip(.30+dirt*1.2,0,1)*rust*s.D*.75;c=np.array((.115,.048,.018),F)*(.6+.8*n3[...,None]);s.C=s.C*(1-ru[...,None])+c*ru[...,None];s.M*=1-.8*ru;s.R+=.25*ru
   e=smooth((fine*26-.42+(n3-.5)*1.9+(n2-.5)*1.2)/.40)*wear*.70*(s.D>.5);s.C=s.C*(1-e[...,None])+np.array((.27,.268,.265),F)*(.75+.5*n1[...,None])*e[...,None];s.M=s.M*(1-e)+.95*e;s.R=s.R*(1-e)+.30*e
-  scr=(noise(S,300,s.seed+5,2,.5,stretch=(14,1))>.80)*(n1>.5);s.C[scr]=s.C[scr]*.5+.10
-  s.R=np.clip(s.R+(n3-.5)*.22,.16,.9);s.Z=np.where(body,s.H,0);s.H=s.H+(n3-.5)*.006*body+(n1-.5)*.012*body;return s
+  scr=(noise(S,300,s.seed+5,2,.5,stretch=(14,1))>.80)*(n1>.5);scr&=s.D>.3;s.C[scr]=s.C[scr]*.5+.10
+  s.R=np.clip(s.R+(n3-.5)*.22*(.4+.6*cloud),.16,.9);s.Z=np.where(body,s.H,0);s.H=s.H+((n3-.5)*.006*body+(n1-.5)*.012*body)*cloud;return s

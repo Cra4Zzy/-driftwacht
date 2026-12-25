@@ -4,18 +4,19 @@ import { ships } from '../daten.js?v=114'
 import { turntable } from './drehbild.js?v=114'
 import { model, paint as paintModel } from './modell.js?v=114'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
-// evenly and follows the pointer. The Goliath exists only as printed views.
+// evenly and follows the pointer. Goods, drones and the new ships are printed views.
 const turn = 15 // seconds per round
 // Goods and drones are printed from all sides by art/ware.py. Drones have 32 views, everything else 64.
 const CELL = 256
 const goods = (id) => !ships[id]
+const printedShip = (id) => id === 'k2' || !!ships[id]?.sprite?.printed
 const sheets = new Map()
 function sheet(id) {
   if (sheets.has(id)) return sheets.get(id)
   const small = /-\d$/.test(id), image = new Image(), ways = new Image(), cell = Object.assign(document.createElement('canvas'), { width: CELL, height: CELL }), c = cell.getContext('2d')
   image.onload = ways.onload = () => redraw?.()
-  image.src = 'assets/dreh/' + id + '.webp?v=1'
-  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=1'
+  image.src = 'assets/dreh/' + id + '.webp?v=2'
+  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=2'
   const view = (i) => (c.clearRect(0, 0, CELL, CELL), c.drawImage(image, (i % 8) * CELL, Math.floor(i / 8) * CELL, CELL, CELL, 0, 0, CELL, CELL), cell)
   const q = { image, ways, draw: small ? (ctx, angle, size) => ctx.drawImage(view(Math.round(angle * 32) % 32), 0, 0, size, size) : turntable(view, ways, 64, 0.5) }
   sheets.set(id, q)
@@ -26,14 +27,13 @@ export function previews(root, gear) {
   let frame,
     last = 0,
     slow = 0,
-    over = 1.5,
-    goliath
+    over = 1.5
   const views = Array.from(root.querySelectorAll('canvas[data-model]'), (canvas) => {
     const id = canvas.dataset.model
     if (ships[id] && !ships[id].sprite) return
     const v = { id, canvas, ctx: canvas.getContext('2d'), angle: 0.41, spin: !canvas.closest('button') && !reduced, speed: 0 }
     if (goods(id)) v.goods = sheet(id)
-    else if (id !== 'k2') v.model = model(id, () => paint(v))
+    else if (!printedShip(id)) v.model = model(id, () => paint(v))
     // Your own ship shows what is fitted. The others stand there fully armed.
     if (ships[id]) v.look = gear.profile.ship === id ? loadout(gear) : everything
     if (!canvas.closest('button')) {
@@ -64,7 +64,7 @@ export function previews(root, gear) {
       if (v.goods.image.naturalWidth) v.goods.draw(ctx, angle, size, id)
       return
     }
-    if (id !== 'k2') {
+    if (!printedShip(id)) {
       if (v.model?.vertexData) return void paintModel(ctx, v.model, size, { angle, proj: 0.5, over, expo: 1.4, show: v.look && parts(v.look) })
       // Without WebGL 2 the printed picture stands in.
       if (v.model === null || v.model?.failed) {
@@ -73,9 +73,10 @@ export function previews(root, gear) {
       }
       return
     }
-    goliath ||= turntable(printed(v.look), Object.assign(new Image(), { onload: () => redraw?.(), src: 'assets/ships/k2-weg.webp?v=1' }))
+    v.turn ||= turntable(printed(id, v.look), Object.assign(new Image(), { onload: () => redraw?.(), src: 'assets/ships/' + id + '-weg.webp?v=' + (id === 'k2' ? 1 : 2) }))
     const atlas = atlasOf(id)
-    goliath(ctx, angle, size, atlas.pages.filter(Boolean).length + ' ' + !!atlas.barrels.naturalWidth + !!atlas.guns.naturalWidth)
+    if (id !== 'k2' && !atlas.preview.naturalWidth) return
+    v.turn(ctx, angle, size, atlas.pages.filter(Boolean).length + ' ' + !!atlas.barrels?.naturalWidth + !!atlas.guns.naturalWidth)
   }
   function rotate(t) {
     const dt = Math.min(0.1, (t - last) / 1000 || 0)
@@ -110,17 +111,19 @@ const scaleOf = (el) => {
   return w && el.clientWidth ? Math.max(0.5, w / el.clientWidth) : 1
 }
 // One of the 64 printed views with its guns, drawn on a canvas of its own.
-const printed = (look) => {
+const printed = (id, look) => {
   const canvas = Object.assign(document.createElement('canvas'), { width: 768, height: 768 }),
     ctx = canvas.getContext('2d')
   return (i) => {
     // pose() foreshortens the course, so feed it the matching screen direction.
     const a = (i / 64) * 2 * Math.PI,
       heading = Math.atan2(-Math.cos(a) * 0.7, Math.sin(a)),
-      atlas = atlasOf('k2')
+      atlas = atlasOf(id),
+      // Smaller hulls fill the picture like the big ones.
+      px = Math.round((768 * 16) / ships[id].sprite.span)
     ctx.clearRect(0, 0, 768, 768)
-    drawShip(ctx, atlas, { heading }, 768, 0)
-    fittings(ctx, look, heading, 768, atlas)
+    drawShip(ctx, atlas, { heading }, px, 0)
+    fittings(ctx, look, heading, px, atlas)
     return canvas
   }
 }

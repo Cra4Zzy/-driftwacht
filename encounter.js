@@ -3,7 +3,7 @@ import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=114';
 export const rounds=(e,id=e.gear.profile?.round||'ammo')=>id==='ammo'?e.ammo:e.gear.profile[id];
 export const allRounds=e=>Object.keys(ammunition).reduce((sum,id)=>sum+rounds(e,id),0);
 import {createGear,stats,credits,hullOf,support} from './equipment.js?v=114';
-import {npcs,drones,droneKit,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=114';
+import {armament,npcs,drones,droneKit,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=114';
 import {spawn} from './flight.js?v=114';
 import {protectedAt,atStation} from './station.js?v=114';
 import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=114';
@@ -33,6 +33,8 @@ export function rewardText({xp,honor,credits,uri}){
  const f=n=>n.toLocaleString('de-DE');
  return '+'+f(xp)+' EP   +'+f(credits)+' Credits   +'+honor+' Ehre   +'+uri+' '+uridium;
 }
+// Every laser slot of the ship holds an LF-3. The drones do not count.
+export const fullyArmed=g=>g.sets[g.active].lasers.every(i=>i?.type===armament.heavyType);
 export function readout(e){
  const shield=stats(e.gear).shield;
  return {shield:shield?Math.ceil(e.pilotShield*100/shield):0,hull:Math.ceil(e.pilotHull*100/hullOf(e.gear).hull),
@@ -193,7 +195,7 @@ export function step(e,p,dt,random=Math.random){
   e.cooldown=cooldown;
   const {round}=e.gear.profile,kind=ammunition[round],sab=!!kind.leech;
   if(round==='ammo')e.ammo-=load.cost;else e.gear.profile[round]-=load.cost;
-  m.pulse={...laser(shotPower(e,load),random),sab,heading:p.heading,color:kind.color,slots:[...load.slots],salvo:e.salvos=(e.salvos||0)+1};
+  m.pulse={...laser(shotPower(e,load),random),sab,heading:p.heading,color:fullyArmed(e.gear)?kind.full:kind.color,slots:[...load.slots],salvo:e.salvos=(e.salvos||0)+1};
   m.disengageAt=m.time+retaliationTime;
   if(!m.provoked){m.provoked=true;m.counter=.4}
   if(rounds(e)<load.cost){e.attacking=false;return 'Munition nachladen'}

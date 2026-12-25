@@ -59,7 +59,7 @@ export function createHUD(sector,sky,flyTo,act,options){
  const images=new Map(),controls=new Map();
  let current,state,timer,later,density,latest,seen='',painted=0;
  function image(id){
-  if(!images.has(id)){const i=new Image();i.onload=soon;i.src='assets/module/'+id+'.webp?v=6';images.set(id,i)}
+  if(!images.has(id)){const i=new Image();i.onload=soon;i.src='assets/module/'+id+'.webp?v=7';images.set(id,i)}
   return images.get(id);
  }
  function refresh(){

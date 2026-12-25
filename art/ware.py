@@ -110,7 +110,7 @@ def cloak(i):
 # ---- ammunition: magazines, the light has the colour of the shot
 @ware('ammo','mcb25','mcb50','sab')
 def magazine(i):
- col=(SIGNAL,GRASS,GOLD_,ICE)[i];n=(2,3,3,4)[i];h=(.95,1.05,1.40,1.20)[i];W=n*.25+.10
+ col=(SIGNAL,(.012,.09,1.),GRASS,(.10,.62,1.))[i];n=(2,3,3,4)[i];h=(.95,1.05,1.40,1.20)[i];W=n*.25+.10
  for k in range(n):
   y=(k-(n-1)/2)*.50
   lathe([(0,.19),(h,.19)],BLACK,at=(0,y,-.42),pitch=pi/2,n=30,glow=tuple(q*.40 for q in col));lathe([(h*.92,.22),(h*1.02,.22),(h*1.10,.13),(h*1.18,.13),(h*1.18,.002)],GREY,at=(0,y,-.42),pitch=pi/2,n=30)

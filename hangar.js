@@ -178,15 +178,11 @@ export function createHangar(root, logout) {
     const b = event.target.closest('button')
     if (!b || b.disabled || b.closest('dialog')) return
     const d = b.dataset
-    if ('scroll' in d) {
-      const list = root.querySelector('.products')
-      list.scrollTop = list.scrollTop ? 0 : list.scrollHeight
-      return
-    }
     if ('start' in d) return launch()
     if ('logout' in d) return logout()
     if ('full' in d) return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
-    if (d.page || d.section) {
+    if ('ruesten' in d) Object.assign(s, { page: 'Hangar', section: 'Equipment', mode: 'Drones' })
+    else if (d.page || d.section) {
       s.page = d.page || s.page
       s.section = d.section || (s.page === 'Lab' ? 'Refining' : 'Overview')
       s.mode = s.section === 'Equipment' ? 'Spaceship' : 'Ship'

@@ -191,7 +191,7 @@
   top: 0;
   width: 623px;
   height: 420px;
-  background: url(assets/watch/shop.webp) center/100% 100%;
+  background: url(assets/watch/shop.webp?v=3) center/100% 100%;
 }
 .shop .products {
   left: 20px;
@@ -828,3 +828,38 @@
 .vergleich .weniger { color: #ff8e74; }
 #hangar .shop .zurmunition { position: absolute; left: 24px; bottom: 26px; width: 206px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px Display; z-index: 2; }
 .zurmunition .sym { width: 44px; }
+
+/* The list of goods scrolls in a steel track, which only appears when there is more to see. */
+#hangar .shop .products { width: 264px; padding-right: 27px; scrollbar-width: auto; scrollbar-color: auto; }
+#hangar .shop .products::-webkit-scrollbar { width: 17px; }
+#hangar .shop .products::-webkit-scrollbar-track { background: linear-gradient(90deg, #0c0f12, #23282d 45%, #0c0f12); border: 1px solid #6f7a83; border-radius: 3px; }
+#hangar .shop .products::-webkit-scrollbar-thumb { background: repeating-linear-gradient(#0000 0 3px, #0006 3px 4px) center/9px 13px no-repeat, linear-gradient(90deg, #6c7780, #c4cdd4 45%, #59636b); border: 1px solid #11151a; border-radius: 3px; min-height: 40px; }
+#hangar .shop .products::-webkit-scrollbar-thumb:hover { background-color: #dfe8ee; }
+@supports (-moz-appearance: none) { #hangar .shop .products { scrollbar-width: thin; scrollbar-color: #9aa6b0 #14181c; } }
+
+/* Steel consoles behind start, overview, jobs, help, account and clan */
+#hangar .pane:has(> .info) { background: url(assets/konsole/tafel.webp?v=2) center/100% 100%; box-shadow: none; }
+#hangar .pane:has(> .hull) { background: url(assets/konsole/tafel-schiff.webp?v=2) center/100% 100%; box-shadow: none; padding: 0; overflow: hidden; }
+#hangar .pane > .info { height: 100%; overflow: auto; scrollbar-width: thin; padding: 10px 26px; }
+#hangar .hull { position: relative; display: block; height: 100%; }
+#hangar .hull > div:first-child { position: absolute; left: 22px; top: 24px; width: 230px; height: 372px; overflow: auto; }
+#hangar .hull p { border-bottom-color: #1d4a63; }
+#hangar .hull .stage { position: absolute; left: 276px; top: 18px; width: 306px; height: 384px; border: 0; background: none; box-shadow: none; }
+#hangar .hull .stage canvas { transform: translateY(-51%); }
+#hangar .hull .stage strong { right: 20px; top: 16px; text-shadow: 0 1px 3px #000, 0 0 12px #000; }
+#hangar .hull .stage canvas { filter: drop-shadow(0 26px 14px #000b); }
+#hangar .missions { background: url(assets/konsole/tafel-auftrag.webp?v=2) center/100% 100%; }
+#hangar .missions h3 { background: none; top: 20px; left: 24px; font-size: 14px; color: #cfe9ff; text-shadow: 0 1px 2px #000; }
+#hangar .missions h3:nth-of-type(2) { left: 238px; }
+#hangar .missions h3:nth-of-type(3) { left: 238px; top: 361px; font-size: 12px; }
+#hangar .jobList { left: 22px; top: 54px; width: 196px; bottom: 14px; }
+#hangar .jobList img { margin: 3px 3px 0; width: 190px; height: 106px; }
+#hangar .jobList > div { margin: 16px 4px 4px; }
+#hangar .orders { left: 236px; width: 392px; }
+#hangar .orders section { background: none; box-shadow: none; }
+#hangar .orders section:nth-child(1) { top: 54px; height: 104px; }
+#hangar .orders section:nth-child(2) { top: 184px; height: 168px; }
+#hangar .orders section:nth-child(3) { top: 382px; height: 28px; width: 284px; padding: 8px 9px; }
+#hangar .orders [data-accept] { position: absolute; right: 0; top: 380px; width: 98px; height: 32px; }
+#hangar .description:has([data-ruesten]):has([data-buy]) button { left: auto; right: 14px; bottom: 10px; width: auto; min-width: 84px; margin: 0; transform: none; }
+#hangar .description:has([data-ruesten]):has([data-buy]) [data-ruesten] { left: 14px; right: auto; }

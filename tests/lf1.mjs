@@ -76,3 +76,7 @@ for(const [n,seen] of [[0,0],[1,2],[7,2],[8,4],[15,4]]){
  assert.equal(frames.size,seen*32);
 }
 gear.active=1;calls.length=0;fittings(ctx,loadout(gear),0,768,atlas);assert.equal(calls.length,0);
+// Red by default, blue and green once all slots of the ship hold an LF-3.
+{const {fullyArmed}=await import('../encounter.js'),{ammunition}=await import('../daten.js'),{createGear,modules}=await import('../equipment.js');
+const g=createGear(false,'liberator');assert.ok(!fullyArmed(g));g.sets[0].lasers=g.sets[0].lasers.map((_,id)=>({type:'lf3',id,...modules.lf3}));assert.ok(fullyArmed(g));g.sets[0].lasers[1]={type:'lf2',id:9,...modules.lf2};assert.ok(!fullyArmed(g));
+assert.deepEqual(Object.values(ammunition).map(a=>[a.color,a.full]),[['red','blue'],['red','blue'],['red','green'],['ring','ring']]);}

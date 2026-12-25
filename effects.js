@@ -39,45 +39,68 @@ function light(c,x,y,rx,ry,color,opacity){
  c.restore();
 }
 
+// Bolts: outer light, body, core. The colour follows cannon and ammunition, see boltColor.
+const bolts={red:['#ff1a10','#ff3b2b','#ffd0c4'],blue:['#0f5bff','#3d9bff','#e2f6ff'],green:['#0fc93a','#4dff5e','#eaffdf'],
+ white:['#ffe9a0','#fff6d6','#ffffff'],enemy:['#8a2be0','#b45cff','#f0dcff'],ring:['#1687ff','#59c6ff','#e8fbff']};
+// One straight, blunt bolt from a to b.
+function bolt(c,a,b,width,[glow,body,core],power){
+ c.lineCap='butt';
+ for(const [w,color,alpha] of [[4.6,glow,.22],[2.5,glow,.55],[1.35,body,1],[.5,core,1]]){
+  c.globalAlpha=alpha*power;c.strokeStyle=color;c.lineWidth=w*width;
+  c.beginPath();c.moveTo(a,0);c.lineTo(b,0);c.stroke();
+ }
+}
+// Shield drain: circles that travel one behind the other.
+function rings(c,head,width,[glow,body,core],power,t){
+ for(let i=0;i<4;i++){
+  const x=head-i*13;
+  if(x<4)continue;
+  const r=(4.2+1.6*Math.sin(t*19+i*1.4))*(1-i*.12);
+  for(const [w,color,alpha] of [[5,glow,.35],[2.2,body,.95],[.8,core,1]]){
+   c.globalAlpha=alpha*power*(1-i*.17);c.strokeStyle=color;c.lineWidth=w;
+   c.beginPath();c.ellipse(x,0,r*.62,r*1.25,0,0,2*Math.PI);c.stroke();
+  }
+ }
+}
+// Hit: a ball of fire that turns from yellow to orange and leaves brown smoke.
+const blaze=[[0,'#fffbe0','#ffe04a'],[.3,'#fff0a0','#ffb62a'],[.55,'#ffb347','#e8620c'],[.78,'#a8480f','#6a2a0c'],[1,'#3a2117','#20130e']];
+function impact(c,age,seed){
+ const t=age/.42;
+ if(t>=1)return;
+ const at=blaze.findLast(q=>q[0]<=t),smoke=Math.max(0,(t-.5)*2),r=9+11*Math.sqrt(t);
+ c.save();
+ for(let i=0;i<9;i++){
+  const a=i*2.4+seed,d=r*(.30+.42*((i*7+seed*3)%5)/5),q=r*(.62+.22*Math.sin(i*3.1+seed));
+  c.globalCompositeOperation=smoke>.55?'source-over':'lighter';
+  light(c,Math.cos(a)*d,Math.sin(a)*d,q,q,at[2],(smoke>.55?.5:.62)*(1-t*t));
+ }
+ if(t<.5){c.globalCompositeOperation='lighter';light(c,0,0,r*.72,r*.72,at[1],1-t*1.6)}
+ c.restore();
+}
 export function shot(c,a,x,y,X,Y,k,enemy,tips=[[0,0]]){
  if(!a)return;
- const t=a.age/.16,color=enemy?'#be7aff':'#ff2525';
- const [glow,core]=enemy?['#368bff','#8deaff']:a.color==='blue'?['#164fff','#74dfff']:
-  a.color==='green'?['#14de47','#afff83']:a.color==='gold'?['#ff9a1f','#fff0b0']:['#fa0018','#ff2a20'];
+ const t=a.age/.16,color=enemy?'#be7aff':'#ff2525',tint=bolts[enemy?'enemy':a.color]||bolts.red;
  c.save();
  if(t<1){
   const angle=Math.atan2(Y-y,X-x);
   const offset=a.miss?(enemy?85:55)*k:0;
   const dx=X-x-Math.sin(angle)*offset,dy=Y-y+Math.cos(angle)*offset;
-  c.globalCompositeOperation='lighter';
   for(const [ox,oy] of tips){
    const distance=Math.hypot(dx-ox,dy-oy)/k;
    const muzzle=enemy?Math.min(23,distance*.36):0;
-   const length=Math.min(32,(distance-muzzle)*.28);
-   const head=muzzle+(distance-muzzle)*t;
-   c.save();c.translate(x+ox,y+oy);c.rotate(Math.atan2(dy-oy,dx-ox));
-   c.scale(k,k*(enemy?1:.56));
-   if(t<.38)light(c,muzzle,0,14,9,core,.7*(1-t/.38));
-   for(const echo of [1,0]){
-    const at=head-echo*length*1.94;
-    const strength=(echo?.45:1)*Math.min(1,(at-muzzle)/Math.max(1,length)+.4);
-    if(strength<=0||!length)continue;
-    light(c,at,0,length*1.2,8,glow,.47*strength);
-    light(c,at,0,length,3.8,glow,strength);
-    light(c,at+length*.16,0,length*.75,1.65,core,.88*strength);
-   }
+   const length=Math.min(enemy?26:38,(distance-muzzle)*.34);
+   const head=muzzle+length*.55+(distance-muzzle-length*.55)*t;
+   c.save();c.translate(x+ox,y+oy);c.rotate(Math.atan2(dy-oy,dx-ox));c.scale(k,k);
+   if(t<.38){c.globalCompositeOperation='lighter';light(c,muzzle,0,11,8,tint[1],.8*(1-t/.38))}
+   c.globalCompositeOperation='source-over';
+   if(a.color==='ring'&&!enemy)rings(c,head,1,tint,1,a.age);
+   else if(length>0)bolt(c,Math.max(muzzle,head-length),head,enemy?1.7:2.3,tint,1);
    c.restore();
   }
  }else{
   const age=a.age-.16;
   c.translate(X,Y);c.scale(k,k);
-  if(!a.miss&&age<.13){
-   c.save();c.globalCompositeOperation='lighter';
-   const power=1-age/.13;
-   light(c,0,0,22,20,enemy?'#97cfff':'#ffb07a',power);
-   light(c,0,0,12,11,'#ffffff',power);
-   c.restore();
-  }
+  if(!a.miss)impact(c,age,(a.damage||1)%7);
   c.globalAlpha=Math.min(1,(1-a.age)*2);
   c.textAlign='center';c.font='bold '+(enemy?20:23)+'px Arial';
   c.shadowColor='#000';c.shadowBlur=4;c.fillStyle=color;

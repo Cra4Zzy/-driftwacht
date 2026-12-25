@@ -11,6 +11,8 @@ for(const id of Object.keys(drones)){has('assets/module/'+id+'.webp');for(let n=
 assert.deepEqual(size('assets/ships/drohnen.webp'),[32*96,24*96]);
 for(const id of hulls){
  has('assets/module/'+id+'.webp');
+ // New ships are printed: hull sheet, weapon parts and the ways for smooth turning.
+ if(ships[id].sprite.printed){assert.deepEqual(size('assets/ships/'+id+'.webp'),[4096,4096],id);assert.deepEqual(size('assets/ships/'+id+'-weg.webp'),[512,512],id);continue}
  const raw=gunzipSync(readFileSync(new URL('assets/modelle/'+id+'.bin',root))),n=raw.readUInt32LE(0),head=JSON.parse(raw.toString('utf8',4,4+n));
  const wide=head.wide?4:2,start=4+n+head.vertices*16;
  assert.equal((4+n)%4,0,id);assert.equal(raw.length,start+head.indices*wide,id);assert.equal(head.base.length,76);assert.equal(head.kind.length,76);
@@ -19,6 +21,7 @@ for(const id of hulls){
 // Muzzles and jets sit inside the printed flight view, and where the models have them.
 for(const id of [...hulls,'k2']){
  const {span,nozzles=[],sides=[],centre,racks}=ships[id].sprite;for(const [x,y] of [...nozzles,...sides,centre,racks])assert.ok(Math.hypot(x,y)<span/2,id);
+ if(ships[id].sprite.printed)continue;
  const raw=gunzipSync(readFileSync(new URL('assets/modelle/'+(id==='k2'?'k2-waffen':id)+'.bin',root))),head=JSON.parse(raw.toString('utf8',4,4+raw.readUInt32LE(0)));
  const want={m:centre,w1:racks,...Object.fromEntries(sides.flatMap((p,i)=>[['a'+(i+1),p],['b'+(i+1),p]]))};
  for(const [name,point] of Object.entries(want))assert.deepEqual(head.tips[name],point,id+' '+name);

@@ -73,7 +73,7 @@ export function catalogue(e) {
         ...a,
         description: a.leech
           ? 'Lasermunition. Zieht dem Gegner Schild ab und lädt deinen eigenen.'
-          : 'Lasermunition. ' + (a.factor > 1 ? a.factor + '-facher Schaden.' : 'Einfacher Schaden.'),
+          : 'Lasermunition. ' + (a.factor > 1 ? a.factor + '-facher Schaden.' : 'Einfacher Schaden.') + ' Schießt rot, mit LF-3 auf allen Laserplätzen des Schiffs ' + { blue: 'blau', green: 'grün' }[a.full] + '.',
       })),
       ...Object.entries(rockets).map(([id, r]) => ({
         id,

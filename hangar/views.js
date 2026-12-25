@@ -23,7 +23,7 @@ export const side = {
 const drone = (id) => (drones[id] ? id + '-6' : id)
 export const art = (id) =>
   id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp?v=2)"></i>' :
-  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + drone(id) + '.webp?v=' + 6 + ')"></i>'
+  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + drone(id) + '.webp?v=' + 7 + ')"></i>'
 const model = (id) => '<canvas width="96" height="96" data-model="' + drone(id) + '"></canvas>'
 const lights = '<i class="lamps"></i>'
 export const button = (key, value, label, on = false) =>
@@ -107,7 +107,7 @@ function view(e, s) {
       ]
         .map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>')
         .join('') +
-      '</dl><h2>Ausrüstung</h2><p>Klicke ein Teil an oder ziehe es in einen Platz. Jede Konfiguration wird einzeln bestückt.</p>',
+      '</dl><h2>Ausrüstung</h2><p>Klicke ein Teil an oder ziehe es in einen Platz. Jede Konfiguration wird einzeln bestückt. Auch Drohnen tragen Laser und Schilde: Ausrüstung, dann Drohnen.</p>',
   }
   return panel(s.page === 'Trade' ? pages.Trade : '<div class="info">' + pages[s.page] + '</div>')
 }
@@ -158,7 +158,7 @@ function overview(e, s) {
     '<p>' + k + '<b>' + of(n, max) + '</b><s class="balken ' + tint + '" style="--w:' + (max ? Math.min(100, (100 * n) / max) : 0) + '%"></s></p>'
   const rows =
     s.mode === 'Drones'
-      ? fleet(g)
+      ? '<button data-ruesten>Drohnen ausrüsten</button>' + fleet(g)
           .map((d) => '<p class="mitbild">' + art(d.kind + '-' + d.level) + drones[d.kind].name + ' ' + (d.bay + 1) + ' · Stufe ' + d.level + '<b>' + d.row.filter(Boolean).length + ' / ' + d.row.length + '</b></p>')
           .join('') || '<p>Noch keine Drohnen</p><button data-section="Drones">Drohnen kaufen</button>'
       : gauge('Hülle', e.pilotHull, hull.hull, 'gruen') +
@@ -299,14 +299,13 @@ function shop(e, s) {
     ).join('') +
     '</div>' +
     (s.section === 'Weapons' ? '<button class="zurmunition" data-section="Ammunition">' + art('mcb25') + 'Munition ›</button>' : '') +
-    (items.length > 6 ? '<button class="moreCards" data-scroll aria-label="Weitere Artikel">↕</button>' : '') +
     '<div class="scanner">' +
     (it ? '<h2>' + it.name + '</h2><small>' + kind(it) + '</small>' + model(drones[it.id] ? it.id + '-' + (s.stufe || 6) : it.id) +
         (drones[it.id] ? '<div class="stufen">' + droneLevels.map((n, i) => '<button data-stufe="' + (i + 1) + '" aria-pressed="' + ((s.stufe || 6) === i + 1) + '" aria-label="Stufe ' + (i + 1) + ' ab ' + fmt(n) + ' Punkten" title="Stufe ' + (i + 1) + ' ab ' + fmt(n) + ' Punkten">' + art(it.id + '-' + (i + 1)) + (i + 1) + '</button>').join('') + '</div>' : '') +
         '<b>' + cost(it) + '</b>' : '') +
     '</div><div class="description">' +
     (it
-      ? '<p>' + it.description + '</p>' + (!it.owned && !it.preview ? '<button data-buy>Kaufen</button>' : '')
+      ? '<p>' + it.description + '</p>' + (drones[it.id] && fleet(e.gear).length ? '<button data-ruesten>Drohnen ausrüsten</button>' : '') + (!it.owned && !it.preview ? '<button data-buy>Kaufen</button>' : '')
       : '') +
     '</div></div>'
   )
