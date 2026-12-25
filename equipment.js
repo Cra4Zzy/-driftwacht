@@ -1,5 +1,5 @@
-import {fresh,restore,factor,boosted} from './hangar/profile.js?v=110';
-import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=110';
+import {fresh,restore,factor,boosted} from './hangar/profile.js?v=111';
+import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=111';
 export {modules};
 export const k2=ships.k2, lf1=modules.lf1;
 export const hullOf=g=>ships[g.profile.ship];

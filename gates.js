@@ -1,63 +1,80 @@
-import {sectorOf} from './station.js?v=110';
-import {gateRadius} from './daten.js?v=110';
-// A flat gate, seen straight from above: fixed wheel, turning rotor, energy field.
-// All three layers are pictures. Nothing here is foreshortened.
-export const ringSize=400;
-const inner=4.95/16;
-function swirl(){
- // One picture of the field, drawn twice at different speeds.
- const n=384,c=document.createElement('canvas');c.width=c.height=n;
- const g=c.getContext('2d'),px=g.createImageData?.(n,n);
- if(!px?.data)return c;
- for(let y=0,k=0;y<n;y++)for(let x=0;x<n;x++,k+=4){
-  const u=(x+.5)/n*2-1,v=(y+.5)/n*2-1,r=Math.hypot(u,v);
-  if(r>1)continue;
-  const a=Math.atan2(v,u),l=Math.log(r+.045);
-  let s=0,w=1;
-  for(const [arms,twist,shift] of [[3,3.1,0],[5,4.6,1.7],[8,6.2,.6],[13,8.8,2.9],[21,12.5,4.1]]){s+=w*Math.sin(arms*a+twist*l*arms**.55+shift+1.4*Math.sin(2*a+l*5+shift));w*=.72}
-  const f=Math.max(0,.5+s*.24)**2.1,edge=Math.min(1,(1-r)*9),core=.8*Math.exp(-r*r*34),t=Math.min(1,f*(.35+.75*(1-r))+core);
-  px.data[k]=30+225*t**2.4;px.data[k+1]=90+165*t**1.15;px.data[k+2]=205+50*t;px.data[k+3]=255*Math.min(1,t*1.15)*edge;
- }
- g.putImageData(px,0,0);
- return c;
+import {sectorOf} from './station.js?v=111';
+import {gateRadius,gateStyle} from './daten.js?v=111';
+// Standing gates in the projection of the ships. The body is a picture, its light is live.
+// `over` holds the parts that ships pass below.
+export const gateSize=640, gateSpan=19;
+const styles={klaue:{angle:.12,image:'tor-klaue',light:'#6affc8'},bahn:{angle:.32,image:'tor-bahn',over:'tor-bahn-oben',light:'#ffb45e'}};
+// Model point to picture units, the counterpart of render() in hangar/modell.js.
+export function spot([x,y,z],angle){
+ const a=Math.PI/2-angle*2*Math.PI,c=Math.cos(a),s=Math.sin(a);
+ return [(c*x-s*y)/gateSpan,-((s*x+c*y)*.7+z*Math.sqrt(.51))/gateSpan];
 }
-export function createGates(refresh){
- const wheel=new Image(),rotor=new Image();
- let field;
- wheel.onload=rotor.onload=refresh;
+export function createGates(refresh,style=gateStyle){
+ const {angle,image,over,light}=styles[style],body=new Image(),roof=over?new Image():null;
+ body.onload=refresh;if(roof)roof.onload=refresh;
+ const path=(...points)=>points.map(p=>spot(p,angle));
+ const jaws=[0,1,2].map(i=>{const a=Math.PI/2+i*2*Math.PI/3+1.36,r=2.75;return spot([r*Math.cos(a),r*Math.sin(a),1.1],angle)});
+ const rails=[2.38,-2.38].map(y=>path([-6.2,y,.25],[6.6,y*1.15,.35]));
+ const centre=spot([0,0,.6],angle),mouth=spot([5.6,0,1.2],angle);
+ const glow=(c,x,y,r,color,alpha)=>{
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.22,color);g.addColorStop(1,color+'00');
+  c.globalAlpha=Math.min(1,alpha);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+ };
+ // Calls paint(x, y, size, gate, near) for every gate on screen.
+ function each(p,w,h,s,run){
+  let visible=false;
+  for(const gate of sectorOf(p).gates){
+   const x=w/2+(gate.x-p.x)*s,y=h/2+(gate.y-p.y)*s,size=gateSize*s;
+   if(x<-size||y<-size||x>w+size||y>h+size)continue;
+   visible=true;run(x,y,size,gate,Math.hypot(gate.x-p.x,gate.y-p.y)<gateRadius);
+  }
+  return visible;
+ }
  return {
   // charge runs from 0 to 1 while the pilot's ship is being sent through.
   draw(c,p,w,h,s,time,charge=0){
-   if(!wheel.src){wheel.src='assets/orion/tor.webp?v=3';rotor.src='assets/orion/tor-rotor.webp?v=3'}
-   let visible=false;
-   for(const gate of sectorOf(p).gates){
-    const x=w/2+(gate.x-p.x)*s,y=h/2+(gate.y-p.y)*s,size=ringSize*s;
-    if(x<-size||y<-size||x>w+size||y>h+size)continue;
-    visible=true;field||=swirl();
-    const near=Math.hypot(gate.x-p.x,gate.y-p.y)<gateRadius,r=size*inner,t=time/1000;
-    const layer=(image,angle,half)=>{c.save();c.rotate(angle);c.drawImage(image,-half,-half,2*half,2*half);c.restore()};
+   if(!body.src){body.src='assets/orion/'+image+'.webp?v=1';if(roof)roof.src='assets/orion/'+over+'.webp?v=1'}
+   const t=time/1000;
+   return each(p,w,h,s,(x,y,size,gate,near)=>{
     c.save();c.translate(x,y);c.imageSmoothingQuality='high';
-    const g=c.createRadialGradient(0,0,0,0,0,r);
-    g.addColorStop(0,'#0d4f9a');g.addColorStop(.7,'#06224f');g.addColorStop(1,'#020a18');
-    c.globalAlpha=.88;c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+    if(body.naturalWidth)c.drawImage(body,-size/2,-size/2,size,size);
     c.globalCompositeOperation='lighter';
-    c.globalAlpha=(near?.85:.55)+.15*charge;layer(field,-t*(.32+charge*2.4),r);
-    c.globalAlpha=(near?.5:.3)+.5*charge;layer(field,-t*(.75+charge*4)+2,r*.78);
-    c.globalAlpha=(near?.3:.14)+.7*charge;
-    const halo=c.createRadialGradient(0,0,r*.2,0,0,size*.58);
-    halo.addColorStop(0,'#59c8ff');halo.addColorStop(.55,'#1668b044');halo.addColorStop(1,'#1668b000');
-    c.fillStyle=halo;c.beginPath();c.arc(0,0,size*.58,0,7);c.fill();
+    const power=(near?.75:.3)+charge;
+    if(style==='bahn')for(const [[ax,ay],[bx,by]] of rails)for(let i=0;i<7;i++){
+     // Lamps run towards the exit and speed up with the charge.
+     const u=(i/7+t*(.13+charge*.9))%1,q=Math.sin(u*Math.PI);
+     glow(c,(ax+(bx-ax)*u)*size,(ay+(by-ay)*u)*size,size*(.016+.02*charge),light,power*q);
+    }
+    else{
+     for(const [i,[a,b]] of jaws.entries())glow(c,a*size,b*size,size*(.045+.03*charge),light,power*(.5+.25*Math.sin(t*3+i*2)));
+     if(near||charge)for(let i=0;i<3;i++){
+      // Short discharges from tip to tip.
+      const [ax,ay]=jaws[i],[bx,by]=jaws[(i+1)%3],k=Math.floor(t*14)+i*31;
+      if(!charge&&(k*7919)%5>1)continue;
+      c.globalAlpha=.55+.45*charge;c.strokeStyle=light;c.lineWidth=Math.max(1,size*.0035);c.beginPath();
+      for(let j=0;j<=9;j++){
+       const u=j/9,n=j%9?(((k*31+j*97)*7919%1000)/1000-.5)*.05:0;
+       c[j?'lineTo':'moveTo']((ax+(bx-ax)*u-(by-ay)*n*4)*size,(ay+(by-ay)*u+(bx-ax)*n*4)*size);
+      }
+      c.stroke();
+     }
+    }
+    if(charge>.05){const [a,b]=style==='bahn'?mouth:centre;glow(c,a*size,b*size,size*.3*charge,light,charge*.7)}
     c.globalCompositeOperation='source-over';c.globalAlpha=1;
-    if(rotor.naturalWidth)layer(rotor,t*(near?.3:.1)+charge*charge*7,size/2);
-    if(wheel.naturalWidth)layer(wheel,0,size/2);
-    c.font='600 '+Math.max(12,15*s)+'px "Chakra Petch", Arial, sans-serif';
-    c.textAlign='center';c.textBaseline='middle';
-    const label='SPRUNGTOR  '+gate.to+(near?'   ·   J':'');
-    c.lineWidth=3;c.strokeStyle='#020508';c.strokeText(label,0,-size*.54);
-    c.fillStyle=near?'#ffd46c':'#bfe9ff';c.fillText(label,0,-size*.54);
+    if(!near){ // close by, the plate under the bar shows the destination
+      c.font='600 '+Math.max(12,15*s)+'px "Chakra Petch", Arial, sans-serif';
+      c.textAlign='center';c.textBaseline='middle';
+      const label='SPRUNGTOR  '+gate.to;
+      c.lineWidth=3;c.strokeStyle='#020508';c.strokeText(label,0,size*.4);
+      c.fillStyle=near?'#ffd46c':'#bfe9ff';c.fillText(label,0,size*.4);
+    }
     c.restore();
-   }
-   return visible;
+   });
+  },
+  // Drawn after the pilot's ship.
+  over(c,p,w,h,s){
+   if(roof?.naturalWidth)each(p,w,h,s,(x,y,size)=>c.drawImage(roof,x-size/2,y-size/2,size,size));
   }
  };
 }

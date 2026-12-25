@@ -77,25 +77,37 @@ def _(f):
   f.lamp(-1.0,3.55,.95,.07);f.pipe([(-.5,.9,.75),(.9,1.6,.7),(2.0,2.4,.6)],.08,STEEL)
  f.works(-3.2,-.4,1.0,.86,1,.18,1.5);f.works(-.3,.6,.7,.7,2,.1,1.1)
  f.nozzle(-3.9,0,.15,.62,.8,IRON,petals=20)
-@part('tor',paint=(.062,.064,.072,0,.6,.42,.8,.4),mark=(.10,.058,.016,0,.3,.45,.8,.6),grain=.9,**tint(CYAN,2.2))
+# ------------------------------------------------------------------ gates
+@part('tor-klaue',paint=(.052,.054,.062,0,.65,.4,.95,.45),mark=(.085,.082,.062,0,.4,.48,.9,.6),grain=.8,**tint((.2,1,.72),2.2,.45))
 def _(f):
- # Outer wheel of the gate, seen from above. The rotor is a second part.
- n=36
- for i in f.ring(n,axis='z'):
-  w=2*pi*6.3/n
-  f.box(6.35,0,0,1.0,w*.93,.42,MARK if i%9==0 else PAINT if i%3 else IRON,.07,ALU);f.box(6.95,0,-.05,.34,w*.7,.3,IRON,.04,STEEL)
-  if i%3==0:f.box(6.35,0,.26,.62,w*.5,.12,IRON,.03,ALU);f.box(6.35,0,.34,.36,w*.22,.05,GLOW,.01,GLOW)
-  if i%3==1:[f.box(6.1+k*.18,0,.25,.08,w*.62,.08,STEEL,.015,ALU) for k in range(4)]
- for q,m,z in ((5.95,ALU,.24),(6.76,BRASS,.22)):f.pipe([(q*cos(a),q*sin(a),z) for a in np.linspace(0,2*pi,49)],.055,m,n=8)
- for i in f.ring(4,axis='z',start=pi/4):
-  f.plate([(5.7,-.95),(7.55,-.62),(7.75,0),(7.55,.62),(5.7,.95),(5.35,.4),(5.35,-.4)],.05,.5,MARK,.09,ALU);f.plate([(6.0,-.5),(7.2,-.34),(7.2,.34),(6.0,.5)],.54,.12,IRON,.04,ALU)
-  f.box(5.55,0,.5,.22,.5,.12,CORE,.03,GLOW);[f.box(6.35+k*.2,0,.69,.09,.5,.07,STEEL,.015,ALU) for k in range(4)]
-@part('tor-rotor',paint=(.040,.042,.050,0,.65,.4,.8,.35),grain=.9,**tint(CYAN,2.2))
+ # Three long jaws, each reaching behind the next. The charge jumps between their tips.
+ for i in f.ring(3,axis='z',start=pi/2):
+  A=np.linspace(-.75,1.3,12);r=lambda a:6.3-1.55*(a+.75)
+  P=[(r(a)*cos(a),r(a)*sin(a),.1+.5*max(0,a)) for a in A]
+  f.scales(P,[1.0,1.9,2.2,2.1,1.9,1.7,1.5,1.3,1.1,.85,.6,.25],[.7,1.2,1.4,1.35,1.2,1.1,1.0,.85,.7,.55,.4,.2],[PAINT,IRON,PAINT,STEEL],19,edge=STEEL,gap=.12)
+  O=lambda k,z:[((r(a)+k*(1.35-.45*(a+.75)))*cos(a),(r(a)+k*(1.35-.45*(a+.75)))*sin(a),p[2]+z) for a,p in zip(A[1:10],P[1:10])]
+  f.blade(O(.82,.12),[.1,.6,.8,.75,.6,.5,.4,.25,.06],[.2,.34,.4,.36,.3,.26,.2,.16,.08],MARK,edge=ALU)
+  f.pipe(O(-.45,.55),.1,ALU);f.pipe(O(-.72,.36),.07,BRASS)
+  for a in np.linspace(-.35,.95,7):f.box((r(a)-.98+.3*(a+.35))*cos(a),(r(a)-.98+.3*(a+.35))*sin(a),.3+.4*max(0,a),.22,.22,.14,GLOW,.03,STEEL)
+  with f.at(6.35*cos(-.55),6.35*sin(-.55),.1,rz=-.55+pi/2):
+   f.segments([(-1.6,.6,.6,0),(-.9,1.1,.95,0),(.9,1.05,.9,0),(1.7,.6,.6,0)],[IRON,PAINT,STEEL,MARK],n=7,lift=(0,.07),gap=.09);f.works(-1.1,1.1,.9,.92,1,.16,1.6)
+   f.pipe([(-.3,0,1.0),(-.35,.1,2.6)],.06,ALU,r2=.02);f.box(-.35,.1,2.6,.12,.12,.12,GLOW,.02,GLOW);f.lamp(1.3,0,.85,.12,GLOW)
+   for x in (-.7,.2,.9):f.blade([(x,-.9,.1),(x-.15,-1.6,.05),(x-.35,-2.2,0)],[.5,.36,.06],[.22,.18,.06],PAINT,edge=ALU)
+  t=P[-1]
+  with f.at(*t,rz=2.75):f.turn([(-.25,.12),(.0,.22),(.35,.16),(.85,.01)],CORE,n=6);f.hoop(-.2,.0,.16,.36,ALU,n=20)
+@part('tor-bahn',paint=(.070,.066,.055,0,.5,.44,1.0,.55),mark=(.115,.03,.018,0,.25,.48,.9,.65),grain=.8,**tint((1,.62,.28),1.9,.55))
 def _(f):
- # Closed inner wheel with six hooks.
- n=24
- for i in f.ring(n,axis='z'):
-  a=pi/n*.94;f.plate([(4.86*cos(a),-4.86*sin(a)),(5.95*cos(a),-5.95*sin(a)),(5.95*cos(a),5.95*sin(a)),(4.86*cos(a),4.86*sin(a))],-.12,.24,PAINT if i%2 else IRON,.05,STEEL)
-  if i%4==0:f.blade([(5.4,-.2,.18),(4.7,.2,.16),(4.0,.9,.05)],[.62,.42,.04],[.18,.14,.05],PAINT,edge=ALU);f.box(5.35,-.1,.27,.46,.14,.05,GLOW,.015,GLOW)
-  else:f.box(5.42,0,.15,.5,.34,.08,IRON,.03,STEEL)
- f.pipe([(4.9*cos(a),4.9*sin(a),.08) for a in np.linspace(0,2*pi,49)],.05,ALU,n=8)
+ # Launch lane: two rails, five frames growing along the way.
+ for s in f.pair():
+  f.segments([(-7.0,.35,.4,0),(-6.0,.75,.7,0),(3.5,.62,.6,0),(7.4,.16,.2,.15)],[PAINT,IRON,PAINT,MARK,STEEL],y=3.0,n=19,lift=(0,.07),gap=.09)
+  with f.at(0,3.0,0):f.works(-5.8,-2.6,.6,.66,1,.12,1.4);f.works(-.6,2.6,.55,.6,2,.12,1.3)
+  f.blade([(-6.2,2.35,.1),(3.0,2.42,.1),(6.8,2.85,.2)],[.12,.12,.05],.16,CORE,edge=GLOW);f.pipe([(-6.4,3.6,.3),(-1,3.8,.42),(4.5,3.5,.3)],.09,BRASS);f.pipe([(-6.4,3.75,.1),(-1,3.95,.2),(4.5,3.6,.15)],.07,ALU)
+  f.plate([(-6.6,3.6),(-3.6,3.6),(-4.6,5.6),(-6.6,5.9)],-.15,.3,PAINT,.06,ALU);f.plate([(-6.2,3.8),(-4.4,3.8),(-5.0,5.2),(-6.2,5.4)],.15,.1,MARK,.03,STEEL);f.lamp(-5.6,5.6,.3,.12)
+@part('tor-bahn-oben',paint=(.070,.066,.055,0,.5,.44,1.0,.55),mark=(.115,.03,.018,0,.25,.48,.9,.65),grain=.8,**tint((1,.62,.28),1.9,.55))
+def _(f):
+ # The arches are a layer of their own: ships pass below them.
+ for i,x in enumerate((-5.4,-2.9,-.4,2.1,4.4)):
+  h=1.7+.32*i;P=[(x,-3.0,.5),(x+.15,-2.75,h*.75),(x+.25,-1.5,h+.35),(x+.25,1.5,h+.35),(x+.15,2.75,h*.75),(x,3.0,.5)]
+  f.blade(P,[.75,.6,.45,.45,.6,.75],[.42,.4,.34,.34,.4,.42],PAINT if i%2 else IRON,up=V(1,0,0),edge=ALU,curve=5);f.pipe([(p[0]-.3,p[1]*.96,p[2]+.02) for p in P],.05,STEEL)
+  f.box(x+.25,0,h+.62,.5,1.1,.2,MARK,.05,ALU)
+  for y in (-1.6,-.55,.55,1.6):f.box(x+.1,y,h+.08,.12,.4,.1,GLOW,.02,GLOW)

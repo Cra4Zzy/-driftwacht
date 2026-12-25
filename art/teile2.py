@@ -234,3 +234,14 @@ def _(f):
    for q in (1,-1):f.blade([p,p+t*.2+q*o*.12,p+t*.38+q*o*.1],[.06,.15,.02],[.05,.05,.02],PAINT,up=V(1,0,0),edge=RIM)
   f.pipe([(0,1.12*cos(a),.1+1.12*sin(a)) for a in np.linspace(-1.35,1.25,12)],.035,STEEL)
  with stand(f):f.turn([(-1.0,.2),(-.8,.12),(-.6,.1)],STEEL)
+# ------------------------------------------------------------------ ores
+for _i,(_c,_n) in enumerate([((.55,.05,.02),5),((.05,.22,.62),6),((.62,.42,.02),7),((.62,.10,.34),5),((.04,.42,.20),6),((.70,.24,.02),8),((.30,.34,.42),6)]):
+ def _make(f,n=_n,i=_i):
+  # Raw crystal druse on a piece of rock.
+  r=f.r;f.turn([(-.0,.01),(.001,.011)],COAL)
+  with stand(f):f.turn([(-.8,.35),(-.72,.7),(-.5,.86),(-.36,.6),(-.3,.2)],IRON,n=9)
+  for k in range(n+5):
+   a=2*pi*k/(n+5)+r.uniform(-.2,.2);lean=0 if k==0 else r.uniform(.25,.95);l=r.uniform(.8,1.15)*(1.7 if k==0 else 1.35-lean*.6);w=r.uniform(.16,.27)*(1.35 if k==0 else 1)
+   with f.at(.28*cos(a)*bool(k),.28*sin(a)*bool(k),-.55,rz=a):
+    with f.at(ry=-pi/2+lean):f.turn([(0,w*.8),(.12,w),(l-.3,w*.92),(l,w*.05)],PAINT if k%3 else MARK,n=6,phase=r.uniform(0,1))
+ part('erz-%d'%_i,paint=(*_c,0,.35,.12,0,.05),mark=(*[min(1,x*1.7+.04) for x in _c],0,.25,.10,0,0))(_make)

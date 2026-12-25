@@ -811,3 +811,21 @@
 #hangar .equipment section { padding: 6px 5px 9px; border-bottom-width: 3px; }
 #hangar .drone { grid-template-columns: 86px 46px auto; }
 #hangar .drone canvas { width: 86px; }
+
+/* Raw ore pictures, hull comparison and the way to the ammunition */
+#hangar .deal > span:first-child { display: flex; align-items: center; }
+#hangar .deal .sym { flex: none; width: 34px; margin: -9px 8px -9px -4px; }
+#hangar .info .deal:not(.konto) { grid-template-columns: 1fr 50px 74px 134px; }
+#hangar dialog .sym.hullsym { width: 34%; margin: -4% auto -3%; }
+.ore .sym { position: absolute; left: 6px; top: 50%; width: 62px; translate: 0 -50%; }
+.ore { position: relative; padding-left: 74px; }
+.update [data-ore] .sym { width: 54px; margin: 2px auto -6px; }
+.vergleich { width: 100%; border-collapse: collapse; font: 700 min(12px, 1.5vh)/1.28 Display; margin: 2px 0; }
+#hangar dialog.buy:has(.vergleich) .total { margin: 2px 0 0; }
+.vergleich td { text-align: right; padding: 0 6px; color: #b9c2c9; }
+.vergleich td:first-child { text-align: left; color: #fff; }
+.vergleich .mehr { color: #8df06a; }
+.vergleich .weniger { color: #ff8e74; }
+#hangar .shop .zurmunition { position: absolute; left: 24px; bottom: 26px; width: 206px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px Display; z-index: 2; }
+.zurmunition .sym { width: 44px; }
+#hangar .deal [data-sell='all'] { font-size: 11.5px; padding-inline: 4px; }

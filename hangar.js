@@ -1,9 +1,9 @@
-import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=110'
-import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=110'
-import { mission, capacity, refine, sell, upgrade, ores } from './hangar/profile.js?v=110'
-import { orePrices } from './daten.js?v=110'
-import { chassis, products, fmt, formula, art } from './hangar/views.js?v=110'
-import { previews } from './hangar/preview.js?v=110'
+import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=111'
+import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=111'
+import { mission, capacity, refine, sell, upgrade, ores } from './hangar/profile.js?v=111'
+import { orePrices, ships } from './daten.js?v=111'
+import { chassis, products, fmt, formula, art } from './hangar/views.js?v=111'
+import { previews } from './hangar/preview.js?v=111'
 export function createHangar(root, logout) {
   let home, e, s, stop, flight, watch, drag, dialog
   const read = () => {
@@ -77,6 +77,18 @@ export function createHangar(root, logout) {
       ')</option></select>'
     )
   }
+  // Old and new hull side by side.
+  const compare = (id) => {
+    const now = ships[e.gear.profile.ship],
+      next = ships[id]
+    return (
+      '<table class="vergleich">' +
+      Object.entries({ hull: 'Hülle', speed: 'Tempo', lasers: 'Laser', generators: 'Generatoren', extras: 'Extras', cargo: 'Laderaum', rockets: 'Raketen' })
+        .map(([k, n]) => '<tr><td>' + n + '<td>' + fmt(now[k]) + '<td class="' + (next[k] > now[k] ? 'mehr' : next[k] < now[k] ? 'weniger' : '') + '">' + fmt(next[k]))
+        .join('') +
+      '</table>'
+    )
+  }
   function buy() {
     const it = products(e, s.section)[s.index],
       max = it.preview ? 0 : maximum(e, it)
@@ -88,13 +100,12 @@ export function createHangar(root, logout) {
       art(it.id) +
         '<b>' +
         it.name +
-        '</b><p>' +
-        it.description +
-        '</p>' +
+        '</b>' +
+        (it.ship ? compare(it.id) : '<p>' + it.description + '</p>') +
         (ammo
           ? 'Wie viele Stück?'
           : it.ship
-            ? 'Es ersetzt dein jetziges Schiff. Teile ohne Platz kommen ins Lager. Preis:'
+            ? 'Ersetzt dein jetziges Schiff. Teile ohne Platz kommen ins Lager.'
           : 'Preis:') +
         '<p class="total"></p>' +
         (ammo ? quantity(max, true) : ''),
@@ -135,6 +146,12 @@ export function createHangar(root, logout) {
         clearInterval(watch)
         if (!root.hidden) {
           read()
+          // The station window in flight may ask for a certain page.
+          try {
+            const [page, section] = (localStorage.getItem('driftwacht.ziel') || '').split(':')
+            localStorage.removeItem('driftwacht.ziel')
+            if (page) s = { page, section, mode: 'Ship', job: 0, index: 0 }
+          } catch {}
           render()
         }
       }

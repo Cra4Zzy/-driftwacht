@@ -1,5 +1,5 @@
-import {drawRadarSky} from './sky.js?v=110';
-import {uridium,ores,home as start} from './daten.js?v=110';
+import {drawRadarSky} from './sky.js?v=111';
+import {uridium,ores,home as start} from './daten.js?v=111';
 // The HUD is drawn on its own surface. All measurements here are CSS pixels.
 // A hit region and its visual are laid out together, independently of flight zoom.
 export function layout(w,h) {
@@ -334,9 +334,18 @@ export function drawDeck(c,sheet,sky,L,state){
    hit('hangar','Hangar öffnen',left,top,part,bh);
    titleText('HANGAR [H]',left+(both?bw*.28:bw/2),top+bh*.5,f,'center',part-20,'#ffbf74',.045);
    if(both){
-    hit('sell','Erz verkaufen',left+part,top,bw-part,bh);divider(left+part,top+4,bh-9);
-    titleText('ERZ VERKAUFEN [V]',left+bw*.665,top+bh*.5,f,'center',bw*.36,'#ffbf74',.045);
+    hit('sell','Station öffnen',left+part,top,bw-part,bh);divider(left+part,top+4,bh-9);
+    titleText('STATION [V]',left+bw*.665,top+bh*.5,f,'center',bw*.36,'#ffbf74',.045);
    }
+  }
+ }
+ // Beside a gate the same plate names the zone and the destination.
+ if(state.gate&&!state.docked&&!state.help&&!(m&&compact)){
+  const bw=Math.min(340,compact?mx-4:w*.3),bh=compact?34:44,left=Math.max(2,Math.round(Math.min(w/2-bw/2,mx-bw-2))),f=compact?11:13;
+  if(bw>90){
+   slice(408,110,596,79,left,top,bw,bh);hit('jump','Nach '+state.gate+' springen (J)',left,top,bw,bh);
+   titleText('SCHUTZZONE',left+bw/2,top+bh*.27,f*.95,'center',bw*.8,'#ff8a70',.05);
+   titleText('SPRUNG NACH '+state.gate+' [J]',left+bw/2,top+bh*.64,f,'center',bw*.8,'#ffbf74',.045);
   }
  }
  // A short answer to the last order, right above the keys.
@@ -350,7 +359,7 @@ export function drawDeck(c,sheet,sky,L,state){
   fill(0,0,w,h,'#0008');box(0,0,w,h);metal(dx,dy,dw,dh,true);
   type('FLUGSTEUERUNG',dx+19,dy+24,17,blue);
   tab('dismiss','×',dx+dw-42,dy+6,36,35,undefined,ink,23);
-  const lines=[['Klick, Halten','Fliegen, Erz und Kisten sammeln'],['Klick auf Gegner, T','Ziel wählen'],['Strg','Laserangriff an und aus'],['Leertaste','Rakete abfeuern'],['1 bis 4','Lasermunition wählen'],['5 bis 7','Raketentyp wählen'],['C','Konfiguration wechseln'],['J','Torsprung, sobald das Tor aufklappt'],['X','Tarnung (mit Tarnmodul)'],['H, V','An der Station: Hangar, Erz verkaufen'],['M','Sternenkarte'],['Mausrad, 0','Zoom, zurücksetzen'],['Esc','Ziel abwählen, Flug beenden']];
+  const lines=[['Klick, Halten','Fliegen, Erz und Kisten sammeln'],['Klick auf Gegner, T','Ziel wählen'],['Strg','Laserangriff an und aus'],['Leertaste','Rakete abfeuern'],['1 bis 4','Lasermunition wählen'],['5 bis 7','Raketentyp wählen'],['C','Konfiguration wechseln'],['J','Torsprung, sobald das Tor aufklappt'],['X','Tarnung (mit Tarnmodul)'],['H, V','An der Station: Hangar, Erz und Werft'],['M','Sternenkarte'],['Mausrad, 0','Zoom, zurücksetzen'],['Esc','Ziel abwählen, Flug beenden']];
   const step=(dh-54)/lines.length,f=Math.min(15,step*.72);
   lines.forEach(([a,b],i)=>{
    const y=dy+48+step*(i+.4);

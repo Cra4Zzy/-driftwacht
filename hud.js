@@ -1,14 +1,14 @@
-import {createChart} from './star-chart.js?v=110';
-import {createMinimap} from './minimap.js?v=110';
-import {drawDeck,layout,initialState,number} from './deck.js?v=110';
-import {ammunition,rockets,npcs} from './daten.js?v=110';
+import {createChart} from './star-chart.js?v=111';
+import {createMinimap} from './minimap.js?v=111';
+import {drawDeck,layout,initialState,number} from './deck.js?v=111';
+import {ammunition,rockets,npcs} from './daten.js?v=111';
 
 // Every key of the flight deck. Keys are matched in lower case.
-export const keys={' ':'rocket',control:'laser',t:'target',c:'config',j:'jump',h:'hangar',v:'sell',x:'cloak',m:'chart',i:'help',
+export const keys={' ':'rocket',control:'laser',t:'target',c:'config',j:'jump',h:'hangar',v:'station',x:'cloak',m:'chart',i:'help',
  ...Object.fromEntries([...Object.keys(ammunition).map(id=>'round:'+id),...Object.keys(rockets).map(id=>'arm:'+id)].map((a,i)=>[String(i+1),a]))};
 // Buttons of the painted deck and the order they give.
 const orders={weapon0:'laser',weapon1:'rocket',weapon2:'tray:laser',weapon3:'tray:rocket',weapon4:'jump',weapon5:'tray:extras',
- config1:'config:0',config2:'config:1',portals:'chart',logout:'exit',hangar:'hangar',sell:'sell'};
+ config1:'config:0',config2:'config:1',portals:'chart',logout:'exit',hangar:'hangar',sell:'station',jump:'jump'};
 
 // What stays inside the cockpit: panels, chat tabs and the help sheet.
 export function activate(state,id,label,compact){
@@ -37,7 +37,7 @@ export function trayOf(kind,s,options,image){
   {action:'repair',label:'REP',title:'Reparaturroboter',count:s.repair?s.repairing?'aktiv':'bereit':'fehlt',on:s.repairing,off:!s.repair,...art(s.repair||'repair')},
   {action:'cloak',label:'TARN',title:'Tarnung (X)',count:s.cloak?s.cloaked?'aktiv':s.cloakWait?s.cloakWait+' s':'bereit':'fehlt',on:s.cloaked,off:!s.cloak,toggle:true,...art('tarn')},
   {action:'target',label:'ZIEL',title:'Nächstes Ziel (T)',count:'T',glyph:'ziel'},
-  {action:'sell',label:'ERZ',title:'Erz verkaufen (V)',count:s.docked?'V':'Station',off:!s.docked,glyph:'erz'},
+  {action:'station',label:'ERZ',title:'Station öffnen, Erz verkaufen (V)',count:s.docked?'V':'Station',off:!s.docked,glyph:'erz'},
   {action:'option:music',label:'MUSIK',title:'Musik an oder aus',count:options.values.music?'an':'aus',on:options.values.music,toggle:true,glyph:'musik'},
   {action:'option:effects',label:'TÖNE',title:'Geräusche an oder aus',count:options.values.effects?'an':'aus',on:options.values.effects,toggle:true,glyph:'ton'}
  ];

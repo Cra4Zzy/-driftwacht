@@ -1,8 +1,8 @@
-import { hullOf, available, stats, support, credits } from '../equipment.js?v=110'
-import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=110'
-import { allRounds } from '../encounter.js?v=110'
-import { catalogue } from '../hangar-catalog.js?v=110'
-import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=110'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=111'
+import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=111'
+import { allRounds } from '../encounter.js?v=111'
+import { catalogue } from '../hangar-catalog.js?v=111'
+import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=111'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
 // Page and section ids stay fixed, only the labels are shown.
 export const tabs = { Home: 'Start', Hangar: 'Hangar', Trade: 'Handel', Lab: 'Labor', Clan: 'Clan', Credits: 'Konto', Quests: 'Aufträge', Help: 'Hilfe' }
@@ -115,7 +115,7 @@ function trade(p) {
     ores
       .map(
         (name, i) =>
-          '<div class="deal"><span>' + name + '</span><span>' + fmt(p.hold[i]) + '</span><span>' +
+          '<div class="deal"><span>' + art('erz-' + i) + name + '</span><span>' + fmt(p.hold[i]) + '</span><span>' +
           (orePrices[i] ? fmt(orePrices[i]) + ' C.' : '–') +
           '</span>' +
           (orePrices[i]
@@ -304,6 +304,7 @@ function shop(e, s) {
         : '<button disabled></button>',
     ).join('') +
     '</div>' +
+    (s.section === 'Weapons' ? '<button class="zurmunition" data-section="Ammunition">' + art('mcb25') + 'Munition ›</button>' : '') +
     (items.length > 6 ? '<button class="moreCards" data-scroll aria-label="Weitere Artikel">↕</button>' : '') +
     '<div class="scanner">' +
     (it ? '<h2>' + it.name + '</h2><small>' + kind(it) + '</small>' + model(it.id) + '<b>' + cost(it) + '</b>' : '') +
@@ -370,6 +371,7 @@ function quests(p, s) {
 function lab(p, s) {
   const tile = (i) =>
     '<div class="ore">' +
+    art('erz-' + i) +
     ores[i] +
     (recipes[i] ? '<small>' + formula(i) + '</small>' : '') +
     '<b>[' +
@@ -388,6 +390,7 @@ function lab(p, s) {
             '" aria-pressed="' +
             (s.ore === i) +
             '">' +
+            art('erz-' + i) +
             ores[i] +
             '<p>' +
             p.hold[i] +

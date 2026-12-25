@@ -1,7 +1,7 @@
 // node art/bild.cjs sheet out.png 420 id ...      contact sheet for judging the models
 // node art/bild.cjs items                          pictures assets/module/<id>.webp (384 px)
 // node art/bild.cjs ships id ...                   flight sheets and card pictures
-// node art/bild.cjs tor                            flat gate, two layers
+// node art/bild.cjs gate                           gate pictures of the flight view
 // Uses headless Chrome and the same renderer as the hangar.
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/npm-tools/node_modules/playwright')
 const http = require('http'), fs = require('fs'), path = require('path')
@@ -45,12 +45,12 @@ const server = http.createServer((q, r) => {
       views: ids.map((q, i) => { const [id, a, span] = q.split('@'); return { id, size, x: (i % cols) * size, y: Math.floor(i / cols) * size, angle: a ? +a : angle, proj, over: 2, span: span ? +span : undefined } }) })
   }
   if (job === 'items') {
-    const ids = args.length ? args : fs.readdirSync(root + '/assets/modelle').map((f) => f.slice(0, -4)).filter((id) => fs.existsSync(root + '/assets/module/' + id + '.webp'))
+    const ids = args.length ? args : fs.readdirSync(root + '/assets/modelle').map((f) => f.slice(0, -4)).filter((id) => !id.startsWith('tor'))
     for (const id of ids) await save(root + '/assets/module/' + id + '.webp', { width: 384, height: 384, type: 'image/webp', quality: 0.93, views: [{ id, size: 384, x: 0, y: 0, angle: 0.41, proj: 0.5, over: 3, expo: 1.4 }] })
     console.log(ids.length, 'Bilder')
   }
-  if (job === 'tor') // both wheels, straight from above
-    for (const id of ['tor', 'tor-rotor']) await save(root + '/assets/orion/' + id + '.webp', { width: 1536, height: 1536, type: 'image/webp', quality: 0.92, views: [{ id, size: 1536, x: 0, y: 0, angle: 0.25, proj: 0.999, over: 2.6, span: 16, expo: 0.9 }] })
+  if (job === 'gate') // standing gates in the projection of the ships
+    for (const [id, angle] of [['tor-klaue', 0.12], ['tor-bahn', 0.32], ['tor-bahn-oben', 0.32]]) await save(root + '/assets/orion/' + id + '.webp', { width: 1536, height: 1536, type: 'image/webp', quality: 0.9, views: [{ id, size: 1536, x: 0, y: 0, angle, proj: 0.7, over: 2.6, span: 19, expo: 0.9 }] })
   if (job === 'ships') {
     const { ships } = await import('file://' + root + '/daten.js')
     for (const id of args) {

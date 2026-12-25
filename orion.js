@@ -1,22 +1,23 @@
-import {loadGear,saveGear,hullOf,testing,switchSet,stats,support,credits} from './equipment.js?v=110';
-import {sectors,ores,orePrices,jumpSeconds,rocketReload,ships} from './daten.js?v=110';
-import {createGates} from './gates.js?v=110';
+import {loadGear,saveGear,hullOf,testing,switchSet,stats,support,credits} from './equipment.js?v=111';
+import {sectors,ores,orePrices,jumpSeconds,rocketReload,ships} from './daten.js?v=111';
+import {createGates} from './gates.js?v=111';
 export {atlas};
-import {fittings} from './fittings.js?v=110';
-import {drawSky,resetSkyTexture} from './sky.js?v=110';
-import {drawTractor} from './tractor.js?v=110';
-import {createWake} from './effects.js?v=110';
-import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=110';
-import {createField,createOreView,tickField,cargo} from './ore.js?v=110';
-import {createStation,protectedAt,atStation,gateAt,sectorOf} from './station.js?v=110';
-import {createStreuner} from './streuner.js?v=110';
-import {advanceJobs,journal,visit,waypoint,level,sell} from './hangar/profile.js?v=110';
-import {rounds,recovered,launch,selectRound,selectRocket,cloak} from './encounter.js?v=110';
-import {createHUD} from './hud.js?v=110';
-import {pose,tail,drawShip,loadShip,shipPixels} from "./ship.js?v=110";
-import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=110';
-import {createStars} from './stars.js?v=110';
-import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=110';
+import {fittings} from './fittings.js?v=111';
+import {drawSky,resetSkyTexture} from './sky.js?v=111';
+import {drawTractor} from './tractor.js?v=111';
+import {createWake} from './effects.js?v=111';
+import {createLoot,createLootView,dropLoot,approach,fits,tickLoot} from './loot.js?v=111';
+import {createField,createOreView,tickField,cargo} from './ore.js?v=111';
+import {createStation,protectedAt,atStation,gateAt,sectorOf} from './station.js?v=111';
+import {createStreuner} from './streuner.js?v=111';
+import {advanceJobs,journal,visit,waypoint,level,sell} from './hangar/profile.js?v=111';
+import {rounds,recovered,launch,selectRound,selectRocket,cloak} from './encounter.js?v=111';
+import {createDock} from './dock.js?v=111';
+import {createHUD} from './hud.js?v=111';
+import {pose,tail,drawShip,loadShip,shipPixels} from "./ship.js?v=111";
+import {spawn,aim,advance,width,height,unit,viewHeight} from './flight.js?v=111';
+import {createStars} from './stars.js?v=111';
+import {createSectorAudio,snapshot,combatSounds} from './sector-audio.js?v=111';
 
 const sector=document.getElementById('orion');
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
@@ -37,6 +38,11 @@ const options={values:{music:true,effects:true},set(key,on){
 }};
 try{const saved=JSON.parse(localStorage.getItem('driftwacht.optionen'));for(const k of Object.keys(options.values))if(typeof saved?.[k]==='boolean')options.values[k]=saved[k]}catch{}
 const audio=createSectorAudio(options.values);
+const dock=createDock(sector,{
+ state:()=>({profile:npc.state.gear.profile,credits:credits(npc.state),load:cargo(field)}),
+ sell(id){act('sell'+(id===undefined?'':':'+id))},
+ go(target){try{localStorage.setItem('driftwacht.ziel',target)}catch{}leaveFlight()}
+});
 const hud=createHUD(sector,sky,flyTo,act,options);
 let throttle=0;
 function save(){return saveGear(npc.state,sector.dataset.home)}
@@ -68,10 +74,14 @@ function act(action){
   if(!atStation(pilot))return sync('Der Hangar ist nur an der Station erreichbar');
   return leaveFlight();
  }
+ if(name==='station'){
+  if(!atStation(pilot))return sync('Die Station ist zu weit weg');
+  return dock.show();
+ }
  if(name==='sell'){
   if(!atStation(pilot))return sync('Erz kannst du nur an der Station verkaufen');
   const before=credits(e);
-  g.profile.hold.forEach((n,i)=>{if(orePrices[i])sell(g.profile,i,n)});
+  g.profile.hold.forEach((n,i)=>{if(orePrices[i]&&(id===undefined||i===+id))sell(g.profile,i,n)});
   const earned=credits(e)-before;
   sync(earned?'Erz verkauft: +'+earned.toLocaleString('de-DE')+' Credits':'Kein Erz zum Verkaufen',true);
   if(earned){audio.play('signal',.4);save()}
@@ -217,6 +227,7 @@ function paint(idle=false){
  drawShip(ctx,atlas,pilot,pixels,throttle);
  fittings(ctx,npc.state.gear,pilot.heading,pixels,atlas.barrels);
  ctx.restore();
+ gates.over(ctx,pilot,w,h,s,jump?jump.time/jumpSeconds:0);
  npc.drawShots(ctx,w,h,pixels/dpr);
  if(flash>0||jump){
   const power=jump?Math.max(0,(jump.time/jumpSeconds-.55)/.45):flash;
