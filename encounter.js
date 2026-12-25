@@ -3,7 +3,7 @@ import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=114';
 export const rounds=(e,id=e.gear.profile?.round||'ammo')=>id==='ammo'?e.ammo:e.gear.profile[id];
 export const allRounds=e=>Object.keys(ammunition).reduce((sum,id)=>sum+rounds(e,id),0);
 import {createGear,stats,credits,hullOf,support} from './equipment.js?v=114';
-import {npcs,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=114';
+import {npcs,drones,droneKit,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=114';
 import {spawn} from './flight.js?v=114';
 import {protectedAt,atStation} from './station.js?v=114';
 import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=114';
@@ -19,6 +19,7 @@ function pilotState(){
  return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,reload:0,cloaked:false,cloakWait:0,kills:0,
   pilotShield:0,ammo:0};
 }
+import {gain,wearDown} from './drohnen.js?v=114';
 export const recovered='Schiff geborgen';
 export function encounter(random=Math.random,sector=home){
  const gear=createGear();
@@ -139,7 +140,7 @@ export function step(e,p,dt,random=Math.random){
  noticePilot(e,p,dt,safe||e.cloaked);
  if(!e.cloaked)e.cloakWait=Math.max(0,(e.cloakWait||0)-dt);
  e.cooldown=Math.max(0,e.cooldown-dt);e.reload=Math.max(0,(e.reload||0)-dt);
- let message;
+ let message=e.news;e.news=undefined;
  for(const m of e.mobs){
   if(safe){m.pulse=m.reply=m.missile=null;m.provoked=false}
   m.counter=Math.max(0,m.counter-dt);
@@ -151,7 +152,11 @@ export function step(e,p,dt,random=Math.random){
    e.kills++;
    for(const key of Object.keys(reward))profile[key]+=reward[key];
    const done=advanceJobs(e,m.type==='streuner'?'kill':m.type);
-   message=rewardText(reward)+done.map(name=>'   Auftrag erledigt: '+name).join('');
+   const grown=gain(e.gear,npcs[m.type].drone);
+   // Parts of the building plans for the ninth and tenth drone.
+   const plan=['apis','zeus'].find(id=>drones[id].from===m.type);
+   if(plan)profile.parts[plan]++;
+   message=rewardText(reward)+done.map(name=>'   Auftrag erledigt: '+name).join('')+grown.map(t=>'   '+t).join('')+(plan?'   Bauteil '+drones[plan].name+' '+profile.parts[plan]+' / '+droneKit:'');
   }else roam(m,e,p,dt);
   // Retaliation belongs to the ship that was fired on, even after deselection.
   if(m.provoked&&!m.counter&&Math.hypot(m.x-p.x,m.y-p.y)<=range){
@@ -163,6 +168,8 @@ export function step(e,p,dt,random=Math.random){
     const {profile}=e.gear,sector=p.sector;
     Object.assign(e,pilotState(),{kills:e.kills,ammo:e.ammo,pilotHull:Math.min(recovery.hull,hullOf(e.gear).hull)});
     if(profile.ship!==startShip)profile.uri-=Math.min(recovery.fee,Math.max(0,profile.uri));
+    const lost=wearDown(e.gear,random);if(lost.length)e.news='Drohne verloren: '+lost.join(', ');
+    e.pilotShield=Math.min(e.pilotShield||0,stats(e.gear).shield);
     Object.assign(p,spawn());
     if(sector&&sector!==home)enterSector(e,home);
     for(const n of e.mobs){n.pulse=n.reply=n.missile=null;n.pass=null;n.following=n.provoked=false}

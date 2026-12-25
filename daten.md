@@ -26,6 +26,7 @@ Alle Werte stehen in `daten.js`. Maßstab ist der Stand von September 2010.
 - Reicht der Laderaum nicht für eine Kiste, wird das wertvollste Erz zuerst geladen. Der Rest geht verloren.
 - Schussabstand 0,65 Sekunden, Reichweite 470, Trefferquote 80 Prozent, Schildanteil der NPCs 50 Prozent.
 - Sichtbare Waffen (`armament`): Belegt sind nur drei Ausbaustufen am Schiff. Die Grenzen (zweites Rohrpaar ab der Hälfte der Plätze und mindestens drei Lasern, Mittelkanone ab der Hälfte der Plätze mit LF-3, Werfer ab der ersten Rakete) sind eigene Werte.
+- Drohnen: Belegt sind die Punkte je Stufe (0, 100, 200, 400, 800, 1.600), der Bonus (Stufe 6: 10 % Laser, 20 % Schild), der Schaden beim Verlust des Schiffs (Flax 2 bis 3, Iris 1 bis 2, Apis und Zeus 1 Prozent), 500 Uridium je Reparatur, der Verlust einer Stufe dabei und die vollen Baukosten von Apis und Zeus mit 45 Bauteilen. Eigene Werte sind die Drohnenpunkte je Gegner, 10.000 Credits für die Reparatur einer Flax, der Preisnachlass je Bauteil und dass die Boss-Gegner die Bauteile fallen lassen. Apis und Zeus kamen erst nach 2010 ins Vorbild. Quellen: [Drohnen-Wiki](https://darkorbit.fandom.com/de/wiki/Drohnen), [Fanseite](https://darkorbit-guide.webnode.at/nutzliche-informationen/), [Forum](https://board-de.darkorbit.com/threads/drohnen-uprggrade.68333/).
 
 ## Umbenennen
 

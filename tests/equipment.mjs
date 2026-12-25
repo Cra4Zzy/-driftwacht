@@ -22,7 +22,7 @@ e.mobs=[m];Object.assign(m,{x:p.x+260,y:p.y});
 selectTarget(e,m);
 for(const [i,set] of e.gear.sets.entries()){
  e.gear.active=i;
- for(const [key,n] of Object.entries({lasers:15,generators:15,extras:3,drones:8})){
+ for(const [key,n] of Object.entries({lasers:15,generators:15,extras:3,drones:10})){
   assert.deepEqual(set[key],Array(n).fill(null));
   assert.notEqual(set[key],e.gear.sets[1-i][key]);
  }

@@ -6,6 +6,21 @@ import { model, paint as paintModel } from './modell.js?v=114'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
 // evenly and follows the pointer. The Goliath exists only as printed views.
 const turn = 15 // seconds per round
+// Goods and drones are printed from all sides by art/ware.py. Drones have 32 views, everything else 64.
+const CELL = 256
+const goods = (id) => !ships[id]
+const sheets = new Map()
+function sheet(id) {
+  if (sheets.has(id)) return sheets.get(id)
+  const small = /-\d$/.test(id), image = new Image(), ways = new Image(), cell = Object.assign(document.createElement('canvas'), { width: CELL, height: CELL }), c = cell.getContext('2d')
+  image.onload = ways.onload = () => redraw?.()
+  image.src = 'assets/dreh/' + id + '.webp?v=1'
+  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=1'
+  const view = (i) => (c.clearRect(0, 0, CELL, CELL), c.drawImage(image, (i % 8) * CELL, Math.floor(i / 8) * CELL, CELL, CELL, 0, 0, CELL, CELL), cell)
+  const q = { image, ways, draw: small ? (ctx, angle, size) => ctx.drawImage(view(Math.round(angle * 32) % 32), 0, 0, size, size) : turntable(view, ways, 64, 0.5) }
+  sheets.set(id, q)
+  return q
+}
 export function previews(root, gear) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let frame,
@@ -17,7 +32,8 @@ export function previews(root, gear) {
     const id = canvas.dataset.model
     if (ships[id] && !ships[id].sprite) return
     const v = { id, canvas, ctx: canvas.getContext('2d'), angle: 0.41, spin: !canvas.closest('button') && !reduced, speed: 0 }
-    if (id !== 'k2') v.model = model(id, () => paint(v))
+    if (goods(id)) v.goods = sheet(id)
+    else if (id !== 'k2') v.model = model(id, () => paint(v))
     // Your own ship shows what is fitted. The others stand there fully armed.
     if (ships[id]) v.look = gear.profile.ship === id ? loadout(gear) : everything
     if (!canvas.closest('button')) {
@@ -44,6 +60,10 @@ export function previews(root, gear) {
       size = Math.min(900, Math.max(96, Math.round(box * Math.min(2, window.devicePixelRatio || 1) * scaleOf(canvas))))
     if (canvas.width !== size) canvas.width = canvas.height = size
     else ctx.clearRect(0, 0, size, size)
+    if (v.goods) {
+      if (v.goods.image.naturalWidth) v.goods.draw(ctx, angle, size, id)
+      return
+    }
     if (id !== 'k2') {
       if (v.model?.vertexData) return void paintModel(ctx, v.model, size, { angle, proj: 0.5, over, expo: 1.4, show: v.look && parts(v.look) })
       // Without WebGL 2 the printed picture stands in.
@@ -62,7 +82,7 @@ export function previews(root, gear) {
     last = t
     for (const v of views)
       if (v.spin && v.held === undefined) {
-        v.angle = (v.angle + dt / turn - v.speed + 1) % 1
+        v.angle = (v.angle + dt / (v.goods ? 9 : turn) - v.speed + 1) % 1
         v.speed *= Math.exp(-dt * 5)
         paint(v)
       }

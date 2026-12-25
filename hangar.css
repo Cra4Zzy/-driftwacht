@@ -1245,3 +1245,15 @@ dialog button,
 #hangar [data-start] {
   letter-spacing: 0.45px;
 }
+
+/* Drone card: level, points, damage, repair. Levels one to six in the shop. */
+#hangar .drone p { margin: 0 0 4px; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; font: 600 11px 'Chakra Petch'; }
+#hangar .drone p b { color: #f3c878; }
+#hangar .drone p .balken { grid-column: 1 / -1; }
+#hangar .drone button[data-repair] { font: 600 11px 'Chakra Petch'; padding: 3px 6px; margin-top: 4px; width: auto; height: auto; }
+#hangar .stufe { float: right; color: #8fd8ff; }
+#hangar .scanner .stufen { position: absolute; z-index: 2; left: 34px; right: 34px; bottom: 27px; display: flex; gap: 2px; }
+#hangar .scanner .stufen button { flex: 1; min-width: 0; height: 40px; padding: 0; display: grid; justify-items: center; font: 700 9px/1 'Chakra Petch'; color: #cfe9ff; background: #07131fcc; border: 1px solid #2d5878; }
+#hangar .scanner .stufen button[aria-pressed='true'] { border-color: #8fd8ff; background: #14507ccc; }
+#hangar .scanner .stufen .sym { position: static; display: block; width: 30px; height: 28px; margin: 0; background-position: center; background-size: 40px; background-repeat: no-repeat; }
+#hangar .scanner:has(.stufen) canvas { margin-top: -30px; }

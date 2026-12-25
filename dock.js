@@ -9,7 +9,7 @@ export function dockMarkup({profile,credits,load}){
  return edges+nameplate('Station')+'<div class="stand"><section><div class="kammern">'+
   profile.hold.map((n,i)=>orePrices[i]?chamber(i,n):'').join('')+
   '</div><div class="rohr"><i style="transform:scaleX('+Math.min(1,load.cargo/load.limit).toFixed(3)+')"></i><span>Laderaum '+fmt(load.cargo)+' / '+fmt(load.limit)+'</span></div></section><section><div class="wege">'+
-  ways.map(([to,name,id])=>'<button data-go="'+to+'"><i style="background-image:url(assets/module/'+id+'.webp?v='+4+')"></i><b>'+name+'</b></button>').join('')+
+  ways.map(([to,name,id])=>'<button data-go="'+to+'"><i style="background-image:url(assets/module/'+id+'.webp?v='+6+')"></i><b>'+name+'</b></button>').join('')+
   '</div><p class="konto">Credits<b>'+fmt(credits)+'</b></p><button class="hebel" data-sell="alle"'+(total?'':' disabled')+'>'+(total?'Alles verkaufen · '+fmt(total)+' C.':'Laderaum leer')+'</button></section></div>';
 }
 export function createDock(root,{state,sell,go}){

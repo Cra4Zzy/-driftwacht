@@ -11,6 +11,7 @@ import {createField,createOreView,tickField,cargo} from './ore.js?v=114';
 import {createStation,protectedAt,atStation,gateAt,sectorOf} from './station.js?v=114';
 import {createStreuner} from './streuner.js?v=114';
 import {advanceJobs,journal,visit,waypoint,level,sell} from './hangar/profile.js?v=114';
+import {loadSwarm,drawSwarm} from './schwarm.js?v=114';
 import {rounds,recovered,launch,selectRound,selectRocket,cloak} from './encounter.js?v=114';
 import {createDock} from './dock.js?v=114';
 import {createHUD} from './hud.js?v=114';
@@ -224,6 +225,7 @@ function paint(idle=false){
  if(drawTractor(ctx,field.target?field:loot,pilot,w,h,s,pixels/dpr,orientation,
     field.target?ore:boxes,performance.now(),reduceMotion?.matches))animated=true;
  ctx.save();if(npc.state.cloaked)ctx.globalAlpha=.32;
+ if(npc.state.gear.sets[0].drones.some(Boolean)){loadSwarm(wake);if(drawSwarm(ctx,npc.state.gear,pilot.heading,w,h,pixels/dpr))animated=true}
  drawShip(ctx,atlas,pilot,pixels,throttle);
  fittings(ctx,loadout(npc.state.gear),pilot.heading,pixels,atlas);
  ctx.restore();

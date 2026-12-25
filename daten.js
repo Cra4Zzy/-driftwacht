@@ -90,21 +90,32 @@ export const rockets={
 export const rocketReload=2, rocketSpeed=620;
 export const drones={
  flax:{name:'Flax',slots:1,unit:'Credits',prices:[1,2,4,8,16,32,64,128].map(n=>n*100000)},
- iris:{name:'Iris',slots:2,unit:'Uridium',prices:[15,24,42,60,84,96,126,200].map(n=>n*1000)}
+ iris:{name:'Iris',slots:2,unit:'Uridium',prices:[15,24,42,60,84,96,126,200].map(n=>n*1000)},
+ // Ninth and tenth drone. Parts for them drop from the named enemies, each one lowers the price.
+ apis:{name:'Apis',slots:2,unit:'Uridium',price:1100000,from:'boss-streuner'},
+ zeus:{name:'Zeus',slots:2,unit:'Uridium',price:1500000,from:'boss-lordakia'}
 };
+// Points for level 1 to 6. Each level adds to what the drone carries: 2 % laser damage, 4 % shield.
+export const droneLevels=[0,100,200,400,800,1600];
+export const droneBonus={damage:.02,shield:.04};
+export const droneKit=45; // parts of a building plan
+// Damage in percent when the ship is lost, lowest and highest. At 100 the drone is gone.
+export const droneWear={flax:[2,3],iris:[1,2],apis:[1,1],zeus:[1,1]};
+export const droneRepair={flax:{price:10000,unit:'Credits'},other:{price:500,unit:'Uridium'}};
 
 export const ores=['Prometium','Endurium','Terbium','Prometid','Duranium','Promerium','Xenomit'];
 export const orePrices=[10,15,25,200,200,500,0]; // Credits per unit. Xenomit is not traded.
 export const recipes={3:{0:20,1:10},4:{1:10,2:20},5:{3:10,4:10,6:1}};
 
+// drone: points for the escort drones.
 // speed: catalogue value. traffic.js converts it to the calmer pace of this game.
-const npc=(name,art,scale,hull,shield,damage,speed,xp,honor,credits,uri,cargo)=>
- Object.freeze({name,art,scale,hull,shield,damage,speed,reward:{xp,honor,credits,uri},cargo});
+const npc=(name,art,scale,hull,shield,damage,speed,xp,honor,credits,uri,drone,cargo)=>
+ Object.freeze({name,art,scale,hull,shield,damage,speed,reward:{xp,honor,credits,uri},drone,cargo});
 export const npcs=Object.freeze({
- streuner:npc('Streuner','streuner',1,800,400,[10,20],270,400,2,400,1,[10,10]),
- lordakia:npc('Lordakia','lordakia',1.23,2000,2000,[60,80],320,800,4,800,2,[20,20,20]),
- 'boss-streuner':npc('Boss Streuner','streuner',1.45,3200,1600,[60,80],270,1600,8,1600,4,[40,40,10]),
- 'boss-lordakia':npc('Boss Lordakia','lordakia',1.77,8000,8000,[260,350],320,3200,16,3200,8,[80,80,80,10,0,0,1])
+ streuner:npc('Streuner','streuner',1,800,400,[10,20],270,400,2,400,1,1,[10,10]),
+ lordakia:npc('Lordakia','lordakia',1.23,2000,2000,[60,80],320,800,4,800,2,2,[20,20,20]),
+ 'boss-streuner':npc('Boss Streuner','streuner',1.45,3200,1600,[60,80],270,1600,8,1600,4,4,[40,40,10]),
+ 'boss-lordakia':npc('Boss Lordakia','lordakia',1.77,8000,8000,[260,350],320,3200,16,3200,8,8,[80,80,80,10,0,0,1])
 });
 export const uridium='Uridium';
 

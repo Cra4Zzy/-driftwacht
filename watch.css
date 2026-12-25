@@ -674,7 +674,7 @@
   box-shadow: inset 0 0 34px #000;
   background:
     radial-gradient(ellipse at 50% 58%, #35506499, transparent 62%),
-    url(assets/orion/earth-a01.webp) 30% 60%/auto 118% no-repeat,
+    url(assets/konsole/halle.webp?v=1) center/100% 100% no-repeat,
     #04070a;
 }
 .stage strong {
@@ -771,6 +771,9 @@
 }
 #hangar dialog.buy .dockTitle:before {
   content: 'Kaufen';
+}
+#hangar dialog.buy.fix .dockTitle:before {
+  content: 'Reparieren';
   position: absolute;
   left: 1.5%;
   top: 12%;

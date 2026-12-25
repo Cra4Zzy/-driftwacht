@@ -132,7 +132,7 @@
 .buchten b{left:0;right:0;top:83.4%;font-size:10.5cqw;line-height:15cqw;letter-spacing:.05em;text-transform:uppercase;color:#ffcf83;text-shadow:0 1px 2px #000}
 
 /* Projection room behind the turning models */
-#hangar .shop .scanner{background:url(assets/konsole/buehne.webp?v=1) center/100% 100%;box-shadow:inset 0 0 26px #000a}
+#hangar .shop .scanner{background:url(assets/konsole/halle.webp?v=1) center/100% 100%;box-shadow:inset 0 0 26px #000a}
 #hangar .scanner:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(#0000,#59c9ff2e 48%,#b9ecff55 50%,#0000 52%) 0 0/100% 240%;mix-blend-mode:screen}
 #hangar .scanner :is(h2,small,b){position:relative;z-index:2;text-shadow:0 0 7px #0a7be0,0 1px 3px #000}
 #hangar .scanner b{position:absolute}

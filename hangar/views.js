@@ -1,6 +1,7 @@
 import { chamber, nameplate, glow } from '../kammer.js?v=114'
 import { hullOf, available, stats, support, credits } from '../equipment.js?v=114'
-import { ships, modules, ammunition, rockets, orePrices, uridium, title, boosters } from '../daten.js?v=114'
+import { ships, modules, ammunition, rockets, orePrices, uridium, drones, droneBonus, droneLevels, title, boosters } from '../daten.js?v=114'
+import { fleet, nextLevel, repairPrice } from '../drohnen.js?v=114'
 import { allRounds } from '../encounter.js?v=114'
 import { catalogue } from '../hangar-catalog.js?v=114'
 import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=114'
@@ -19,10 +20,11 @@ export const side = {
   Booster: 'Booster',
 }
 // Still view of a rendered module. Ships have their own sheets.
+const drone = (id) => (drones[id] ? id + '-6' : id)
 export const art = (id) =>
   id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp?v=2)"></i>' :
-  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + id + '.webp?v=' + 5 + ')"></i>'
-const model = (id) => '<canvas width="96" height="96" data-model="' + id + '"></canvas>'
+  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + drone(id) + '.webp?v=' + 6 + ')"></i>'
+const model = (id) => '<canvas width="96" height="96" data-model="' + drone(id) + '"></canvas>'
 const lights = '<i class="lamps"></i>'
 export const button = (key, value, label, on = false) =>
   '<button data-' + key + '="' + value + '" aria-pressed="' + on + '">' + label + '</button>'
@@ -156,8 +158,8 @@ function overview(e, s) {
     '<p>' + k + '<b>' + of(n, max) + '</b><s class="balken ' + tint + '" style="--w:' + (max ? Math.min(100, (100 * n) / max) : 0) + '%"></s></p>'
   const rows =
     s.mode === 'Drones'
-      ? b
-          .map((d, i) => '<p class="mitbild">' + art(d.length === 1 ? 'flax' : 'iris') + (d.length === 1 ? 'Flax' : 'Iris') + ' ' + (i + 1) + '<b>' + d.filter(Boolean).length + ' / ' + d.length + '</b></p>')
+      ? fleet(g)
+          .map((d) => '<p class="mitbild">' + art(d.kind + '-' + d.level) + drones[d.kind].name + ' ' + (d.bay + 1) + ' · Stufe ' + d.level + '<b>' + d.row.filter(Boolean).length + ' / ' + d.row.length + '</b></p>')
           .join('') || '<p>Noch keine Drohnen</p><button data-section="Drones">Drohnen kaufen</button>'
       : gauge('Hülle', e.pilotHull, hull.hull, 'gruen') +
         gauge('Schild', e.pilotShield, a.shield, 'blau') +
@@ -170,7 +172,7 @@ function overview(e, s) {
           ['Tempo', a.speed],
           ['Generatoren', set.generators.filter(Boolean).length + ' / ' + hull.generators],
           ['Treffer Schild / Hülle', absorb + ' / ' + (100 - absorb) + ' %'],
-          ['Drohnen', b.length + ' / ' + hull.drones],
+          ['Drohnen', b.length + ' / ' + set.drones.length],
         ]
           .map(([k, v]) => '<p>' + k + '<b>' + v + '</b></p>')
           .join('') +
@@ -195,6 +197,24 @@ function slot(address, item) {
     '">' +
     (item ? art(item.type) + '<span>' + item.name + '</span>' : '') +
     '</button>'
+  )
+}
+// One drone: picture of its level, slots, points to the next level, damage and repair.
+function droneCard(e, d) {
+  const next = nextLevel(d.points),
+    from = droneLevels[d.level - 1],
+    fix = repairPrice(d.kind),
+    line = (k, v, w, tint) => '<p>' + k + '<b>' + v + '</b><s class="balken ' + tint + '" style="--w:' + w + '%"></s></p>',
+    pct = (n) => '+' + Math.round((d.level - 1) * n * 100) + ' %'
+  return (
+    '<section>' + (d.bay + 1) + ' · ' + drones[d.kind].name + ' <b class="stufe">Stufe ' + d.level + '</b><div class="drone">' +
+    model(d.kind + '-' + d.level) +
+    '<div>' + d.row.map((it, j) => slot('bay' + d.bay + ':' + j, it)).join('') + '</div><div>' +
+    line('Punkte', next ? fmt(d.points) + ' / ' + fmt(next) : 'Höchste Stufe', next ? (100 * (d.points - from)) / (next - from) : 100, 'blau') +
+    line('Schaden an der Drohne', d.wear + ' %', d.wear, 'rot') +
+    '<span>Laser ' + pct(droneBonus.damage) + ' · Schild ' + pct(droneBonus.shield) + '</span>' +
+    (d.wear ? '<button data-repair="' + d.bay + '">Reparieren · ' + fmt(fix.price) + ' ' + fix.unit[0] + '.</button>' : '') +
+    '</div></div></section>'
   )
 }
 function equipment(e, s) {
@@ -223,25 +243,9 @@ function equipment(e, s) {
   }
   if (s.mode === 'Drones')
     left =
-      set.drones
-        .map((d, i) =>
-          d
-            ? '<section>' +
-              (i + 1) +
-              ' · ' +
-              (d.length === 2 ? 'Iris' : 'Flax') +
-              '<div class="drone">' +
-              model(d.length === 2 ? 'iris' : 'flax') +
-              '<div>' +
-              d.map((it, j) => slot('bay' + i + ':' + j, it)).join('') +
-              '</div><div><span>Schaden ' +
-              fmt(d.reduce((n, it) => n + (it?.damage || 0), 0)) +
-              '</span><span>Schild ' +
-              fmt(d.reduce((n, it) => n + (it?.shield || 0), 0)) +
-              '</span></div></div></section>'
-            : '',
-        )
-        .join('') || '<section>Drohnen 0 / 8<br><button data-section="Drones">Drohnen kaufen</button></section>'
+      fleet(g)
+        .map((d) => droneCard(e, d))
+        .join('') || '<section>Drohnen 0 / 10<br><button data-section="Drones">Drohnen kaufen</button></section>'
   return (
     '<div class="configs">' +
     [0, 1]
@@ -273,7 +277,7 @@ function owned(e, it) {
   if (it.ship || it.booster) return ''
   const n = it.id === 'ammo' ? e.ammo : ammunition[it.id] ? p[it.id] : rockets[it.id] ? p.rockets[it.id]
     : modules[it.id] ? e.gear.inventory.filter((i) => i.type === it.id).length
-    : e.gear.sets[0].drones.filter((d) => d?.length === (it.id === 'iris' ? 2 : 1)).length
+    : fleet(e.gear).filter((d) => d.kind === it.id).length
   return n ? '<em>' + fmt(n) + '</em>' : ''
 }
 function shop(e, s) {
@@ -297,7 +301,9 @@ function shop(e, s) {
     (s.section === 'Weapons' ? '<button class="zurmunition" data-section="Ammunition">' + art('mcb25') + 'Munition ›</button>' : '') +
     (items.length > 6 ? '<button class="moreCards" data-scroll aria-label="Weitere Artikel">↕</button>' : '') +
     '<div class="scanner">' +
-    (it ? '<h2>' + it.name + '</h2><small>' + kind(it) + '</small>' + model(it.id) + '<b>' + cost(it) + '</b>' : '') +
+    (it ? '<h2>' + it.name + '</h2><small>' + kind(it) + '</small>' + model(drones[it.id] ? it.id + '-' + (s.stufe || 6) : it.id) +
+        (drones[it.id] ? '<div class="stufen">' + droneLevels.map((n, i) => '<button data-stufe="' + (i + 1) + '" aria-pressed="' + ((s.stufe || 6) === i + 1) + '" aria-label="Stufe ' + (i + 1) + ' ab ' + fmt(n) + ' Punkten" title="Stufe ' + (i + 1) + ' ab ' + fmt(n) + ' Punkten">' + art(it.id + '-' + (i + 1)) + (i + 1) + '</button>').join('') + '</div>' : '') +
+        '<b>' + cost(it) + '</b>' : '') +
     '</div><div class="description">' +
     (it
       ? '<p>' + it.description + '</p>' + (!it.owned && !it.preview ? '<button data-buy>Kaufen</button>' : '')

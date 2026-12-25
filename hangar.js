@@ -1,7 +1,8 @@
-import { loadGear, saveGear, move, switchSet, available, testing, stats } from './equipment.js?v=114'
+import { loadGear, saveGear, move, switchSet, available, testing, stats, repairDrone } from './equipment.js?v=114'
 import { purchase, isAmmo, maximum } from './hangar-catalog.js?v=114'
 import { mission, capacity, refine, sell, upgrade, ores } from './hangar/profile.js?v=114'
-import { orePrices, ships } from './daten.js?v=114'
+import { fleet, repairPrice } from './drohnen.js?v=114'
+import { orePrices, drones, ships } from './daten.js?v=114'
 import { chassis, products, fmt, formula, art } from './hangar/views.js?v=114'
 import { previews } from './hangar/preview.js?v=114'
 export function createHangar(root, logout) {
@@ -89,10 +90,26 @@ export function createHangar(root, logout) {
       '</table>'
     )
   }
+  // Repairing costs a level, so it is asked for first.
+  function repairBay(bay) {
+    const d = fleet(e.gear).find((q) => q.bay === bay)
+    if (!d?.wear) return
+    const { price, unit } = repairPrice(d.kind)
+    modal(
+      'Drohne reparieren',
+      art(d.kind + '-' + d.level) + '<b>' + drones[d.kind].name + ' ' + (bay + 1) + '</b><p>' + d.wear + ' % Schaden</p><p>' +
+        (d.level > 1 ? 'Die Drohne fällt dabei auf Stufe ' + (d.level - 1) + ' zurück.' : 'Die gesammelten Punkte gehen verloren.') +
+        '</p><p class="total">' + fmt(price) + ' ' + unit + '</p>',
+      'Reparieren',
+      () => transact((v) => repairDrone(v, bay), '<b>' + drones[d.kind].name + ' ' + (bay + 1) + '</b><p>repariert</p>'),
+      'buy fix',
+    )
+  }
   function buy() {
     const it = products(e, s.section)[s.index],
       max = it.preview ? 0 : maximum(e, it)
     if (it.owned || it.preview) return
+    if (!max && it.kit && !it.ready) return error('Zuerst brauchst du acht Drohnen.')
     if (!max) return error('Dafür reicht dein Guthaben oder der Platz nicht.')
     const ammo = isAmmo(it.id)
     modal(
@@ -176,6 +193,8 @@ export function createHangar(root, logout) {
       s.index = 0
       s.ore = null
     } else if (d.mode) s.mode = d.mode
+    else if (d.stufe) s.stufe = +d.stufe
+    else if (d.repair) return repairBay(+d.repair)
     else if (d.config) return transact((v) => switchSet(v, +d.config))
     else if (d.slot) {
       if (!b.draggable) return

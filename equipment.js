@@ -1,4 +1,5 @@
 import {fresh,restore,factor,boosted} from './hangar/profile.js?v=114';
+import {bonus,bayCount,repairPrice,repaired,kindOf} from './drohnen.js?v=114';
 import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=114';
 export {modules};
 export const k2=ships.k2, lf1=modules.lf1;
@@ -8,7 +9,8 @@ export const testing=typeof location!=='undefined'&&new URLSearchParams(location
 const sample=['engine','engine','engine','shield','shield','repair'];
 function configuration(bays,hull=k2){
  const set={charge:0};
- for(const key of ['lasers','generators','extras','drones'])set[key]=Array(hull[key]).fill(null);
+ for(const key of ['lasers','generators','extras'])set[key]=Array(hull[key]).fill(null);
+ set.drones=Array(bayCount).fill(null);
  bays.forEach((size,i)=>set.drones[i]=size?Array(size).fill(null):null);
  return set;
 }
@@ -54,12 +56,17 @@ export function stats(g){
  for(const item of config.generators){
   if(item){speed+=item.speed||0;shield+=item.shield||0}
  }
- for(const bay of config.drones)if(bay)for(const item of bay){
-  shield+=item?.shield||0;
-  if(item?.damage)weapons.push(item);
- }
+ config.drones.forEach((bay,i)=>{
+  if(!bay)return;
+  // Drones of a higher level get more out of what they carry.
+  const more=bonus(g.profile.fleet[i].points);
+  for(const item of bay){
+   shield+=(item?.shield||0)*(1+more.shield);
+   if(item?.damage)weapons.push({...item,damage:item.damage*(1+more.damage)});
+  }
+ });
  return {slots:weapons.map(w=>w.sprite),cost:weapons.length,
-  damage:weapons.reduce((sum,w)=>sum+w.damage,0),color:'red',speed:Math.round(speed*factor(g.profile,'speed')),shield:Math.round(shield*factor(g.profile,'shield')*boosted(g.profile,'b-schild'))};
+  damage:Math.round(weapons.reduce((sum,w)=>sum+w.damage,0)),color:'red',speed:Math.round(speed*factor(g.profile,'speed')),shield:Math.round(shield*factor(g.profile,'shield')*boosted(g.profile,'b-schild'))};
 }
 export function support(g){
  const items=Object.values(rows(g.sets[g.active])).flat().filter(Boolean);
@@ -127,6 +134,18 @@ export function setShip(e,id){
  e.ammo=Math.min(e.ammo,hull.ammo);
  return true;
 }
+export function repairDrone(e,bay){
+ const g=e.gear,own=g.profile.fleet[bay],row=g.sets[0].drones[bay];
+ if(!row||!own?.wear)return false;
+ const {price,unit}=repairPrice(kindOf(row,bay));
+ if((unit==='Credits'?credits(e):g.profile.uri)<price)return false;
+ if(unit==='Credits')e.spent+=price;else g.profile.uri-=price;
+ g.profile.fleet[bay]=repaired(own);
+ const active=g.active;
+ for(const i of [0,1]){g.active=i;g.sets[i].charge=Math.min(i===active?e.pilotShield:g.sets[i].charge,stats(g).shield)}
+ g.active=active;e.pilotShield=g.sets[active].charge;
+ return true;
+}
 export const credits=e=>(e.startCredits||0)-(e.spent||0)+(e.gear?.profile?.credits||0);
 // v4 keeps all earnings in the profile. Older saves are read once and left untouched.
 const key=(home,test)=>'driftwacht.'+(test?'test.':'v4.')+home;
@@ -177,7 +196,7 @@ export function loadGear(e,home,test=false){
   g.profile=profile;
   if(complete){
    if(data.bays){
-    if(data.bays.length!==8||!data.bays.every(n=>[0,1,2].includes(n)))return false;
+    if(![8,bayCount].includes(data.bays.length)||!data.bays.every(n=>[0,1,2].includes(n)))return false;
     g.sets=[configuration(data.bays,hull),configuration(data.bays,hull)];
    }
    if(!Array.isArray(data.inventory)||data.inventory.length>256||data.sets.length!==2)return false;

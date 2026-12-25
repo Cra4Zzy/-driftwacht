@@ -1,6 +1,8 @@
 import { credits, hullOf, setShip } from './equipment.js?v=114'
 import { allRounds } from './encounter.js?v=114'
 import { boostFor, boosterLeft } from './hangar/profile.js?v=114'
+import { kitPrice, kitReady, normalBays } from './drohnen.js?v=114'
+import { droneKit, npcs } from './daten.js?v=114'
 import { ships, modules, ammunition, rockets, drones, boosters, boosterHours } from './daten.js?v=114'
 const n = (value) => value.toLocaleString('de-DE')
 const blurb = (m) =>
@@ -24,13 +26,29 @@ export function catalogue(e) {
     bays = g.sets[0].drones
   const drone = (id) => {
     const d = drones[id],
-      owned = bays.filter((row) => row?.length === d.slots).length
+      owned = bays.slice(0, normalBays).filter((row) => row?.length === d.slots).length
     return {
       id,
       name: d.name,
       price: d.prices[owned] || 0,
       unit: d.unit,
-      description: 'Begleitdrohne mit ' + d.slots + (d.slots > 1 ? ' Plätzen' : ' Platz') + ' für Laser oder Schilde.',
+      description: 'Begleitdrohne mit ' + d.slots + (d.slots > 1 ? ' Plätzen' : ' Platz') + ' für Laser oder Schilde. Sammelt mit jedem Abschuss Punkte und wächst in sechs Stufen.',
+    }
+  }
+  // Ninth and tenth drone: a building plan that gets cheaper with every part found.
+  const kit = (id, bay) => {
+    const d = drones[id], ready = kitReady(g)
+    return {
+      id,
+      kit: bay,
+      ready,
+      name: d.name,
+      price: kitPrice(g.profile, id),
+      unit: d.unit,
+      owned: !!bays[bay],
+      description:
+        (bay + 1) + '. Drohne mit 2 Plätzen. Bauteile ' + Math.min(droneKit, g.profile.parts[id]) + ' / ' + droneKit + ', zu finden bei ' + npcs[d.from].name +
+        '. Jedes Teil senkt den Preis.' + (ready ? '' : ' Zuerst brauchst du acht Drohnen.'),
     }
   }
   return {
@@ -47,7 +65,7 @@ export function catalogue(e) {
         'Hülle ' + n(s.hull) + ' · Tempo ' + s.speed + ' · Laser ' + s.lasers + ' · Generatoren ' + s.generators +
         ' · Extras ' + s.extras + ' · Laderaum ' + n(s.cargo),
     })),
-    Drones: [drone('flax'), drone('iris')],
+    Drones: [drone('flax'), drone('iris'), kit('apis', 8), kit('zeus', 9)],
     Weapons: group((m) => m.damage),
     Ammunition: [
       ...Object.entries(ammunition).map(([id, a]) => ({
@@ -80,6 +98,7 @@ export function catalogue(e) {
 export const isAmmo = (id) => !!ammunition[id] || !!rockets[id]
 export function maximum(e, item) {
   const p = e.gear.profile
+  if (item.kit && !item.owned) return Number(item.ready && e.gear.profile.uri >= item.price)
   if (item.preview || item.owned || (!item.price && !item.ship)) return 0
   const wallet = item.unit === 'Credits' ? credits(e) : p.uri
   if (item.ship || item.booster) return Number(wallet >= item.price)
@@ -88,7 +107,7 @@ export function maximum(e, item) {
     : isAmmo(item.id)
     ? hullOf(e.gear).ammo - allRounds(e)
     : ['iris', 'flax'].includes(item.id)
-      ? Number(e.gear.sets[0].drones.includes(null))
+      ? Number(e.gear.sets[0].drones.slice(0, normalBays).includes(null))
       : Number(e.gear.inventory.length < 256)
   const most = Math.max(0, Math.min(space, Math.floor(wallet / item.price)))
   return item.price % 1 ? most - (most % 2) : most
@@ -102,6 +121,12 @@ export function purchase(e, id, n) {
     p = g.profile
   if (item.unit === 'Credits') e.spent += item.price * n
   else p.uri -= item.price * n
+  if (item.kit) {
+    p.parts[id] = Math.max(0, p.parts[id] - droneKit)
+    p.fleet[item.kit] = { points: 0, wear: 0 }
+    for (const set of g.sets) set.drones[item.kit] = [null, null]
+    return true
+  }
   if (item.ship) return setShip(e, id)
   if (item.booster) boostFor(p, id, n)
   else if (id === 'ammo') e.ammo += n
@@ -109,6 +134,7 @@ export function purchase(e, id, n) {
   else if (ammunition[id]) p[id] += n
   else if (['iris', 'flax'].includes(id)) {
     const bay = g.sets[0].drones.indexOf(null)
+    p.fleet[bay] = { points: 0, wear: 0 }
     for (const set of g.sets) set.drones[bay] = Array(id === 'iris' ? 2 : 1).fill(null)
   } else g.inventory.push({ ...modules[id], type: id, id: g.inventory.length })
   return true

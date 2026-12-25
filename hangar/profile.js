@@ -1,4 +1,6 @@
 import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets, boosters, boosterHours } from '../daten.js?v=114'
+import { freshFleet } from '../drohnen.js?v=114'
+import { droneLevels } from '../daten.js?v=114'
 export { ores, jobs, recipes, level }
 export function fresh(ship = 'k2') {
   return {
@@ -18,6 +20,8 @@ export function fresh(ship = 'k2') {
     rocket: 'r310',
     boost: {},
     booster: {},
+    fleet: freshFleet(),
+    parts: { apis: 0, zeus: 0 },
   }
 }
 export function restore(p) {
@@ -31,10 +35,15 @@ export function restore(p) {
   p.rockets ??= { r310: 0, plt26: 0, plt21: 0 }
   p.rocket ??= 'r310'
   p.booster ??= {}
+  p.fleet ??= freshFleet()
+  p.parts ??= { apis: 0, zeus: 0 }
   delete p.useSab
   const natural = (n) => Number.isSafeInteger(n) && n >= 0
   if (
     !['credits', 'xp', 'honor', 'sab', 'mcb25', 'mcb50'].every((k) => natural(p[k])) ||
+    !Array.isArray(p.fleet) || p.fleet.length !== 10 ||
+    !p.fleet.every((d) => natural(d?.points) && d.points <= droneLevels.at(-1) && natural(d.wear) && d.wear < 100) ||
+    !natural(p.parts.apis) || !natural(p.parts.zeus) ||
     !ammunition[p.round] ||
     !rockets[p.rocket] ||
     !Object.keys(rockets).every((k) => natural(p.rockets[k])) ||

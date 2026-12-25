@@ -1,3 +1,4 @@
+import {droneTips} from './schwarm.js?v=114';
 import {loadout,muzzles,rack} from './fittings.js?v=114';
 import {createWake,shot,missile} from './effects.js?v=114';
 import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=114';
@@ -150,7 +151,8 @@ export function createStreuner(random=Math.random){
     if(e.pulse){
      // The visible guns fire in turn. Without any, the drones fire from around the hull.
      const salvos=muzzles(loadout(world.gear),e.pulse.heading,world.gear.profile.ship);
-     const tips=salvos.length?salvos[e.pulse.salvo%salvos.length].map(p=>p.map(v=>v*pixels/16)):undefined;
+     const own=salvos.length?salvos[e.pulse.salvo%salvos.length].map(p=>p.map(v=>v*pixels/16)):[];
+     const all=[...own,...droneTips(world.gear,pixels/16)],tips=all.length?all:undefined;
      shot(c,e.pulse,w/2,h/2,x,y,k,false,tips);
     }
     shot(c,e.reply,x,y,w/2,h/2,k,true);
