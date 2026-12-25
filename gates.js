@@ -2,8 +2,8 @@ import {sectorOf} from './station.js?v=111';
 import {gateRadius,gateStyle} from './daten.js?v=111';
 // Standing gates in the projection of the ships. The body is a picture, its light is live.
 // `over` holds the parts that ships pass below.
-export const gateSize=640, gateSpan=19;
-const styles={klaue:{angle:.12,image:'tor-klaue',light:'#6affc8'},bahn:{angle:.32,image:'tor-bahn',over:'tor-bahn-oben',light:'#ffb45e'}};
+export const gateSize=640, gateSpan=21.5; // width of the pictures in model units
+const styles={ring:{angle:.06,image:'tor-ring',light:'#ff5a3a'},klaue:{angle:.12,image:'tor-klaue',light:'#6affc8'},bahn:{angle:.32,image:'tor-bahn',over:'tor-bahn-oben',light:'#ffb45e'}};
 // Model point to picture units, the counterpart of render() in hangar/modell.js.
 export function spot([x,y,z],angle){
  const a=Math.PI/2-angle*2*Math.PI,c=Math.cos(a),s=Math.sin(a);
@@ -15,6 +15,7 @@ export function createGates(refresh,style=gateStyle){
  const path=(...points)=>points.map(p=>spot(p,angle));
  const jaws=[0,1,2].map(i=>{const a=Math.PI/2+i*2*Math.PI/3+1.36,r=2.75;return spot([r*Math.cos(a),r*Math.sin(a),1.1],angle)});
  const rails=[2.38,-2.38].map(y=>path([-6.2,y,.25],[6.6,y*1.15,.35]));
+ const rim=Array.from({length:48},(_,i)=>spot([5.15*Math.cos(i*Math.PI/24),5.15*Math.sin(i*Math.PI/24),.5],angle));
  const centre=spot([0,0,.6],angle),mouth=spot([5.6,0,1.2],angle);
  const glow=(c,x,y,r,color,alpha)=>{
   const g=c.createRadialGradient(x,y,0,x,y,r);
@@ -45,6 +46,20 @@ export function createGates(refresh,style=gateStyle){
      // Lamps run towards the exit and speed up with the charge.
      const u=(i/7+t*(.13+charge*.9))%1,q=Math.sin(u*Math.PI);
      glow(c,(ax+(bx-ax)*u)*size,(ay+(by-ay)*u)*size,size*(.016+.02*charge),light,power*q);
+    }
+    else if(style==='ring'){
+     // The field stretches across the wheel only while a ship is being sent through.
+     if(charge>.02){
+      c.save();c.beginPath();rim.forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](a*size,b*size));c.clip();
+      const [a,b]=centre,r=size*.3,g=c.createRadialGradient(a*size,b*size,r*(1-charge)*.9,a*size,b*size,r);
+      g.addColorStop(0,'#ffffff'+Math.round(200*charge).toString(16).padStart(2,'0'));g.addColorStop(.35,'#ff9a6a66');g.addColorStop(1,light);
+      c.globalAlpha=charge;c.fillStyle=g;c.fillRect(-size/2,-size/2,size,size);c.restore();
+     }
+     // Three sparks chase each other along the inner rail.
+     for(let k=0;k<3;k++)for(let j=0;j<7;j++){
+      const u=((t*(.09+charge*.7)+k/3-j*.011)%1+1)%1*48,i=Math.floor(u),q=u-i,[ax,ay]=rim[i%48],[bx,by]=rim[(i+1)%48];
+      glow(c,(ax+(bx-ax)*q)*size,(ay+(by-ay)*q)*size,size*(.03-.003*j),light,power*(1-j/7));
+     }
     }
     else{
      for(const [i,[a,b]] of jaws.entries())glow(c,a*size,b*size,size*(.045+.03*charge),light,power*(.5+.25*Math.sin(t*3+i*2)));

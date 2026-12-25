@@ -111,3 +111,27 @@ def _(f):
   f.blade(P,[.75,.6,.45,.45,.6,.75],[.42,.4,.34,.34,.4,.42],PAINT if i%2 else IRON,up=V(1,0,0),edge=ALU,curve=5);f.pipe([(p[0]-.3,p[1]*.96,p[2]+.02) for p in P],.05,STEEL)
   f.box(x+.25,0,h+.62,.5,1.1,.2,MARK,.05,ALU)
   for y in (-1.6,-.55,.55,1.6):f.box(x+.1,y,h+.08,.12,.4,.1,GLOW,.02,GLOW)
+@part('tor-ring',paint=(.058,.060,.066,0,.65,.4,1.0,.45),mark=(.090,.086,.062,0,.35,.48,.95,.65),grain=.8,**tint((1,.13,.06),2.2,.45))
+def _(f):
+ # Round gate: eight armoured blocks on a double rail, clamped by hydraulic bridges, four drive piers.
+ n=8;R=6.1
+ for q,z,r,m in ((5.15,.35,.13,RIM),(5.15,-.25,.13,STEEL),(6.9,.25,.12,BRASS),(6.05,-.45,.3,COAL)):f.pipe([(q*cos(a),q*sin(a),z) for a in np.linspace(0,2*pi,65)],r,m,n=8)
+ for i in f.ring(n,axis='z'):
+  A=np.linspace(-.29,.29,7);arc=lambda k,z:[(k*cos(a),k*sin(a),z) for a in A]
+  f.scales(arc(R,0),[1.35,1.75,1.9,1.95,1.9,1.75,1.35],[.9,1.2,1.3,1.35,1.3,1.2,.9],[PAINT,IRON,PAINT],5,edge=STEEL,gap=.05)
+  f.blade(arc(R+.35,.78),[.3,.62,.7,.7,.7,.62,.3],.3,MARK if i%2==0 else IRON,edge=ALU)
+  f.blade(arc(R+1.15,.1),[.2,.55,.7,.75,.7,.55,.2],[.4,.7,.8,.8,.8,.7,.4],IRON if i%2==0 else PAINT,edge=STEEL)
+  for a in (-.17,0,.17):
+   with f.at((R-.55)*cos(a),(R-.55)*sin(a),.72,rz=a):f.box(0,0,0,.5,.42,.16,IRON,.04,ALU);f.box(-.06,0,.1,.24,.2,.06,GLOW,.02,GLOW)
+  # Bridge between two blocks: pistons and cables in the open gap.
+  with f.at(rz=pi/n):
+   for z in (.3,-.1):
+    for k in (-.42,.42):f.rod(-.0,.001,0,0,.001,COAL,n=3) if False else None
+   for k,z in ((R-.45,.42),(R+.05,.55),(R+.55,.4)):
+    f.pipe([(k,-.75,z),(k,-.2,z)],.15,STEEL);f.pipe([(k,-.3,z),(k,.75,z)],.085,RIM);f.box(k,-.72,z,.34,.16,.34,IRON,.04,ALU);f.box(k,.72,z,.34,.16,.34,IRON,.04,ALU)
+   f.pipe([(R+.9,-.8,.3),(R+1.15,0,.75),(R+.9,.8,.3)],.06,BRASS);f.pipe([(R+1.05,-.8,.2),(R+1.35,0,.6),(R+1.05,.8,.2)],.05,ALU);f.pipe([(R-.8,-.8,.2),(R-.75,0,.62),(R-.8,.8,.2)],.05,ALU)
+ for i in f.ring(4,axis='z',start=pi/4):
+  # Piers push the wheel against the pull of the field.
+  with f.at(R+2.0,0,.05,rz=pi):
+   f.segments([(-1.5,.42,.42,0),(-.9,.72,.66,0),(.7,.78,.72,0),(1.2,.5,.5,0)],[MARK,IRON,PAINT],n=5,lift=(0,.07),gap=.09);f.works(-.9,.8,.6,.68,1,.12,1.3);f.nozzle(-1.75,0,0,.5,.6,IRON,petals=16)
+   for s in f.pair():f.blade([(.5,.6,.0),(-.4,1.25,-.05),(-1.5,1.6,-.1)],[.7,.5,.06],[.2,.16,.05],PAINT,edge=ALU);f.lamp(-.6,1.15,.1,.09)

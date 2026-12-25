@@ -103,8 +103,8 @@ export const npcs=Object.freeze({
 export const uridium='Uridium';
 
 // Gate positions, safe radius, sector mix and jump time are own values.
-// Look of the gates: 'klaue' (three jaws) or 'bahn' (launch lane). Pictures: art/schiffe.py.
-export const gateStyle='klaue';
+// Look of the gates: 'ring' (round), 'klaue' (three jaws) or 'bahn' (launch lane). Pictures: art/schiffe.py.
+export const gateStyle='ring';
 export const gateRadius=420, jumpSeconds=1.6;
 export const sectors=Object.freeze({
  'A-01':{level:1,station:true,sky:'assets/orion/earth-a01.webp',scene:{left:1810,top:2440,x:354,y:459,radius:240},

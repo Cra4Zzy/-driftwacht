@@ -50,7 +50,7 @@ const server = http.createServer((q, r) => {
     console.log(ids.length, 'Bilder')
   }
   if (job === 'gate') // standing gates in the projection of the ships
-    for (const [id, angle] of [['tor-klaue', 0.12], ['tor-bahn', 0.32], ['tor-bahn-oben', 0.32]]) await save(root + '/assets/orion/' + id + '.webp', { width: 1536, height: 1536, type: 'image/webp', quality: 0.9, views: [{ id, size: 1536, x: 0, y: 0, angle, proj: 0.7, over: 2.6, span: 19, expo: 0.9 }] })
+    for (const [id, angle] of [['tor-ring', 0.06], ['tor-klaue', 0.12], ['tor-bahn', 0.32], ['tor-bahn-oben', 0.32]]) await save(root + '/assets/orion/' + id + '.webp', { width: 1536, height: 1536, type: 'image/webp', quality: 0.9, views: [{ id, size: 1536, x: 0, y: 0, angle, proj: 0.7, over: 2.6, span: 21.5, expo: 0.9 }] })
   if (job === 'ships') {
     const { ships } = await import('file://' + root + '/daten.js')
     for (const id of args) {
