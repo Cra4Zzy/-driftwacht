@@ -1,4 +1,4 @@
-import {droneLevels,droneBonus,droneWear,droneRepair,droneKit,drones} from './daten.js?v=116';
+import {droneLevels,droneBonus,droneWear,droneRepair,droneKit,drones} from './daten.js?v=117';
 // Escort drones: they gain points with every kill, grow through six levels and wear out with the ship.
 // A drone is known by its bay. Bays 0 to 7 hold Flax and Iris, bay 8 the Apis, bay 9 the Zeus.
 export const bayCount=10, normalBays=8;

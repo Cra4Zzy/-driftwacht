@@ -1,8 +1,8 @@
-import { loadShip, drawShip } from '../ship.js?v=116'
-import { fittings, loadout, everything, parts } from '../fittings.js?v=116'
-import { ships } from '../daten.js?v=116'
-import { turntable } from './drehbild.js?v=116'
-import { model, paint as paintModel } from './modell.js?v=116'
+import { loadShip, drawShip } from '../ship.js?v=117'
+import { fittings, loadout, everything, parts } from '../fittings.js?v=117'
+import { ships } from '../daten.js?v=117'
+import { turntable } from './drehbild.js?v=117'
+import { model, paint as paintModel } from './modell.js?v=117'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
 // evenly and follows the pointer. Goods, drones and the new ships are printed views.
 const turn = 15 // seconds per round
@@ -14,8 +14,8 @@ function sheet(id) {
   if (sheets.has(id)) return sheets.get(id)
   const small = /-\d$/.test(id), image = new Image(), ways = new Image(), cell = document.createElement('canvas'), c = cell.getContext('2d')
   image.onload = ways.onload = () => redraw?.()
-  image.src = 'assets/dreh/' + id + '.webp?v=3'
-  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=3'
+  image.src = 'assets/dreh/' + id + '.webp?v=4'
+  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=4'
   const view = (i) => {
     // Eight views in a row, whatever their size.
     const n = image.naturalWidth / 8

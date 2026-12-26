@@ -21,65 +21,75 @@ def lauf(h,x0,x1,y,z,r,col,rings=7,head=1.7,mat=G_):
  h.rod((a-.02,y,z),(b_,y,z),r*.72,BLANK,18);h.turn((b_-r*.8,y,z),(b_+r*.5,y,z),[(0,r*1.0),(.3,r*head*.86),(1,r*head*.86)],D_,22)
  for k in range(4):t=pi/4+k*pi/2;c,s=cos(t),sin(t);h.beam((b_,y+c*r*head*.80,z+s*r*head*.80),(x1,y+c*r*head*.66,z+s*r*head*.66),r*.85,r*.46,W_,up=(0,c,s),w2=r*.5,h2=r*.32,bev=.008)
  h.turn((b_+r*.45,y,z),(b_+r*1.2,y,z),[(0,r*.85),(.6,r*.80),(1,r*.40)],NACHT,20,.0,slot=3,glow=tuple(c*1.7+.06 for c in col))
-def lafette(h,x,z,R,w,top):
- """Mount: bolted turntable, yoke arms with pivots up to the gun."""
- h.turn((x,0,z),(x,0,z+.10),[(0,R*1.12),(.55,R*1.12),(.6,R),(1,R)],G_,40,.012);h.turn((x,0,z+.09),(x,0,z+.17),[(0,R*.74),(1,R*.66)],D_,36)
- for k in range(12):a=k*pi/6;c=(x+cos(a)*R*1.05,sin(a)*R*1.05,z+.055);h.turn(c,(c[0],c[1],z+.085),[(0,.030),(1,.026)],BLANK,6,.0)
- for e in (1,-1):
-  h.e=e;h.prism([(x-.26,w,z+.12),(x+.26,w,z+.12),(x+.13,w,top+.10),(x-.13,w,top+.10)],[(x-.24,w+.12,z+.12),(x+.24,w+.12,z+.12),(x+.12,w+.11,top+.10),(x-.12,w+.11,top+.10)],W_,.014);h.turn((x,w-.04,top),(x,w+.17,top),[(0,.13),(.8,.13),(.82,.10),(1,.10)],G_,22);h.turn((x,w+.16,top),(x,w+.19,top),[(0,.05),(1,.05)],BLANK,6);h.piston((x-.42,w*.5,z+.18),(x-.60,w*.55,top-.05),.040)
- h.e=1
 def kabel(h,P,r,m=KUPFER):
  for e in (1,-1):h.e=e;h.pipe(P,r,m)
  h.e=1
+def kern(h,x0,x1,r,col,y=0,z=0,bars=6,R=1.9,wins=3,p=1.):
+ """Open energy core: burning tube in a cage of bars, with field rings."""
+ h.turn((x0,y,z),(x1,y,z),[(0,r),(1,r)],NACHT,20,.0,slot=3,glow=tuple(c*2.4*p+.05 for c in col))
+ for k in range(bars):a=(k+.5)*2*pi/bars;c,s=cos(a)*r*R,sin(a)*r*R;h.beam((x0-.03,y+c,z+s),(x1+.03,y+c,z+s),r*.42,r*.34,G_,up=(0,cos(a),sin(a)),bev=.006)
+ for i in range(wins):x=x0+(x1-x0)*(i+1)/(wins+1);h.turn((x-r*.22,y,z),(x+r*.22,y,z),[(0,r*1.45),(1,r*1.45)],BLANK if i%2 else KUPFER,22,.004)
+def naht(h,p,q,w,col,k=.9):h.beam(p,q,w,w,NACHT,slot=3,glow=tuple(c*k for c in col),bev=0)
+def heck(h,x,r,col,z=0,y=0):
+ """Rear cap: stepped ring with a burning slot and short claws."""
+ h.turn((x+r*.9,y,z),(x-r*.5,y,z),[(0,r*1.0),(.3,r*1.12),(.55,r*1.12),(.58,r*.92),(1,r*.80)],G_,28);h.turn((x-r*.02,y,z),(x-r*.20,y,z),[(0,r*.955),(1,r*.93)],NACHT,28,.0,slot=3,glow=tuple(c*1.3 for c in col));h.turn((x-r*.49,y,z),(x-r*.54,y,z),[(0,r*.46),(1,r*.40)],NACHT,22,.0,slot=3,glow=tuple(c*2.+.05 for c in col))
+ for k in range(6):a=k*pi/3+pi/6;h.beam((x+r*.5,y+cos(a)*r*1.12,z+sin(a)*r*1.12),(x-r*.85,y+cos(a)*r*.96,z+sin(a)*r*.96),r*.34,r*.16,W_,up=(0,cos(a),sin(a)),w2=r*.18,bev=.008)
+def platte(h,P,q,mat,bev=.012):
+ """Armour blade: outline P, thickness vector q."""
+ P=[np.array(v,float) for v in P];q=np.array(q,float)/2;h.prism([v-q for v in P],[v+q for v in P],mat,bev)
 def lf1():
- """Light single gun."""
- h=Hart(31);one=((W_,.75),(G_,.25));R=[sek(-1.05,.24,.22,.02),sek(-.80,.34,.32,.02),sek(.10,.36,.33,.02),sek(.42,.24,.22,.0)]
- h.hull(R,{(1,7):dict(cells=[(0,.24,0,1,'plate',W_),(.24,.62,0,1,'vent',G_),(.62,.74,0,1,'plate',OXID),(.74,1,0,1,'plate',W_)]),(1,1):dict(cells=[(0,.46,0,1,'bay',G_),(.46,1,0,1,'step',W_)],d=.08),(1,5):dict(cells=[(0,.46,0,1,'bay',G_),(.46,1,0,1,'step',W_)],d=.08),(1,0):dict(cells=[(0,.5,0,1,'plate',W_),(.5,1,0,1,'hatch',W_)]),(1,6):dict(cells=[(0,.5,0,1,'plate',W_),(.5,1,0,1,'hatch',W_)])},mats=one,lo=.18,hi=.5,d=.05)
- lauf(h,.40,1.62,0,.0,.115,ROT,7)
- h.turn((-1.0,0,.02),(-1.38,0,.02),[(0,.17),(.2,.20),(.75,.20),(1,.13)],G_,26);h.turn((-1.13,0,.02),(-1.22,0,.02),[(0,.208),(1,.208)],NACHT,26,.0,slot=3,glow=gl(ROT,2.6));[h.beam((-1.04,cos(a)*.215,.02+sin(a)*.215),(-1.32,cos(a)*.205,.02+sin(a)*.205),.05,.03,D_,up=(0,cos(a),sin(a))) for a in np.arange(6)*pi/3+.3]
- h.box((-.28,0,.35),.44,.13,.05,D_,bev=.010);h.turn((-.46,0,.44),(-.02,0,.44),[(0,.045),(.1,.055),(.9,.055),(1,.06)],G_,16);h.turn((-.03,0,.44),(-.01,0,.44),[(0,.04),(1,.04)],NACHT,14,.0,slot=3,glow=gl(ROT,3))
- kabel(h,[(-1.0,.18,-.14),(-.7,.40,-.20),(-.1,.42,-.16),(.3,.26,-.10),(.52,.12,-.05)],.026);lafette(h,-.30,-.74,.40,.38,-.02);h.flush()
+ """Light lance: slim body, one open core, long emitter."""
+ h=Hart(31);c=ROT;R=[sek(-1.28,.20,.19),sek(-1.06,.30,.28),sek(-.38,.28,.26),sek(-.14,.19,.18)]
+ h.hull(R,{(1,7):dict(cells=[(0,.30,0,1,'step',W_),(.30,.62,0,1,'vent',G_),(.62,.74,0,1,'plate',OXID),(.74,1,0,1,'plate',W_)]),(1,1):dict(cells=[(0,.55,0,1,'step',W_),(.55,1,0,1,'bay',G_)],d=.07),(1,5):dict(cells=[(0,.55,0,1,'step',W_),(.55,1,0,1,'bay',G_)],d=.07)},mats=((W_,.75),(G_,.25)),lo=.16,hi=.45,d=.045)
+ kern(h,-.14,.44,.085,c);h.turn((.42,0,0),(.62,0,0),[(0,.17),(.25,.21),(.75,.21),(1,.13)],G_,26);[h.box((.52,cos(a)*.20,sin(a)*.20),.14,.07,.035,W_,((np.array([1,0,0]),np.array([0,-sin(a),cos(a)]),np.array([0,cos(a),sin(a)]))),bev=.008) for a in np.arange(6)*pi/3]
+ lauf(h,.60,1.72,0,0,.078,c,7,1.9);heck(h,-1.30,.20,c)
+ h.box((-.70,0,.25),.72,.12,.05,D_,bev=.010);h.beam((-1.08,0,.335),(-.30,0,.335),.075,.06,W_,bev=.012);h.beam((-.98,0,.372),(-.78,0,.372),.05,.02,OXID);naht(h,(-.66,0,.368),(-.36,0,.368),.022,c,1.3)
+ for e in (1,-1):
+  h.e=e;h.turn((-1.0,.37,-.02),(-.44,.37,-.02),[(0,.05),(.08,.085),(.92,.085),(1,.05)],G_,18);h.turn((-.86,.37,-.02),(-.58,.37,-.02),[(0,.089),(1,.089)],NACHT,18,.0,slot=3,glow=tuple(v*1.2 for v in c));[h.turn((x-.02,.37,-.02),(x+.02,.37,-.02),[(0,.105),(1,.105)],W_,18,.005) for x in (-.90,-.72,-.54)];h.beam((-.36,.20,.13),(.56,.19,.10),.045,.05,W_,bev=.010)
+ h.e=1;kabel(h,[(-.95,.18,-.24),(-.55,.27,-.27),(-.1,.24,-.20),(.30,.21,-.14),(.52,.16,-.10)],.022);platte(h,[(-.95,0,-.25),(-.45,0,-.24),(-.60,0,-.50),(-.88,0,-.50)],(0,.13,0),G_,.016);h.box((-.74,0,-.545),.26,.15,.05,W_,bev=.012);h.flush()
 def mp1():
- """Pulse gun: a revolving drum of charge cells feeds one short thick muzzle."""
- h=Hart(37);R=[sek(-1.05,.28,.26,.0),sek(-.85,.38,.34,.0),sek(-.42,.38,.34,.0)]
- h.hull(R,{(1,7):dict(cells=[(0,.6,0,1,'vent',G_),(.6,1,0,1,'plate',GELB)]),(1,1):dict(cells=[(0,1,0,1,'step',W_)]),(1,5):dict(cells=[(0,1,0,1,'step',W_)])},mats=((W_,.8),(G_,.2)),d=.05)
- h.rod((-.5,0,0),(.45,0,0),.13,D_,20)
- for x in (-.36,.0,.36):h.turn((x-.045,0,0),(x+.045,0,0),[(0,.40),(.2,.43),(.8,.43),(1,.40)],W_ if x else G_,36,.010)
- for k in range(8):
-  a=k*pi/4+pi/8;c,s=cos(a)*.335,sin(a)*.335;h.turn((-.33,c,s),(.33,c,s),[(0,.085),(.08,.105),(.92,.105),(1,.085)],D_,16);[h.turn((x-.055,c,s),(x+.055,c,s),[(0,.109),(1,.109)],NACHT,16,.0,slot=3,glow=gl(GLUT,2.4)) for x in (-.18,.18)]
- h.loft([sek(.40,.36,.32),sek(.52,.40,.36),sek(.80,.34,.30),sek(.92,.24,.22)],G_,.014);[h.box((.64,y,.335),.22,.10,.05,W_,bev=.010) for y in (-.13,.13)]
- lauf(h,.88,1.66,0,0,.17,GLUT,4,1.55)
- for e in (1,-1):h.e=e;h.beam((-.62,.42,.20),(.62,.42,.20),.07,.10,W_,bev=.012);h.box((-.62,.42,.13),.16,.12,.16,G_,bev=.012);h.box((.60,.42,.13),.16,.12,.16,G_,bev=.012)
- h.e=1;kabel(h,[(-1.0,.20,-.18),(-.7,.45,-.24),(.2,.50,-.28),(.7,.36,-.18),(.98,.20,-.10)],.030);h.turn((-1.0,0,0),(-1.26,0,0),[(0,.20),(.7,.18),(1,.12)],D_,24);lafette(h,-.10,-.82,.42,.48,-.04);h.flush()
+ """Pulse gun: a drum of burning charge cells feeds a long cone."""
+ h=Hart(37);c=GLUT;R=[sek(-1.42,.24,.23),sek(-1.18,.35,.33),sek(-.76,.35,.33)]
+ h.hull(R,{(1,7):dict(cells=[(0,.6,0,1,'vent',G_),(.6,1,0,1,'plate',GELB)]),(1,1):dict(cells=[(0,1,0,1,'step',W_)]),(1,5):dict(cells=[(0,1,0,1,'step',W_)])},mats=((W_,.8),(G_,.2)),d=.05);heck(h,-1.44,.24,c)
+ h.rod((-.82,0,0),(.20,0,0),.12,D_,20)
+ for x in (-.70,-.28,.14):h.turn((x-.045,0,0),(x+.045,0,0),[(0,.40),(.2,.43),(.8,.43),(1,.40)],W_ if x!=-.28 else G_,36,.010)
+ for k in range(7):a=k*2*pi/7+pi/2;y,z=cos(a)*.31,sin(a)*.31;h.turn((-.66,y,z),(.10,y,z),[(0,.080),(1,.080)],NACHT,18,.0,slot=3,glow=tuple(v*1.5+.02 for v in c));[h.turn((x-.035,y,z),(x+.035,y,z),[(0,.105),(1,.105)],D_ if i%2 else G_,18,.005) for i,x in enumerate((-.62,-.49,-.36,-.20,-.07,.06))]
+ h.loft([sek(.16,.36,.34),sek(.28,.40,.38),sek(.62,.30,.28),sek(.80,.19,.18)],G_,.014)
+ for a in np.arange(8)*pi/4:u=np.array([0,cos(a),sin(a)]);platte(h,[(.26,*(u[1:]*.40)),(.40,*(u[1:]*.44)),(.86,*(u[1:]*.24)),(.80,*(u[1:]*.17))],np.array([0,-sin(a),cos(a)])*.05,W_ if int(round(a/(pi/4)))%2 else OXID,.008)
+ lauf(h,.76,1.70,0,0,.125,c,5,1.7)
+ for e in (1,-1):h.e=e;h.beam((-1.0,.42,.17),(.34,.42,.17),.06,.09,W_,bev=.012);h.beam((-1.0,.42,-.17),(.34,.42,-.17),.06,.09,W_,bev=.012);[h.box((x,.42,-.24),.12,.10,.48,G_,bev=.014) for x in (-.98,.30)]
+ h.e=1;kabel(h,[(-1.3,.16,-.22),(-1.0,.30,-.42),(-.3,.34,-.48),(.35,.24,-.42),(.75,.10,-.20)],.028);h.flush()
 def lf2():
- """Heavy twin gun between two banks of heat sinks."""
- h=Hart(43);R=[sek(-1.20,.36,.24,.03),sek(-.92,.50,.36,.03),sek(-.05,.52,.36,.03),sek(.32,.44,.24,.0)]
- h.hull(R,{(1,7):dict(cells=[(0,.30,0,.5,'step',W_),(0,.30,.5,1,'step',W_),(.30,.66,.10,.90,'vent',G_),(.66,.78,0,1,'plate',OXID),(.78,1,0,1,'plate',W_)]),(2,7):dict(cells=[(0,1,0,.5,'plate',W_),(0,1,.5,1,'plate',W_)])},mats=((W_,.8),(G_,.2)),lo=.2,hi=.55,d=.05)
- for y in (-.23,.23):lauf(h,.28,1.90,y,.0,.115,ROT,9)
- for x in (.86,1.18):h.box((x,0,-.045),.07,.34,.09,W_,bev=.012)
- h.rod((.30,0,.0),(1.2,0,.0),.035,KUPFER,12)
+ """Heavy twin: two lances, burning seam between them, swept radiators."""
+ h=Hart(43);c=ROT;R=[sek(-1.40,.30,.20),sek(-1.15,.44,.31),sek(-.45,.46,.31),sek(-.12,.40,.22)]
+ h.hull(R,{(1,7):dict(cells=[(0,.34,0,.36,'step',W_),(0,.34,.64,1,'step',W_),(0,1,.38,.62,'ribs',G_),(.34,.52,0,.36,'plate',OXID),(.34,.52,.64,1,'plate',OXID),(.52,1,0,.36,'step',W_),(.52,1,.64,1,'step',W_)],d=.07)},mats=((W_,.8),(G_,.2)),lo=.2,hi=.55,d=.05)
+ naht(h,(-1.08,0,.285),(-.48,0,.285),.055,c,1.5)
+ for y in (-.21,.21):kern(h,-.14,.34,.075,c,y=y,wins=2);h.turn((.32,y,0),(.48,y,0),[(0,.15),(.25,.18),(.75,.18),(1,.12)],G_,24);lauf(h,.46,1.78,y,0,.076,c,8,1.8)
+ for x in (.40,.84):h.box((x,0,-.05),.08,.30,.10,W_,bev=.014)
+ heck(h,-1.42,.17,c,y=.18);heck(h,-1.42,.17,c,y=-.18)
  for e in (1,-1):
-  h.e=e;h.box((-.46,.66,-.24),.96,.10,.50,D_,bev=.014)
-  for i in range(9):h.box((-.88+.105*i,.74,-.22),.040,.26,.46,W_ if i in(0,8) else G_,bev=.008)
-  h.beam((-.94,.86,.12),(.02,.86,.12),.04,.06,D_);h.box((-.46,.875,.105),.70,.012,.03,NACHT,slot=3,glow=gl(ROT,2.4),bev=0);h.pipe([(-1.0,.40,-.12),(-1.05,.62,-.05),(-.92,.72,.02)],.030,KUPFER);h.turn((-1.12,.20,.03),(-1.44,.20,.03),[(0,.14),(.2,.165),(.75,.165),(1,.10)],G_,22);h.turn((-1.24,.20,.03),(-1.31,.20,.03),[(0,.172),(1,.172)],NACHT,22,.0,slot=3,glow=gl(ROT,2.4))
- h.e=1;h.box((-.30,0,.38),.50,.16,.06,D_,bev=.012);h.turn((-.52,0,.49),(-.02,0,.49),[(0,.05),(.1,.065),(.9,.065),(1,.075)],G_,18);h.turn((-.03,0,.49),(.0,0,.49),[(0,.05),(1,.05)],NACHT,14,.0,slot=3,glow=gl(ROT,3.));lafette(h,-.34,-.82,.50,.40,-.16);h.flush()
+  h.e=e
+  for i in range(7):x=-.42-.115*i;platte(h,[(x,.42,.02),(x-.075,.42,.02),(x-.36,.92-.035*i,.20),(x-.30,.94-.035*i,.20)],(0,-.06,.20),W_ if i in(0,6) else G_,.007)
+  naht(h,(-.50,.47,.045),(-1.18,.47,.045),.035,c,1.4);h.beam((-.68,.93,.21),(-1.44,.73,.21),.05,.05,W_,bev=.010);h.beam((-.16,.40,.12),(.40,.36,.08),.05,.06,W_,bev=.010)
+ h.e=1;kabel(h,[(-1.2,.30,-.24),(-.7,.46,-.32),(-.1,.42,-.26),(.36,.30,-.14)],.028);platte(h,[(-1.05,0,-.29),(-.45,0,-.29),(-.62,0,-.50),(-.98,0,-.50)],(0,.22,0),G_,.018);h.flush()
 def lf3():
- """The big one: split rails, coils burning between them, a reactor at the back."""
- h=Hart(47);R=[sek(-1.55,.40,.34,.04),sek(-1.25,.56,.46,.04),sek(-.35,.58,.46,.04),sek(.10,.46,.34,.02)]
- h.hull(R,{(1,7):dict(cells=[(0,.22,0,1,'step',W_),(.22,.58,0,.32,'plate',W_),(.22,.58,.68,1,'plate',W_),(.22,.58,.32,.68,'ribs',G_),(.58,.68,0,1,'plate',OXID),(.68,1,0,.5,'step',W_),(.68,1,.5,1,'step',W_)],d=.08),(2,7):dict(cells=[(0,1,0,1,'step',W_)]),(1,1):dict(cells=[(0,.4,0,1,'vent',G_),(.4,1,0,1,'step',W_)],d=.07),(1,5):dict(cells=[(0,.4,0,1,'vent',G_),(.4,1,0,1,'step',W_)],d=.07)},mats=((W_,.8),(G_,.2)),lo=.22,hi=.6,d=.06)
- # rails with armoured outer shells
+ """The big one: a naked beam between two armoured rails, caged reactor behind."""
+ h=Hart(47);c=BLAU;R=[sek(-1.05,.36,.32),sek(-.86,.50,.42),sek(-.30,.50,.40),sek(-.02,.42,.28)]
+ h.hull(R,{(1,7):dict(cells=[(0,.45,0,.34,'step',W_),(0,.45,.66,1,'step',W_),(0,1,.36,.64,'ribs',G_),(.45,.6,0,.34,'plate',OXID),(.45,.6,.66,1,'plate',OXID),(.6,1,0,.34,'step',W_),(.6,1,.66,1,'step',W_)],d=.08)},mats=((W_,.8),(G_,.2)),lo=.2,hi=.55,d=.05);naht(h,(-.80,0,.375),(-.34,0,.36),.07,c,1.6)
+ # caged reactor
+ kern(h,-1.52,-1.02,.20,c,bars=8,R=1.62,wins=3,p=.8);h.turn((-1.12,0,0),(-1.00,0,0),[(0,.36),(1,.36)],G_,32);heck(h,-1.62,.30,c)
+ # beam, coils, rails
+ h.rod((-.05,0,0),(1.72,0,0),.055,NACHT,18,slot=3,glow=tuple(v*2.6+.10 for v in c));[h.turn((x-.026,0,0),(x+.026,0,0),[(0,.105),(1,.105)],KUPFER if i%2 else BLANK,24,.006) for i,x in enumerate(np.linspace(.08,1.50,8))]
  for e in (1,-1):
-  h.e=e;h.loft([[(x,.13,z1),(x,y1-.06,z1),(x,y1,z1-.08),(x,y1,-z1+.08),(x,y1-.06,-z1),(x,.13,-z1)] for x,y1,z1 in ((.05,.42,.27),(1.55,.36,.22),(1.98,.27,.14))],G_,.016)
-  p=Patch((.12,.425,.17),(1.52,.365,.13),(1.52,.365,-.13),(.12,.425,-.17),(.8,0,0));h.skin(p,cells=[(0,.30,0,1,'step',W_),(.30,.46,0,1,'vent',G_),(.46,.76,0,1,'step',W_),(.76,.83,0,1,'plate',OXID),(.83,1,0,1,'plate',W_)],d=.02,floor=False)
-  p=Patch((.12,.15,.268),(1.52,.15,.222),(1.52,.30,.222),(.12,.35,.268),(.8,0,0));h.skin(p,cells=[(0,.40,0,1,'step',W_),(.40,.70,0,1,'plate',W_),(.70,1,0,1,'step',W_)],d=.02,floor=False)
-  h.beam((1.62,.28,.0),(2.16,.19,.0),.14,.20,W_,w2=.07,h2=.12,bev=.014)
-  h.pipe([(-1.3,.50,-.18),(-.8,.70,-.24),(-.1,.66,-.24),(.45,.46,-.20)],.040,KUPFER);h.pipe([(-1.2,.52,-.08),(-.7,.68,-.12),(-.1,.63,-.12),(.4,.46,-.10)],.024,BLANK);h.piston((-.30,.52,.30),(.52,.36,.26),.040)
- h.e=1;h.rod((.0,0,.0),(1.92,0,.0),.05,NACHT,16,slot=3,glow=gl(BLAU,3.4))
- for i in range(12):x=.16+.135*i;h.turn((x-.024,0,.0),(x+.024,0,.0),[(0,.125),(1,.125)],KUPFER if i%2 else BLANK,24,.006)
- h.turn((1.90,0,0),(2.02,0,0),[(0,.10),(1,.05)],NACHT,20,.0,slot=3,glow=(.30,1.5,3.2))
- # reactor
- h.turn((-1.48,0,.04),(-2.02,0,.04),[(0,.30),(.12,.36),(.30,.36),(.32,.31),(.62,.31),(.64,.36),(.85,.36),(1,.24)],G_,36);h.turn((-1.665,0,.04),(-1.80,0,.04),[(0,.325),(1,.325)],NACHT,36,.0,slot=3,glow=gl(BLAU,2.6));[h.beam((-1.60,cos(a)*.375,.04+sin(a)*.375),(-1.88,cos(a)*.375,.04+sin(a)*.375),.07,.04,W_,up=(0,cos(a),sin(a)),bev=.010) for a in np.arange(8)*pi/4]
- lafette(h,-.50,-1.0,.62,.60,-.12);[h.piston((-.02,y,-.84),(.50,y*.8,-.24),.055) for y in (-.18,.18)];h.flush()
+  h.e=e;h.loft([[(x,y0,z1),(x,y1-.05,z1),(x,y1,z1-.07),(x,y1,-z1+.07),(x,y1-.05,-z1),(x,y0,-z1)] for x,y0,y1,z1 in ((-.10,.19,.42,.25),(1.05,.19,.36,.19),(1.50,.17,.29,.13),(1.92,.07,.13,.05))],G_,.014)
+  p=Patch((-.05,.427,.16),(1.03,.367,.11),(1.03,.367,-.11),(-.05,.427,-.16),(.4,0,0));h.skin(p,cells=[(0,.30,0,1,'step',W_),(.30,.42,0,1,'vent',G_),(.42,.80,0,1,'step',W_),(.80,.88,0,1,'plate',OXID),(.88,1,0,1,'plate',W_)],d=.02,floor=False)
+  p=Patch((-.05,.20,.249),(1.03,.20,.192),(1.03,.31,.192),(-.05,.36,.249),(.4,0,0));h.skin(p,cells=[(0,.36,0,1,'step',W_),(.36,.62,0,1,'plate',W_),(.62,1,0,1,'step',W_)],d=.02,floor=False)
+  naht(h,(-.02,.196,.20),(1.40,.182,.10),.022,c,1.2);[h.box((x,.155,-.05),.05,.09,.10,BLANK,bev=.008) for x in (.18,.58,.98,1.34)]
+  for z in (.13,-.13): # two charge cells on each flank
+   h.turn((-.96,.62,z),(-.20,.62,z),[(0,.07),(.06,.115),(.94,.115),(1,.07)],G_,22);h.turn((-.82,.62,z),(-.34,.62,z),[(0,.119),(1,.119)],NACHT,22,.0,slot=3,glow=tuple(v*1.4 for v in c));[h.turn((x-.024,.62,z),(x+.024,.62,z),[(0,.138),(1,.138)],W_ if i%2 else KUPFER,22,.006) for i,x in enumerate((-.86,-.72,-.58,-.44,-.30))]
+  h.beam((-.98,.735,0),(-.18,.735,0),.05,.16,W_,bev=.012);h.beam((-.70,.752,0),(-.46,.752,0),.03,.10,OXID);[h.box((x,.56,-.10),.10,.20,.20,D_,bev=.012) for x in (-.92,-.24)]
+  h.pipe([(-1.0,.40,-.20),(-.5,.54,-.28),(.1,.48,-.24),(.6,.36,-.16)],.036,KUPFER);h.piston((-.40,.44,-.20),(.42,.36,-.17),.034)
+ h.e=1;h.turn((1.70,0,0),(1.86,0,0),[(0,.075),(1,.02)],NACHT,18,.0,slot=3,glow=(.5,1.8,3.4));platte(h,[(-.80,0,-.39),(-.28,0,-.38),(-.42,0,-.60),(-.74,0,-.60)],(0,.26,0),G_,.018);h.flush()
 # ---- drones: bright armour, one colour each, six levels
 PL=((W_,.85),(G_,.15))
 def rumpf(h,R,v,**k):h.hull([sek(*q) for q in R],{3:dict(mats=((G_,1),))},mats=PL if v>1 else ((G_,1),),lo=.16,hi=.50 if v>1 else .8,kinds=(.50,.24,.10,.04,.12) if v>1 else (1,0,0,0,0),d=.04,**k)
@@ -161,9 +171,9 @@ def zeus(v):
 def farbe(w,g):
  """Armour colours: guns dark and dirty, drones bright enough for black space."""
  globals().update(W_=(w,.28,.42,1.),G_=(g,.55,.38,1.));globals()['PL']=((W_,.82),(G_,.18))
-def kanone(g):return lambda i:(farbe((.235,.240,.240),(.105,.110,.120)),g())
+def kanone(g):return lambda i:(farbe((.165,.170,.178),(.062,.066,.074)),g())
 def drohne(g):return lambda i:(farbe((.40,.41,.405),(.135,.142,.155)),g(i+1))
-for q,f in (('lf1',lf1),('mp1',mp1),('lf2',lf2),('lf3',lf3)):ware.WARE[q]=(kanone(f),0,dict(cell=384))
+for q,f in (('lf1',lf1),('mp1',mp1),('lf2',lf2),('lf3',lf3)):ware.WARE[q]=(kanone(f),0,dict(cell=384,glow=1))
 for f in (flax,iris,apis,zeus):
  for v in range(1,7):ware.WARE[f.__name__+'-'+str(v)]=(drohne(f),v-1,dict(drone=1,cell=320))
 if __name__=='__main__':ware.main()

@@ -1,7 +1,7 @@
-import {createChart} from './star-chart.js?v=116';
-import {createMinimap} from './minimap.js?v=116';
-import {drawDeck,layout,initialState,number} from './deck.js?v=116';
-import {ammunition,rockets,npcs} from './daten.js?v=116';
+import {createChart} from './star-chart.js?v=117';
+import {createMinimap} from './minimap.js?v=117';
+import {drawDeck,layout,initialState,number} from './deck.js?v=117';
+import {ammunition,rockets,npcs} from './daten.js?v=117';
 
 // Every key of the flight deck. Keys are matched in lower case.
 export const keys={' ':'rocket',control:'laser',t:'target',c:'config',j:'jump',h:'hangar',v:'station',x:'cloak',m:'chart',i:'help',
@@ -59,7 +59,7 @@ export function createHUD(sector,sky,flyTo,act,options){
  const images=new Map(),controls=new Map();
  let current,state,timer,later,density,latest,seen='',painted=0;
  function image(id){
-  if(!images.has(id)){const i=new Image();i.onload=soon;i.src='assets/module/'+id+'.webp?v=9';images.set(id,i)}
+  if(!images.has(id)){const i=new Image();i.onload=soon;i.src='assets/module/'+id+'.webp?v=10';images.set(id,i)}
   return images.get(id);
  }
  function refresh(){
