@@ -22,8 +22,8 @@ def frame(ids):
   if o.type=='MESH':n=len(o.data.vertices);v=np.empty(n*3,F);o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);r=max(r,float(np.hypot(v[:,0],v[:,1]).max()));lo,hi=v[:,2].min(),v[:,2].max();ids.append((lo,hi))
  return r,min(a for a,_ in ids),max(b_ for _,b_ in ids)
 def setup(id,samples=24,tilt=.5):
- f,i,kw=WARE[id];rig=scene(samples);f(i);r,lo,hi=frame([]);S=werft.S;cam=S.camera;el=asin(tilt if not kw.get('drone') else .7);z=(lo+hi)/2;D=60;cam.location=(-cos(el)*D,0,sin(el)*D+z);cam.rotation_euler=(pi/2-el,0,-pi/2)
- need=max(2*r,2*(r*sin(el)+(hi-lo)/2*cos(el)));cam.data.ortho_scale=3.35 if kw.get('drone') else need*1.04;S.view_settings.exposure=1.0;return rig
+ f,i,kw=WARE[id];rig=scene(samples);kw.get('studio') and __import__('guss').studio(rig);f(i);r,lo,hi=frame([]);S=werft.S;cam=S.camera;el=asin(tilt if not kw.get('drone') else .7);z=(lo+hi)/2;D=60;cam.location=(-cos(el)*D,0,sin(el)*D+z);cam.rotation_euler=(pi/2-el,0,-pi/2)
+ need=max(2*r,2*(r*sin(el)+(hi-lo)/2*cos(el)));cam.data.ortho_scale=3.35 if kw.get('drone') else need*1.04;S.view_settings.exposure=.55 if kw.get('studio') else 1.0;return rig
 def licht_nur(path):
  """Second print with every lamp off: only what burns by itself, in pure colours."""
  S=werft.S;L=[o for o in S.objects if o.type=='LIGHT' and not o.hide_render];bg=S.world.node_tree.nodes['Background'];v=S.view_settings;old=(bg.inputs[1].default_value,v.view_transform,v.look,v.exposure,S.cycles.samples,S.render.filepath)
