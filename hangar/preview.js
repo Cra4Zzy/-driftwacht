@@ -1,23 +1,29 @@
-import { loadShip, drawShip } from '../ship.js?v=115'
-import { fittings, loadout, everything, parts } from '../fittings.js?v=115'
-import { ships } from '../daten.js?v=115'
-import { turntable } from './drehbild.js?v=115'
-import { model, paint as paintModel } from './modell.js?v=115'
+import { loadShip, drawShip } from '../ship.js?v=116'
+import { fittings, loadout, everything, parts } from '../fittings.js?v=116'
+import { ships } from '../daten.js?v=116'
+import { turntable } from './drehbild.js?v=116'
+import { model, paint as paintModel } from './modell.js?v=116'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
 // evenly and follows the pointer. Goods, drones and the new ships are printed views.
 const turn = 15 // seconds per round
 // Goods and drones are printed from all sides by art/ware.py. Drones have 32 views, everything else 64.
-const CELL = 256
 const goods = (id) => !ships[id]
 const printedShip = (id) => id === 'k2' || !!ships[id]?.sprite?.printed
 const sheets = new Map()
 function sheet(id) {
   if (sheets.has(id)) return sheets.get(id)
-  const small = /-\d$/.test(id), image = new Image(), ways = new Image(), cell = Object.assign(document.createElement('canvas'), { width: CELL, height: CELL }), c = cell.getContext('2d')
+  const small = /-\d$/.test(id), image = new Image(), ways = new Image(), cell = document.createElement('canvas'), c = cell.getContext('2d')
   image.onload = ways.onload = () => redraw?.()
-  image.src = 'assets/dreh/' + id + '.webp?v=2'
-  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=2'
-  const view = (i) => (c.clearRect(0, 0, CELL, CELL), c.drawImage(image, (i % 8) * CELL, Math.floor(i / 8) * CELL, CELL, CELL, 0, 0, CELL, CELL), cell)
+  image.src = 'assets/dreh/' + id + '.webp?v=3'
+  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=3'
+  const view = (i) => {
+    // Eight views in a row, whatever their size.
+    const n = image.naturalWidth / 8
+    if (cell.width !== n) cell.width = cell.height = n
+    else c.clearRect(0, 0, n, n)
+    c.drawImage(image, (i % 8) * n, Math.floor(i / 8) * n, n, n, 0, 0, n, n)
+    return cell
+  }
   const q = { image, ways, draw: small ? (ctx, angle, size) => ctx.drawImage(view(Math.round(angle * 32) % 32), 0, 0, size, size) : turntable(view, ways, 64, 0.5) }
   sheets.set(id, q)
   return q

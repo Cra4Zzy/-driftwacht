@@ -1,9 +1,9 @@
-import { credits, hullOf, setShip } from './equipment.js?v=115'
-import { allRounds } from './encounter.js?v=115'
-import { boostFor, boosterLeft } from './hangar/profile.js?v=115'
-import { kitPrice, kitReady, normalBays } from './drohnen.js?v=115'
-import { droneKit, npcs } from './daten.js?v=115'
-import { ships, modules, ammunition, rockets, drones, boosters, boosterHours } from './daten.js?v=115'
+import { credits, hullOf, setShip } from './equipment.js?v=116'
+import { allRounds } from './encounter.js?v=116'
+import { boostFor, boosterLeft } from './hangar/profile.js?v=116'
+import { kitPrice, kitReady, normalBays } from './drohnen.js?v=116'
+import { droneKit, npcs } from './daten.js?v=116'
+import { ships, modules, ammunition, rockets, drones, boosters, boosterHours } from './daten.js?v=116'
 const n = (value) => value.toLocaleString('de-DE')
 const blurb = (m) =>
   m.damage

@@ -1,10 +1,10 @@
-import {droneTips} from './schwarm.js?v=115';
-import {loadout,muzzles,rack} from './fittings.js?v=115';
-import {createWake,shot,missile} from './effects.js?v=115';
-import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=115';
-import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=115';
-import {respawnDelay} from './traffic.js?v=115';
-import {npcs} from './daten.js?v=115';
+import {droneTips} from './schwarm.js?v=116';
+import {loadout,muzzles,rack} from './fittings.js?v=116';
+import {createWake,shot,missile} from './effects.js?v=116';
+import {npcPixels,npcPose,projection,createMixer} from './streuner-frames.js?v=116';
+import {encounter,enterSector,step,toggleAttack,selectTarget} from './encounter.js?v=116';
+import {respawnDelay} from './traffic.js?v=116';
+import {npcs} from './daten.js?v=116';
 // Only machines leave an engine plume.
 const burning=new Set(['streuner']);
 

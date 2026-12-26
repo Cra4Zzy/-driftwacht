@@ -1,4 +1,4 @@
-import {ores,orePrices} from './daten.js?v=115';
+import {ores,orePrices} from './daten.js?v=116';
 // Ore chamber of the station console and the ore exchange. The steel is a picture, everything readable lies on top.
 const fmt=n=>Math.round(n).toLocaleString('de-DE');
 export const glow=['#ff3a12','#1f86ff','#ffc21f','#ff2f8a','#19e07a','#ff9a12','#aebcff'];

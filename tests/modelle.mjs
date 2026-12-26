@@ -6,9 +6,8 @@ import {ships,modules,ammunition,rockets,drones,boosters,droneLevels} from '../d
 const root=new URL('../',import.meta.url),hulls=Object.keys(ships).filter(id=>ships[id].sprite&&id!=='k2'),has=f=>assert.ok(existsSync(new URL(f,root)),f);
 const size=f=>{const d=readFileSync(new URL(f,root)),k=d.toString('latin1',12,16);return k==='VP8X'?[1+d.readUIntLE(24,3),1+d.readUIntLE(27,3)]:k==='VP8L'?[1+(d.readUInt16LE(21)&0x3fff),1+((d.readUInt32LE(21)>>14)&0x3fff)]:[d.readUInt16LE(26)&0x3fff,d.readUInt16LE(28)&0x3fff]};
 const goods=[modules,ammunition,rockets,boosters].flatMap(o=>Object.keys(o));
-for(const id of goods){has('assets/module/'+id+'.webp');assert.deepEqual(size('assets/dreh/'+id+'.webp'),[2048,2048],id);assert.deepEqual(size('assets/dreh/'+id+'-weg.webp'),[384,384],id)}
-for(const id of Object.keys(drones)){has('assets/module/'+id+'.webp');for(let n=1;n<=droneLevels.length;n++){has('assets/module/'+id+'-'+n+'.webp');assert.deepEqual(size('assets/dreh/'+id+'-'+n+'.webp'),[2048,1024],id+n)}}
-assert.deepEqual(size('assets/ships/drohnen.webp'),[32*96,24*96]);
+for(const id of goods){has('assets/module/'+id+'.webp');assert.deepEqual(size('assets/dreh/'+id+'.webp'),modules[id]?.group==='lasers'?[3072,3072]:[2048,2048],id);assert.deepEqual(size('assets/dreh/'+id+'-weg.webp'),[384,384],id)}
+for(const id of Object.keys(drones)){has('assets/module/'+id+'.webp');for(let n=1;n<=droneLevels.length;n++){has('assets/module/'+id+'-'+n+'.webp');assert.deepEqual(size('assets/dreh/'+id+'-'+n+'.webp'),[2560,1280],id+n)}}
 for(const id of hulls){
  has('assets/module/'+id+'.webp');
  // New ships are printed: hull sheet, weapon parts and the ways for smooth turning.

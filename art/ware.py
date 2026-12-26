@@ -1,7 +1,7 @@
 """Goods of the shop and the drones, in the steel of the ships: compact, heavy, nearly black, one light each. Own designs.
 python3 art/ware.py blatt out.png size id ...      contact sheet
 python3 art/ware.py drehen [id ...]                64 turning views each, assets/dreh/<id>.webp, picture assets/module/<id>.webp
-python3 art/ware.py drohnen                        the drones as seen in flight, assets/ships/drohnen.webp"""
+Lasers and drones live in art/laden.py."""
 import sys,os
 from entwurf import *
 import werft
@@ -33,15 +33,6 @@ def sled(L=1.0,W=.42,z=-.62):
  """Low foot on which heavy goods stand."""
  box(-L,L,0,z,W,.09,DEEP,3)
  for x in (-L*.6,L*.6):box(x-.13,x+.13,0,z+.12,W*1.12,.10,IRON2,4)
-# ---- lasers: the very guns the ships carry
-@ware('lf1','mp1','lf2','lf3')
-def laser(i):
- T=(.05,.05,.05)
- if i==0:sidegun('',-.30,0,.0,1.45,1.0,T,False);box(-.75,.10,0,-.40,.20,.10,DEEP,5)
- if i==1:
-  sidegun('',-.45,0,.0,1.7,1.2,T,False);post(-.45,0,.10,.62,.22,.22,IRON2,8,n=2,plates=[(.1,.45,a,a+.18) for a in (.03,.28,.53,.78)],lit=[(.62,.80,0,1,FIRE,1.6)]);box(-.95,.10,0,-.42,.26,.10,DEEP,5)
- if i==2:sidegun('',-.55,0,.0,2.15,1.45,T,True);[box(-1.15,-.20,e*.56,-.02,.13,.24,IRON2,7+e,plates=[(.06,.46,.04,.96),(.54,.94,.04,.96)],lit=[(.35,.65,.06,.12,SIGNAL,2.)]) for e in (1,-1)];box(-1.1,.10,0,-.44,.36,.12,DEEP,5)
- if i==3:heavy(-.75,.0,2.7,1.05,T);[box(-1.55,-.10,e*.66,.0,.16,.34,IRON2,7+e,plates=[(.05,.30,.04,.96),(.36,.62,.04,.96),(.68,.95,.04,.96)],lit=[(.08,.90,.05,.09,SIGNAL,2.)]) or barrel(-.10,1.75,.10,e*.52,-.16,'') for e in (1,-1)];box(-1.4,.15,0,-.52,.60,.14,DEEP,5)
 # ---- drives: squat turbines, more thrust means more bells
 @ware('g1010','g2010','g3210','g3310','g6900','engine')
 def drive(i):
@@ -129,48 +120,6 @@ def missile_(i):
   a=pi/4+m*pi/2;c,s=cos(a),sin(a);wing([(0,-L*.45,c*r,z+s*r,-L*.98,c*r,z+s*r,.05),(1,-L*.80,c*r*2.6,z+s*r*2.6,-L*1.08,c*r*2.6,z+s*r*2.6,.02)],IRON2,124+m,plates=[(.08,.92,.08,.90)],t=.02)
   if i:wing([(0,L*.30,c*r,z+s*r,L*.06,c*r,z+s*r,.035),(1,L*.12,c*r*1.9,z+s*r*1.9,L*.0,c*r*1.9,z+s*r*1.9,.012)],IRON2,128+m)
  if i==2:[loft([(0,-L*.85,e*r*1.35,z,.09,.09),(.8,L*.05,e*r*1.35,z,.09,.09),(1,L*.2,e*r*1.2,z,.02,.02)],DEEP,132,n=2) for e in (1,-1)]
-# ---- drones. Every level bolts something on.
-def flax(v):
- """Scout drone: a riveted hex wedge with one eye."""
- T=(.05,.05,.05);c=FIRE
- loft([(0,-.62,0,0,.26,.24),(.25,-.38,0,.02,.42,.36),(.65,.25,0,.0,.40,.34),(1,.62,0,-.02,.26,.23)],DEEP if v<2 else IRON2,140,n=3.4,plates=None if v<2 else SIDE,t=.06);eye(.62,0,-.02,.20,c,4+v*.4);jet(-.80,0,0,.20,L=.3,glow=c)
- if v>=3:[box(-.45,.30,e*.50,-.05,.10,.13,DEEP,141,plates=[(.1,.9,.05,.45)]) or jet(-.62,e*.50,-.05,.10,L=.2,glow=c) for e in (1,-1)]
- if v>=3: # sensor masts and a raised back
-  box(-.42,.10,0,.42,.15,.12,IRON2,142,plates=[(.1,.9,.05,.45)],lit=[(.25,.75,.21,.29,c,2.2)]);[loft([(0,-.30,e*.10,.48,.040,.040),(.6,-.62,e*.26,.92,.028,.028),(1,-.78,e*.34,1.16,.012,.012)],LIGHT,148,n=2,lines=False) or orb(-.79,e*.345,1.18,.045,c,3.) for e in (1,-1)]
- if v>=4:[barrel(.05,.95,.055,e*.50,-.06,'') for e in (1,-1)]
- if v>=5:[wing([(0,.30,e*.40,.18,-.40,e*.40,.18,.07),(.6,.10,e*.86,.42,-.50,e*.80,.42,.05),(1,-.35,e*1.15,.52,-.62,e*1.12,.52,.015)],IRON2,143,plates=[(.05,.52,.06,.92),(.58,.95,.08,.90,2)],t=.03) for e in (1,-1)]
- if v>=6:
-  [wing([(0,.15,e*.36,-.20,-.35,e*.36,-.20,.07),(.55,.45,e*.95,-.38,-.05,e*.86,-.38,.06),(1,1.25,e*.80,-.42,1.10,e*.74,-.42,.012)],LIGHT,145,plates=[(.04,.46,.06,.92),(.52,.96,.08,.90,2)],t=.03) for e in (1,-1)];wing([(0,-.05,0,.32,-.55,0,.32,.05),(1,-.55,0,.95,-.80,0,.95,.012)],IRON2,147,plates=[(.06,.94,.08,.90)],t=.02)
-def iris(v):
- """War drone: flat split disc, two eyes, blades that unfold."""
- c=ICE;m=DEEP if v<2 else IRON2
- for e in (1,-1):loft([(0,-.66,e*.24,0,.16,.16),(.3,-.35,e*.32,.02,.30,.27),(.7,.30,e*.30,.0,.28,.24),(1,.66,e*.20,-.03,.15,.14)],m,150,n=3,plates=None if v<2 else SIDE,t=.05);eye(.66,e*.20,-.03,.12,c,5+v*.4);jet(-.82,e*.24,0,.14,L=.25,glow=c)
- orb(-.05,0,.10,.20,c,.18+.05*v,squash=1.5);torus(.05,.33,.05,.06,GREY,151,lines=False)
- if v>=3:[loft([(0,-.45,e*.62,.0,.06,.10),(.5,-.05,e*.72,.02,.10,.15),(1,.40,e*.60,.0,.04,.06)],DEEP,152,n=3,plates=[(.1,.9,.05,.45)],t=.03) for e in (1,-1)]
- if v>=3:[loft([(0,.45,e*.44,.12,.05,.05),(.5,.86,e*.58,.20,.045,.045),(1,1.20,e*.44,.10,.012,.012)],LIGHT,158,n=2.4,lines=False) or orb(1.20,e*.44,.10,.04,c,3.) for e in (1,-1)];box(-.40,.16,0,.36,.13,.09,IRON2,159,plates=[(.1,.9,.05,.45)],lit=[(.2,.8,.21,.29,c,2.2)])
- if v>=4:[wing([(0,.05,e*.55,.02,-.50,e*.55,.02,.07),(.6,-.30,e*1.0,-.12,-.75,e*.92,-.12,.05),(1,-.90,e*1.28,-.24,-1.05,e*1.24,-.24,.012)],IRON2,153,plates=[(.05,.50,.06,.92),(.56,.95,.08,.90,2)],t=.03) for e in (1,-1)]
- if v>=5:[wing([(0,.35,e*.52,.08,-.10,e*.52,.08,.06),(.6,.35,e*1.0,.26,-.05,e*.92,.26,.05),(1,.05,e*1.35,.34,-.10,e*1.31,.34,.012)],LIGHT,155,plates=[(.05,.50,.06,.92),(.56,.95,.08,.90)],t=.03) for e in (1,-1)]
- if v>=6:
-  barrel(.10,1.15,.085,0,-.12,'');[wing([(0,-.10,e*.18,.30,-.55,e*.18,.30,.05),(1,-.75,e*.50,.92,-.95,e*.48,.92,.012)],IRON2,157,plates=[(.05,.48,.06,.92),(.54,.95,.08,.90,2)],t=.025) for e in (1,-1)]
-def apis(v):
- """Ninth drone, a steel wasp: head, waist, ringed abdomen with the gun as its sting."""
- c=GOLD_;m=DEEP if v<2 else IRON2
- loft([(0,.12,0,.05,.12,.12),(.4,.42,0,.08,.34,.30),(1,.80,0,.0,.18,.17)],m,160,n=3,plates=None if v<2 else [(.25,.62,.03,.23),(.25,.62,.27,.47),(.68,.96,.05,.45)],t=.05);eye(.78,0,.0,.15,c,5)
- loft([(0,-.92,0,-.10,.10,.10),(.3,-.70,0,-.04,.32,.30),(.65,-.32,0,.05,.40,.37),(1,.10,0,.05,.14,.14)],m,161,n=2.4,plates=None if v<2 else [(a,a+.17,p,q) for a in (.10,.32,.54,.76) for p,q in ((.02,.23),(.27,.48),(.52,.98))],t=.05,lit=[(a,a+.03,0,.5,c,1.5) for a in ((.285,.505,.725) if v>=2 else (.505,))]);jet(-1.05,0,-.10,.12,L=.22,glow=c)
- if v>=3:[loft([(0,x,e*.25,-.12,.045,.045),(.5,x+.05,e*.58,.02,.05,.05),(1,x+.10,e*.72,-.42,.02,.02)],GREY,162,n=3) for e in (1,-1) for x in (-.05,.22,.45)]
- if v>=4:[wing([(0,.25,e*.10,.34,-.05,e*.10,.34,.04),(.6,.0,e*.95,.66,-.50,e*.80,.62,.03),(1,-.45,e*1.45,.72,-.75,e*1.34,.70,.010)],LIGHT,164,plates=[(.05,.50,.06,.92),(.55,.95,.08,.90)],t=.02) for e in (1,-1)]
- if v>=5:[wing([(0,.0,e*.10,.32,-.26,e*.10,.32,.035),(.6,-.48,e*.75,.52,-.90,e*.58,.50,.028),(1,-1.05,e*1.02,.56,-1.25,e*.92,.54,.010)],IRON2,166,plates=[(.05,.50,.06,.92),(.55,.95,.08,.90,2)],t=.02) for e in (1,-1)]
- if v>=6:barrel(-.05,1.35,.075,0,-.34,'');box(-.50,.10,0,-.36,.14,.12,DEEP,168);[wing([(0,.74,e*.12,.05,.62,e*.20,.05,.03),(.6,1.05,e*.30,.0,.95,e*.34,.0,.03),(1,1.32,e*.10,-.05,1.27,e*.13,-.05,.008)],GREY,169,core=False) for e in (1,-1)]
-def zeus(v):
- """Tenth drone: storm anvil, three prongs, sparks between them."""
- c=VIOLET;m=DEEP if v<2 else IRON2
- box(-.60,.35,0,0,.38,.34,m,170,n=4,plates=None if v<2 else SIDE,t=.06);eye(.36,0,.0,.22,c,4);[jet(-.76,e*.18,0,.15,L=.25,glow=c) for e in (1,-1)]
- if v>=3:[box(-.50,.15,e*.52,.0,.13,.22,DEEP,171,plates=[(.1,.9,.05,.45)],lit=[(.35,.65,.22,.28,c,2.)]) for e in (1,-1)]
- if v>=4:[wing([(0,.20,e*.52,.0,-.35,e*.52,.0,.09),(.5,.75,e*.78,.02,.25,e*.66,.02,.07),(1,1.30,e*.50,.0,1.15,e*.46,.0,.015)],LIGHT,172,plates=[(.05,.46,.06,.92),(.52,.95,.08,.90,2)],t=.03) for e in (1,-1)]
- if v>=5:wing([(0,.10,0,.30,-.50,0,.30,.09),(.5,.45,0,.72,-.05,0,.62,.07),(1,1.05,0,.80,.90,0,.76,.015)],LIGHT,174,plates=[(.05,.46,.06,.92),(.52,.95,.08,.90,2)],t=.03);[orb(1.18,e*.47,.02,.05,c,4) for e in (1,-1)];orb(.93,0,.78,.05,c,4)
- if v>=6:[wing([(0,-.10,e*.60,.10,-.50,e*.60,.10,.06),(.6,-.50,e*1.05,.42,-.90,e*.98,.42,.045),(1,-1.0,e*1.22,.86,-1.15,e*1.20,.86,.012)],IRON2,176,plates=[(.05,.50,.06,.92),(.56,.95,.08,.90)],t=.03) for e in (1,-1)];barrel(.30,1.05,.08,0,-.26,'')
-for f in (flax,iris,apis,zeus):
- for v in range(1,7):WARE[f.__name__+'-'+str(v)]=((lambda g:lambda i:g(i+1))(f),v-1,dict(drone=1))
 # ---- pictures
 def frame(ids):
  """Common size for a family: largest distance from the turning axis."""
@@ -190,7 +139,6 @@ def main():
   for id in ids:rig=setup(id);turn(rig,float(os.getenv('VIEW',25)));shoot(size,'/tmp/w.png');ims.append(Image.open('/tmp/w.png').convert('RGBA'));print(id,round(time.time()-t0),flush=True)
   o=Image.new('RGBA',(size*c,size*((len(ims)+c-1)//c)),(33,39,46,255));[o.alpha_composite(im,(i%c*size,i//c*size)) for i,im in enumerate(ims)];o.convert('RGB').save(out)
  if job=='drehen':views(sys.argv[2:] or list(WARE))
- if job=='drohnen':swarm()
 def views(ids,cell=256):
  """Turning sheets. All views of a thing stand far apart in one scene and are printed in one go, light and camera stay."""
  import time
@@ -198,7 +146,7 @@ def views(ids,cell=256):
  root=here_+'/../assets';os.makedirs(root+'/dreh',exist_ok=True);t0=time.time();b=werft.b
  from PIL import Image
  for id in ids:
-  n=32 if WARE[id][2].get('drone') else 64;rig=setup(id,14);S=werft.S;cam=S.camera;w=cam.data.ortho_scale;q=[o for o in S.objects if o.type=='MESH'];b.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in q];b.context.view_layer.objects.active=q[0];b.ops.object.join();body=b.context.view_layer.objects.active;turn(rig,0)
+  cell=WARE[id][2].get('cell',256);n=32 if WARE[id][2].get('drone') else 64;rig=setup(id,14);S=werft.S;cam=S.camera;w=cam.data.ortho_scale;q=[o for o in S.objects if o.type=='MESH'];b.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in q];b.context.view_layer.objects.active=q[0];b.ops.object.join();body=b.context.view_layer.objects.active;turn(rig,0)
   for o in [o for o in S.objects if o.type=='LIGHT']: # the same light for every view: parallel, with the old strength and softness
    d=o.location.length;L=b.data.lights.new(o.name,'SUN');L.energy=o.data.energy/(pi*d*d);L.angle=o.data.size/d;L.color=o.data.color;o2=b.data.objects.new(o.name,L);o2.rotation_euler=o.rotation_euler;S.collection.objects.link(o2);b.data.objects.remove(o)
   M=Euler(cam.rotation_euler).to_matrix();right,up,back=M.col[0],M.col[1],M.col[2]
@@ -209,15 +157,9 @@ def views(ids,cell=256):
    if i:S.collection.objects.link(o)
    place_(o,i,cols,rows)
   cam.data.ortho_scale=w*cols;cam.data.clip_end=20000;S.render.resolution_x,S.render.resolution_y=cols*cell,rows*cell;S.render.resolution_percentage=100;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA';S.render.filepath='/tmp/%s.png'%id;b.ops.render.render(write_still=True)
-  Image.open('/tmp/%s.png'%id).save(root+'/dreh/'+id+'.webp',quality=82,alpha_quality=80,method=5)
+  from flotte10 import scharf
+  scharf(Image.open('/tmp/%s.png'%id).convert('RGBA'),.55).save(root+'/dreh/'+id+'.webp',quality=86,alpha_quality=85,method=5)
   for o in S.objects:o.hide_render=o.type=='MESH' and o!=body
-  body.location=(0,0,0);body.rotation_euler=(0,0,-.39*2*pi);cam.data.ortho_scale=w;shoot(384,'/tmp/b.png');Image.open('/tmp/b.png').convert('RGBA').save(root+'/module/'+id+'.webp',quality=90,method=6);print(id,'fertig',round(time.time()-t0),'s',flush=True)
-def swarm(cell=96,n=32):
- """All drones for the flight view: one row per kind and level."""
- from PIL import Image
- root=here_+'/../assets/dreh/';sh={};view=lambda id,v:(sh.get(id) or sh.setdefault(id,Image.open(root+id+'.webp').convert('RGBA'))).crop((v%8*256,v//8*256,v%8*256+256,v//8*256+256));ids=[k for k in WARE if WARE[k][2].get('drone')];o=Image.new('RGBA',(n*cell,len(ids)*cell))
- for r,id in enumerate(ids):
-  for v in range(n):o.paste(view(id,v).resize((cell,cell),Image.LANCZOS),(v*cell,r*cell))
- o.save(here_+'/../assets/ships/drohnen.webp',quality=86,method=6);print(ids)
+  body.location=(0,0,0);body.rotation_euler=(0,0,-.39*2*pi);cam.data.ortho_scale=w;shoot(512,'/tmp/b.png');Image.open('/tmp/b.png').convert('RGBA').save(root+'/module/'+id+'.webp',quality=90,method=6);print(id,'fertig',round(time.time()-t0),'s',flush=True)
 here_=os.path.dirname(os.path.abspath(__file__))
 if __name__=='__main__':main()

@@ -863,3 +863,6 @@
 #hangar .orders [data-accept] { position: absolute; right: 0; top: 380px; width: 98px; height: 32px; }
 #hangar .description:has([data-ruesten]):has([data-buy]) button { left: auto; right: 14px; bottom: 10px; width: auto; min-width: 84px; margin: 0; transform: none; }
 #hangar .description:has([data-ruesten]):has([data-buy]) [data-ruesten] { left: 14px; right: auto; }
+
+/* The drone stands above its level strip. */
+#hangar .scanner:has(.stufen) canvas { transform: translateY(-26px) scale(.80); }
