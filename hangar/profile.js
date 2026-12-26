@@ -1,6 +1,6 @@
-import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets, boosters, boosterHours } from '../daten.js?v=118'
-import { freshFleet } from '../drohnen.js?v=118'
-import { droneLevels } from '../daten.js?v=118'
+import { ores, jobs, recipes, orePrices, level, ships, npcs, ammunition, rockets, boosters, boosterHours } from '../daten.js?v=119'
+import { freshFleet } from '../drohnen.js?v=119'
+import { droneLevels } from '../daten.js?v=119'
 export { ores, jobs, recipes, level }
 export function fresh(ship = 'k2') {
   return {

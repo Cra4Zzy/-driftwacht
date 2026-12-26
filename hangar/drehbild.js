@@ -9,7 +9,7 @@ vec2 rest(vec2 q){vec2 c=clamp(q*.5+.5,.006,.994);return (texture(ways,(vec2(mod
 void main(){ // x right, y down, -1 to 1; the ways are kept half way between two views
  vec2 q=vec2(at.x,-at.y),mid=turn(q,(t-.5)*STEP),f=rest(mid);
  vec4 a=texture(from,turn(mid-f*t,.5*STEP)*.5+.5),b=texture(to,turn(mid+f*(1.-t),-.5*STEP)*.5+.5);
- color=mix(a,b,t);}`
+ color=mix(a,b,smoothstep(.32,.68,t));}`
 let gl, at, surface, tex, holder
 function setup() {
   if (gl !== undefined) return gl

@@ -1,6 +1,6 @@
-import {fresh,restore,factor,boosted} from './hangar/profile.js?v=118';
-import {bonus,bayCount,repairPrice,repaired,kindOf} from './drohnen.js?v=118';
-import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=118';
+import {fresh,restore,factor,boosted} from './hangar/profile.js?v=119';
+import {bonus,bayCount,repairPrice,repaired,kindOf} from './drohnen.js?v=119';
+import {ships,modules,startShip,startCredits,startAmmo,startUridium,startRockets,startModules} from './daten.js?v=119';
 export {modules};
 export const k2=ships.k2, lf1=modules.lf1;
 export const hullOf=g=>ships[g.profile.ship];

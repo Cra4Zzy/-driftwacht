@@ -1,6 +1,6 @@
-import {pose,place} from './ship.js?v=118';
-import {ships,armament} from './daten.js?v=118';
-import {plan} from './waffenplan.js?v=118';
+import {pose,place} from './ship.js?v=119';
+import {ships,armament} from './daten.js?v=119';
+import {plan} from './waffenplan.js?v=119';
 
 // What the hull carries on the outside, read from the active configuration and the hold.
 export const everything=Object.freeze({pairs:2,centre:true,rockets:true});

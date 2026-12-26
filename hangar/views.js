@@ -1,10 +1,10 @@
-import { chamber, nameplate, glow } from '../kammer.js?v=118'
-import { hullOf, available, stats, support, credits } from '../equipment.js?v=118'
-import { ships, modules, ammunition, rockets, orePrices, uridium, drones, droneBonus, droneLevels, title, boosters } from '../daten.js?v=118'
-import { fleet, nextLevel, repairPrice } from '../drohnen.js?v=118'
-import { allRounds } from '../encounter.js?v=118'
-import { catalogue } from '../hangar-catalog.js?v=118'
-import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=118'
+import { chamber, nameplate, glow } from '../kammer.js?v=119'
+import { hullOf, available, stats, support, credits } from '../equipment.js?v=119'
+import { ships, modules, ammunition, rockets, orePrices, uridium, drones, droneBonus, droneLevels, title, boosters } from '../daten.js?v=119'
+import { fleet, nextLevel, repairPrice } from '../drohnen.js?v=119'
+import { allRounds } from '../encounter.js?v=119'
+import { catalogue } from '../hangar-catalog.js?v=119'
+import { jobs, ores, recipes, level, stepText, boosterLeft } from './profile.js?v=119'
 export const fmt = (n) => Math.round(n).toLocaleString('de-DE')
 // Page and section ids stay fixed, only the labels are shown.
 export const tabs = { Home: 'Start', Hangar: 'Hangar', Trade: 'Handel', Lab: 'Labor', Clan: 'Clan', Credits: 'Konto', Quests: 'Aufträge', Help: 'Hilfe' }
@@ -23,7 +23,7 @@ export const side = {
 const drone = (id) => (drones[id] ? id + '-6' : id)
 export const art = (id) =>
   id === 'k2' ? '<i class="sym k2sym" style="background-image:url(assets/ships/k2-bare-2.webp?v=2)"></i>' :
-  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + drone(id) + '.webp?v=' + 11 + ')"></i>'
+  '<i class="sym' + (ships[id] ? ' hullsym' : '') + '" style="background-image:url(assets/module/' + drone(id) + '.webp?v=' + 12 + ')"></i>'
 const model = (id) => '<canvas width="96" height="96" data-model="' + drone(id) + '"></canvas>'
 const lights = '<i class="lamps"></i>'
 export const button = (key, value, label, on = false) =>

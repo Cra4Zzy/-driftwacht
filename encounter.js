@@ -1,12 +1,12 @@
-import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=118';
+import {shotPower,advanceJobs,factor,boosted} from './hangar/profile.js?v=119';
 // Laser rounds of one kind, by default of the selected one.
 export const rounds=(e,id=e.gear.profile?.round||'ammo')=>id==='ammo'?e.ammo:e.gear.profile[id];
 export const allRounds=e=>Object.keys(ammunition).reduce((sum,id)=>sum+rounds(e,id),0);
-import {createGear,stats,credits,hullOf,support} from './equipment.js?v=118';
-import {armament,npcs,drones,droneKit,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=118';
-import {spawn} from './flight.js?v=118';
-import {protectedAt,atStation} from './station.js?v=118';
-import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=118';
+import {createGear,stats,credits,hullOf,support} from './equipment.js?v=119';
+import {armament,npcs,drones,droneKit,home,recovery,uridium,startShip,ammunition,rockets,rocketReload,rocketSpeed,cloakPause} from './daten.js?v=119';
+import {spawn} from './flight.js?v=119';
+import {protectedAt,atStation} from './station.js?v=119';
+import {populate,noticePilot,roam,respawnDelay,retaliationTime} from './traffic.js?v=119';
 
 const range=470, cooldown=.65;
 export const laserAccuracy=.8;
@@ -19,7 +19,7 @@ function pilotState(){
  return {interest:null,previousX:undefined,previousY:undefined,quiet:0,selected:null,attacking:false,cooldown:0,reload:0,cloaked:false,cloakWait:0,kills:0,
   pilotShield:0,ammo:0};
 }
-import {gain,wearDown} from './drohnen.js?v=118';
+import {gain,wearDown} from './drohnen.js?v=119';
 export const recovered='Schiff geborgen';
 export function encounter(random=Math.random,sector=home){
  const gear=createGear();
