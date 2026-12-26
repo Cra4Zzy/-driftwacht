@@ -108,6 +108,67 @@ def zelle(i):
  klotz((0,0,-.90),1.72,.62,.10,'matt',.040)
  for s in (1,-1):leitung([(.70,s*.36,.50),(.40,s*.56,.44),(-.30,s*.58,.42),(-.66,s*.36,.50)],.034,'gummi','kupfer');leitung([(.88,s*.42,-.28),(.60,s*.70,-.42),(-.40,s*.70,-.44),(-.86,s*.42,-.30)],.022,'kupfer','stahl')
  zug([(-.62,0,.60),(-.50,0,.80),(.50,0,.80),(.62,0,.60)],.045,'gummi',20);[dreh([(-.05,.05),(-.05,.075),(.05,.075),(.05,.05)],'stahl',(x,0,.665),(np.sign(-x)*.5,0,.85),.012) for x in (-.585,.585)]
+def glut(o,ax,x0,x1,R,c,ring=False,n=5,hell=1.,cu=True):
+ """What burns behind the glass: a bright column with a glowing coil around it, or floating rings."""
+ L=x1-x0;o=np.array(o,float);A=U(ax)
+ dreh([(x0,R*.30),(x1,R*.30)],licht(c,1.3*hell),o,A,0,48)
+ if ring:m=max(2,int(L/(R*.42)));[dreh([(x-R*.07,R*.56),(x-R*.07,R*.80),(x+R*.07,R*.80),(x+R*.07,R*.56),(x-R*.07,R*.56)],licht(c,.75*hell),o,A,R*.03,72,zu=False) for x in x0+L*(np.arange(m)+.5)/m]
+ else:wendel(o+A*(x0+.01),A,R*.64,L-.02,n,R*.060,licht(c,1.0*hell),10);cu and wendel(o+A*(x0+.01),A,R*.80,L-.02,n*.5,R*.028,'kupfer',8)
+ for x in (x0,x1):s=1 if x==x0 else -1;dreh([(x,.02),(x,R*.92),(x+s*R*.05,R*.90),(x+s*R*.09,R*.46),(x+s*R*.09,.02)],'chrom',o,A,R*.03,72)
+def fass(i):
+ """C1: upright drum. One, two or three burning windows show how strong the charge is."""
+ Z=(0,0,1);c,_=SORTE[i];w=(1,2,3,2)[i];R=.60;d,a_,q_=rahmen(Z);H=(.52,.30,.215,.30)[i];g=.12;z=-.36
+ dreh([(-.86,.10),(-.86,R*1.02),(-.80,R*1.10),(-.72,R*1.10),(-.70,R*1.02),(-.70,.10)],'gummi',ax=Z,r=.03);dreh([(-.70,.1),(-.70,R*1.05),(-.42,R*1.05),(-.36,R*.98),(-.36,.1)],'schwarz',ax=Z,r=.04)
+ for k in range(28):a=k*2*pi/28;u=a_*cos(a)+q_*sin(a);klotz(u*(R*1.05)+(0,0,-.555),.055,.040,.0+.20 if 0 else .20,'stahl' if k%7==0 else 'schwarz',.014,(np.array(Z),np.cross(Z,u),u) if 0 else (u,np.cross(Z,u),np.array(Z)),1.,3) if 0 else klotz(u*(R*1.045)+(0,0,-.66),.050,.036,.20,'schwarz' if k%7 else 'stahl',.012,(u,np.cross(Z,u),Z),1.,3)
+ for j in range(w):
+  z0=z+j*(H+g);z1=z0+H;dreh([(z0-.01,R*.86),(z1+.01,R*.86)],'glas',ax=Z,r=0,n=128,zu=False);glut((0,0,0),Z,z0,z1,R*.86,c,i==3,H/.10,1.1,False)
+  dreh([(z1,.1),(z1,R*.96),(z1+.025,R*1.03),(z1+g-.025,R*1.03),(z1+g,R*.96),(z1+g,.1)],'schwarz' if j<w-1 else 'stahl',ax=Z,r=.022);dreh([(z0-.012,R*.985),(z0+.012,R*.985),(z0+.012,R*.88)],'stahl',ax=Z,r=.006,zu=False)
+ top=z+w*(H+g)
+ for k in range(8): # cage: curved steel ribs over the windows
+  a=k*pi/4+.2;u=a_*cos(a)+q_*sin(a);zug([u*R*1.05+(0,0,-.40),u*R*1.06+(0,0,(top-.4)/2),u*R*1.03+(0,0,top-.03)],[.046,.036,.046],'schwarz',20,form=(1.25,.75));schraube(u*R*1.10+(0,0,-.30),u,.018);schraube(u*R*1.075+(0,0,top-.07),u,.016)
+ dreh([(top,.1),(top,R*1.05),(top+.06,R*1.05),(top+.16,R*.92),(top+.24,R*.62),(top+.26,R*.40),(top+.26,.1)],'schwarz',ax=Z,r=.05);dreh([(top+.075,R*1.035),(top+.095,R*1.01)],licht(c,1.5),ax=Z,r=0,zu=False)
+ for k in range(6):a=k*pi/3+.5;schale([(top+.095,R*1.0),(top+.165,R*.90),(top+.225,R*.68)],a,a+pi/3-.28,.024,'matt',ax=Z,rund=.010,r=.02)
+ dreh([(top+.25,.02),(top+.25,.235),(top+.31,.235),(top+.33,.20),(top+.33,.15),(top+.40,.145),(top+.43,.10),(top+.43,.02)],'stahl',ax=Z,r=.018,n=72);dreh([(top+.42,.02),(top+.42,.07),(top+.47,.065),(top+.49,.03),(top+.49,.01)],'kupfer',ax=Z,r=.014,n=48)
+ for k,(a,m) in enumerate(((.75,'kupfer'),(2.4,'stahl'),(4.1,'kupfer'))): # short hoses, tight to the cap
+  u=a_*cos(a)+q_*sin(a);leitung([u*.17+(0,0,top+.31),u*.36+(0,0,top+.40),u*.60+(0,0,top+.26),u*.665+(0,0,top+.02)],.034,'gummi',m)
+ for a in (2.0,2.0+pi): # terminal with light bar
+  u=a_*cos(a)+q_*sin(a);A=(np.cross(Z,u),np.array(Z,float),u);klotz(u*R*1.04+(0,0,-.54),.40,.24,.085,'matt',.030,A);klotz(u*(R*1.04+.080)+(0,0,-.50),.27,.045,.016,licht(c,1.4),.004,A,1.,2);[klotz(u*(R*1.04+.080)+a_*0+np.cross(Z,u)*x+(0,0,-.585),.06,.05,.018,'lack' if x==0 else 'stahl',.010,A,1.,3) for x in (-.10,0,.10)]
+def liegend(o,ax,R,L,c,ring,w=.42):
+ """Slim lying cell for the bundle."""
+ A=U(ax);o=np.array(o,float);g=L*w/2;dreh([(-g-.01,R*.84),(g+.01,R*.84)],'glas',o,A,0,96,zu=False);glut(o,A,-g,g,R*.84,c,ring,5)
+ d,a_,q_=rahmen(A)
+ for e in (1,-1):
+  B=A*e;dreh([(g,R*.5),(g,R*.93),(g+.035,R),(L*.47,R),(L*.50,R*.90),(L*.50,.02)],'schwarz',o,B,R*.09,96);dreh([(g-.012,R*.90),(g-.012,R*.985),(g+.030,R*1.01),(g+.030,R*.90)],'kupfer',o,B,R*.03,96,zu=False);dreh([(L*.5-.01,.02),(L*.5-.01,R*.66),(L*.5+.035,R*.60),(L*.5+.05,R*.34),(L*.5+.05,.02)],'stahl',o,B,R*.05,72);dreh([(L*.5+.008,R*.735),(L*.5+.008,R*.80)],licht(c,1.4),o,B,0,72,zu=False);dreh([(L*.5+.04,.02),(L*.5+.04,R*.22),(L*.5+.10,R*.20),(L*.5+.12,R*.10),(L*.5+.12,.01)],'kupfer',o,B,R*.04,48)
+  [dreh([(x-.016,R*.95),(x-.016,R*1.045),(x+.016,R*1.045),(x+.016,R*.95)],'stahl',o,B,.008,96) for x in (g+.10,L*.5-.09)];kranz_schrauben(o+B*(L*.5-.004),B,R*.865,6,.013)
+ [zug([o-A*g*1.05+(a_*cos(t)+q_*sin(t))*R*.95,o+(a_*cos(t)+q_*sin(t))*R*.95,o+A*g*1.05+(a_*cos(t)+q_*sin(t))*R*.95],R*.055,'stahl',14) for t in np.arange(6)*pi/3+.3]
+def buendel(i):
+ """C2: cells strapped into a bundle. The number of cells is the strength."""
+ X=(1,0,0);c,_=SORTE[i];R=.36;s=R*1.06;h=s*3**.5;P=[[(-s,0),(s,0)],[(-s,0),(s,0),(0,h)],[(-2*s,0),(0,0),(2*s,0),(-s,h),(s,h)],[(-s,0),(s,0),(0,h)]][i];z0=-h/2 if len(P)>2 else 0
+ for y,z in P:liegend((0,y,z+z0),X,R,1.80,c,i==3)
+ Y=max(abs(p[0]) for p in P)
+ # straps: a steel band around the outer outline
+ Q=np.array(P)+(0,z0);T=np.linspace(0,2*pi,73)[:-1];K=[]
+ for a in T:n=np.array([cos(a),sin(a)]);j=np.argmax(Q@n);K.append(Q[j]+n*(R+.030))
+ for x in (-.60,.60):
+  zug([(x,p[0],p[1]) for p in K]+[(x,K[0][0],K[0][1])],.034,'matt',18,form=(.75,2.0) if 0 else (.8,1.9),step=.015);q=K[int(np.argmax([p[1] for p in K]))];klotz((x,0 if len(P)!=2 else 0,max(p[1] for p in K)-.02),.17,.20,.075,'stahl',.024);schraube((x,0,max(p[1] for p in K)+.05),(0,0,1),.026)
+  for e in (1,-1):klotz((x,e*(Y+.02),z0-R-.13),.24,.34,.16,'schwarz',.045)
+ klotz((0,0,z0-R-.17),1.56,(Y+R)*1.75,.09,'schwarz',.036)
+ for e in (1,-1):klotz((0,e*(Y+R)*.875,z0-R-.155),1.0,.03,.05,licht(c,1.2),.004,None,1.,2)
+ zt=max(p[1] for p in K);zug([(-.46,0,zt+.02),(-.36,0,zt+.17),(.36,0,zt+.17),(.46,0,zt+.02)],.042,'gummi',20)
+def kern(i):
+ """C3: short, fat charge on a heavy stand, tilted. Claws hold a large window, everything burns behind it."""
+ c,_=SORTE[i];A=U((1,0,.42));o=np.array([0,0,.08]);R=.62;d,a_,q_=rahmen(A);g=.36
+ dreh([(-g-.02,R*.90),(-.22,R*.98),(.22,R*.98),(g+.02,R*.90)],'glas',o,A,.2,128,zu=False);glut(o,A,-g,g,R*.90,c,i==3,(3,4,6,4)[i])
+ for e in (1,-1):
+  B=A*e;dreh([(g,.1),(g,R*.98),(g+.03,R*1.06),(g+.20,R*1.06),(g+.32,R*.92),(g+.36,R*.70),(g+.36,.1)],'schwarz',o,B,.05,128);dreh([(g-.02,R*.93),(g-.02,R*1.02),(g+.04,R*1.07),(g+.04,R*.93)],'kupfer',o,B,.014,128,zu=False);dreh([(g+.345,.02),(g+.345,R*.60),(g+.40,R*.56),(g+.42,R*.34),(g+.47,R*.30),(g+.47,.02)],'stahl',o,B,.024,96);dreh([(g+.362,R*.645),(g+.362,R*.69)],licht(c,1.5),o,B,0,96,zu=False);dreh([(g+.46,.02),(g+.46,.10),(g+.53,.09),(g+.55,.04),(g+.55,.01)],'kupfer',o,B,.018,48);kranz_schrauben(o+B*(g+.352),B,R*.80,10,.017)
+  for k in range(10):t=k*pi/5;u=a_*cos(t)+q_*sin(t);klotz(o+B*(g+.125)+u*R*1.055,.13,.085,.026,'matt',.012,(B,np.cross(u,B),u),1.,3)
+ for k in range(5): # claws across the window
+  t=k*2*pi/5+pi/2;u=a_*cos(t)+q_*sin(t);zug([o-A*(g+.10)+u*R*1.05,o-A*.18+u*R*1.13,o+A*.18+u*R*1.13,o+A*(g+.10)+u*R*1.05],[.070,.050,.050,.070],'schwarz',22,form=(1.35,.8));schraube(o+A*(g+.07)+u*R*1.11,u,.022);schraube(o-A*(g+.07)+u*R*1.11,u,.022)
+ klotz((0,0,-1.02),1.30,.98,.14,'schwarz',.055);klotz((0,0,-.90),1.10,.80,.06,'stahl',.024)
+ for x,zz in ((-.44,-.50),(.44,-.12)):
+  for s in (1,-1):zug([(x*1.05,s*.42,-.90),(x,s*.52,zz-.10),(x*.98,s*.50,zz+.16)],[.095,.080,.055],'matt',24,form=(1.5,.8))
+  m=o+A*(x*1.0);zug([m+(a_*cos(t)+q_*sin(t))*R*1.13 for t in np.linspace(0,2*pi,41)],.030,'stahl',14,form=(1.7,.7),step=.02) if 0 else None
+ for s in (1,-1):klotz((0,s*.485,-.955),.74,.05,.028,licht(c,1.3),.004,((1,0,0),(0,0,1),(0,s,0)),1.,2);leitung([(.52,s*.30,-.86),(.70,s*.34,-.62),(.80,s*.28,-.10),(.72,s*.24,.10)],.036,'gummi','kupfer')
 def rakete(i):
  """Short range rocket: dark body, polished rings, burnt orange band, swept fins."""
  L=licht(AMBER,2.)
@@ -120,6 +181,6 @@ def rakete(i):
   t=k*pi/2+pi/4;u=np.array([0,cos(t),sin(t)]);v=np.array([0,-sin(t),cos(t)]);P=[(-.62,.17),(-.88,.17),(-1.14,.47),(-1.02,.485),(-.90,.44)];w=.017;netz([np.array([x,0,0])+u*r+v*w*s*(1. if r<.3 else .55) for s in (1,-1) for x,r in P],[tuple(range(5)),tuple(range(5,10))[::-1]]+[(j,(j+1)%5,(j+1)%5+5,j+5) for j in range(5)],'schwarz',.010,3)
   P=[(.02,.17),(-.10,.17),(-.16,.31),(-.10,.315)];netz([np.array([x,0,0])+u*r+v*.011*s*(1. if r<.25 else .5) for s in (1,-1) for x,r in P],[(0,1,2,3),(7,6,5,4)]+[(j,(j+1)%4,(j+1)%4+4,j+4) for j in range(4)],'stahl',.006,3);schraube(np.array([-.70,0,0])+u*.19+v*.05,u,.010)
 for q,f in (('g1010',antrieb),('a01',schild),('r310',rakete)):ware.WARE[q]=(f,0,dict(cell=384,glow=.55,studio=1))
-for q,f in (('A',clip),('B',trommel),('C',zelle)):
+for q,f in (('A',clip),('B',trommel),('C',zelle),('D',fass),('E',buendel),('F',kern)):
  for i in range(4):ware.WARE[q+str(i)]=(f,i,dict(cell=384,glow=.6,studio=1))
 if __name__=='__main__':ware.main()
