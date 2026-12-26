@@ -9,8 +9,8 @@ const ship=(name,price,unit,hull,speed,lasers,generators,extras,cargo,ammo,rocke
 // sides: muzzles of the side guns, one entry per pair. centre: muzzle of the heavy gun. racks: where rockets leave.
 export const ships=Object.freeze({
  phoenix:ship('Phoenix',0,'Credits',4000,320,1,1,1,100,2000,100,
-  {span:7.3,cell:512,printed:true,nozzles:[[-2.85,0,.05,.66],[-1.95,1.62,.02,.2],[-1.95,-1.62,.02,.2]],
-   sides:[[1.83,1.62,.39]],centre:[3.3,0,-.62],racks:[.32,0,.82]}),
+  {span:7.5,cell:512,printed:true,nozzles:[[-2.62,.71,.02,.2],[-2.62,-.71,.02,.2],[-2.47,0,.06,.1]],
+   sides:[[1.42,.8,.56]],centre:[3.15,0,-.13],racks:[-.4,0,.72]}),
  yamato:ship('Yamato',16000,'Credits',8000,340,2,2,1,200,4000,200,
   {span:8.6,cell:512,printed:true,nozzles:[[-3.05,1.32,.02,.46],[-3.05,-1.32,.02,.46],[-2.55,0,.05,.28]],
    sides:[[1.6,1.32,.64]],centre:[3.7,0,-.52],racks:[-1.15,0,.85]}),

@@ -1,8 +1,8 @@
-import { loadShip, drawShip } from '../ship.js?v=114'
-import { fittings, loadout, everything, parts } from '../fittings.js?v=114'
-import { ships } from '../daten.js?v=114'
-import { turntable } from './drehbild.js?v=114'
-import { model, paint as paintModel } from './modell.js?v=114'
+import { loadShip, drawShip } from '../ship.js?v=115'
+import { fittings, loadout, everything, parts } from '../fittings.js?v=115'
+import { ships } from '../daten.js?v=115'
+import { turntable } from './drehbild.js?v=115'
+import { model, paint as paintModel } from './modell.js?v=115'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
 // evenly and follows the pointer. Goods, drones and the new ships are printed views.
 const turn = 15 // seconds per round
@@ -68,12 +68,12 @@ export function previews(root, gear) {
       if (v.model?.vertexData) return void paintModel(ctx, v.model, size, { angle, proj: 0.5, over, expo: 1.4, show: v.look && parts(v.look) })
       // Without WebGL 2 the printed picture stands in.
       if (v.model === null || v.model?.failed) {
-        v.still ||= Object.assign(new Image(), { onload: () => paint(v), src: 'assets/module/' + id + '.webp?v=5' })
+        v.still ||= Object.assign(new Image(), { onload: () => paint(v), src: 'assets/module/' + id + '.webp?v=6' })
         if (v.still.naturalWidth) ctx.drawImage(v.still, 0, 0, size, size)
       }
       return
     }
-    v.turn ||= turntable(printed(id, v.look), Object.assign(new Image(), { onload: () => redraw?.(), src: 'assets/ships/' + id + '-weg.webp?v=' + (id === 'k2' ? 1 : 2) }))
+    v.turn ||= turntable(printed(id, v.look), Object.assign(new Image(), { onload: () => redraw?.(), src: 'assets/ships/' + id + '-weg.webp?v=' + (id === 'k2' ? 1 : 3) }))
     const atlas = atlasOf(id)
     if (id !== 'k2' && !atlas.preview.naturalWidth) return
     v.turn(ctx, angle, size, atlas.pages.filter(Boolean).length + ' ' + !!atlas.barrels?.naturalWidth + !!atlas.guns.naturalWidth)

@@ -1,4 +1,4 @@
-import {fleet} from './drohnen.js?v=114';
+import {fleet} from './drohnen.js?v=115';
 // The escort drones around the ship: two wings of four, Apis and Zeus behind. Pictures: art/ware.py drohnen.
 // Places are [forward, side, up] in sixteenths of the ship cell.
 const places=[[4.5,8.6,.4],[4.5,-8.6,.4],[1.6,10.6,.2],[1.6,-10.6,.2],[-2.2,11.4,0],[-2.2,-11.4,0],[-6,10,.2],[-6,-10,.2],[-10.2,3.6,.5],[-10.2,-3.6,.5]];

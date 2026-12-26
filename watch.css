@@ -845,7 +845,7 @@
 #hangar .hull > div:first-child { position: absolute; left: 22px; top: 24px; width: 230px; height: 372px; overflow: auto; }
 #hangar .hull p { border-bottom-color: #1d4a63; }
 #hangar .hull .stage { position: absolute; left: 276px; top: 18px; width: 306px; height: 384px; border: 0; background: none; box-shadow: none; }
-#hangar .hull .stage canvas { transform: translateY(-51%); }
+#hangar .hull .stage canvas { transform: translateY(-51%) scale(.95); }
 #hangar .hull .stage strong { right: 20px; top: 16px; text-shadow: 0 1px 3px #000, 0 0 12px #000; }
 #hangar .hull .stage canvas { filter: drop-shadow(0 26px 14px #000b); }
 #hangar .missions { background: url(assets/konsole/tafel-auftrag.webp?v=2) center/100% 100%; }

@@ -1,29 +1,8 @@
 """The ten ships, from the weakest to the strongest. Every hull is an own design built from the modules in art/bau.py."""
 from bau import *
+import schiff1
 here=os.path.dirname(os.path.abspath(__file__))
 ROST,STAHLBLAU,OCKER,WEINROT=(.20,.055,.012),(.030,.060,.095),(.22,.115,.016),(.12,.014,.012)
-def phoenix():
- """No 1. Patched up scout: glass nose, one big drive, two thin booms, nothing matches."""
- T=ROST
- # drive block and spine
- b=Block([(-1.75,0,.05,.52,.46),(-1.45,0,.05,.66,.56),(-.35,0,.05,.66,.54),(.35,0,.02,.56,.46)],octo(.32,.42),GRAU,11);b.paint(DUNKEL,(5,6,7,0)).seams(.4,1.1,.1);b.plate(-1.30,-.55,2,.08,.92,.05,WHITE).plate(-.45,.10,2,.14,.86,.04,GRAU,accent=.95).tech(-1.35,-.5,1,.15,.85).tech(-1.35,-.5,3,.15,.85).vent(-1.15,-.70,2,.25,.75,7).tech(-1.2,-.2,0,.2,.8).tech(-1.2,-.2,4,.2,.8).marks(16).lamp(.2,1,.5).lamp(.2,3,.5);b.build(tint=T)
- # neck
- n=Block([(.25,0,.02,.44,.36),(.75,0,.0,.44,.36)],octo(.3,.4),SCHWARZ,12);n.tech(.3,.7,2,.1,.9,.06).tech(.3,.7,1,.1,.9,.06).tech(.3,.7,3,.1,.9,.06);n.build()
- # cockpit
- c=Block([(.68,0,.02,.56,.46),(1.35,0,.0,.60,.48),(2.05,0,-.10,.46,.32),(2.55,0,-.20,.26,.13)],trap(.60,.72,-.2),WHITE,13);c.paint(GRAU,(4,5,3,2+3)).seams(.35,.9,.06);c.glass(1.42,2.02,1,.06,.94).glass(1.42,2.00,0,.18,.92).glass(1.42,2.00,2,.08,.82).glass(2.08,2.42,1,.10,.90,.03).plate(.78,1.28,1,.12,.88,.035,WHITE,accent=.95).vent(.80,1.22,0,.45,.8,5).vent(.80,1.22,2,.2,.55,5).marks(10,(0,2,1)).lamp(2.46,1,.25,.05,.04,LICHT,2.4).lamp(2.46,1,.75,.05,.04,LICHT,2.4);c.build(tint=T)
- # booms with their struts
- for x in (-.95,-.05):Block([(x-.17,0,.02,1.62,.07),(x+.17,0,.02,1.62,.07)],QUADER,DUNKEL,14,60).tech(x-.1,x+.1,2,.05,.95,.03,.6).build()
- tube([(-.95,.55,.15),(-.5,1.1,.16),(-.05,1.55,.13)],.035,KUPFER,10,(1,-1))
- for e,sd in ((1,15),(-1,16)):
-  p=Block([(-1.55,1.62*e,.02,.17,.15),(-1.35,1.62*e,.02,.25,.22),(.55,1.62*e,.02,.24,.21),(1.15,1.62*e,-.04,.13,.10)],octo(.34,.42),GRAU if e>0 else WHITE,sd);p.paint(DUNKEL,(5,6,7)).seams(.3,.9,.12);p.plate(-1.2,-.55,2,.1,.9,.03,WHITE if e>0 else GRAU).plate(.0,.46,2,.1,.9,.03,accent=.95 if e>0 else 0).tech(-1.1,-.3,0 if e>0 else 4,.15,.85,.05).marks(8,(1,2,3)).lamp(1.10,2,.5,.04,.05,LICHT,2.);p.build(tint=T);sockel(.28,1.62*e,.235,.62,sides=(1,))
- drive(-1.95,1.62,.02,.17,.40,(1,-1))
- # tank on one side, box and mast on the other
- tank(-.72,.42,1.02,.10,.17,WHITE,(1,),2);q=Block([(-.62,-1.02,.10,.20,.16),(.10,-1.02,.10,.20,.16)],QUADER,(.20,.115,.018,.2,.5,1.),17);q.seams(.2,.5,.2).vent(-.5,-.2,2,.2,.8,4);q.build();mast(-.55,-.30,.55,.85);mast(-.70,-.22,.55,.55)
- fin(-1.72,-.95,.42,.45,.78,.55,.18,.035,GRAU,(1,-1),T,.30)
- drive(-2.85,0,.05,.60,1.15);[tube([(-1.75,y,z),(-2.05,y*1.1,z*1.1+.0),(-2.3,y*.9,z*.9)],.030,BLANK if k%2 else KUPFER,8) for k,(y,z) in enumerate(((.42,.38),(-.42,.38),(.50,-.10),(-.50,-.10)))]
- sockel(.0,0,.63,.70,sides=(1,))
-def phoenix_waffen():
- paar(1,.28,1.62,.39,1.55,.62,ROST);hauptgeschuetz(1.35,0,-.62,1.95,.62,ROST);werfer(-.05,0,.68,.62,ROST,sides=(1,),cols=4,rows=2)
 def yamato():
  """No 2. Light interceptor: flat arrow body, raised canopy, two square drives, clipped wings bent down."""
  T=STAHLBLAU
@@ -60,8 +39,13 @@ def defcom():
 def defcom_waffen():
  paar(1,.45,2.25,.80,2.2,.92,OCKER);paar(2,-1.55,2.25,.86,2.2,.92,OCKER);hauptgeschuetz(1.5,0,-.66,2.7,.86,OCKER);werfer(-1.55,0,.68,.80,OCKER,sides=(1,),cols=5,rows=2)
 def schiff(span,hull,arms):return dict(span=span,hull=hull,arms=arms)
-FLOTTE=dict(phoenix=schiff(7.3,phoenix,phoenix_waffen),yamato=schiff(8.6,yamato,yamato_waffen),defcom=schiff(9.6,defcom,defcom_waffen))
-def druck(id,cell=512,n=64):
+FLOTTE=dict(phoenix=schiff(7.5,schiff1.phoenix,schiff1.waffen),yamato=schiff(8.6,yamato,yamato_waffen),defcom=schiff(9.6,defcom,defcom_waffen))
+def scharf(im,k=.75):
+ """Crisper small print, without halos at the outline."""
+ import cv2
+ from PIL import Image
+ a=np.array(im);m=a[...,3:].astype(np.float32)/255;q=a[...,:3]*m;q=np.clip(q+(q-cv2.GaussianBlur(q,(0,0),1.1))*k,0,255*m);return Image.fromarray(np.dstack([np.where(m>.02,q/np.maximum(m,.02),0).clip(0,255).astype('uint8'),a[...,3]]))
+def druck(id,nur=None,cell=512,n=64):
  """All 64 views in one go: hull sheet, weapon parts trimmed into a second sheet, plan, card picture, points."""
  import json,time
  from PIL import Image
@@ -89,9 +73,14 @@ def druck(id,cell=512,n=64):
   S.render.resolution_x,S.render.resolution_y=cell*8,cell*2;o=Image.new('RGBA',(cell*8,cell*8))
   for h in range(4): # strips keep the memory low
    cam.data.shift_y=.375-.25*h;f='/tmp/%s-%s.png'%(id,part or 'rumpf');S.render.filepath=f;b.ops.render.render(write_still=True);o.paste(Image.open(f).convert('RGBA'),(0,h*cell*2))
-  cam.data.shift_y=0;print(id,part or 'rumpf','fertig',round(time.time()-t0),'s',flush=True);return o
- shot('').save(root+'assets/ships/%s.webp'%id,quality=88,alpha_quality=85,method=5);cuts=[]
- for k in sorted(q for q in body if q):
+  cam.data.shift_y=0;print(id,part or 'rumpf','fertig',round(time.time()-t0),'s',flush=True);return scharf(o)
+ cuts=[] # nur: print these weapon parts again, the rest stays
+ if nur:
+  old=Image.open(root+'assets/ships/%s-waffen.webp'%id).convert('RGBA');alt=json.loads(open(root+'waffenplan.js').read().split('export const plan=')[1].rstrip().rstrip(';'))[id]['parts']
+  for k,q in alt.items():
+   if k not in nur:cuts+=[(k,i//6,q[i+4],q[i+5],q[i+2],q[i+3],old.crop((q[i],q[i+1],q[i]+q[i+2],q[i+1]+q[i+3]))) for i in range(0,len(q),6)]
+ else:shot('').save(root+'assets/ships/%s.webp'%id,quality=90,alpha_quality=88,method=5)
+ for k in sorted(q for q in body if q and (not nur or q in nur)):
   im=shot(k);a=np.array(im)[...,3]
   for i in range(n):
    x0,y0=i%8*cell,i//8*cell;m=a[y0:y0+cell,x0:x0+cell]>6;ys,xs=np.flatnonzero(m.any(1)),np.flatnonzero(m.any(0));l,t,r,u=(xs[0],ys[0],xs[-1]+1,ys[-1]+1) if len(xs) else (0,0,1,1)
@@ -110,12 +99,12 @@ def druck(id,cell=512,n=64):
  cam.data.ortho_scale=w*.98;shoot(384,'/tmp/b.png');Image.open('/tmp/b.png').convert('RGBA').save(root+'assets/module/%s.webp'%id,quality=90,method=6);json.dump(dict(span=w,**werft.POINTS),open('/tmp/%s.json'%id,'w'));print(id,json.dumps(werft.POINTS),round(time.time()-t0),'s',flush=True)
 if __name__=='__main__':
  import flotte10
- if sys.argv[1]=='druck':[flotte10.druck(q) for q in sys.argv[2:]];sys.exit()
+ if sys.argv[1]=='druck':[flotte10.druck(*[(w.split('+') if i else w) for i,w in enumerate(q.split('@'))]) for q in sys.argv[2:]];sys.exit()
  from PIL import Image
  out,size,ims,last=sys.argv[1],int(sys.argv[2]),[],None
  for q in sys.argv[3:]:
   id,v,parts=(q.split('@')+['x'])[:3]
-  if id!=last:rig=scene(40);spec=flotte10.FLOTTE[id];spec['hull']();spec['arms']();last=id;print(id,sum(len(o.data.polygons) for o in werft.S.objects if o.type=='MESH'),werft.POINTS,flush=True)
+  if id!=last:rig=scene(40);spec=flotte10.FLOTTE[id];spec['hull']();spec['arms']();last=id;print(id,sum(sum(len(f.vertices)-2 for f in o.data.polygons) for o in werft.S.objects if o.type=='MESH'),'Dreiecke',werft.POINTS,flush=True)
   werft.S.view_settings.exposure=.42;werft.S.camera.data.ortho_scale=spec['span'];turn(rig,float(v));show(None if parts=='alle' else parts.split('+'));shoot(size,'/tmp/f.png');ims.append(Image.open('/tmp/f.png').convert('RGBA'))
  c=int(os.getenv('COLS',2));o=Image.new('RGBA',(size*c,size*((len(ims)+c-1)//c)),(17,24,33,255))
  for i,im in enumerate(ims):o.alpha_composite(im,(i%c*size,i//c*size))
