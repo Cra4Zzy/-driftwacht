@@ -55,39 +55,59 @@ def schild(i):
   q=u*.70+(0,0,.505);d=U(np.array([0,0,.30])-q);dreh([(-.02,.05),(.10,.045),(.13,.02),(.13,.004)],'chrom',q,d,.012);dreh([(.125,.018),(.15,.006)],c,q,d,r=0)
   w=np.array([cos(a+.62),sin(a+.62),0]);leitung([w*.62+(0,0,-.03),w*.78+(0,0,.04),w*.95+(0,0,-.12),w*.86+(0,0,-.40)],.028,'gummi','kupfer' if k%2 else 'stahl')
  dreh([(.68,.02),(.68,.14),(.72,.17),(.80,.16),(.85,.09),(.86,.02)],'schwarz',ax=Z,r=.03);dreh([(.735,.176),(.765,.176)],c,ax=Z,zu=False);dreh([(.85,.03),(.90,.03),(.92,.01)],'chrom',ax=Z,r=.01)
-def munition(i):
- """Charge pack: three glass cells with burning coils between rounded end pieces."""
- Z=(0,0,1);c=licht(BLAU,2.6)
- for z,h in ((-.56,.24),(.36,.20)):
-  klotz((0,0,z),1.24,.52,h,'schwarz',.10,seg=7);klotz((0,0,z+h*.32),1.27,.55,h*.36,'matt',.036)
-  for s in (1,-1):[schraube((x,s*.278,z+h*.5),(0,s,0),.018) for x in (-.52,-.18,.18,.52)]
- for x in (-.385,0,.385):
-  dreh([(-.34,.10),(-.34,.178),(-.28,.178),(-.26,.158),(-.22,.158),(-.22,.10)],'stahl',(x,0,0),Z,.012);dreh([(.38,.10),(.38,.178),(.32,.178),(.30,.158),(.26,.158),(.26,.10)],'stahl',(x,0,0),Z,.012);dreh([(-.24,.150),(.28,.150)],'glas',(x,0,0),Z,r=0,zu=False)
-  dreh([(-.24,.034),(.28,.034)],'matt',(x,0,0),Z,r=0);wendel((x,0,-.23),Z,.080,.50,5.,.013,licht(BLAU,1.5));[dreh([(z-.012,.10),(z-.012,.142),(z+.012,.142),(z+.012,.10)],'stahl',(x,0,0),Z,.006,zu=False) for z in (-.07,.11)];dreh([(-.24,.02),(-.24,.12),(-.20,.05),(.24,.05),(.28,.12),(.28,.02)],'chrom',(x,0,0),Z,.01) if 0 else None
-  dreh([(.54,.05),(.54,.13),(.60,.13),(.62,.10),(.70,.095),(.72,.06),(.72,.01)],'stahl',(x,0,0),Z,.016);dreh([(.605,.112),(.625,.108)],c,(x,0,0),Z,zu=False);dreh([(.71,.05),(.755,.045),(.765,.01)],'kupfer',(x,0,0),Z,.012)
- for s in (1,-1):
-  zug([(s*.60,0,-.40),(s*.69,0,-.20),(s*.70,0,.12),(s*.60,0,.42)],[.10,.085,.085,.10],'schwarz',26,form=(1.,1.7));zug([(s*.735,0,-.18),(s*.765,0,-.02),(s*.745,0,.14)],[.020,.030,.020],'lack',14,form=(1,2.4))
-  for y in (.17,-.17):dreh([(-.40,.03),(.42,.03)],'chrom',(s*.565,y,0),Z,r=0)
- zug([(-.50,-.12,.54),(-.40,-.20,.66),(.40,-.20,.66),(.50,-.12,.54)],.026,'gummi',14);leitung([(-.56,.27,-.38),(-.40,.36,-.18),(-.30,.36,.18),(-.40,.27,.44)],.024,'kupfer','stahl')
-def laser(i):
- """Light laser: turned body, glass chamber with a burning rod, long slender emitter."""
- c=licht(ROT,2.6)
- dreh([(-1.40,.04),(-1.40,.15),(-1.34,.20),(-1.26,.20),(-1.22,.25),(-1.10,.300),(-.62,.315),(-.44,.28),(-.38,.22),(-.38,.05)],'schwarz',r=.04);dreh([(-1.405,.03),(-1.405,.115)],licht(ROT,1.5),r=0);dreh([(-1.44,.112),(-1.44,.150),(-1.36,.160),(-1.36,.112)],'stahl',r=.01,zu=False)
- for x in (-1.16,-.58):dreh([(x-.018,.25),(x-.018,.325),(x+.018,.325),(x+.018,.25)],'stahl',r=.010)
- dreh([(-.885,.321),(-.862,.321)],c,zu=False)
- d,a,q=rahmen((1,0,0))
- for a0,a1 in ((.35,1.25),(1.9,2.8),(-1.25,-.35),(-2.8,-1.9)):
-  schale([(-1.10,.300),(-.92,.312)],a0,a1,.026,'stahl',rund=.012);schale([(-.83,.316),(-.63,.316)],a0,a1,.026,'matt',rund=.012)
-  for j in range(4):t=a0+.18+j*(a1-a0-.36)/3;u=a*cos(t)+q*sin(t);klotz(np.array([-.73,0,0])+u*.334,.12,.030,.018,'dunkel',.008,((1,0,0),np.cross(u,(1,0,0)),u),1.,3)
- # glass chamber
- dreh([(-.40,.10),(-.40,.235),(-.33,.235),(-.31,.20),(-.31,.10)],'stahl',r=.012);dreh([(-.32,.185),(.22,.185)],'glas',r=0,zu=False);dreh([(-.36,.045),(.26,.045)],c,r=0);wendel((-.32,0,0),(1,0,0),.105,.54,6,.014,'kupfer');[dreh([(-.36,.018),(.28,.018)],'chrom',(0,cos(t)*.212,sin(t)*.212),r=0) for t in np.arange(6)*pi/3]
- dreh([(.20,.10),(.20,.235),(.28,.250),(.40,.235),(.50,.15),(.54,.10),(.54,.05)],'schwarz',r=.03);dreh([(.30,.254),(.33,.252)],'lack',zu=False)
- # emitter
- dreh([(.50,.07),(1.52,.052)],'stahl',r=0);profilring(.56,.98,.066,.040,8,'schwarz');dreh([(1.00,.06),(1.00,.095),(1.10,.095),(1.12,.07)],'kupfer',r=.012);dreh([(1.36,.05),(1.38,.088),(1.50,.105),(1.68,.092),(1.72,.074),(1.72,.050),(1.60,.045)],'schwarz',r=.02,zu=False);dreh([(1.46,.110),(1.485,.110)],c,zu=False);dreh([(1.61,.048),(1.66,.03),(1.68,.004)],c,r=.01)
- # tank below, rail above, hoses
- dreh([(-.42,.02),(-.42,.09),(-.34,.125),(.18,.125),(.26,.09),(.26,.02)],'stahl',(-.62,0,-.44),r=.03);[dreh([(x-.022,.10),(x-.022,.145),(x+.022,.145),(x+.022,.10)],'schwarz',(-.62,0,-.44),r=.010) for x in (-.26,.10)];klotz((-.70,0,-.36),.30,.13,.12,'schwarz',.03)
- klotz((-.78,0,.30),.56,.10,.08,'schwarz',.030);dreh([(-.26,.02),(-.26,.055),(.22,.055),(.25,.065),(.28,.065),(.28,.045)],'schwarz',(-.74,0,.44),r=.012);dreh([(.275,.045),(.285,.045)],licht(ROT,1.2),(-.74,0,.44),r=0)
- for s in (1,-1):leitung([(-.36,s*.07,-.46),(-.14,s*.18,-.42),(.10,s*.26,-.26),(.30,s*.23,-.11)],.022,'gummi','kupfer');leitung([(-1.04,s*.27,.13),(-.72,s*.36,.10),(-.40,s*.30,.10),(-.32,s*.225,.08)],.016,'kupfer','stahl')
+# Ammunition: colour of the shot, amount of cells
+SORTE=(((1.,.030,.012),3),((.03,.24,1.),4),((.02,.75,.08),5),((.34,.78,1.),4))
+def patrone(o,ax,r,H,c,ring=False):
+ """Laser cartridge: turned steel case, copper seat, glass tip with a burning core."""
+ k=r/.15;dreh([(0,.02),(0,r*.96),(.035*k,r*1.06),(.075*k,r*1.06),(.09*k,r*.86),(.125*k,r*.86),(.14*k,r),(H*.52,r),(H*.60,r*.90),(H*.62,r*.90),(H*.62,.02)],'schwarz',o,ax,.012*k,64);dreh([(H*.30,r*.9),(H*.30,r*1.035),(H*.36,r*1.035),(H*.36,r*.9)],'stahl',o,ax,.006,64);dreh([(H*.415,r*1.006),(H*.435,r*1.006)],licht(c,1.5),o,ax,r=0,n=64,zu=False)
+ dreh([(H*.60,r*.6),(H*.60,r*.98),(H*.665,r*.98),(H*.675,r*.86),(H*.675,r*.6)],'kupfer',o,ax,.010*k,64)
+ if ring: # drains shields: open rings instead of a pointed tip
+  dreh([(H*.66,.02),(H*.66,r*.34),(H*.97,r*.26),(H*1.0,.02)],'stahl',o,ax,.02,40);[dreh([(H*q-.020,r*w*.70),(H*q-.020,r*w),(H*q+.020,r*w),(H*q+.020,r*w*.70),(H*q-.020,r*w*.70)],licht(c,.62),o,ax,.012,64,zu=False) for q,w in ((.725,.92),(.81,.80),(.89,.64))]
+ else:
+  t=np.linspace(0,1,14);dreh([(H*(.665+.335*q),max(.004,r*.84*(1-q**2.2)**.75)) for q in t],'glas',o,ax,0,56,zu=False);dreh([(H*(.67+.24*q),max(.004,r*.50*(1-q**2.)**.7)) for q in t],licht(c,1.25),o,ax,0,40);wendel(np.array(o,float)+U(ax)*H*.675,ax,r*.60,H*.13,2.2,r*.05,'kupfer',8)
+def clip(i):
+ """Idea A: heavy charger clip, two rows of laser cartridges standing in a cast block."""
+ Z=(0,0,1);c,n=SORTE[i];s=.335;W=n*s+.16;D=.86
+ klotz((0,0,-.62),W+.10,D+.06,.16,'matt',.05);klotz((0,0,-.50),W,D,.40,'schwarz',.085,seg=8);klotz((0,0,-.135),W-.06,D-.06,.075,'stahl',.030)
+ for y in (.185,-.185):
+  for k in range(n):x=(k-(n-1)/2)*s+(.0 if y>0 else 0);dreh([(-.07,.10),(-.07,.188),(-.035,.188),(-.035,.160)],'matt',(x,y,0),Z,.008,64,zu=False);patrone((x,y,-.36),Z,.142,1.02,c,i==3)
+ for q in (1,-1): # long sides: ribbed cast plate, burning slot, screws
+  A=((1,0,0),(0,0,1),(0,q,0));klotz((0,q*(D/2-.004),-.30),W-.20,.24,.040,'matt',.020,A);klotz((0,q*(D/2+.028),-.245),W-.34,.050,.012,'dunkel',.006,A,1.,3);klotz((0,q*(D/2+.030),-.245),W-.38,.022,.014,licht(c,1.5),.0,A,1.,1)
+  m=int((W-.36)/.085);[klotz(((k-(m-1)/2)*.085,q*(D/2+.024),-.355),.036,.075,.022,'stahl',.010,A,1.,3) for k in range(m)];[schraube((x,q*(D/2+.03),z),(0,q,0),.016) for x in (W/2-.145,-W/2+.145) for z in (-.235,-.365)]
+  for x in (W/2-.02,-W/2+.02):zug([(x,q*(D/2-.10),-.60),(x+np.sign(x)*.035,q*(D/2+.0),-.40),(x,q*(D/2-.08),-.12)],[.060,.075,.055],'stahl',22,form=(1.,1.3))
+ for e in (1,-1): # ends: latch and grip
+  A=((0,1,0),(0,0,1),(e,0,0));klotz((e*(W/2-.004),0,-.30),.46,.26,.050,'stahl',.026,A);dreh([(-.17,.02),(-.17,.048),(.17,.048),(.17,.02)],'chrom',(e*(W/2+.075),0,-.225),(0,1,0),.012);klotz((e*(W/2+.040),0,-.36),.24,.090,.030,'lack',.014,A)
+  leitung([(e*(W/2-.10),.40,-.12),(e*(W/2+.06),.36,.0),(e*(W/2+.09),.18,-.10),(e*(W/2+.05),.12,-.20)],.018,'kupfer','stahl')
+def trommel(i):
+ """Idea B: drum magazine. Cells lie around the hub like in a revolver, seen through glass."""
+ X=(1,0,0);Z=np.array([0,0,1.]);c,n=SORTE[i];n=n+3;R=.80;d,a_,q_=rahmen(X)
+ dreh([(-.30,.10),(-.30,R*.90),(-.24,R),(.24,R),(.30,R*.90),(.30,.10)],'schwarz',r=.05,n=144);[dreh([(x-.035,R*.95),(x-.035,R*1.035),(x+.035,R*1.035),(x+.035,R*.95)],'stahl',r=.014,n=144) for x in (-.17,.17)];dreh([(-.035,R*1.003),(.035,R*1.003)],licht(c,1.4),r=0,n=144,zu=False)
+ for k in range(12):t=k*pi/6+.13;schale([(-.115,R*1.0),(.115,R*1.0)],t,t+pi/6-.26,.040,'matt',rund=.014);u=a_*cos(t+pi/12-.13+.0)+q_*sin(t+pi/12-.13);schraube(u*(R+.036),u,.018)
+ for e in (1,-1):
+  o=(e*.29,0,0);A=(e,0,0);dreh([(0,R*.80),(.0,R*.90),(.035,R*.88),(.045,R*.82),(.045,R*.80)],'stahl',o,A,.012,144,zu=False);dreh([(.0,.02),(.0,.27),(.06,.27),(.09,.235),(.09,.16),(.12,.15),(.13,.11),(.13,.02)],'stahl',o,A,.016,96);dreh([(.12,.02),(.12,.075),(.155,.065),(.165,.02)],'chrom',o,A,.014,64);dreh([(.066,.250),(.080,.242)],licht(c,1.3),o,A,0,96,zu=False)
+  for k in range(n): # cell under glass in a turned seat
+   t=k*2*pi/n;u=a_*cos(t)+q_*sin(t);p=np.array(o)+u*R*.585;w=min(.165,R*.585*sin(pi/n)*.86);dreh([(-.01,w*.80),(-.01,w*1.06),(.035,w*1.06),(.050,w*.96),(.050,w*.80)],'matt',p,A,.010,64,zu=False);dreh([(-.02,.01),(-.02,w*.85),(.004,w*.85)],'dunkel',p,A,0,48);v=np.linspace(0,pi/2,8);dreh([(.030+sin(q)*w*.42,max(.003,cos(q)*w*.84)) for q in v],'glas',p,A,0,56,zu=False)
+   if i==3:[dreh([(.012,w*g*.72),(.012,w*g),(.030,w*g),(.030,w*g*.72),(.012,w*g*.72)],licht(c,1.),p,A,.004,48,zu=False) for g in (.74,.40)]
+   else:dreh([(.010+sin(q)*w*.30,max(.003,cos(q)*w*.52)) for q in v],licht(c,1.15),p,A,0,40);wendel(p+np.array(A)*.006,A,w*.66,.045,2.2,.009,'kupfer',8)
+   t2=t+pi/n;u2=a_*cos(t2)+q_*sin(t2);schraube(np.array(o)+u2*R*.70+np.array(A)*.004,A,.018);klotz(np.array(o)+u2*R*.50,.15,.035,.022,'dunkel',.010,(u2,np.cross(A,u2),A),1.,3)
+ # feed neck with the next cartridge, foot, grip
+ klotz((0,0,R*.93),.46,.42,.20,'schwarz',.055);klotz((0,0,R*.93+.185),.50,.46,.055,'stahl',.022);patrone((0,0,R*.93+.14),Z,.105,.46,c,i==3);[klotz((x,0,R*.93+.22),.05,.30,.12,'matt',.020) for x in (.17,-.17)]
+ for s in (1,-1):klotz((0,s*.44,-R*.98),.66,.20,.20,'matt',.055);klotz((0,s*.44,-R*.98-.03),.72,.24,.06,'gummi',.024);leitung([(.18,s*.23,R*.98),(.24,s*.44,R*.98),(.22,s*.70,R*.66),(.20,s*.80,R*.30)],.028,'gummi','kupfer')
+def zelle(i):
+ """Idea C: one massive power cell in a cradle, thick glass band, coil and heavy caps."""
+ X=(1,0,0);c,n=SORTE[i];d,a_,q_=rahmen(X)
+ for e in (1,-1):
+  A=(e,0,0);dreh([(.36,.10),(.36,.50),(.40,.56),(.50,.60),(.80,.60),(.90,.54),(.95,.42),(.95,.10)],'schwarz',ax=A,r=.045,n=128);dreh([(.33,.30),(.33,.545),(.42,.565),(.42,.30)],'stahl',ax=A,r=.018,n=128);dreh([(.94,.02),(.94,.33),(1.0,.31),(1.03,.22),(1.03,.02)],'stahl',ax=A,r=.02,n=96);dreh([(1.02,.02),(1.02,.13),(1.10,.12),(1.13,.07),(1.13,.02)],'kupfer',ax=A,r=.018,n=64);dreh([(.965,.348),(.985,.338)],licht(c,1.4),ax=A,r=0,zu=False)
+  for k in range(8):t=k*pi/4+.10;schale([(.52,.603),(.78,.603)],t,t+pi/4-.20,.030,'matt',rund=.012);u=a_*cos(t+pi/8-.10)+q_*sin(t+pi/8-.10);klotz(np.array(A)*.65+u*.625,.17,.045,.018,'dunkel',.010,(X,np.cross(u,X),u),1.,3)
+  kranz_schrauben(np.array(A)*.945,A,.42,8,.018);dreh([(.455,.585),(.475,.592)],'lack',ax=A,r=0,zu=False)
+ dreh([(-.35,.475),(.35,.475)],'glas',r=0,n=128,zu=False);dreh([(-.38,.12),(.38,.12)],licht(c,1.15),r=0);wendel((-.34,0,0),X,.25,.68,n+1.5,.030,'kupfer',14)
+ if i==3:[dreh([(x-.03,.30),(x-.03,.40),(x+.03,.40),(x+.03,.30),(x-.03,.30)],licht(c,1.),r=.012,zu=False) for x in (-.2,0,.2)]
+ [zug([(-.40,cos(t)*.525,sin(t)*.525),(0,cos(t)*.535,sin(t)*.535),(.40,cos(t)*.525,sin(t)*.525)],[.040,.030,.040],'stahl',18) for t in np.arange(6)*pi/3+.26]
+ for x in (-.62,.62):
+  zug([(x,cos(t)*.68,sin(t)*.68) for t in np.linspace(pi+.18,2*pi-.18,9)],[.012,.075,.075,.075,.075,.075,.012],'matt',22,form=(1.35,.62));klotz((x,0,-.84),.30,.86,.16,'schwarz',.05);[schraube((x,s*.33,-.70),(0,0,1),.024) for s in (1,-1)]
+ klotz((0,0,-.90),1.72,.62,.10,'matt',.040)
+ for s in (1,-1):leitung([(.70,s*.36,.50),(.40,s*.56,.44),(-.30,s*.58,.42),(-.66,s*.36,.50)],.034,'gummi','kupfer');leitung([(.88,s*.42,-.28),(.60,s*.70,-.42),(-.40,s*.70,-.44),(-.86,s*.42,-.30)],.022,'kupfer','stahl')
+ zug([(-.62,0,.60),(-.50,0,.80),(.50,0,.80),(.62,0,.60)],.045,'gummi',20);[dreh([(-.05,.05),(-.05,.075),(.05,.075),(.05,.05)],'stahl',(x,0,.665),(np.sign(-x)*.5,0,.85),.012) for x in (-.585,.585)]
 def rakete(i):
  """Short range rocket: dark body, polished rings, burnt orange band, swept fins."""
  L=licht(AMBER,2.)
@@ -99,5 +119,7 @@ def rakete(i):
  for k in range(4):
   t=k*pi/2+pi/4;u=np.array([0,cos(t),sin(t)]);v=np.array([0,-sin(t),cos(t)]);P=[(-.62,.17),(-.88,.17),(-1.14,.47),(-1.02,.485),(-.90,.44)];w=.017;netz([np.array([x,0,0])+u*r+v*w*s*(1. if r<.3 else .55) for s in (1,-1) for x,r in P],[tuple(range(5)),tuple(range(5,10))[::-1]]+[(j,(j+1)%5,(j+1)%5+5,j+5) for j in range(5)],'schwarz',.010,3)
   P=[(.02,.17),(-.10,.17),(-.16,.31),(-.10,.315)];netz([np.array([x,0,0])+u*r+v*.011*s*(1. if r<.25 else .5) for s in (1,-1) for x,r in P],[(0,1,2,3),(7,6,5,4)]+[(j,(j+1)%4,(j+1)%4+4,j+4) for j in range(4)],'stahl',.006,3);schraube(np.array([-.70,0,0])+u*.19+v*.05,u,.010)
-for q,f in (('g1010',antrieb),('a01',schild),('mcb25',munition),('lf1',laser),('r310',rakete)):ware.WARE[q]=(f,0,dict(cell=384,glow=.55,studio=1))
+for q,f in (('g1010',antrieb),('a01',schild),('r310',rakete)):ware.WARE[q]=(f,0,dict(cell=384,glow=.55,studio=1))
+for q,f in (('A',clip),('B',trommel),('C',zelle)):
+ for i in range(4):ware.WARE[q+str(i)]=(f,i,dict(cell=384,glow=.6,studio=1))
 if __name__=='__main__':ware.main()

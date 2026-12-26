@@ -25,7 +25,8 @@ def stoff(name):
  if name=='glas':
   p.inputs['Base Color'].default_value=(.92,.97,1,1);p.inputs['Roughness'].default_value=.02;p.inputs['Transmission Weight'].default_value=1.;p.inputs['IOR'].default_value=1.22;_m[k]=m;return m
  if name.startswith('licht'):
-  c=[float(v) for v in name.split(':')[1].split(',')];T.nodes.clear();e=T.nodes.new('ShaderNodeEmission');o=T.nodes.new('ShaderNodeOutputMaterial');e.inputs[0].default_value=(*[v/max(c) for v in c],1);e.inputs[1].default_value=max(c);L(e.outputs[0],o.inputs[0]);_m[k]=m;return m
+  c=[float(v) for v in name.split(':')[1].split(',')];T.nodes.clear();e=T.nodes.new('ShaderNodeEmission');o=T.nodes.new('ShaderNodeOutputMaterial');q=np.array(c)/max(c);w=T.nodes.new('ShaderNodeLayerWeight');w.inputs[0].default_value=.5;r=T.nodes.new('ShaderNodeValToRGB');L(w.outputs[1],r.inputs[0]);E=r.color_ramp.elements;E[0].position=0.;E[0].color=(*(q*.80+.20*np.array([1.,1,1])),1);E[1].position=1.;E[1].color=(*(q*.16),1);E.new(.30).color=(*(q*.92+.04),1);E.new(.62).color=(*(q*.46),1) # hot in the middle, deep at the rim
+  L(r.outputs[0],e.inputs[0]);e.inputs[1].default_value=max(c)*1.15;L(e.outputs[0],o.inputs[0]);_m[k]=m;return m
  c,me,ro,coat,scr,edge=M[name]
  def N(t,**q):
   n=T.nodes.new('ShaderNode'+t);[setattr(n,a,v) for a,v in q.items()];return n
