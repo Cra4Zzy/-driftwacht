@@ -1,24 +1,8 @@
 """The ten ships, from the weakest to the strongest. Every hull is an own design built from the modules in art/bau.py."""
 from bau import *
-import schiff1
+import schiff1,schiff2
 here=os.path.dirname(os.path.abspath(__file__))
 ROST,STAHLBLAU,OCKER,WEINROT=(.20,.055,.012),(.030,.060,.095),(.22,.115,.016),(.12,.014,.012)
-def yamato():
- """No 2. Light interceptor: flat arrow body, raised canopy, two square drives, clipped wings bent down."""
- T=STAHLBLAU
- b=Block([(-2.0,0,.0,.70,.30),(-1.2,0,.02,.92,.38),(.4,0,.0,.86,.36),(1.7,0,-.04,.52,.26),(2.9,0,-.14,.20,.10)],octo(.45,.35),GRAU,101);b.paint(DUNKEL,(5,6,7)).seams(.45,1.3,.08);b.plate(.7,1.5,2,.12,.88,.04,WHITE,accent=.95).plate(-1.9,-1.25,2,.08,.92,.05,WHITE).tech(-1.15,-.55,2,.12,.88,.10).plate(.55,1.45,1,.1,.9,.03,WHITE).plate(.55,1.45,3,.1,.9,.03,WHITE).vent(-.30,.25,1,.2,.8,8).vent(-.30,.25,3,.2,.8,8).marks(20,(1,2,3)).lamp(2.75,2,.5,.06,.05,LICHT,2.4).tech(-1.1,.3,0,.2,.8,.06).tech(-1.1,.3,4,.2,.8,.06);b.build(tint=T)
- # canopy and dorsal intake
- c=Block([(-.45,0,.50,.30,.20),(.25,0,.50,.34,.26),(.85,0,.42,.29,.20),(1.55,0,.24,.13,.05)],trap(.55,.95,-.55),WHITE,102);c.seams(.3,.8,.05).glass(.28,.84,1,.08,.92).glass(.30,.84,0,.12,.90).glass(.30,.84,2,.10,.88).glass(.92,1.42,1,.12,.88,.03).plate(-.35,.16,1,.15,.85,.03,accent=.95);c.build(tint=T)
- q=Block([(-1.95,0,.46,.34,.12),(-1.0,0,.52,.40,.22),(-.60,0,.50,.38,.22)],octo(.3,.4),GRAU,103);q.seams(.3,.8,.05).vent(-1.55,-1.05,2,.2,.8,7).marks(6);q.build(tint=T);Block([(-.62,0,.50,.30,.15),(-.58,0,.50,.30,.15)],octo(.3,.4),SCHWARZ,104).build()
- # drives in square housings
- for e,sd in ((1,105),(-1,106)):
-  n=Block([(-2.35,1.32*e,.02,.36,.34),(-2.05,1.32*e,.02,.46,.44),(-.1,1.32*e,.02,.46,.43),(.75,1.32*e,-.02,.40,.34)],octo(.28,.30),GRAU,sd);n.paint(DUNKEL,(5,6,7)).seams(.4,1.1,.10);n.plate(-1.95,-1.05,2,.08,.92,.045,WHITE).plate(-.90,-.25,2,.08,.92,.045,WHITE,accent=.95).tech(-.18,.10,2,.05,.95,.09).plate(.18,.66,2,.1,.9,.03).tech(-1.7,-.4,0 if e>0 else 4,.15,.85,.07).vent(.15,.62,1 if e>0 else 3,.2,.8,6).marks(14,(1,2,3)).lamp(.6,1 if e>0 else 3,.5);n.build(tint=T);Block([(.74,1.32*e,-.02,.31,.25),(.79,1.32*e,-.02,.31,.25)],octo(.28,.30),SCHWARZ,107).build();sockel(-.55,1.32*e,.47,.70,sides=(1,))
- drive(-3.05,1.32,.02,.42,.85,(1,-1));drive(-2.55,0,.05,.26,.65)
- fluegel([(-2.5,1.6,2.55,.8),(-1.9,1.6,3.05),(-1.2,1.6,3.05),(.1,1.6,1.95,.8)],-.02,.075,WHITE,(1,-1),T,108,[(-1.9,-1.35,.72,1.)],tech=[(-1.75,-.9,2,.18,.40,.05)])
- for e in (1,-1):p=Block([(-2.6,3.08*e,-.06,.05,.20),(-2.2,3.08*e,-.06,.09,.36),(-1.1,3.08*e,-.06,.09,.32),(-.3,3.08*e,-.10,.04,.10)],octo(.3,.3),GRAU,109);p.seams(.3,.9,.05).color((0,1,2,3,4),-2.3,-1.9);p.lamp(-.45,2,.5,.05,.05,AMPEL if e>0 else (.1,1.,.3),2.);p.build(tint=T)
- fin(-2.35,-1.35,1.32,.42,1.0,.65,.16,.045,GRAU,(1,-1),T,.28);tube([(-1.9,.86,.32),(-1.2,.95,.40),(-.4,.92,.36)],.035,KUPFER,10,(1,-1));mast(-1.7,.12,.55,.55)
-def yamato_waffen():
- paar(1,-.55,1.32,.64,2.15,.74,STAHLBLAU);hauptgeschuetz(1.1,0,-.52,2.6,.72,STAHLBLAU);werfer(-1.55,0,.70,.66,STAHLBLAU,sides=(1,),cols=4,rows=2)
 def defcom():
  """No 3. Siege bomber: thick glacis bow, slit bridge, broad shoulders on struts, four drives, coolers on top."""
  T=OCKER
@@ -39,7 +23,7 @@ def defcom():
 def defcom_waffen():
  paar(1,.45,2.25,.80,2.2,.92,OCKER);paar(2,-1.55,2.25,.86,2.2,.92,OCKER);hauptgeschuetz(1.5,0,-.66,2.7,.86,OCKER);werfer(-1.55,0,.68,.80,OCKER,sides=(1,),cols=5,rows=2)
 def schiff(span,hull,arms):return dict(span=span,hull=hull,arms=arms)
-FLOTTE=dict(phoenix=schiff(7.5,schiff1.phoenix,schiff1.waffen),yamato=schiff(8.6,yamato,yamato_waffen),defcom=schiff(9.6,defcom,defcom_waffen))
+FLOTTE=dict(phoenix=schiff(7.5,schiff1.phoenix,schiff1.waffen),yamato=schiff(8.0,schiff2.yamato,schiff2.waffen),defcom=schiff(9.6,defcom,defcom_waffen))
 def scharf(im,k=.75):
  """Crisper small print, without halos at the outline."""
  import cv2

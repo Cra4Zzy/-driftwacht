@@ -1,5 +1,5 @@
-import {captureSeconds} from './tractor.js?v=117';
-import {npcs} from './daten.js?v=117';
+import {captureSeconds} from './tractor.js?v=118';
+import {npcs} from './daten.js?v=118';
 const lifetime=120, range=124;
 export const createLoot=()=>({boxes:[],target:null,elapsed:0});
 export function dropLoot(loot,before,mobs){

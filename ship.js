@@ -1,4 +1,4 @@
-import {ships} from './daten.js?v=117';
+import {ships} from './daten.js?v=118';
 const count=64;
 const projection=.7, elevation=Math.sqrt(1-projection**2);
 const tau=2*Math.PI;
@@ -63,11 +63,11 @@ export function sourceRect(frame,hd,cell=hd?768:256){
 export function loadShip(refresh,id='k2'){
  const guns=new Image();
  guns.onload=refresh;
- guns.src='assets/ships/'+id+'-waffen.webp?v='+(ships[id].sprite.printed?3:1);
+ guns.src='assets/ships/'+id+'-waffen.webp?v='+(ships[id].sprite.printed?4:1);
  if(id!=='k2'){
   const preview=new Image();
   preview.onload=refresh;
-  preview.src='assets/ships/'+id+'.webp?v='+(ships[id].sprite.printed?7:5);
+  preview.src='assets/ships/'+id+'.webp?v='+(ships[id].sprite.printed?8:5);
   return {id,preview,guns,pages:[]};
  }
  const preview=new Image(),barrels=new Image(),pages=[];

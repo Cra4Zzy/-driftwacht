@@ -1,8 +1,8 @@
-import { loadShip, drawShip } from '../ship.js?v=117'
-import { fittings, loadout, everything, parts } from '../fittings.js?v=117'
-import { ships } from '../daten.js?v=117'
-import { turntable } from './drehbild.js?v=117'
-import { model, paint as paintModel } from './modell.js?v=117'
+import { loadShip, drawShip } from '../ship.js?v=118'
+import { fittings, loadout, everything, parts } from '../fittings.js?v=118'
+import { ships } from '../daten.js?v=118'
+import { turntable } from './drehbild.js?v=118'
+import { model, paint as paintModel } from './modell.js?v=118'
 // Turntables of the hangar. Every canvas[data-model] shows a live model that turns
 // evenly and follows the pointer. Goods, drones and the new ships are printed views.
 const turn = 15 // seconds per round
@@ -14,8 +14,8 @@ function sheet(id) {
   if (sheets.has(id)) return sheets.get(id)
   const small = /-\d$/.test(id), image = new Image(), ways = new Image(), cell = document.createElement('canvas'), c = cell.getContext('2d')
   image.onload = ways.onload = () => redraw?.()
-  image.src = 'assets/dreh/' + id + '.webp?v=4'
-  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=4'
+  image.src = 'assets/dreh/' + id + '.webp?v=5'
+  if (!small) ways.src = 'assets/dreh/' + id + '-weg.webp?v=5'
   const view = (i) => {
     // Eight views in a row, whatever their size.
     const n = image.naturalWidth / 8
@@ -79,7 +79,7 @@ export function previews(root, gear) {
       }
       return
     }
-    v.turn ||= turntable(printed(id, v.look), Object.assign(new Image(), { onload: () => redraw?.(), src: 'assets/ships/' + id + '-weg.webp?v=' + (id === 'k2' ? 1 : 3) }))
+    v.turn ||= turntable(printed(id, v.look), Object.assign(new Image(), { onload: () => redraw?.(), src: 'assets/ships/' + id + '-weg.webp?v=' + (id === 'k2' ? 1 : 4) }))
     const atlas = atlasOf(id)
     if (id !== 'k2' && !atlas.preview.naturalWidth) return
     v.turn(ctx, angle, size, atlas.pages.filter(Boolean).length + ' ' + !!atlas.barrels?.naturalWidth + !!atlas.guns.naturalWidth)

@@ -17,9 +17,9 @@ class Patch:
  def at(p,u,v,h=0):
   u,v=np.asarray(u,float)[...,None],np.asarray(v,float)[...,None];return p.P[0]*(1-u)*(1-v)+p.P[1]*u*(1-v)+p.P[2]*u*v+p.P[3]*(1-u)*v+p.n*np.asarray(h,float)[...,None]
 class Hart:
- def __init__(s,seed=1):s.r=np.random.default_rng(seed);s.B={};s.part='';s.e=1
+ def __init__(s,seed=1):s.r=np.random.default_rng(seed);s.B={};s.part='';s.e=1;s.T=None # T: (scale, offset) for parts taken from another ship
  def add(s,V,Q,mat,bev=.009,slot=0,tone=None,glow=None):
-  k=(s.part,bev);B=s.B.setdefault(k,dict(V=[],Q=[],C=[],M=[],S=[],n=0));V=np.asarray(V,float)*np.array([1,s.e,1]);n=len(V);t=s.r.uniform(.82,1.16) if tone is None else tone
+  k=(s.part,bev);B=s.B.setdefault(k,dict(V=[],Q=[],C=[],M=[],S=[],n=0));V=np.asarray(V,float);V=V if s.T is None else V*s.T[0]+np.array(s.T[1]);V=V*np.array([1,s.e,1]);n=len(V);t=s.r.uniform(.82,1.16) if tone is None else tone
   B['V'].append(V);B['Q']+=[tuple(int(i)+B['n'] for i in q) for q in Q];B['C'].append(np.tile(np.array(glow if glow else mat[0])*(1 if glow else t),(n,1)));B['M'].append(np.tile(mat[1:],(n,1)));B['S']+=[slot]*len(Q);B['n']+=n
  def prism(s,lo,hi,mat,bev=.009,**k):
   n=len(lo);s.add(np.r_[lo,hi],[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],mat,bev,**k)

@@ -107,19 +107,31 @@ def phoenix():
  h.rod((-1.9,.10,.38),(-2.25,.12,1.02),.011,TIEF,8);h.rod((-1.75,-.12,.40),(-1.98,-.13,.82),.011,TIEF,8);h.box((-2.25,.12,1.01),.035,.035,.035,NACHT,slot=3,glow=(3.,.12,.05))
  h.box((-1.15,-.42,.36),.42,.22,.16,GELB,bev=.014);[h.box((-1.28+.13*i,-.42,.52),.05,.17,.02,TIEF) for i in range(3)];h.pipe([(-.95,-.42,.46),(-.8,-.40,.50),(-.6,-.34,.46)],.018,TIEF)
  h.flush()
+def seite(h,akz=OXID,y=.80,z=.54):
+ """Side gun of the family, on the ring at (-.18, .80, .385). Use h.T to move it."""
+ h.turn((-.18,y,.385),(-.18,y,.46),[(0,.125),(1,.105)],TIEF,20);r=lambda x,w,a,c:[(x,y-w,c-.03),(x,y-w+.03,c),(x,y+w-.03,c),(x,y+w,c-.03),(x,y+w,a+.03),(x,y+w-.03,a),(x,y-w+.03,a),(x,y-w,a+.03)]
+ Q=[r(-.62,.09,.46,.62),r(-.50,.14,.44,.66),r(.12,.14,.44,.66),r(.30,.11,.47,.62)];h.loft(Q,TIEF,.012)
+ h.hull([Q[1],Q[2]],{1:dict(cells=[(0,.45,0,1,'vent',HELL),(.45,.56,0,1,'plate',akz),(.56,1,0,1,'plate',HELL)]),3:dict(cells=[(0,.6,0,1,'plate',HELL),(.6,1,0,1,'plate',STAHL)]),7:dict(cells=[(0,.4,0,1,'plate',HELL),(.4,1,0,1,'plate',STAHL)]),0:None,2:None,4:None,5:None,6:None},ends=False,d=.02)
+ h.pipe([(-.55,y+.10,.50),(-.35,y+.19,.52),(-.05,y+.18,.52),(.12,y+.12,.52)],.022,KUPFER)
+ for s in (-.065,.065):
+  h.rod((.25,y+s,z),(1.40,y+s,z),.026,BLANK,14);h.turn((.28,y+s,z),(.80,y+s,z),[(0,.05),(.9,.05),(1,.038)],TIEF,14);[h.turn((.36+.09*i,y+s,z),(.39+.09*i,y+s,z),[(0,.058),(1,.058)],STAHL,14,.004) for i in range(5)];h.box((1.32,y+s,z-.045),.18,.075,.09,STAHL,bev=.010);[h.box((1.27+.06*i,y+s,z+.044),.022,.05,.006,NACHT,bev=0) for i in range(3)]
+ h.box((.90,y,z-.03),.05,.18,.06,TIEF)
+def werfer(h,akz=OXID):
+ """Rocket box of the family, on the ring at (-.72, 0, .545)."""
+ h.turn((-.72,0,.545),(-.72,0,.60),[(0,.12),(1,.12)],TIEF,20);c=lambda x,y,z:(-.72+x,y,.66+z+x*.10)
+ for x0,x1,M in ((-.34,-.20,STAHL),(.22,.28,STAHL)):h.prism([c(x0,-.25,-.07),c(x0,.25,-.07),c(x0,.25,.17),c(x0,-.25,.17)],[c(x1,-.25,-.07),c(x1,.25,-.07),c(x1,.25,.17),c(x1,-.25,.17)],M,.012)
+ h.prism([c(-.32,-.23,-.05),c(-.32,.23,-.05),c(-.32,.23,.15),c(-.32,-.23,.15)],[c(.24,-.23,-.05),c(.24,.23,-.05),c(.24,.23,.15),c(.24,-.23,.15)],NACHT,.0)
+ p=Patch(c(-.20,-.25,.17),c(.22,-.25,.17),c(.22,.25,.17),c(-.20,.25,.17),c(0,0,0));h.skin(p,cells=[(0,.55,0,.5,'step',HELL),(0,.55,.5,1,'plate',HELL),(.55,.70,0,1,'plate',akz),(.70,1,0,1,'plate',HELL)],d=.03)
+ for e in (1,-1):p=Patch(c(-.20,.25*e,-.07),c(.22,.25*e,-.07),c(.22,.25*e,.17),c(-.20,.25*e,.17),c(0,0,0));h.skin(p,cells=[(0,.5,0,1,'vent',STAHL),(.5,1,0,1,'plate',HELL)],d=.03)
+ for i in range(4):
+  for j in range(2):y,z=-.18+.12*i,.0+.10*j;h.turn(c(.18,y,z),c(.30,y,z),[(0,.052),(1,.052)],TIEF,16,.004);h.turn(c(.20,y,z),c(.36,y,z),[(0,.040),(.68,.040),(.9,.018),(1,.004)],akz,14,.0)
 def waffen():
  import werft
  h=Hart(21);werft.note('sides',1.42,.80,.56);werft.note('centre',3.15,0,-.13);werft.note('racks',-.40,0,.72)
  # side guns: receiver, feed, twin barrels with sleeves and square brakes
  for e,n in ((1,'a1'),(-1,'b1')):
   h.e=e;h.part=n;y=.80;z=.54
-  h.turn((-.18,y,.385),(-.18,y,.46),[(0,.125),(1,.105)],TIEF,20);r=lambda x,w,a,c:[(x,y-w,c-.03),(x,y-w+.03,c),(x,y+w-.03,c),(x,y+w,c-.03),(x,y+w,a+.03),(x,y+w-.03,a),(x,y-w+.03,a),(x,y-w,a+.03)]
-  Q=[r(-.62,.09,.46,.62),r(-.50,.14,.44,.66),r(.12,.14,.44,.66),r(.30,.11,.47,.62)];h.loft(Q,TIEF,.012)
-  h.hull([Q[1],Q[2]],{1:dict(cells=[(0,.45,0,1,'vent',HELL),(.45,.56,0,1,'plate',OXID),(.56,1,0,1,'plate',HELL)]),3:dict(cells=[(0,.6,0,1,'plate',HELL),(.6,1,0,1,'plate',STAHL)]),7:dict(cells=[(0,.4,0,1,'plate',HELL),(.4,1,0,1,'plate',STAHL)]),0:None,2:None,4:None,5:None,6:None},ends=False,d=.02)
-  h.pipe([(-.55,y+.10,.50),(-.35,y+.19,.52),(-.05,y+.18,.52),(.12,y+.12,.52)],.022,KUPFER)
-  for s in (-.065,.065):
-   h.rod((.25,y+s,z),(1.40,y+s,z),.026,BLANK,14);h.turn((.28,y+s,z),(.80,y+s,z),[(0,.05),(.9,.05),(1,.038)],TIEF,14);[h.turn((.36+.09*i,y+s,z),(.39+.09*i,y+s,z),[(0,.058),(1,.058)],STAHL,14,.004) for i in range(5)];h.box((1.32,y+s,z-.045),.18,.075,.09,STAHL,bev=.010);[h.box((1.27+.06*i,y+s,z+.044),.022,.05,.006,NACHT,bev=0) for i in range(3)]
-  h.box((.90,y,z-.03),.05,.18,.06,TIEF)
+  seite(h)
  h.e=1
  # centre gun: two charged rails along both sides of the beak, seen from every side
  h.part='m'
@@ -132,12 +144,5 @@ def waffen():
   for f in (.14,.44,.72):x=L(f);h.beam(x,(x[0]-.10,x[1]-.16,x[2]+.01),.05,.05,TIEF,up=(1,0,0))
   h.box(L(.955,-.052),.11,.075,.104,STAHL,bev=.010);h.box(L(.995,-.022),.03,.034,.044,NACHT,slot=3,glow=(.5,1.9,3.6),bev=0);h.pipe([(.50,.62,-.12),(.85,.67,-.10),(1.2,.60,-.10),(1.45,.50,-.09)],.018,KUPFER)
  h.e=1
- # rocket box on the spine ring
- h.part='w';h.turn((-.72,0,.545),(-.72,0,.60),[(0,.12),(1,.12)],TIEF,20);c=lambda x,y,z:(-.72+x,y,.66+z+x*.10)
- for x0,x1,M in ((-.34,-.20,STAHL),(.22,.28,STAHL)):h.prism([c(x0,-.25,-.07),c(x0,.25,-.07),c(x0,.25,.17),c(x0,-.25,.17)],[c(x1,-.25,-.07),c(x1,.25,-.07),c(x1,.25,.17),c(x1,-.25,.17)],M,.012)
- h.prism([c(-.32,-.23,-.05),c(-.32,.23,-.05),c(-.32,.23,.15),c(-.32,-.23,.15)],[c(.24,-.23,-.05),c(.24,.23,-.05),c(.24,.23,.15),c(.24,-.23,.15)],NACHT,.0)
- p=Patch(c(-.20,-.25,.17),c(.22,-.25,.17),c(.22,.25,.17),c(-.20,.25,.17),c(0,0,0));h.skin(p,cells=[(0,.55,0,.5,'step',HELL),(0,.55,.5,1,'plate',HELL),(.55,.70,0,1,'plate',OXID),(.70,1,0,1,'plate',HELL)],d=.03)
- for e in (1,-1):p=Patch(c(-.20,.25*e,-.07),c(.22,.25*e,-.07),c(.22,.25*e,.17),c(-.20,.25*e,.17),c(0,0,0));h.skin(p,cells=[(0,.5,0,1,'vent',STAHL),(.5,1,0,1,'plate',HELL)],d=.03)
- for i in range(4):
-  for j in range(2):y,z=-.18+.12*i,.0+.10*j;h.turn(c(.18,y,z),c(.30,y,z),[(0,.052),(1,.052)],TIEF,16,.004);h.turn(c(.20,y,z),c(.36,y,z),[(0,.040),(.68,.040),(.9,.018),(1,.004)],OXID,14,.0)
+ h.part='w';werfer(h)
  h.part='';h.flush()
